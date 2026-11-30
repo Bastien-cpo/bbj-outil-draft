@@ -1,4 +1,4 @@
-# Guide de l'outil draft BBJ — version 1.24
+# Guide de l'outil draft BBJ — version 1.28
 
 **Lien de l'outil :** https://bastien-cpo.github.io/bbj-outil-draft/
 
@@ -37,7 +37,7 @@ Les conseils sont des propositions, pas des ordres. La décision finale reste ce
 - **Game 1 / 2 / 3** : la game en cours de la série.
 - **Blue / Red** : notre côté. L'outil le demande à chaque game, car tout en dépend (ordre de la draft, suggestions).
 - **Lineup** (Top Romain, Jungle Fabien…) : qui joue quel rôle. On la modifie dans Préparation.
-- **Nouvelle série** : archive la série en cours dans l'Historique et repart à zéro.
+- **Nouvelle série** : après confirmation (Oui / Non), archive la série en cours dans l'Historique et repart à zéro. La préparation adverse est gardée.
 
 ### Les deux colonnes
 - **À gauche, nous ; à droite, eux** (ou l'inverse selon le côté). On y voit les bans et les picks faits.
@@ -81,6 +81,8 @@ Clique le champion dans la grille, puis **Confirmer**. Un double-clic confirme d
 ### L'analyse de fin de draft
 
 ![Analyse](img/tool_final.png)
+
+Le bouton **↶ Retour** (à côté de « Partie suivante ») revient à l'étape précédente pour modifier la draft ; recliquer pour remonter encore.
 
 - **% de victoire estimé** (expérience, matchups, cohérence de compo, méta).
 - **Forces et faiblesses** de chaque compo, avec les synergies et anti-synergies.
@@ -129,7 +131,7 @@ Les tier lists comptent beaucoup dans les suggestions : **tenez-les à jour**.
 
 ## 4. Onglet Historique
 
-Chaque série jouée : date, adversaire, score, et pour chaque game notre côté, les deux compos et une note. On peut ouvrir une game pour revoir la draft et les stats (KDA, or, CS, dégâts, objectifs).
+Chaque série jouée : date, adversaire, score, et pour chaque game notre côté, les deux compos et une note. On peut ouvrir une game pour revoir la draft et les stats (KDA, or, CS, dégâts, objectifs). **Supprimer** (avec confirmation) retire une série de test ou une erreur ; impossible sur une série qui a des stats importées.
 
 ---
 

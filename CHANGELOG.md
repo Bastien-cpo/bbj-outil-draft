@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.28 — 30/11/2026
+- Draft terminée : bouton **↶ Retour** à côté de « Partie suivante » pour revenir étape par étape et modifier la draft (pratique pour les tests).
+- « Nouvelle série » demande confirmation (Oui / Non) et **garde la préparation adverse** : seule la série en cours est archivée. Pour vider la prépa, bouton dédié dans Préparation.
+- Historique : bouton **Supprimer** (avec confirmation) sur une série sans stats importées, pour retirer une draft de test ou une erreur.
+- Artifact : si les profils adverses ont été vidés alors qu'une préparation plus récente est publiée (team.json), elle est rechargée automatiquement (comme déjà sur le site GitHub).
+- Préparation « Adversaire 30/11 » restaurée, fausse série de test retirée de l'historique.
+
 ## 1.27 — 30/11/2026
 - Script « Fin de série » : envoie toutes les données utiles à l'analyse du gameplay.
   - Par joueur (bloc `x`) : niveau, 7 items, sorts, rune principale et secondaire, dégâts subis et atténués, soins, boucliers sur alliés, temps de contrôle, wards posées/détruites, pinks, dégâts aux objectifs et aux tours, first blood, temps mort, multi-kill.

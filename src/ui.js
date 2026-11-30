@@ -51,7 +51,8 @@ async function initDb(){
       if(!snap.metadata.fromCache){ clearTimeout(t); sync.ok=true; if(!sync.readOnly) sync.note="Synchronisé avec l'équipe"; }
       if(snap.exists&&!pending[key]&&!snap.metadata.hasPendingWrites){ const d=snap.data(); if(d&&d.v){
         if(key==="history"){ sync.histAt=d.at||0; if(adoptSnapHistory()) return; }
-        apply[key](JSON.parse(JSON.stringify(d.v))); saveLocal(); render(); return; } }
+        if(key==="prep") sync.prepAt=d.at||0;
+        apply[key](JSON.parse(JSON.stringify(d.v))); saveLocal(); render(); if(key==="prep") adoptSnapPrep(); return; } }
       if(key==="history"&&!snap.exists){ sync.histAt=0; if(adoptSnapHistory()) return; }
       renderSync();
     }, ()=>{ sync.note="Synchro interrompue : enregistré sur cet appareil"; renderSync(); });
@@ -297,7 +298,7 @@ function viewHistory(){
       ${(()=>{ ui.histOpp=s.opponent||""; const h=`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,"hist")}${s.arch?`<p class="muted sm">Archive Parthénon : picks sans ordre ni bans (non enregistrés), rôles déduits automatiquement.</p>`:""}${analysisHtml(s,ui.hist.g)}${s.arch?"":reviewHtml(s,ui.hist.g)}${statsHtml(g.stats)}</div>${boardCol("R",g,true)}</section>`; ui.histOpp=null; return h; })()}`; }
   if(!S.length) return teamEarlyHtml()+`<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`+archHead();
   return teamEarlyHtml()+reviewSummaryHtml()+S.map((s,si)=>(si===nLive?archHead():"")+`<section class="card hs"><h3>${esc(s.date)} · vs ${s.arch?`<span class="muted">${esc(s.opponent)}</span>`:`<input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}">`} <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
-    ${s.arch?`<span class="tag">Parthénon · ${s.games.length} games</span>`:`<button class="btn sm" data-act="htype" data-s="${si}" title="Changer le type">${esc(s.type||"Scrim")}${(s.type||"Scrim")==="Scrim"?` · ${s.games.length} games`:""}</button>`}${s.note?` <span class="muted">${esc(s.note)}</span>`:""}</h3>
+    ${s.arch?`<span class="tag">Parthénon · ${s.games.length} games</span>`:`<button class="btn sm" data-act="htype" data-s="${si}" title="Changer le type">${esc(s.type||"Scrim")}${(s.type||"Scrim")==="Scrim"?` · ${s.games.length} games`:""}</button>`}${s.note?` <span class="muted">${esc(s.note)}</span>`:""}${!s.arch&&si<nLive&&!s.games.some(g=>g.stats)?(ui.delS===si?` <button class="btn sm l" data-act="hdel" data-s="${si}">Confirmer la suppression</button><button class="btn sm" data-act="hdelno">Non</button>`:` <button class="btn sm" data-act="hdel" data-s="${si}" title="Supprimer cette série (test, erreur). Les séries avec stats importées ne sont pas supprimables.">Supprimer</button>`):""}</h3>
     ${s.games.map((g,gi)=>{ const us=g.side, them=us==="B"?"R":"B", P=t=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===t);
       return `<div class="hg" data-act="hview" data-s="${si}" data-g="${gi}"><b class="${g.result==="W"?"w":g.result==="L"?"l":""}">G${gi+1} ${g.result==="W"?"✓":g.result==="L"?"✗":"·"}</b><span class="muted">${us==="B"?"Blue":"Red"}</span>
         <span class="hp">${P(us).map(a=>av(a.name,"sm")).join("")}</span><span class="muted">vs</span><span class="hp">${P(them).map(a=>av(a.name,"sm")).join("")}</span>${g.note?`<span class="muted">${esc(g.note)}</span>`:""}</div>`; }).join("")}</section>`).join("")+(ui.archOpen&&ARCH&&ARCH.length?"":archHead());
@@ -319,7 +320,7 @@ function viewDraft(){
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
     <div class="sl2">${ROLES.map(r=>`<span class="lu"><em>${ROLE_NAMES[r]}</em>${esc(prep.lineup[r])}</span>`).join("")}<button class="lnk" data-act="goprep">modifier</button></div>
-    <button class="btn sm" data-act="newseries">Nouvelle série</button></div>`;
+    ${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
   return top+`<section class="arena">${boardCol("B",d)}<div class="center">${sideOk()?viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
@@ -412,7 +413,7 @@ function finalHtml(d,ro){
     ${[["Early (0-14 min)",A.plan.early],["Mid game (14-25 min)",A.plan.mid],["Late game",A.plan.late]].filter(x=>x[1]&&x[1].length).map(x=>`<div class="ph"><em>${x[0]}</em><ul class="plan">${x[1].map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}
     ${buildsHtml(d,ro==="hist"?((histAll()[(ui.hist||{}).s]||{}).lineup||null):prep.lineup)}
     ${d===live.draft||live.series.games.includes(d)?`<div class="row c res"><span class="muted">Résultat :</span><button class="btn sm ${d.result==="W"?"on w":""}" data-act="result" data-v="W">Victoire</button><button class="btn sm ${d.result==="L"?"on l":""}" data-act="result" data-v="L">Défaite</button></div>`:""}
-    ${ro==="hist"?"":ro?`<div class="row c"><button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button></div>`:`<div class="row c"><button class="btn pri big" data-act="nextgame">Partie suivante → game ${live.series.games.length+2}</button><button class="btn big" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><span class="muted">Clique un champion adverse pour le corriger (les nôtres : bouton « Corriger ce pick » dans leur build)</span></div>`}</div>`;
+    ${ro==="hist"?"":ro?`<div class="row c"><button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button></div>`:`<div class="row c"><button class="btn big" data-act="undo" title="Revenir à l'étape précédente pour modifier la draft">↶ Retour</button><button class="btn pri big" data-act="nextgame">Partie suivante → game ${live.series.games.length+2}</button><button class="btn big" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><span class="muted">Clique un champion adverse pour le corriger (les nôtres : bouton « Corriger ce pick » dans leur build)</span></div>`}</div>`;
 }
 // Builds adaptés (fin de draft) : un clic sur un de nos champions ouvre son build (icônes), items adaptés surlignés et expliqués
 const ITEM_NAMES_LONG=Object.keys(ITEM_META).sort((a,b)=>b.length-a.length);
@@ -755,7 +756,10 @@ document.addEventListener("click",e=>{
     ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); persist("history");
     const a=document.createElement("a"); a.href="bbj-export://run?n="+n+sp; document.body.appendChild(a); a.click(); a.remove();
     flash("Série archivée · export des "+n+" games lancé sur ton PC"); ui.tab="hist"; render(); }
-  else if(act==="newseries"){ archiveSeries(); ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); render(); }
+  else if(act==="hdelno"){ ui.delS=null; render(); }
+  else if(act==="hdel"){ const si=+b.dataset.s, se=(history.series||[])[si]; if(!se||se.games.some(g=>g.stats)) return; if(ui.delS!==si){ ui.delS=si; render(); return; } ui.delS=null; history.series.splice(si,1); persist("history"); flash("Série supprimée de l'historique"); render(); }
+  else if(act==="cancelnew"){ ui.confirmNew=false; render(); }
+  else if(act==="newseries"){ const has=live.series.games.length||live.draft.actions.some(Boolean); if(has&&!ui.confirmNew){ ui.confirmNew=true; render(); return; } ui.confirmNew=false; archiveSeries(true); ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); render(); }
   else if(act==="clearprep"){ clearPrep(); flash("Préparation remise à zéro"); render(); }
   else if(act==="result"){ const g=ui.viewGame!=null?live.series.games[ui.viewGame]:live.draft; g.result=g.result===b.dataset.v?null:b.dataset.v; persist("live"); render(); }
   else if(act==="hview"){ ui.hist={s:+b.dataset.s,g:+b.dataset.g}; render(); }
@@ -814,8 +818,12 @@ let _snapArt=null;
 function adoptSnapHistory(){ if(!_snapArt||!_snapArt.history||sync.histAt==null||_snapArt.at<=sync.histAt) return false;
   history=Object.assign({series:[]},JSON.parse(JSON.stringify(_snapArt.history))); fixNames(); sync.histAt=_snapArt.at; saveLocal(); render(); setTimeout(rvWarm,800);
   if(sync.db&&!sync.readOnly){ pending.history=true; clearTimeout(timers.history); flush("history"); } flash("Historique de l'équipe mis à jour"); return true; }
+// Artefact : profils adverses vidés (série remise à zéro…) alors qu'une préparation plus récente est publiée dans team.json → on la recharge
+function adoptSnapPrep(){ const sp=_snapArt&&_snapArt.prep; if(!sp||!(sp.players||[]).length||(prep.players||[]).length||sync.prepAt==null||_snapArt.at<=sync.prepAt) return false;
+  prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prep,{opponent:sp.opponent||prep.opponent,link:sp.link||"",ids:sp.ids||[],players:JSON.parse(JSON.stringify(sp.players)),updatedAt:sp.updatedAt||""}); fixNames(); sync.prepAt=_snapArt.at; saveLocal(); render();
+  if(sync.db&&!sync.readOnly){ pending.prep=true; clearTimeout(timers.prep); flush("prep"); } flash("Profils adverses rechargés"); return true; }
 async function initSnapshot(){
-  if(window.claude&&window.claude.use){ try{ const r=await fetch("team.json",{cache:"no-store"}); if(r.ok){ const s=await r.json(); if(s&&s.at){ _snapArt=s; adoptSnapHistory(); } } }catch(e){} return; }
+  if(window.claude&&window.claude.use){ try{ const r=await fetch("team.json",{cache:"no-store"}); if(r.ok){ const s=await r.json(); if(s&&s.at){ _snapArt=s; adoptSnapHistory(); adoptSnapPrep(); } } }catch(e){} return; }
   try{ const r=await fetch("team.json",{cache:"no-store"}); if(!r.ok) return; const s=await r.json(); if(!s||!s.at) return;
     let seen=0; try{ seen=+localStorage.getItem(LS+"-snap")||0; }catch(e){}
     // Profils adverses perdus en local (série remise à zéro, nouveau navigateur…) : on recharge la préparation publiée, sans toucher au reste
