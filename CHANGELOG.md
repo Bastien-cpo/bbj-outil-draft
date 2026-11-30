@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.26 — 30/11/2026
+- Base de parties : dossier `db/` (voir `db/README.md`) qui range tout l'historique au même format.
+- Historique : **Archive Parthénon**, 72 games (25 soirées, 11/06 → 17/11) reconstruites depuis l'export complet : compos des deux équipes, stats des 10 joueurs, courbe d'or minute par minute, objectifs et revue de partie (phases, lanes, objectifs). Bouton « Afficher l'archive » en bas de l'Historique.
+  - Lecture seule ; fichier chargé seulement à l'ouverture de l'Historique (400 Ko, 130 Ko compressé), jamais copié dans le navigateur ni dans team.json : démarrage et sauvegarde inchangés.
+  - Pas d'ordre de draft ni de bans (le Parthénon ne les enregistre pas) : exclue du « Bilan des drafts », pas de revue de draft.
+  - Pas de double compte : ces games sont déjà dans la base des fiches.
+- Script `scripts/build_archive.py` pour reconstruire l'archive à partir d'un nouvel export.
+
 ## 1.25 — 30/11/2026
 - Export complet du Parthénon (74 games BBJ du 11/06 au 26/11, avec les timelines minute par minute) : fichier `assets/bbj-parthenon-export-2026-11-30.json` (76 Ko, référence, non chargé par l'outil). Mêmes games que la base actuelle (72 jusqu'au 17/11) + les 2 games contre EQX, déjà dans l'historique : la base des fiches ne change donc pas (pas de double compte).
 - Ce qui est nouveau, tiré des timelines :

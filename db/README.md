@@ -1,0 +1,29 @@
+# Base de parties BBJ
+
+Tout l'historique de l'équipe, rangé au même format, pour ne rien perdre et pouvoir le réanalyser plus tard.
+
+## Où vivent les parties
+| Source | Période | Où | Contenu |
+|---|---|---|---|
+| Parthénon (export CSV de Pascal) | 11/06 → 17/11/2026, 72 games | `db/archive-parthenon.json` | compos, stats des 10 joueurs, or/CS minute par minute, kills, objectifs, tours. **Pas** d'ordre de draft ni de bans. |
+| Outil (draft en direct + « Fin de série ») | depuis le 17/11/2026 | `team.json` → `history.series` (+ navigateur) | draft complète (20 actions dans l'ordre, rôles, flex), résultat, notes, puis les stats du client ajoutées par « Fin de série ». |
+| Fichiers bruts du client | à chaque « Fin de série » | PC de Bastien : `Desktop\Perso\BBJ\parties` | réponse complète du client LoL (match + timeline), la source la plus riche. |
+| Brut Parthénon | 11/06 → 26/11 | `assets/bbj-parthenon-export-2026-11-30.json` | version lisible de l'export (référence). |
+
+## Format d'une série (identique partout)
+```
+{ date: "17/11/2026", opponent, type: "Scrim" | "Compétition", lineup: {T,J,M,A,S: prénom},
+  src: "parthenon" (archive seulement),
+  games: [ { side: "B"|"R", result: "W"|"L", note?,
+             actions: [20 cases dans l'ordre de Drafter : {name, role, flex} ou null],
+             noDraft: true (archive : picks placés sans ordre, pas de bans),
+             stats: { gameId, min, us:{T..S:{c,k,d,a,gold,cs,dmg,vis}}, them:{…}, objUs, objThem,
+                      tl:{ v:1, p:[[camp 0=nous,championId]×10], g:[or/min ×10], c:[CS/min ×10], x15:[XP à 15'], ev:[[s, type, camp, info]] } } } ] }
+```
+Types d'événements `ev` : K kill, D drake, V larves, H héraut, B Baron, A Atakhan, T tour, I inhibiteur.
+
+## Règles
+- L'archive est en **lecture seule** et chargée seulement à l'ouverture de l'onglet Historique : elle n'alourdit ni le démarrage ni la sauvegarde du navigateur.
+- Les stats de l'archive sont déjà comptées dans les fiches (base Parthénon jusqu'au 17/11) ; seules les séries de l'outil après le 17/11 s'y ajoutent → pas de double compte.
+- L'archive est exclue du « Bilan des drafts » (pas d'ordre de pick) mais chaque game a sa revue de partie (courbe d'or, phases, lanes, objectifs).
+- Reconstruire l'archive après un nouvel export : `python3 scripts/build_archive.py scrims_export.csv`.
