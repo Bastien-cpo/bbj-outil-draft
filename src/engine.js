@@ -56,6 +56,10 @@ const STATS = {};
 STATS_RAW.split("|").forEach(s=>{const [n,g,w]=s.split(":"); STATS[n]={g:+g,wr:+w};});
 // Games de l'équipe par joueur/rôle/champion et duos joués ensemble (Parthenon)
 const TEAM_P = {}; TEAM_P_RAW.split(";").forEach(s=>{const [p,r,c,g,w]=s.split("|"); ((TEAM_P[p]=TEAM_P[p]||{})[r]=TEAM_P[p][r]||{})[c]={g:+g,w:+w};});
+// Export Parthénon : or d'équipe à 15 min avec nos champions, et champions adverses qui nous battent
+const SCRIM_EARLY={}; SCRIM_EARLY_RAW.split(";").forEach(t=>{ const [r,c,g,gd]=t.split("|"); const n=findChamp(c); if(n) SCRIM_EARLY[n+"|"+r]={g:+g,gd:+gd}; });
+const SCRIM_VS={}; SCRIM_VS_RAW.split(";").forEach(t=>{ const [r,c,g,w]=t.split("|"); const n=findChamp(c); if(!n) return; const x=SCRIM_VS[n]||(SCRIM_VS[n]={g:0,w:0}); x.g+=+g; x.w+=+w; });
+function scrimThreat(c){ const x=SCRIM_VS[c]; return x&&x.g>=3&&x.w/x.g<=0.34?x:null; }
 const TEAM_DUO = {}; TEAM_DUO_RAW.split(";").forEach(s=>{const [r,k,g,w]=s.split("|"); const [a,b]=k.split("+"); TEAM_DUO[r+"|"+a+"|"+b]={g:+g,w:+w};});
 // Stats scrim/compétition : base Parthenon + chaque série exportée ensuite (Fin de série → historique, stats du client)
 const _dmy=s=>{ const m=/(\d+)\/(\d+)\/(\d+)/.exec(s||""); return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""; };
@@ -378,6 +382,7 @@ function scorePick(cfg,c,role,ctx){
   if(b1>=0.03) why.push(`Premier pick qui gagne en pro (${B1_PRO[c][1]}/${B1_PRO[c][0]})`); else if(b1<=-0.03) why.push(`⚠ Premier pick qui perd souvent en pro (${B1_PRO[c][1]}/${B1_PRO[c][0]})`);
   if(coh!=null&&coh>=0.6) why.push("Compo cohérente avec ce pick"); else if(coh!=null&&coh<=0.3) why.push("⚠ Laisse la compo avec des faiblesses");
   if(tim!=null&&tim<0.5) why.push("Rôle/champion rarement pické aussi tôt");
+  { const se=SCRIM_EARLY[c+"|"+role]; if(se) why.push(`En scrim : or d'équipe ${se.gd>=0?"+":""}${se.gd} à 15 min (${se.g} games)`); }
   if(NEXT_DELTA[c]) why.push((NEXT_DELTA[c]>0?"buff ":"nerf ")+PATCH_NEXT.v);
   { const sd=sinceDelta(c,role); if(sd.measured&&Math.abs(sd.pts)>=0.8) why.push(`${sd.pts>0?"plus fort":"plus faible"} qu'aux Worlds (${sd.pts>0?"+":""}${sd.pts} pts de winrate en solo Q)`); else if(!sd.measured&&SINCE_PRO[c]) why.push((SINCE_PRO[c]>0?"buffé":"nerfé")+" depuis les Worlds"); }
   if(exploit) why.unshift(`Exploite ${exploit.why} (${FAMS[exploit.fam].fr})`);
@@ -735,12 +740,14 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const ourT=c=>ROLES.map(r=>tierFor(cfg,lineup[r],r,c)).find(t=>t==="S"||t==="A");
     const pro=CHAMP_NAMES.filter(c=>!un.has(c)&&!inPlan.has(c)).map(c=>{ const p=PRO[c], pres=p?(p.p+p.b)/PMAX:0, m=metaInfo(c,null), dg=dangerFor(c);
       const pl=played[c], mine=ourT(c); let s=0.45*pres+0.25*m.v+0.3*dg.v+(pl?0.25:0)-(mine?0.15:0);
+      const th=scrimThreat(c); if(th) s+=0.2;
       const why=["Suggestion pro / méta"]; if(mine) why.push(`Dans nos tiers ${mine} : on préfère le garder pour nous`);
       if(us==="R"){ const bi=blindInfo(cfg,c,CHAMPS[c].roles[0]); s+=0.25*bi.v; if(bi.badge==="B") why.push("Blindable : un first pick de moins pour le côté bleu"); }
       if(p&&p.p+p.b>=150) why.push(`Présent dans ${p.p+p.b} drafts pro (${p.b} bans, ${p.p} picks)`);
       if(dg.hits.length) why.push(`Contre nos ${dg.hits.slice(0,3).map(h=>`${h[0]} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`);
       if(m.v>=0.6&&m.wr) why.push(`Fort en solo Q Master+ (${m.wr} %)`);
       if(pl) why.push(`Joué par ${pl.name} (${pl.g} games)`);
+      if(th) why.push(`Nous a souvent battus en scrim (${th.w} V / ${th.g} games contre)`);
       return {name:c, s, why, prep:false}; }).sort((a,b)=>b.s-a.s);
     if(!plan.length) return pro.slice(0,n);
     // Bans 1-3 (phase 1) : uniquement les conforts adverses ; les suggestions pro/méta ne viennent qu'après, en complément

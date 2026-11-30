@@ -443,7 +443,18 @@ Zoe;M;AP;2,2,1,0,0,3`;
 // picks = picks connus ; bans = bans connus (seulement le top 5 publié)
 
 // ===== Votre équipe (Parthenon, captures du 16/11/2026) =====
-const TEAM_SUMMARY = {games:69, wr:60.9, blue:[24,19], red:[18,8], gd15:775, duree:"30m42s"};
+const TEAM_SUMMARY = {games:74, wr:59.5, blue:[45,25], red:[29,19], gd15:730, duree:"30m36s"}; // export Parthénon 30/11 (11/06 → 26/11/2026), [games, victoires]
+// Export Parthénon (timelines minute par minute) : ce qui fait gagner l'équipe. [games, victoires]
+const TEAM_EARLY = {
+  gd10:{ahead:[26,25], even:[34,17], behind:[14,2]},   // or d'équipe à 10 min : +1000 / ±1000 / −1000
+  gd15:{ahead:[34,29], even:[20,11], behind:[20,4]},
+  first:{blood:[[38,29],[36,15]], drake:[[39,29],[35,15]], tower:[[49,37],[25,7]], baron:[[37,31],[34,10]]}, // [pris, perdu]
+  game3:[19,15] // 3e game d'une série de scrims
+};
+// Nos champions en scrim/compétition : rôle|champion|games|or d'équipe moyen à 15 min (≥ 3 games)
+const SCRIM_EARLY_RAW = `A|Ashe|5|-39;A|Corki|13|1680;A|Ezreal|4|-92;A|Jhin|5|1343;A|Jinx|9|361;A|Kai'Sa|6|1336;A|Miss Fortune|3|1674;A|Sivir|6|803;A|Tristana|9|1653;A|Xayah|4|-472;J|Jarvan IV|5|836;J|Lee Sin|10|1522;J|Nunu|3|1776;J|Sion|5|-250;J|Skarner|5|-403;J|Vi|6|2518;J|Wukong|7|2367;J|Xin Zhao|4|194;M|Ahri|4|360;M|Akali|5|457;M|Anivia|7|1600;M|Annie|5|-84;M|Kassadin|3|2383;M|Orianna|7|637;M|Ryze|4|1711;M|Sylas|4|2774;M|Syndra|7|1586;M|Taliyah|4|-1161;M|Viktor|8|1506;S|Blitzcrank|6|966;S|Braum|3|-1193;S|Karma|3|1917;S|Kog'Maw|3|2001;S|Leona|7|124;S|Lulu|7|-431;S|Milio|7|-415;S|Nautilus|13|810;S|Seraphine|4|2085;S|Swain|4|2855;S|Zilean|3|744;T|Ambessa|10|880;T|Darius|7|410;T|Garen|9|1081;T|K'Sante|5|183;T|Olaf|7|1489;T|Ornn|10|-191;T|Renekton|3|198;T|Trundle|9|938;T|Zaahen|3|-656`;
+// Champions adverses affrontés : rôle|champion|games|nos victoires (≥ 3 games)
+const SCRIM_VS_RAW = `A|Ashe|6|5;A|Caitlyn|7|4;A|Ezreal|4|2;A|Jhin|3|1;A|Jinx|4|2;A|Kai'Sa|7|5;A|Lucian|5|4;A|Sivir|6|4;A|Tristana|3|1;A|Viktor|3|2;A|Xayah|6|5;A|Yunara|3|2;J|Jarvan IV|5|4;J|Lee Sin|4|2;J|Pantheon|4|2;J|Rek'Sai|3|2;J|Sejuani|6|3;J|Skarner|5|3;J|Vi|3|2;J|Viego|3|1;J|Wukong|11|7;J|Xin Zhao|6|4;M|Azir|3|2;M|Cassiopeia|5|4;M|Galio|6|5;M|Hwei|5|4;M|LeBlanc|4|2;M|Orianna|3|3;M|Syndra|5|4;M|Taliyah|4|3;M|Viktor|6|1;M|Xerath|4|3;M|Yone|3|1;S|Alistar|3|1;S|Bard|3|1;S|Braum|6|4;S|Janna|4|3;S|Karma|6|3;S|Lulu|4|2;S|Milio|4|2;S|Nami|3|3;S|Nautilus|4|0;S|Poppy|3|2;S|Rakan|6|5;S|Rell|5|4;S|Seraphine|6|6;S|Thresh|4|3;T|Aatrox|3|0;T|Ambessa|6|4;T|Camille|3|3;T|Gnar|4|3;T|Gwen|4|1;T|K'Sante|5|4;T|Mordekaiser|4|2;T|Olaf|5|1;T|Ornn|7|6;T|Renekton|8|3;T|Rumble|4|4`;
 // champion:games:winrate%
 // Parthenon (scrims juin-nov 2026, 72 games) + Drafter 19/11 : par champion, toute l'équipe
 const STATS_RAW = `Corki:14:64|Ambessa:14:57|Nautilus:14:57|Tristana:11:82|Trundle:11:73|Ornn:11:64|Lee Sin:10:70|Darius:10:60|Syndra:10:30|Jinx:9:78|Garen:8:75|Lulu:8:50|Viktor:8:75|Olaf:8:62|Leona:7:57|Wukong:7:71|Anivia:7:71|Sion:7:43|Milio:7:71|Orianna:6:67|Jarvan IV:6:83|Swain:6:83|Sylas:6:83|Sivir:6:33|Vi:6:83|Blitzcrank:6:50|Kai'Sa:6:50|K'Sante:5:60|Skarner:5:60|Akali:5:60|Jhin:5:60|Annie:5:80|Ashe:4:50|Taliyah:4:50|Dr. Mundo:4:25|Ryze:4:75|Xayah:4:50|Ahri:4:75|Seraphine:4:100|Xin Zhao:4:75|Renekton:4:50|Kassadin:3:67|Yunara:3:0|Miss Fortune:3:67|Zaahen:3:33|Ezreal:3:67|Nunu:3:67|Kog'Maw:3:67|Karma:3:67|Zilean:3:33|Taric:2:100|Cho'Gath:2:50|Aurora:2:50|Yone:2:50|Zeri:2:100|Braum:2:50|Alistar:2:50|Malphite:2:0|Aatrox:2:100|Rakan:2:50|Galio:2:50|Maokai:2:50|Nocturne:2:100|Pantheon:2:50|Mordekaiser:2:0|Vex:1:0|Sejuani:1:0|Yuumi:1:100|Jax:1:100|Cassiopeia:1:0|Bard:1:100|Thresh:1:0|Mel:1:100|Kalista:1:100|Sett:1:0|LeBlanc:1:100|Volibear:1:0|Soraka:1:0|Lucian:1:100|Caitlyn:1:0|Sona:1:100|Shyvana:1:0|Nami:1:100|Rek'Sai:1:0|Poppy:1:0|Diana:1:0|Vayne:1:0|Elise:1:0|Malzahar:1:0|Viego:1:0|Azir:1:0|Morgana:1:0|Shaco:1:0`;
@@ -619,6 +630,10 @@ const STATS = {};
 STATS_RAW.split("|").forEach(s=>{const [n,g,w]=s.split(":"); STATS[n]={g:+g,wr:+w};});
 // Games de l'équipe par joueur/rôle/champion et duos joués ensemble (Parthenon)
 const TEAM_P = {}; TEAM_P_RAW.split(";").forEach(s=>{const [p,r,c,g,w]=s.split("|"); ((TEAM_P[p]=TEAM_P[p]||{})[r]=TEAM_P[p][r]||{})[c]={g:+g,w:+w};});
+// Export Parthénon : or d'équipe à 15 min avec nos champions, et champions adverses qui nous battent
+const SCRIM_EARLY={}; SCRIM_EARLY_RAW.split(";").forEach(t=>{ const [r,c,g,gd]=t.split("|"); const n=findChamp(c); if(n) SCRIM_EARLY[n+"|"+r]={g:+g,gd:+gd}; });
+const SCRIM_VS={}; SCRIM_VS_RAW.split(";").forEach(t=>{ const [r,c,g,w]=t.split("|"); const n=findChamp(c); if(!n) return; const x=SCRIM_VS[n]||(SCRIM_VS[n]={g:0,w:0}); x.g+=+g; x.w+=+w; });
+function scrimThreat(c){ const x=SCRIM_VS[c]; return x&&x.g>=3&&x.w/x.g<=0.34?x:null; }
 const TEAM_DUO = {}; TEAM_DUO_RAW.split(";").forEach(s=>{const [r,k,g,w]=s.split("|"); const [a,b]=k.split("+"); TEAM_DUO[r+"|"+a+"|"+b]={g:+g,w:+w};});
 // Stats scrim/compétition : base Parthenon + chaque série exportée ensuite (Fin de série → historique, stats du client)
 const _dmy=s=>{ const m=/(\d+)\/(\d+)\/(\d+)/.exec(s||""); return m?`${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`:""; };
@@ -941,6 +956,7 @@ function scorePick(cfg,c,role,ctx){
   if(b1>=0.03) why.push(`Premier pick qui gagne en pro (${B1_PRO[c][1]}/${B1_PRO[c][0]})`); else if(b1<=-0.03) why.push(`⚠ Premier pick qui perd souvent en pro (${B1_PRO[c][1]}/${B1_PRO[c][0]})`);
   if(coh!=null&&coh>=0.6) why.push("Compo cohérente avec ce pick"); else if(coh!=null&&coh<=0.3) why.push("⚠ Laisse la compo avec des faiblesses");
   if(tim!=null&&tim<0.5) why.push("Rôle/champion rarement pické aussi tôt");
+  { const se=SCRIM_EARLY[c+"|"+role]; if(se) why.push(`En scrim : or d'équipe ${se.gd>=0?"+":""}${se.gd} à 15 min (${se.g} games)`); }
   if(NEXT_DELTA[c]) why.push((NEXT_DELTA[c]>0?"buff ":"nerf ")+PATCH_NEXT.v);
   { const sd=sinceDelta(c,role); if(sd.measured&&Math.abs(sd.pts)>=0.8) why.push(`${sd.pts>0?"plus fort":"plus faible"} qu'aux Worlds (${sd.pts>0?"+":""}${sd.pts} pts de winrate en solo Q)`); else if(!sd.measured&&SINCE_PRO[c]) why.push((SINCE_PRO[c]>0?"buffé":"nerfé")+" depuis les Worlds"); }
   if(exploit) why.unshift(`Exploite ${exploit.why} (${FAMS[exploit.fam].fr})`);
@@ -1298,12 +1314,14 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const ourT=c=>ROLES.map(r=>tierFor(cfg,lineup[r],r,c)).find(t=>t==="S"||t==="A");
     const pro=CHAMP_NAMES.filter(c=>!un.has(c)&&!inPlan.has(c)).map(c=>{ const p=PRO[c], pres=p?(p.p+p.b)/PMAX:0, m=metaInfo(c,null), dg=dangerFor(c);
       const pl=played[c], mine=ourT(c); let s=0.45*pres+0.25*m.v+0.3*dg.v+(pl?0.25:0)-(mine?0.15:0);
+      const th=scrimThreat(c); if(th) s+=0.2;
       const why=["Suggestion pro / méta"]; if(mine) why.push(`Dans nos tiers ${mine} : on préfère le garder pour nous`);
       if(us==="R"){ const bi=blindInfo(cfg,c,CHAMPS[c].roles[0]); s+=0.25*bi.v; if(bi.badge==="B") why.push("Blindable : un first pick de moins pour le côté bleu"); }
       if(p&&p.p+p.b>=150) why.push(`Présent dans ${p.p+p.b} drafts pro (${p.b} bans, ${p.p} picks)`);
       if(dg.hits.length) why.push(`Contre nos ${dg.hits.slice(0,3).map(h=>`${h[0]} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`);
       if(m.v>=0.6&&m.wr) why.push(`Fort en solo Q Master+ (${m.wr} %)`);
       if(pl) why.push(`Joué par ${pl.name} (${pl.g} games)`);
+      if(th) why.push(`Nous a souvent battus en scrim (${th.w} V / ${th.g} games contre)`);
       return {name:c, s, why, prep:false}; }).sort((a,b)=>b.s-a.s);
     if(!plan.length) return pro.slice(0,n);
     // Bans 1-3 (phase 1) : uniquement les conforts adverses ; les suggestions pro/méta ne viennent qu'après, en complément
@@ -2006,6 +2024,14 @@ function analysisHtml(s,gi){ let a; try{ a=gameAnalysis(cfg,s,gi,prepFor(s)); }c
     ${a.obj.length?`<div class="objl">${a.obj.reduce((L,o)=>{ const p=L[L.length-1]; if(p&&p.ty===o.ty&&p.sd===o.sd&&o.ty==="V"&&o.t-p.t<=120){ p.n=(p.n||1)+1; return L; } L.push({...o}); return L; },[]).map(o=>`<span class="${o.sd===0?"w":"l"}">${mm(o.t)} ${ON[o.ty]||o.ty}${o.n>1?" ×"+o.n:""}${o.ty==="D"&&o.x?" "+esc(o.x.toLowerCase()):""}</span>`).join("")}</div>`:""}
     ${a.notes.length?`<div class="rvnotes">${a.notes.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>`:""}
     <p class="muted sm">Lecture automatique à partir des chiffres : elle ne voit ni la communication ni les décisions, à confronter avec la VOD.</p></div>`; }
+// Ce qui fait gagner l'équipe (export Parthénon, 74 games) : carte fixe, aucun calcul
+function teamEarlyHtml(){ if(typeof TEAM_EARLY==="undefined") return ""; const E=TEAM_EARLY, f=x=>`${x[1]}/${x[0]} (${Math.round(100*x[1]/x[0])} %)`;
+  return `<section class="card rvsum"><h3>Ce qui fait gagner BBJ <span class="muted">Parthénon, ${TEAM_SUMMARY.games} games (juin → 26/11)</span></h3>
+    <div class="rvgrid">
+      <div><b>Or d'équipe à 15 min</b><span>Devant (+1 000) : ${f(E.gd15.ahead)}</span><span>Égal : ${f(E.gd15.even)}</span><span>Derrière (−1 000) : ${f(E.gd15.behind)}</span><span class="muted">À 10 min, devant : ${f(E.gd10.ahead)} · derrière : ${f(E.gd10.behind)}</span></div>
+      <div><b>Premiers objectifs (pris / perdus)</b><span>First blood : ${f(E.first.blood[0])} / ${f(E.first.blood[1])}</span><span>1er drake : ${f(E.first.drake[0])} / ${f(E.first.drake[1])}</span><span>1re tour : ${f(E.first.tower[0])} / ${f(E.first.tower[1])}</span><span>1er Baron : ${f(E.first.baron[0])} / ${f(E.first.baron[1])}</span></div>
+      <div><b>À retenir en draft</b><span>On convertit presque toujours une avance, on revient rarement : viser des compos qui gagnent l'early.</span><span>Côté rouge ${TEAM_SUMMARY.red[1]}/${TEAM_SUMMARY.red[0]} · bleu ${TEAM_SUMMARY.blue[1]}/${TEAM_SUMMARY.blue[0]} · 3e game de série ${f(E.game3)}</span></div>
+    </div></section>`; }
 let _revCache=null;
 // Séries de démonstration (s.demo) : visibles dans l'historique, exclues du bilan, des stats et de l'export
 const realSeries=()=>(history.series||[]).filter(s=>!s.demo);
@@ -2026,8 +2052,8 @@ function viewHistory(){
   if(ui.hist&&S[ui.hist.s]&&S[ui.hist.s].games[ui.hist.g]){ const s=S[ui.hist.s], g=s.games[ui.hist.g];
     return `<div class="dtop"><button class="btn sm" data-act="hclose">← Historique</button><b>${esc(s.date)} · ${esc(s.type||"Scrim")} vs ${esc(s.opponent)} · Game ${ui.hist.g+1} ${g.result==="W"?"(victoire)":g.result==="L"?"(défaite)":""}</b></div>
       ${(()=>{ ui.histOpp=s.opponent||""; const h=`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,"hist")}${analysisHtml(s,ui.hist.g)}${reviewHtml(s,ui.hist.g)}${statsHtml(g.stats)}</div>${boardCol("R",g,true)}</section>`; ui.histOpp=null; return h; })()}`; }
-  if(!S.length) return `<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`;
-  return reviewSummaryHtml()+S.map((s,si)=>`<section class="card hs"><h3>${esc(s.date)} · vs <input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}"> <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
+  if(!S.length) return teamEarlyHtml()+`<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`;
+  return teamEarlyHtml()+reviewSummaryHtml()+S.map((s,si)=>`<section class="card hs"><h3>${esc(s.date)} · vs <input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}"> <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
     <button class="btn sm" data-act="htype" data-s="${si}" title="Changer le type">${esc(s.type||"Scrim")}${(s.type||"Scrim")==="Scrim"?` · ${s.games.length} games`:""}</button>${s.note?` <span class="muted">${esc(s.note)}</span>`:""}</h3>
     ${s.games.map((g,gi)=>{ const us=g.side, them=us==="B"?"R":"B", P=t=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===t);
       return `<div class="hg" data-act="hview" data-s="${si}" data-g="${gi}"><b class="${g.result==="W"?"w":g.result==="L"?"l":""}">G${gi+1} ${g.result==="W"?"✓":g.result==="L"?"✗":"·"}</b><span class="muted">${us==="B"?"Blue":"Red"}</span>

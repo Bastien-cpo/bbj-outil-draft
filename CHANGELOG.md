@@ -2,6 +2,15 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.25 — 30/11/2026
+- Export complet du Parthénon (74 games BBJ du 11/06 au 26/11, avec les timelines minute par minute) : fichier `assets/bbj-parthenon-export-2026-11-30.json` (76 Ko, référence, non chargé par l'outil). Mêmes games que la base actuelle (72 jusqu'au 17/11) + les 2 games contre EQX, déjà dans l'historique : la base des fiches ne change donc pas (pas de double compte).
+- Ce qui est nouveau, tiré des timelines :
+  - Historique : carte « Ce qui fait gagner BBJ » (or à 10 et 15 min, premiers objectifs, côté, 3e game). Devant de 1 000 or à 15 min : 29/34 ; derrière : 4/20.
+  - Bans (phase 1, suggestions pro / méta) : bonus pour les champions adverses qui nous ont souvent battus en scrim (3 games ou plus, 34 % de victoires ou moins pour nous : Viktor, Aatrox, Olaf, Gwen, Nautilus…), avec la raison affichée.
+  - Détail d'un pick : or d'équipe moyen à 15 min quand on a joué ce champion à ce rôle (3 games ou plus).
+- Poids : +4,5 Ko sur la page (0,7 %), aucune boucle ajoutée au calcul (simples tableaux lus une fois au chargement).
+- À revoir : rôles déduits automatiquement (Smite + positions entre 3 et 8 min) ; échantillons petits (3 à 10 games par champion).
+
 ## 1.24 — 28/11/2026
 - Builds, corrections après relecture de Bastien :
   - items qui ne se cumulent pas (Data Dragon 16.23.1) : un seul item par groupe. Groupes : pénétration d'armure en % (Dominik, Mortal Reminder, Serylda's), pénétration magique en % (Void Staff, Cryptbloom), Hydre, Spellblade, Lifeline, Annul, Immolate, Quicksilver, items de Larme, Thornmail/Bramble Vest. Un item adapté retire l'item incompatible du build (ex. Jinx : Mortal Reminder remplace Dominik) ;

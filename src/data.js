@@ -178,7 +178,18 @@ Zoe;M;AP;2,2,1,0,0,3`;
 // picks = picks connus ; bans = bans connus (seulement le top 5 publié)
 
 // ===== Votre équipe (Parthenon, captures du 16/11/2026) =====
-const TEAM_SUMMARY = {games:69, wr:60.9, blue:[24,19], red:[18,8], gd15:775, duree:"30m42s"};
+const TEAM_SUMMARY = {games:74, wr:59.5, blue:[45,25], red:[29,19], gd15:730, duree:"30m36s"}; // export Parthénon 30/11 (11/06 → 26/11/2026), [games, victoires]
+// Export Parthénon (timelines minute par minute) : ce qui fait gagner l'équipe. [games, victoires]
+const TEAM_EARLY = {
+  gd10:{ahead:[26,25], even:[34,17], behind:[14,2]},   // or d'équipe à 10 min : +1000 / ±1000 / −1000
+  gd15:{ahead:[34,29], even:[20,11], behind:[20,4]},
+  first:{blood:[[38,29],[36,15]], drake:[[39,29],[35,15]], tower:[[49,37],[25,7]], baron:[[37,31],[34,10]]}, // [pris, perdu]
+  game3:[19,15] // 3e game d'une série de scrims
+};
+// Nos champions en scrim/compétition : rôle|champion|games|or d'équipe moyen à 15 min (≥ 3 games)
+const SCRIM_EARLY_RAW = `A|Ashe|5|-39;A|Corki|13|1680;A|Ezreal|4|-92;A|Jhin|5|1343;A|Jinx|9|361;A|Kai'Sa|6|1336;A|Miss Fortune|3|1674;A|Sivir|6|803;A|Tristana|9|1653;A|Xayah|4|-472;J|Jarvan IV|5|836;J|Lee Sin|10|1522;J|Nunu|3|1776;J|Sion|5|-250;J|Skarner|5|-403;J|Vi|6|2518;J|Wukong|7|2367;J|Xin Zhao|4|194;M|Ahri|4|360;M|Akali|5|457;M|Anivia|7|1600;M|Annie|5|-84;M|Kassadin|3|2383;M|Orianna|7|637;M|Ryze|4|1711;M|Sylas|4|2774;M|Syndra|7|1586;M|Taliyah|4|-1161;M|Viktor|8|1506;S|Blitzcrank|6|966;S|Braum|3|-1193;S|Karma|3|1917;S|Kog'Maw|3|2001;S|Leona|7|124;S|Lulu|7|-431;S|Milio|7|-415;S|Nautilus|13|810;S|Seraphine|4|2085;S|Swain|4|2855;S|Zilean|3|744;T|Ambessa|10|880;T|Darius|7|410;T|Garen|9|1081;T|K'Sante|5|183;T|Olaf|7|1489;T|Ornn|10|-191;T|Renekton|3|198;T|Trundle|9|938;T|Zaahen|3|-656`;
+// Champions adverses affrontés : rôle|champion|games|nos victoires (≥ 3 games)
+const SCRIM_VS_RAW = `A|Ashe|6|5;A|Caitlyn|7|4;A|Ezreal|4|2;A|Jhin|3|1;A|Jinx|4|2;A|Kai'Sa|7|5;A|Lucian|5|4;A|Sivir|6|4;A|Tristana|3|1;A|Viktor|3|2;A|Xayah|6|5;A|Yunara|3|2;J|Jarvan IV|5|4;J|Lee Sin|4|2;J|Pantheon|4|2;J|Rek'Sai|3|2;J|Sejuani|6|3;J|Skarner|5|3;J|Vi|3|2;J|Viego|3|1;J|Wukong|11|7;J|Xin Zhao|6|4;M|Azir|3|2;M|Cassiopeia|5|4;M|Galio|6|5;M|Hwei|5|4;M|LeBlanc|4|2;M|Orianna|3|3;M|Syndra|5|4;M|Taliyah|4|3;M|Viktor|6|1;M|Xerath|4|3;M|Yone|3|1;S|Alistar|3|1;S|Bard|3|1;S|Braum|6|4;S|Janna|4|3;S|Karma|6|3;S|Lulu|4|2;S|Milio|4|2;S|Nami|3|3;S|Nautilus|4|0;S|Poppy|3|2;S|Rakan|6|5;S|Rell|5|4;S|Seraphine|6|6;S|Thresh|4|3;T|Aatrox|3|0;T|Ambessa|6|4;T|Camille|3|3;T|Gnar|4|3;T|Gwen|4|1;T|K'Sante|5|4;T|Mordekaiser|4|2;T|Olaf|5|1;T|Ornn|7|6;T|Renekton|8|3;T|Rumble|4|4`;
 // champion:games:winrate%
 // Parthenon (scrims juin-nov 2026, 72 games) + Drafter 19/11 : par champion, toute l'équipe
 const STATS_RAW = `Corki:14:64|Ambessa:14:57|Nautilus:14:57|Tristana:11:82|Trundle:11:73|Ornn:11:64|Lee Sin:10:70|Darius:10:60|Syndra:10:30|Jinx:9:78|Garen:8:75|Lulu:8:50|Viktor:8:75|Olaf:8:62|Leona:7:57|Wukong:7:71|Anivia:7:71|Sion:7:43|Milio:7:71|Orianna:6:67|Jarvan IV:6:83|Swain:6:83|Sylas:6:83|Sivir:6:33|Vi:6:83|Blitzcrank:6:50|Kai'Sa:6:50|K'Sante:5:60|Skarner:5:60|Akali:5:60|Jhin:5:60|Annie:5:80|Ashe:4:50|Taliyah:4:50|Dr. Mundo:4:25|Ryze:4:75|Xayah:4:50|Ahri:4:75|Seraphine:4:100|Xin Zhao:4:75|Renekton:4:50|Kassadin:3:67|Yunara:3:0|Miss Fortune:3:67|Zaahen:3:33|Ezreal:3:67|Nunu:3:67|Kog'Maw:3:67|Karma:3:67|Zilean:3:33|Taric:2:100|Cho'Gath:2:50|Aurora:2:50|Yone:2:50|Zeri:2:100|Braum:2:50|Alistar:2:50|Malphite:2:0|Aatrox:2:100|Rakan:2:50|Galio:2:50|Maokai:2:50|Nocturne:2:100|Pantheon:2:50|Mordekaiser:2:0|Vex:1:0|Sejuani:1:0|Yuumi:1:100|Jax:1:100|Cassiopeia:1:0|Bard:1:100|Thresh:1:0|Mel:1:100|Kalista:1:100|Sett:1:0|LeBlanc:1:100|Volibear:1:0|Soraka:1:0|Lucian:1:100|Caitlyn:1:0|Sona:1:100|Shyvana:1:0|Nami:1:100|Rek'Sai:1:0|Poppy:1:0|Diana:1:0|Vayne:1:0|Elise:1:0|Malzahar:1:0|Viego:1:0|Azir:1:0|Morgana:1:0|Shaco:1:0`;

@@ -261,6 +261,14 @@ function analysisHtml(s,gi){ let a; try{ a=gameAnalysis(cfg,s,gi,prepFor(s)); }c
     ${a.obj.length?`<div class="objl">${a.obj.reduce((L,o)=>{ const p=L[L.length-1]; if(p&&p.ty===o.ty&&p.sd===o.sd&&o.ty==="V"&&o.t-p.t<=120){ p.n=(p.n||1)+1; return L; } L.push({...o}); return L; },[]).map(o=>`<span class="${o.sd===0?"w":"l"}">${mm(o.t)} ${ON[o.ty]||o.ty}${o.n>1?" ×"+o.n:""}${o.ty==="D"&&o.x?" "+esc(o.x.toLowerCase()):""}</span>`).join("")}</div>`:""}
     ${a.notes.length?`<div class="rvnotes">${a.notes.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>`:""}
     <p class="muted sm">Lecture automatique à partir des chiffres : elle ne voit ni la communication ni les décisions, à confronter avec la VOD.</p></div>`; }
+// Ce qui fait gagner l'équipe (export Parthénon, 74 games) : carte fixe, aucun calcul
+function teamEarlyHtml(){ if(typeof TEAM_EARLY==="undefined") return ""; const E=TEAM_EARLY, f=x=>`${x[1]}/${x[0]} (${Math.round(100*x[1]/x[0])} %)`;
+  return `<section class="card rvsum"><h3>Ce qui fait gagner BBJ <span class="muted">Parthénon, ${TEAM_SUMMARY.games} games (juin → 26/11)</span></h3>
+    <div class="rvgrid">
+      <div><b>Or d'équipe à 15 min</b><span>Devant (+1 000) : ${f(E.gd15.ahead)}</span><span>Égal : ${f(E.gd15.even)}</span><span>Derrière (−1 000) : ${f(E.gd15.behind)}</span><span class="muted">À 10 min, devant : ${f(E.gd10.ahead)} · derrière : ${f(E.gd10.behind)}</span></div>
+      <div><b>Premiers objectifs (pris / perdus)</b><span>First blood : ${f(E.first.blood[0])} / ${f(E.first.blood[1])}</span><span>1er drake : ${f(E.first.drake[0])} / ${f(E.first.drake[1])}</span><span>1re tour : ${f(E.first.tower[0])} / ${f(E.first.tower[1])}</span><span>1er Baron : ${f(E.first.baron[0])} / ${f(E.first.baron[1])}</span></div>
+      <div><b>À retenir en draft</b><span>On convertit presque toujours une avance, on revient rarement : viser des compos qui gagnent l'early.</span><span>Côté rouge ${TEAM_SUMMARY.red[1]}/${TEAM_SUMMARY.red[0]} · bleu ${TEAM_SUMMARY.blue[1]}/${TEAM_SUMMARY.blue[0]} · 3e game de série ${f(E.game3)}</span></div>
+    </div></section>`; }
 let _revCache=null;
 // Séries de démonstration (s.demo) : visibles dans l'historique, exclues du bilan, des stats et de l'export
 const realSeries=()=>(history.series||[]).filter(s=>!s.demo);
@@ -281,8 +289,8 @@ function viewHistory(){
   if(ui.hist&&S[ui.hist.s]&&S[ui.hist.s].games[ui.hist.g]){ const s=S[ui.hist.s], g=s.games[ui.hist.g];
     return `<div class="dtop"><button class="btn sm" data-act="hclose">← Historique</button><b>${esc(s.date)} · ${esc(s.type||"Scrim")} vs ${esc(s.opponent)} · Game ${ui.hist.g+1} ${g.result==="W"?"(victoire)":g.result==="L"?"(défaite)":""}</b></div>
       ${(()=>{ ui.histOpp=s.opponent||""; const h=`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,"hist")}${analysisHtml(s,ui.hist.g)}${reviewHtml(s,ui.hist.g)}${statsHtml(g.stats)}</div>${boardCol("R",g,true)}</section>`; ui.histOpp=null; return h; })()}`; }
-  if(!S.length) return `<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`;
-  return reviewSummaryHtml()+S.map((s,si)=>`<section class="card hs"><h3>${esc(s.date)} · vs <input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}"> <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
+  if(!S.length) return teamEarlyHtml()+`<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`;
+  return teamEarlyHtml()+reviewSummaryHtml()+S.map((s,si)=>`<section class="card hs"><h3>${esc(s.date)} · vs <input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}"> <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
     <button class="btn sm" data-act="htype" data-s="${si}" title="Changer le type">${esc(s.type||"Scrim")}${(s.type||"Scrim")==="Scrim"?` · ${s.games.length} games`:""}</button>${s.note?` <span class="muted">${esc(s.note)}</span>`:""}</h3>
     ${s.games.map((g,gi)=>{ const us=g.side, them=us==="B"?"R":"B", P=t=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===t);
       return `<div class="hg" data-act="hview" data-s="${si}" data-g="${gi}"><b class="${g.result==="W"?"w":g.result==="L"?"l":""}">G${gi+1} ${g.result==="W"?"✓":g.result==="L"?"✗":"·"}</b><span class="muted">${us==="B"?"Blue":"Red"}</span>
