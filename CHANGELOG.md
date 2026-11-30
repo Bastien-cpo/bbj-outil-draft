@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.27 — 30/11/2026
+- Script « Fin de série » : envoie toutes les données utiles à l'analyse du gameplay.
+  - Par joueur (bloc `x`) : niveau, 7 items, sorts, rune principale et secondaire, dégâts subis et atténués, soins, boucliers sur alliés, temps de contrôle, wards posées/détruites, pinks, dégâts aux objectifs et aux tours, first blood, temps mort, multi-kill.
+  - Timeline v2 : niveau et position de chaque joueur à chaque minute (déplacements, jungle, regroupements).
+  - Fichiers bruts du client (partie + timeline) sauvegardés compressés dans `db/raw/` sur GitHub à chaque série : plus rien ne reste uniquement sur le PC.
+  - Aucun changement côté draft : ces champs sont stockés, pas encore lus par le calcul.
+- À faire sur le PC de Bastien : remplacer `bbj-export.ps1` dans `Desktop\Perso\BBJ` par la nouvelle version.
+
 ## 1.26 — 30/11/2026
 - Base de parties : dossier `db/` (voir `db/README.md`) qui range tout l'historique au même format.
 - Historique : **Archive Parthénon**, 72 games (25 soirées, 11/06 → 17/11) reconstruites depuis l'export complet : compos des deux équipes, stats des 10 joueurs, courbe d'or minute par minute, objectifs et revue de partie (phases, lanes, objectifs). Bouton « Afficher l'archive » en bas de l'Historique.

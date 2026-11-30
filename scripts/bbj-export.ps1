@@ -12,11 +12,13 @@ function Compact-Timeline($d, $tl, $ourTeam) {
   for ($i = 0; $i -lt $P.Count; $i++) { $q = $P[$i]; $idx[[int]$q.participantId] = $i; $sd[[int]$q.participantId] = $(if ([int]$q.teamId -eq [int]$ourTeam) { 0 } else { 1 }); $pl += ,@($sd[[int]$q.participantId], [int]$q.championId) }
   $g = @(); $c = @(); for ($i = 0; $i -lt $P.Count; $i++) { $g += ,(New-Object System.Collections.ArrayList); $c += ,(New-Object System.Collections.ArrayList) }
   $x15 = @(0) * $P.Count; $ev = New-Object System.Collections.ArrayList
+  $pos = @(); $lv = @(); for ($i = 0; $i -lt $P.Count; $i++) { $pos += ,(New-Object System.Collections.ArrayList); $lv += ,(New-Object System.Collections.ArrayList) }
   $mon = @{ DRAGON = 'D'; RIFTHERALD = 'H'; BARON_NASHOR = 'B'; HORDE = 'V'; ATAKHAN = 'A' }
   $fi = 0
   foreach ($f in $tl.frames) {
     foreach ($q in $P) { $k = [int]$q.participantId; $pf = $f.participantFrames."$k"; $i = $idx[$k]
       [void]$g[$i].Add([int]$pf.totalGold); [void]$c[$i].Add([int]$pf.minionsKilled + [int]$pf.jungleMinionsKilled)
+      [void]$lv[$i].Add([int]$pf.level); if ($pf.position) { [void]$pos[$i].Add(@([int][math]::Round($pf.position.x / 100), [int][math]::Round($pf.position.y / 100))) } else { [void]$pos[$i].Add($null) }
       if ($fi -eq 15) { $x15[$i] = [int]$pf.xp } }
     foreach ($e in $f.events) {
       $t = [int][math]::Floor($e.timestamp / 1000); $kid = [int]$e.killerId
@@ -26,7 +28,17 @@ function Compact-Timeline($d, $tl, $ourTeam) {
     }
     $fi++
   }
-  return [ordered]@{ v = 1; p = $pl; g = @($g | ForEach-Object { ,@($_.ToArray()) }); c = @($c | ForEach-Object { ,@($_.ToArray()) }); x15 = $x15; ev = @($ev.ToArray()) }
+  # v2 : + niveau et position (x/100, y/100) de chaque joueur a chaque minute (deplacements, jungle, regroupements)
+  return [ordered]@{ v = 2; p = $pl; g = @($g | ForEach-Object { ,@($_.ToArray()) }); c = @($c | ForEach-Object { ,@($_.ToArray()) }); x15 = $x15; ev = @($ev.ToArray()); lv = @($lv | ForEach-Object { ,@($_.ToArray()) }); pos = @($pos | ForEach-Object { ,@($_.ToArray()) }) }
+}
+# Stats d'un joueur : base (lue par l'outil) + x = details pour l'analyse du gameplay
+function Player-Stats($p) {
+  $s = $p.stats
+  return [ordered]@{ c = $p.championId; k = $s.kills; d = $s.deaths; a = $s.assists; gold = $s.goldEarned; cs = ($s.totalMinionsKilled + $s.neutralMinionsKilled); dmg = $s.totalDamageDealtToChampions; vis = $s.visionScore
+    x = [ordered]@{ lvl = $s.champLevel; items = @($s.item0, $s.item1, $s.item2, $s.item3, $s.item4, $s.item5, $s.item6); sp = @($p.spell1Id, $p.spell2Id); rune = $s.perk0; runes2 = $s.perkSubStyle
+      taken = $s.totalDamageTaken; mitig = $s.damageSelfMitigated; heal = $s.totalHeal; shield = $s.totalDamageShieldedOnTeammates; cc = $s.timeCCingOthers
+      wards = $s.wardsPlaced; wkill = $s.wardsKilled; pinks = $s.visionWardsBoughtInGame; obj = $s.damageDealtToObjectives; turret = $s.damageDealtToTurrets
+      fb = [bool]$s.firstBloodKill; fbA = [bool]$s.firstBloodAssist; dead = $s.totalTimeSpentDead; multi = $s.largestMultiKill; spree = $s.largestKillingSpree } }
 }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Set-Content -Path $log -Value ("=== Fin de serie " + (Get-Date).ToString('s') + " ===") -Encoding UTF8
@@ -85,11 +97,11 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
         $r = switch -Regex ($lane) { 'TOP' {'T'} 'JUNGLE' {'J'} 'MID' {'M'} 'BOT' { if ($role -match 'SUPPORT') {'S'} else {'A'} } default {$null} }
         if (-not $r -or $m.Contains($r)) { $r = $ordre[$i] }
         $s = $p.stats
-        $m[$r] = [ordered]@{ c = $p.championId; k = $s.kills; d = $s.deaths; a = $s.assists; gold = $s.goldEarned; cs = ($s.totalMinionsKilled + $s.neutralMinionsKilled); dmg = $s.totalDamageDealtToChampions; vis = $s.visionScore }
+        $m[$r] = (Player-Stats $p)
         $i++
       }
       # roles en double ou manquants : ordre du lobby
-      if ($m.Count -ne 5) { $m = [ordered]@{}; $i = 0; foreach ($p in $ps) { $s = $p.stats; $m[$ordre[$i]] = [ordered]@{ c = $p.championId; k = $s.kills; d = $s.deaths; a = $s.assists; gold = $s.goldEarned; cs = ($s.totalMinionsKilled + $s.neutralMinionsKilled); dmg = $s.totalDamageDealtToChampions; vis = $s.visionScore }; $i++ } }
+      if ($m.Count -ne 5) { $m = [ordered]@{}; $i = 0; foreach ($p in $ps) { $s = $p.stats; $m[$ordre[$i]] = (Player-Stats $p); $i++ } }
       $side[$t] = $m
     }
     $obj = @{}
@@ -130,6 +142,16 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
       $body = @{ message = "Historique : serie vs $($serie.opponent) du $($serie.date) (stats du client)"; content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt)); sha = $cur.sha } | ConvertTo-Json
       Invoke-RestMethod -Method Put -Uri $api -Headers $h -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8' | Out-Null
       $pub = "publiee sur GitHub (visible par l'equipe d'ici 1 a 2 minutes)"
+      # Sauvegarde des fichiers bruts du client (partie + timeline, compresses) dans db/raw : rien n'est perdu
+      foreach ($x in $res) {
+        $f = Join-Path $out "$($x.gameId).json"; if (-not (Test-Path $f)) { continue }
+        $rawApi = "https://api.github.com/repos/Bastien-cpo/bbj-outil-draft/contents/db/raw/$($x.gameId).json.gz"
+        try { Invoke-RestMethod -Uri $rawApi -Headers $h | Out-Null; continue } catch {}
+        $ms = New-Object IO.MemoryStream; $gz = New-Object IO.Compression.GZipStream($ms, [IO.Compression.CompressionMode]::Compress)
+        $bytes = [IO.File]::ReadAllBytes($f); $gz.Write($bytes, 0, $bytes.Length); $gz.Close()
+        $rb = @{ message = "Brut : partie $($x.gameId)"; content = [Convert]::ToBase64String($ms.ToArray()) } | ConvertTo-Json
+        try { Invoke-RestMethod -Method Put -Uri $rawApi -Headers $h -Body ([Text.Encoding]::UTF8.GetBytes($rb)) -ContentType 'application/json; charset=utf-8' | Out-Null; Log "Brut sauvegarde : $($x.gameId)" } catch { Log "Brut non sauvegarde ($($x.gameId)) : $($_.Exception.Message)" }
+      }
     }
   }
   Log "Serie $pub"
