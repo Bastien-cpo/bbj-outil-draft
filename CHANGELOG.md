@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.29 — 01/12/2026
+- **Fin de série automatique.** Le bouton enregistre la série dans Téléchargements (`bbj-serie-….json`) au lieu d'ouvrir un lien que le navigateur pouvait bloquer.
+  - Nouvelle **veille** sur le PC de Bastien (`scripts/bbj-veille.ps1`, lancée au démarrage de Windows par « Installer la veille Fin de serie.bat ») : elle repère le fichier, relie chaque draft à la partie perso dont **les 10 champions sont exactement ceux de la draft**, puis publie série + stats sur GitHub. Les autres parties personnalisées de l'historique sont ignorées.
+  - Client LoL fermé ou partie pas encore dans l'historique : nouvel essai toutes les 30 s (jusqu'à 7 jours). Notification Windows quand c'est publié ; détail dans `log.txt`.
+- « Partie suivante » en trop : une game identique à la précédente n'est plus archivée ni exportée.
+- Série du 30/11 vs PouetPouet reconstruite depuis Drafter (3 games) et importée par la veille.
+
 ## 1.28 — 30/11/2026
 - Draft terminée : bouton **↶ Retour** à côté de « Partie suivante » pour revenir étape par étape et modifier la draft (pratique pour les tests).
 - « Nouvelle série » demande confirmation (Oui / Non) et **garde la préparation adverse** : seule la série en cours est archivée. Pour vider la prépa, bouton dédié dans Préparation.

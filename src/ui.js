@@ -185,6 +185,7 @@ setInterval(()=>{ const h=document.getElementById("drsync"); if(h){ const age=dr
 function seriesScore(gs){ const w=gs.filter(g=>g.result==="W").length, l=gs.filter(g=>g.result==="L").length; return w+"-"+l; }
 function archiveSeries(keepPrep){
   const games=live.series.games.slice(); if(live.draft.actions.every(Boolean)) games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null});
+  for(let i=games.length-1;i>0;i--) if(JSON.stringify(games[i].actions)===JSON.stringify(games[i-1].actions)) games.splice(i,1); // « Partie suivante » en trop : copie retirée
   if(!games.length) return;
   const opp=prep.opponent||(prep.players||[]).map(p=>String(p.name||"").split("#")[0]).filter(Boolean).slice(0,3).join(", ")||"Adversaire";
   history.series.unshift({date:new Date().toLocaleDateString("fr-FR"), opponent:opp, type:"Scrim", lineup:{...prep.lineup}, games,
@@ -754,7 +755,15 @@ document.addEventListener("click",e=>{
     let sp=""; try{ const c=JSON.parse(JSON.stringify(S0||{})); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
       sp="&s="+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c)))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); }catch(e){}
     ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); persist("history");
-    const a=document.createElement("a"); a.href="bbj-export://run?n="+n+sp; document.body.appendChild(a); a.click(); a.remove();
+    // Fichier « bbj-serie-<id>.json » dans Téléchargements : la veille du PC (bbj-veille) le récupère, retrouve dans l'historique LoL
+    // les parties dont les 10 champions correspondent à chaque draft (les autres parties perso sont ignorées) et publie sur GitHub
+    try{ const c=JSON.parse(JSON.stringify(S0)); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
+      const KEY={}; Object.keys(RIOT_KEY).forEach(k=>KEY[RIOT_KEY[k]]=+k);
+      c.games=c.games.filter((g,i,A)=>g.actions.some(Boolean)&&!A.slice(0,i).some(h=>JSON.stringify(h.actions)===JSON.stringify(g.actions))); c.cids=c.games.map(g=>g.actions.filter((x,i)=>x&&x.name&&STEPS[i][0]==="pick").map(x=>KEY[x.name]||0));
+      const bl=new Blob([JSON.stringify({v:1,serie:c})],{type:"application/json"}), a=document.createElement("a");
+      a.href=URL.createObjectURL(bl); a.download="bbj-serie-"+c.id+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      flash("Série enregistrée : la veille du PC importe les parties dès qu'elles sont dans l'historique LoL"); }
+    catch(e){ const a=document.createElement("a"); a.href="bbj-export://run?n="+n+sp; document.body.appendChild(a); a.click(); a.remove(); }
     flash("Série archivée · export des "+n+" games lancé sur ton PC"); ui.tab="hist"; render(); }
   else if(act==="hdelno"){ ui.delS=null; render(); }
   else if(act==="hdel"){ const si=+b.dataset.s, se=(history.series||[])[si]; if(!se||se.games.some(g=>g.stats)) return; if(ui.delS!==si){ ui.delS=si; render(); return; } ui.delS=null; history.series.splice(si,1); persist("history"); flash("Série supprimée de l'historique"); render(); }

@@ -1,4 +1,4 @@
-# Guide de l'outil draft BBJ — version 1.28
+# Guide de l'outil draft BBJ — version 1.29
 
 **Lien de l'outil :** https://bastien-cpo.github.io/bbj-outil-draft/
 
@@ -81,6 +81,8 @@ Clique le champion dans la grille, puis **Confirmer**. Un double-clic confirme d
 ### L'analyse de fin de draft
 
 ![Analyse](img/tool_final.png)
+
+**Fin de série** : enregistre la série (fichier dans Téléchargements). La veille installée sur le PC de Bastien retrouve dans l'historique LoL les parties qui ont exactement les champions de chaque draft et publie tout sur GitHub, sans autre manipulation. Il suffit que le client LoL soit ouvert à un moment.
 
 Le bouton **↶ Retour** (à côté de « Partie suivante ») revient à l'étape précédente pour modifier la draft ; recliquer pour remonter encore.
 

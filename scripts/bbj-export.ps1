@@ -1,8 +1,8 @@
 ﻿# BBJ - Fin de serie : exporte les parties personnalisees du client LoL et envoie leurs stats a BBJ Outil Draft.
 # Lance par le bouton "Fin de serie" de l'outil (lien bbj-export://), ou a la main. Le client LoL doit etre ouvert.
-param([string]$Lien = "")
+param([string]$Lien = "", [string]$Fichier = "", [switch]$Veille)
 $ErrorActionPreference = 'Stop'
-$dir = $PSScriptRoot; $out = Join-Path $dir 'parties'; $log = Join-Path $dir 'log.txt'
+$dir = $PSScriptRoot; $out = Join-Path $dir 'parties'; $log = $(if ($Veille) { Join-Path $env:TEMP 'bbj-veille-essai.txt' } else { Join-Path $dir 'log.txt' })
 
 # Timeline compacte (or et CS par minute, XP a 15 min, kills, objectifs, tours) pour l'analyse de la game dans l'outil
 function Compact-Timeline($d, $tl, $ourTeam) {
@@ -41,11 +41,15 @@ function Player-Stats($p) {
       fb = [bool]$s.firstBloodKill; fbA = [bool]$s.firstBloodAssist; dead = $s.totalTimeSpentDead; multi = $s.largestMultiKill; spree = $s.largestKillingSpree } }
 }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-Set-Content -Path $log -Value ("=== Fin de serie " + (Get-Date).ToString('s') + " ===") -Encoding UTF8
+$entete = "=== Fin de serie " + (Get-Date).ToString('s') + $(if ($Fichier) { " (" + (Split-Path $Fichier -Leaf) + ")" } else { "" }) + " ==="
+Set-Content -Path $log -Value $entete -Encoding UTF8
 function Log($m) { Add-Content -Path $log -Value ((Get-Date).ToString('HH:mm:ss') + '  ' + $m) -Encoding UTF8; Write-Host $m }
 try {
   Log "Recherche du client LoL..."
   $n = 3; if ($Lien -match '[?&]n=(\d+)') { $n = [int]$Matches[1] }
+  # Mode fichier (bouton Fin de serie -> Telechargements -> veille) : la serie et les champions de chaque draft
+  $serie = $null
+  if ($Fichier) { $serie = ([IO.File]::ReadAllText($Fichier, [Text.Encoding]::UTF8) | ConvertFrom-Json).serie; if (-not $serie -or -not $serie.cids) { throw "Fichier de serie illisible : $Fichier" }; $n = @($serie.cids).Count }
   $heures = 10; if ($Lien -match '[?&]h=(\d+)') { $heures = [int]$Matches[1] }
   # 1) Connexion au client (ligne de commande du client, sinon lockfile)
   $port = $null; $token = $null
@@ -55,7 +59,7 @@ try {
     if ($proc.CommandLine -match '--remoting-auth-token=([\w-]+)') { $token = $Matches[1] }
   }
   if (-not $port) { foreach ($lf in @('C:\Riot Games\League of Legends\lockfile','D:\Riot Games\League of Legends\lockfile')) { if (Test-Path $lf) { $p = (Get-Content $lf -Raw).Split(':'); $port = $p[2]; $token = $p[3]; break } } }
-  if (-not $port) { throw "Client League of Legends introuvable : ouvre le client, puis reclique 'Fin de serie'." }
+  if (-not $port) { if ($Veille) { throw "ATTENTE : client LoL ferme" }; throw "Client League of Legends introuvable : ouvre le client, puis reclique 'Fin de serie'." }
   Log "Client LoL trouve (port $port)"
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   if ($PSVersionTable.PSVersion.Major -lt 6 -and -not ('BBJTrust' -as [type])) {
@@ -72,8 +76,26 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
   $me = Get-Lcu "/lol-summoner/v1/current-summoner"; Log "Connecte au client : $($me.gameName)"
   $hist = Get-Lcu "/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=30"
   $since = [DateTimeOffset]::UtcNow.AddHours(-$heures).ToUnixTimeMilliseconds()
+  if ($serie) {
+    # Chaque draft est reliee a LA partie perso dont les 10 champions sont exactement ceux de la draft (7 derniers jours) :
+    # les autres parties personnalisees de l'historique sont ignorees
+    $hist = Get-Lcu "/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=80"
+    $since = [DateTimeOffset]::UtcNow.AddDays(-7).ToUnixTimeMilliseconds()
+    $cand = @($hist.games.games) | Where-Object { ($_.gameType -eq 'CUSTOM_GAME' -or $_.queueId -eq 0) -and $_.gameCreation -ge $since }
+    $used = @{}; $games = @(); $manque = @()
+    $k = 0
+    foreach ($ids in @($serie.cids)) {
+      $want = (@($ids) | ForEach-Object { [int]$_ } | Sort-Object) -join ','
+      $hit = $cand | Where-Object { -not $used.ContainsKey([string]$_.gameId) -and ((@($_.participants | ForEach-Object { [int]$_.championId }) | Sort-Object) -join ',') -eq $want } | Sort-Object gameCreation | Select-Object -First 1
+      $k++
+      if ($hit) { $used[[string]$hit.gameId] = 1; $games += $hit } else { $manque += "game $k" }
+    }
+    if ($manque.Count) { throw ("ATTENTE : pas encore dans l'historique LoL : " + ($manque -join ', ')) }
+    Log "$($games.Count) partie(s) reliee(s) aux drafts (champions identiques)"
+  } else {
   $games = @($hist.games.games) | Where-Object { ($_.gameType -eq 'CUSTOM_GAME' -or $_.queueId -eq 0) -and $_.gameCreation -ge $since } | Sort-Object gameCreation
   $games = @($games | Select-Object -Last $n)
+  }
   Log "$($games.Count) partie(s) personnalisee(s) retenue(s) sur $heures h"
   if (-not $games.Count) { throw "Aucune partie personnalisee depuis $heures h dans l'historique du client." }
 
@@ -114,9 +136,11 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
   # 3) Publication sur GitHub (toute l'equipe la recoit) : la serie envoyee par l'outil + les stats, ajoutee a team.json
   $pub = "non publiee (pas de cle GitHub)"
   $tokFile = Join-Path $dir 'github-token.txt'
-  if ($Lien -match '[?&]s=([\w-]+)' -and (Test-Path $tokFile)) {
+  if (-not $serie -and $Lien -match '[?&]s=([\w-]+)') {
     $b = $Matches[1].Replace('-','+').Replace('_','/'); while ($b.Length % 4) { $b += '=' }
-    $serie = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)) | ConvertFrom-Json
+    $serie = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)) | ConvertFrom-Json }
+  if ($serie -and (Test-Path $tokFile)) {
+    if ($serie.PSObject.Properties['cids']) { $serie.PSObject.Properties.Remove('cids') }
     $gs = @($serie.games)
     for ($i = 0; $i -lt $gs.Count; $i++) {
       $x = $res[$res.Count - $gs.Count + $i]; if (-not $x) { continue }
@@ -160,9 +184,10 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
   $resImp = @($res | ForEach-Object { $o = [ordered]@{}; foreach ($k in $_.Keys) { if ($k -ne 'tl') { $o[$k] = $_[$k] } }; $o })
   $json = ([ordered]@{ v = 1; games = $resImp }) | ConvertTo-Json -Depth 10 -Compress
   $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)).TrimEnd('=').Replace('+','-').Replace('/','_')
-  Start-Process ("https://bastien-cpo.github.io/bbj-outil-draft/#import=" + $b64)
+  if (-not $Veille) { Start-Process ("https://bastien-cpo.github.io/bbj-outil-draft/#import=" + $b64) }
   Log "Stats envoyees a l'outil dans le navigateur. Termine."
 } catch {
   Log ("ERREUR : " + $_ + "  (ligne " + $_.InvocationInfo.ScriptLineNumber + ")")
+  if ($Veille) { throw }
   Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show("$_", "BBJ - Fin de serie") | Out-Null
 }
