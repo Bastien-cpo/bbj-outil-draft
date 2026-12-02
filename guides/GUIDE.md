@@ -1,4 +1,4 @@
-# Guide de l'outil draft BBJ — version 1.32
+# Guide de l'outil draft BBJ — version 1.33
 
 **Lien de l'outil :** https://bastien-cpo.github.io/bbj-outil-draft/
 
@@ -83,6 +83,8 @@ Clique le champion dans la grille, puis **Confirmer**. Un double-clic confirme d
 ![Analyse](img/tool_final.png)
 
 **Fin de série** : enregistre la série (fichier dans Téléchargements). Ensuite, sur le PC de Bastien, double-clic sur **Importer les series.bat** (dossier BBJ, client LoL ouvert) : il retrouve dans l'historique LoL les parties qui ont exactement les champions de chaque draft (les autres parties perso sont ignorées) et publie tout sur GitHub.
+
+**Enfermer une compo** : aux bans 4-5, le mot « enferme » signale un ban qui force un joueur adverse sur un seul type de dégâts (souvent par paire : Gnar puis Camille pour laisser leur top en AP). Toute leur compo devient alors AP (ou AD) : vos résistances magiques (ou armure) rentabilisent, et Galio/Kassadin (ou Malphite/Rammus/Jax) gagnent un argument.
 
 **Lire une suggestion** : le mot sous l'icône dit pourquoi elle est là (counter, blind sûr, comble, synergie…). Au survol : score + verdict, 3 arguments au plus et une alerte. À notre pick, survoler un champion de la grille explique son rang, même s'il n'est pas suggéré.
 

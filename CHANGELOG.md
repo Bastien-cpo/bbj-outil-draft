@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.33 — 02/12/2026
+- **Enfermement de compo (bans 4-5).**
+  - Profil de dégâts de chaque champion (part magique, part brute, poids offensif ; variantes par rôle), contrôlé sur nos parties exportées et corrigé là où le réel différait (supports et tanks qui font aussi des dégâts physiques, Corki, Yunara, Sion…).
+  - À partir de la prédiction des picks adverses (pool scouté de chaque joueur), l'outil calcule pour chaque ban s'il force un joueur sur un seul type de dégâts. Avec 2 bans restants, il cherche la paire (ex. Gnar + Camille pour enfermer leur top en AP). Le ban n'est valorisé que si toute leur compo bascule alors vers ce type (≈ 2,5 grosses sources ou plus).
+  - Mot-clé « enferme » et explication au survol ; le ban suivant qui termine l'enfermement est remonté (« suite du ban de … »). Sans pool adverse scouté, rien n'est affiché.
+- **Picks :** leur compo à 58 % de dégâts magiques ou plus (≥ 3 picks connus) → +4 et argument « Contre leur compo AP » pour Galio et Kassadin ; à 64 % physiques ou plus → Malphite, Rammus, Jax.
+
 ## 1.32 — 02/12/2026
 - **Stats solo Q en Diamant+ (lolalytics, 30 derniers jours), une seule source pour tout.**
   - Matchups : « Δ2 » de lolalytics (écart propre au matchup, force générale des deux champions retirée) au lieu du winrate brut, 294 pages champion × lane (dont ADC contre supports), 9 616 matchups. Les deux sens sont fusionnés et les petits échantillons ramenés vers 50 % comme avant. Fini le mélange Maître+ / Émeraude+.

@@ -360,7 +360,7 @@ function scorePick(cfg,c,role,ctx){
     else if(ew.includes("Early faible")&&(C.early||0)>=3) breaker="punit leur early faible";
     else if(mu.v>=0.99) breaker="écrase sa lane"; }
   const q=strong?(clamp01((af.v-0.75)/0.25)+clamp01((mu.v-0.84)/0.16)+clamp01((synBest-0.7)/0.3))/3:0;
-  const score=strong?(breaker?Math.round(98+2*q):Math.round(93+5*q)):Math.max(1,Math.min(92,Math.round(45+(raw-0.35)*100)));
+  let score=strong?(breaker?Math.round(98+2*q):Math.round(93+5*q)):Math.max(1,Math.min(92,Math.round(45+(raw-0.35)*100)));
   const genius=!!breaker;
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
@@ -387,6 +387,9 @@ function scorePick(cfg,c,role,ctx){
   if(NEXT_DELTA[c]) why.push((NEXT_DELTA[c]>0?"buff ":"nerf ")+PATCH_NEXT.v);
   { const sd=sinceDelta(c,role); if(sd.measured&&Math.abs(sd.pts)>=0.8) why.push(`${sd.pts>0?"plus fort":"plus faible"} qu'aux Worlds (${sd.pts>0?"+":""}${sd.pts} pts de winrate en solo Q)`); else if(!sd.measured&&SINCE_PRO[c]) why.push((SINCE_PRO[c]>0?"buffé":"nerfé")+" depuis les Worlds"); }
   if(exploit) why.unshift(`Exploite ${exploit.why} (${FAMS[exploit.fam].fr})`);
+  // Leur compo est mono-dégâts (≥ 3 picks connus) : petit bonus aux champions qui la contrent naturellement (Galio/Kassadin contre l'AP, Malphite/Rammus/Jax contre l'AD)
+  let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
+  if(antiDmg) score=Math.min(100,score+4);
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
@@ -403,6 +406,7 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
+  if(antiDmg) key.push([0.07,antiDmg]);
   if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;
@@ -436,8 +440,8 @@ function pickContext(draft,lineup,series){
   const i=draft.actions.findIndex(a=>!a);
   let enemyAfter=0; if(i>=0) for(let k=i;k<20;k++) if(STEPS[k][0]==="pick"&&STEPS[k][1]===them&&!draft.actions[k]) enemyAfter++;
   const theirOpen=openRoles(enemiesRaw.map(p=>({...p,role:p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:null)})));
-  const pickNo=allies.length+1;
-  return {allies:allies.map(a=>a.name), alliesObj:allies.map(a=>({name:a.name,role:a.flex?null:a.role})), alliesRoles:allies.filter(a=>!a.flex).map(a=>a.role), enemies, lineup, pickNo, open:openRoles(allies),
+  const pickNo=allies.length+1, eDmg=enemiesRaw.length>=3?teamDmg(enemiesRaw.map(e=>({name:e.name,role:e.flex?null:e.role})),[]):null;
+  return {eDmg, allies:allies.map(a=>a.name), alliesObj:allies.map(a=>({name:a.name,role:a.flex?null:a.role})), alliesRoles:allies.filter(a=>!a.flex).map(a=>a.role), enemies, lineup, pickNo, open:openRoles(allies),
     side:us, enemyAfter, theirOpen, firstPick:us==="B"&&pickNo===1, lastPick:us==="R"&&pickNo===5, redDuo:us==="R"&&pickNo<=2,
     un:series?unavailable(series,draft):new Set()};
 }
@@ -505,6 +509,18 @@ function botEdge(cfg,oA,oS,tA,tS){
   if(so||st){ const d=((so?so.v:0)-(st?st.v:0))*0.5; v+=d; if(Math.abs(d)>=0.5) why.push(`synergie ${d>0?"meilleure":"moins bonne"} que la leur`); }
   return {v:Math.round(v*10)/10, why};
 }
+
+// ---- Profil de dégâts et « enfermement » de compo ----
+const DMG={}; DMG_RAW.split(";").forEach(t=>{ const a=t.split(":"), w=+a.pop(), tr=+a.pop(), m=+a.pop(), k=a.join(":"); const [n,r]=k.split("|"), c=findChamp(n)||n; DMG[r?c+"|"+r:c]={m:m/100,t:tr/100,w}; });
+function dmgOf(c,r){ return DMG[c+"|"+r]||DMG[c]||{m:0.5,t:0,w:0.7}; }
+// Part de dégâts magiques attendue d'une équipe : picks connus + rôles restants pondérés par la probabilité de chaque champion
+function teamDmg(known,dists){ let M=0,T=0,W=0;
+  known.forEach(k=>{ const d=dmgOf(k.name,k.role); M+=d.m*d.w; T+=d.t*d.w; W+=d.w; });
+  (dists||[]).forEach(D=>D.list.forEach(x=>{ const d=dmgOf(x.name,D.role); M+=x.p*d.m*d.w; T+=x.p*d.t*d.w; W+=x.p*d.w; }));
+  return W?{ap:M/W, tr:T/W, ad:1-(M+T)/W}:null; }
+// Distributions des picks adverses restants (probabilité ∝ score de prédiction, 10 premiers par rôle)
+function enemyDists(cands){ return cands.map(R=>{ const L=R.list.slice(0,10).filter(x=>x.s>0), S=L.reduce((t,x)=>t+x.s*x.s,0)||1; return {role:R.role, list:L.map(x=>({name:x.name,p:x.s*x.s/S}))}; }); }
+const ANTI_AP=new Set(["Galio","Kassadin"]), ANTI_AD=new Set(["Malphite","Rammus","Jax"]);
 // ---- Pool restant de l'adversaire (op.gg de la préparation), rôle par rôle ----
 function enemyPoolLeft(cfg,series,draft,prep,k=5){
   const P=prepPlayers(prep); if(!P.length) return null;
@@ -778,7 +794,28 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   // Phase 2 : un seul calcul avec la prédiction — score = probabilité qu'ils le pickent × danger pour vous
   const weak=weaknesses(ours.map(p=>p.name)); const out=[]; const theirNames=theirs.map(t=>t.name); const strat=banStrategy(cfg,series,draft,lineup,prep);
   const depthOf={}; try{ prepPlayers(prep).forEach(p=>{ depthOf[p.role]=p.list.filter(x=>x.g>=10&&!un.has(x.c)).length; }); }catch(e){}
-  enemyCandidates(cfg,series,draft,prep,lineup).forEach(R=>{ R.list.forEach(x=>{
+  const ECands=enemyCandidates(cfg,series,draft,prep,lineup), hasPrep=prepPlayers(prep).length>0;
+  // Enfermement : quel ban rend leur compo la plus mono-dégâts (≥ 3 sources du même type) — seulement avec un pool adverse scouté
+  const theirKnown=theirs.map(t=>({name:t.name,role:t.flex?null:t.role})), dists=enemyDists(ECands), base=hasPrep?teamDmg(theirKnown,dists):null;
+  const ourBansLeft=draft.actions.filter((a,k)=>!a&&STEPS[k][0]==="ban"&&STEPS[k][1]===us).length;
+  const sideOf=(n,r)=>{ const d=dmgOf(n,r); return d.m>=0.6?"ap":(d.m+d.t)<=0.35?"ad":null; };
+  // Enfermer un joueur : retirer c (et, s'il nous reste 2 bans, son option du même type la plus probable) → il ne lui reste presque que l'autre type de dégâts.
+  // Intéressant seulement si toute leur compo bascule alors vers ce type (environ 2,5 grosses sources de dégâts du même type ou plus, en espérance).
+  // part de ce type dans les dégâts attendus du joueur (pondérée par le poids offensif : un tank qui ne fait pas de dégâts compte peu)
+  const typeP=(L,r,t)=>{ let a=0,W=0; L.forEach(y=>{ const d=dmgOf(y.name,r), share=t==="ap"?d.m:1-d.m-d.t; a+=y.p*d.w*share; W+=y.p*d.w; }); return W?a/W:0; };
+  const carries=t=>theirKnown.reduce((x,k)=>x+(dmgOf(k.name,k.role).w>=0.75&&sideOf(k.name,k.role)===t?1:0),0);
+  const lockOf=(c,role)=>{ if(!base) return null; const sd=sideOf(c,role); if(!sd) return null; const d0=dists.find(d=>d.role===role); if(!d0||!d0.list.some(x=>x.name===c)) return null;
+    const other=sd==="ad"?"ap":"ad";
+    const partner=ourBansLeft>=2?(d0.list.filter(x=>x.name!==c&&sideOf(x.name,role)===sd).sort((a,b)=>b.p-a.p)[0]||null):null;
+    const rm=new Set([c,partner&&partner.name].filter(Boolean)), L=d0.list.filter(x=>!rm.has(x.name)), S=L.reduce((t,x)=>t+x.p,0)||1, L2=L.map(x=>({name:x.name,p:x.p/S}));
+    const before=typeP(d0.list,role,other), after=typeP(L2,role,other); if(after<0.65||after-before<(partner?0.12:0.06)) return null;
+    // sources du même type attendues dans toute leur compo : picks connus + rôles restants
+    const exp=carries(other)+after+dists.filter(d=>d.role!==role).reduce((x,d)=>x+d.list.reduce((y,z)=>y+(sideOf(z.name,d.role)===other&&dmgOf(z.name,d.role).w>=0.75?z.p:0),0),0);
+    if(exp<2.3) return null;
+    // suite d'un enfermement commencé à notre ban précédent (même rôle, même type de dégâts)
+    const prev=draft.actions.find((a,k)=>a&&a.name&&k>=12&&STEPS[k][0]==="ban"&&STEPS[k][1]===us&&CHAMPS[a.name]&&CHAMPS[a.name].roles.includes(role)&&sideOf(a.name,role)===sd);
+    return {g:after-before, role, other, after, before, exp, partner:partner&&partner.name, cont:prev?prev.name:null}; };
+  ECands.forEach(R=>{ R.list.forEach(x=>{
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
     else if(!x.mine){ const bi=blindInfo(cfg,c,R.role); danger+=(us==="R"?0.6:0.3)*bi.v; if(us==="R"&&bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
@@ -796,7 +833,9 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
       if(fill.length){ danger+=(mode==="deny"?0.4:0.15)*kd; why.unshift(`Compléterait leur compo : ${fill.map(f=>FAMS[f].fr).join(", ")} qui leur manque`); x.fam="deny"; }
       else if(dom.length){ danger+=(mode==="synergy"?0.35:0.05)*kd; if(mode==="synergy"){ why.unshift(`Renforcerait leur ${FAMS[dom[0]].fr} (déjà ${cnt[dom[0]]} champions) : synergie à casser`); x.fam="synergy"; } }
       if(x.fam&&depth<=3) why.push(`Pool réduit (${depth} champions à 10 games ou plus) : il restera plutôt sur ses conforts`); }
-    out.push({name:c, s:x.s*(0.4+danger), p:x.s, danger, why:[...new Set(why)], prep:x.inPool, role:R.role, fam:x.fam||null});
+    const lk=lockOf(c,R.role); if(lk){ danger+=0.25+lk.g+(lk.cont?0.3:0); const t=lk.other==="ap"?"AP":"AD";
+      why.unshift(`Enferme leur ${ROLE_NAMES[lk.role].toLowerCase()} en ${t}${lk.partner?` (avec ${lk.partner} au ban suivant)`:lk.cont?` (suite du ban de ${lk.cont})`:""} : ses dégâts attendus ${Math.round(lk.after*100)} % ${lk.other==="ap"?"magiques":"physiques"} (${Math.round(lk.before*100)} % aujourd'hui), ≈ ${lk.exp.toFixed(1).replace(".",",")} grosses sources ${t} chez eux`); }
+    out.push({name:c, s:x.s*(0.4+danger), p:x.s, danger, why:[...new Set(why)], prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
   const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; });
   const list=Object.values(best).sort((a,b)=>b.s-a.s);
