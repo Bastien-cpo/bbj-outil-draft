@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.51 — 02/12/2026
+- Bans 4-5 : un confort de notre ADC/support qui colle mal avec notre partenaire déjà pické (ex. Ashe + Nautilus, −3,8 %) n'est plus protégé ; un duo fort chez eux réduit aussi cette protection.
+
 ## 1.50 — 02/12/2026
 - Bans 4-5 sans adversaire scouté : présence pro au rôle prise en compte (plus de Yasuo ADC) ; duos de lane avec leurs picks (ADC + support, jungle + lane) dès +1,5 % ; « synergie à casser » pondérée par la présence pro.
 
