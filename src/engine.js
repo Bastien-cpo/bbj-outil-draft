@@ -124,6 +124,8 @@ const proAdj=(c,role)=>clamp01(proScore(c)+Math.max(-0.12,Math.min(0.12,0.035*si
 function force(cfg,c,role){ return clamp01(0.65*proAdj(c,role)+0.35*metaInfo(c,role).v); }
 // Premier pick bleu en pro 2026 (games, victoires) : léger bonus/malus, ramené vers 50 % selon l'échantillon
 const B1_PRO={"Lee Sin":[58,30],"Camille":[18,7],"Bard":[25,8],"Varus":[41,22],"Jarvan IV":[131,57],"Ryze":[105,50],"Vi":[127,71],"Karma":[56,24],"Jayce":[46,18],"Rumble":[76,41],"Orianna":[127,69],"Nocturne":[83,38],"Ezreal":[95,55],"Naafiri":[22,11],"Viktor":[24,14],"Seraphine":[34,20],"Cassiopeia":[100,63],"Lulu":[18,11],"Lucian":[40,19],"Pantheon":[37,16],"Olaf":[23,13],"Syndra":[25,7],"Annie":[34,16],"Ashe":[21,13]};
+// Nos premiers picks de confiance (rempli par l'interface) : champion → {why, v} — mains S qui gagnent chez nous, ou toujours bannis contre nous
+const TEAM_FP={};
 function b1Adj(c){ const x=B1_PRO[c]; if(!x) return 0; return (x[1]/x[0]-0.5)*x[0]/(x[0]+60); }
 const OUR_SQ = {}; for(const p in OUR_SOLOQ){ OUR_SQ[p]={}; OUR_SOLOQ[p].split("|").forEach(x=>{const [n,g,w]=x.split(":"); const c=findChamp(n); if(c) OUR_SQ[p][c]={g:+g,wr:+w};}); }
 
@@ -404,6 +406,8 @@ function scorePick(cfg,c,role,ctx){
   // Leur compo est mono-dégâts (≥ 3 picks connus) : petit bonus aux champions qui la contrent naturellement (Galio/Kassadin contre l'AP, Malphite/Rammus/Jax contre l'AD)
   let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
   if(antiDmg) score=Math.min(100,score+4);
+  // Premier pick : léger bonus pour nos premiers picks de confiance (sans dépasser un pick réellement meilleur : +4 au plus)
+  const tfp=(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score=Math.min(97,score+Math.round(4*tfp.v));
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
@@ -421,6 +425,7 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
   if(antiDmg) key.push([0.07,antiDmg]);
+  if(tfp) key.push([0.06,tfp.why]);
   if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;

@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.48 — 02/12/2026
+- **Nos premiers picks de confiance** (B1, R1-R2) : léger bonus (+4 au plus, sans passer devant un pick réellement meilleur) et mot-clé « Notre B1 » pour :
+  - les mains S de nos joueurs qui gagnent chez nous (≥ 6 games en scrim/compétition, ≥ 55 % de victoires) — ex. Viktor 8 V / 10, Tristana 11 V / 13, Jarvan IV 7 V / 8 ;
+  - les champions S presque toujours bannis contre nous (ex. Nocturne, banni 11 fois) : à prendre s'il est ouvert.
+
 ## 1.47 — 02/12/2026
 - Premiers picks : la force solo Q (winrate Diamant+) retrouve un poids renforcé, plus modéré qu'avant (×1,25 en B1, ×1,1 en R1-R2, au lieu de ×1,5 / ×1,25 avant la 1.46) : un champion faible en solo Q (ex. Orianna mid) est un peu moins poussé.
 
