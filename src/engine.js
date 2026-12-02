@@ -564,9 +564,10 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const myBans=draft.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="ban"&&STEPS[k][1]===them?{name:a.name,k}:null).filter(Boolean);
     const past=[]; (series&&series.games||[]).forEach((g,gi)=>(g.actions||[]).forEach((a,k)=>{ if(a&&a.name&&STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side) past.push({name:a.name,g:gi+1,side:g.side==="B"?"R":"B"}); }));
     // un ban sur un de NOS conforts (tiers S/A) vise surtout nos joueurs : il compte peu comme signal de leur plan
-    const ourSA=n=>ROLES.some(r=>{ const t=tierFor(cfg,lineup[r],r,n); return (t==="S"||t==="A")&&CHAMPS[n]&&CHAMPS[n].roles.includes(r); });
-    const intentOf=c=>{ let v=0; const why=[]; const ctr=myBans.filter(b=>{ if(ourSA(b.name)) return false; const w=laneWR(I,b.name,c,role); return w!=null&&w>=52; });
-      if(ctr.length){ v+=ctr.reduce((t,b)=>t+(b.k>=12?0.45:0.3),0); why.push(`Ils ont banni ${ctr.length>1?"ses counters":"son counter"} ${ctr.map(b=>b.name).join(", ")} : ils le préparent`); }
+    // un ban sur un champion que NOUS jouons (tiers S/A, ou joué en solo Q par un de nos joueurs à ce rôle) nous vise : ce n'est pas un signal de leur plan
+    const ourSA=n=>ROLES.some(r=>{ if(!CHAMPS[n]||!CHAMPS[n].roles.includes(r)) return false; const t=tierFor(cfg,lineup[r],r,n); const sq=(typeof OUR_SQ!=="undefined"&&OUR_SQ[lineup[r]]||{})[n]; return t==="S"||t==="A"||t==="B"||(sq&&sq.g>=10); });
+    const intentOf=c=>{ let v=0; const why=[]; const ctr=myBans.filter(b=>{ if(ourSA(b.name)) return false; const w=laneWR(I,b.name,c,role); return w!=null&&w>=54; });
+      if(ctr.length&&(pool[c]||metaInfo(c,role).pres>=6)){ v+=Math.min(0.4,ctr.reduce((t,b)=>t+(b.k>=12?0.2:0.15),0)); why.push(`Ils ont banni ${ctr.length>1?"ses counters":"son counter"} ${ctr.map(b=>b.name).join(", ")} : ils le préparent`); }
       const sa=ourSA(c), pc=pool[c]?pool[c].com:0; const pb=sa&&!pc?[]:past.filter(x=>x.name===c);
       if(pb.length&&!myBans.some(b=>b.name===c)){ const flip=pb.some(x=>x.side!==them)&&them==="B"; v+=flip?0.7:0.4;
         why.push(flip?`Banni par eux en G${pb.map(x=>x.g).join(", G")} (côté rouge), laissé ouvert côté bleu : first pick prévu`:`Banni par eux en G${pb.map(x=>x.g).join(", G")}, laissé ouvert cette fois : ils comptent le jouer`); }

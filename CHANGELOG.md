@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.40 — 02/12/2026
+- **Lecture des bans adverses corrigée (« Préparé »).** Un seul ban atypique (ex. Mordekaiser) faisait passer tous les champions qu'il contre en « pick préparé » et remplissait les bans 4-5.
+  - Un ban sur un champion que nous jouons (tiers S/A/B, ou ≥ 10 games en solo Q chez un de nos joueurs à ce rôle) nous vise : il n'est plus lu comme une préparation.
+  - Il faut un vrai counter (≥ 54 % au lieu de 52 %), un champion de leur pool ou vraiment joué en méta, et le bonus est plafonné.
+  - Les bans 4-5 remontent à nouveau les counters de nos picks (ex. supports contre notre Nautilus) et ce qui complète ou renforce leur compo.
+
 ## 1.39 — 02/12/2026
 - **Picks de l'adversaire auto réécrits** : l'adversaire drafte avec le même moteur que nous, vu de son côté (matchups contre nos picks, synergies avec ses picks, équilibre de compo, blind, méta Diamant+, ordre de pick pro), sur son pool scouté s'il existe, sinon sur les champions réellement joués (méta ou pro). Fini les compos Shaco + Yasuo ADC + Katarina.
 
