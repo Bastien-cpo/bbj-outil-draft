@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.46 — 02/12/2026
+- **Premiers picks repensés « prouvé en pro »** (B1 côté bleu ; R1-R2 côté rouge avec un poids réduit, puisqu'on répond déjà à leur B1) : nouvelle composante qui mesure si les pros sortent ce champion tôt à ce rôle (position de pick moyenne), s'il est très présent (picks + bans), s'il gagne (winrate pro, et en B1 quand l'échantillon suffit), pondérée par le nombre de games.
+  - La force solo Q (méta) n'a plus de poids renforcé sur les premiers picks (×1,5 → ×1).
+  - Mot-clé « 1er pick » réservé aux champions prouvés en pro ET non risqués en blind. Ex. B1 : Orianna 95, Jarvan IV, Vi, Ezreal 93, Cassiopeia 91.
+- **Paires R1-R2 de confiance** : seulement deux champions où nos joueurs sont à l'aise (tiers S/A/B), sauf paire vraiment exceptionnelle (≥ 92). Ex. Jarvan IV + Orianna 100.
+- Scores au-dessus de 88 compressés en douceur (plus d'ex æquo à 96).
+
 ## 1.45 — 02/12/2026
 - Survol d'un pick adverse : un matchup sans écart net affiche « ≈ 50 %, matchup équilibré » (plus de « pas assez de données ») ; la ligne synergie est retirée.
 

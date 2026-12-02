@@ -319,7 +319,7 @@ function scorePick(cfg,c,role,ctx){
   const duo=(role==="A"||role==="S")&&ctx.alliesRoles.includes(role==="A"?"S":"A");
   // Poids ajustés selon le côté et le moment de la draft
   const n=ctx.pickNo, side=ctx.side||"B";
-  const mMeta=ctx.firstPick?1.5:(n<=2?1.25:(ctx.lastPick?0.8:1));
+  const mMeta=ctx.firstPick?1.0:(n<=2?1.0:(ctx.lastPick?0.8:1)); // la force solo Q ne domine plus les premiers picks : c'est le « prouvé en pro » qui compte
   // Remplaçant : on priorise son confort → son affinité pèse 1,6×
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
   // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
@@ -338,7 +338,14 @@ function scorePick(cfg,c,role,ctx){
     coh=clamp01(0.55-0.2*after.weak.length+0.05*after.strong.length-(after.weak.length>before.weak.length?0.1:0));
     parts.push(["Compo",coh,W.synergie*(ctx.allies.length>=3?1:0.7)]); }
   // Premier pick bleu : léger ajustement d'après les B1 pro 2026
-  let b1=0; if(ctx.firstPick&&side==="B"){ b1=b1Adj(c); if(b1) parts.push(["1er pick pro",clamp01(0.5+b1*4),W.force*0.35]); }
+  // Premier pick prouvé en pro (B1 côté bleu ; R1-R2 côté rouge, un peu moins : on répond déjà à leur B1) :
+  // pické tôt par les pros à ce rôle (position moyenne), très présent (picks + bans), gagnant (winrate pro, et en B1 si connu), avec assez de games
+  const b1=0; let fpv=null;
+  if(ctx.firstPick||ctx.redDuo){ const ps=PRO_SLOT[c+"|"+role], pr=PRO[c];
+    if(ps&&pr&&ps.n>=10){ const early=clamp01((3.2-ps.s)/1.7), pres=clamp01((pr.p+pr.b)/450), b=B1_PRO[c], wr=b&&b[0]>=15?b[1]/b[0]:pr.w/Math.max(1,pr.p);
+      fpv=clamp01((0.45*early+0.3*pres+0.25*clamp01(0.5+(wr-0.5)*4))*ps.n/(ps.n+25)+0.1); }
+    else fpv=0.15;
+    parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
   if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
@@ -367,7 +374,7 @@ function scorePick(cfg,c,role,ctx){
   // Bonus d'arguments : un pick qui cumule de vrais arguments de draft (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque) monte au-dessus des autres
   const nArg=3*Math.min(3,(mu.mode==="lane"&&mu.v>=0.65?1:0)+(sy.v>=0.62?1:0)+(exploit?1:0)+(coh!=null&&coh>=0.65?1:0));
   // Barème recalé (02/12) sur les tops réels de nos drafts : neutre (0,5) = 55, meilleur pick habituel ≈ 85-90, pick à 3 vrais arguments ≈ 95
-  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):Math.max(1,Math.min(96,Math.round(55+(raw-0.5)*160+nArg)));
+  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*160+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
   const genius=!!breaker;
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
@@ -408,7 +415,7 @@ function scorePick(cfg,c,role,ctx){
       if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
     else if(lab==="Exploite leur compo") key.push([im*1.3,"Punit leur compo : "+exploit.why]);
     else if(lab==="Méta"){ if(v>=0.72) key.push([im*0.7,"Très fort en ce moment"+(p&&p.p+p.b>=80?` (${p.p+p.b} drafts pro)`:"")]); else if(v<=0.3) warn.push([im,"Faible dans la méta actuelle"]); }
-    else if(lab==="1er pick pro"&&im>0) key.push([im,"First pick qui gagne en pro"]);
+    else if(lab==="1er pick pro"&&v>=0.6){ const bi=blindInfo(cfg,c,role); if(bi.badge!=="C") key.push([im+0.02,"1er pick prouvé en pro"]); }
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
@@ -639,6 +646,8 @@ function pickIdeas(cfg,series,draft,lineup,n=6){
     const q=synVal(cfg,a.name,x,b.name,y), pd=provenDuo(cfg,a.name,x,b.name,y)?proDuoInfo(a.name,x,b.name,y):null, team=teamDuo(a.name,b.name);
     const sc=(a.score+b.score)/2+(q?Math.max(-3,Math.min(6,q.v)):0)+(pd?duoAdj(pd):0)+(team?3:0);
     const why=[`${a.name} ${a.score} + ${b.name} ${b.score}`]; if(q&&q.v>=1) why.push(`synergie +${q.v} %`); if(pd) why.push(`duo pro, ${pd.raw} games ensemble (${pd.lift>=0?"+":""}${pd.lift} pts vs attendu)`); if(team) why.push("déjà joués en équipe");
+    // paires de premières rotations : deux champions où nos joueurs sont en confiance (tiers S/A/B), sauf paire vraiment exceptionnelle
+    const conf=t=>["S","A","B"].includes(t); if(!(conf(a.tier)&&conf(b.tier))&&sc<92) return;
     out.push({a,b,roles:[x,y],score:Math.min(100,Math.round(sc)),raw:sc,why}); }))));
   const used={}, res=[]; out.sort((p,q)=>q.raw-p.raw);
   for(const x of out){ if(res.length>=n) break; if((used[x.a.name]||0)>=2||(used[x.b.name]||0)>=2) continue; used[x.a.name]=(used[x.a.name]||0)+1; used[x.b.name]=(used[x.b.name]||0)+1; res.push(x); }
