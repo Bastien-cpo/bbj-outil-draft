@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.38 — 02/12/2026
+- **Adversaire auto = une équipe extérieure qui sait drafter** : il ne voit que nos comptes solo Q (plus nos scrims, le Parthénon ni nos tiers internes), plus la méta Diamant+, les drafts pro, les counters et les synergies.
+  - Bans 1-3 : nos champions les plus joués en solo Q, pondérés par la méta et la présence pro.
+  - Bans 4-5 : nos picks probables dans nos rôles ouverts, vus de l'extérieur (solo Q, méta, pro, counter de leurs picks déjà faits).
+  - Légère variation (meilleur choix environ 2 fois sur 3) pour simuler les erreurs et les pools différents.
+
 ## 1.37 — 02/12/2026
 - **Adversaire auto plus fort et déterministe** : il prend toujours son meilleur choix (plus de hasard).
   - Bans 1-3 : ce que l'adversaire voit de nous : nos picks récents en scrim (historique), nos games Parthénon par joueur, notre solo Q, nos tiers S/A, présence pro.
