@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.49 — 02/12/2026
+- Pick 3 : plus d'alerte ni de pénalité de compo (réception, scaling…) ; seulement ce que le pick comble. Les manques comptent à partir du pick 4.
+
 ## 1.48 — 02/12/2026
 - **Nos premiers picks de confiance** (B1, R1-R2) : léger bonus (+4 au plus, sans passer devant un pick réellement meilleur) et mot-clé « Notre B1 » pour :
   - les mains S de nos joueurs qui gagnent chez nous (≥ 6 games en scrim/compétition, ≥ 55 % de victoires) — ex. Viktor 8 V / 10, Tristana 11 V / 13, Jarvan IV 7 V / 8 ;
