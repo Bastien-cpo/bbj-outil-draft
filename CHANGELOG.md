@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.37 — 02/12/2026
+- **Adversaire auto plus fort et déterministe** : il prend toujours son meilleur choix (plus de hasard).
+  - Bans 1-3 : ce que l'adversaire voit de nous : nos picks récents en scrim (historique), nos games Parthénon par joueur, notre solo Q, nos tiers S/A, présence pro.
+  - Bans 4-5 : nos picks probables dans les rôles encore ouverts (suggestion de l'outil + ce qu'on joue vraiment).
+- Testé sur la série du 30/11 rejouée (pool scouté de PouetPouet) : sur 15 picks adverses réels, Mel, Nautilus, Kennen, Xerath et Rumble étaient dans le top 3 de l'outil ; bans 1-3 : Corki trouvé.
+
 ## 1.36 — 02/12/2026
 - **Adversaire auto** (bouton à côté de « Nouvelle série ») : l'outil joue les bans et picks adverses à leur tour.
   - Bans 1-3 : nos conforts (tiers S/A), pondérés par leur force en méta, leur présence pro et les bans déjà subis dans nos séries.
