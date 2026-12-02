@@ -342,7 +342,7 @@ function bubble(x,role,dim){
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
   return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role?`data-r="${role}"`:""} data-h="${esc(hk)}">
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.score>=85?"hi":x.score>=72?"md":""}">${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=keyOf(x); return k?`<span class="kw ${k.neg?"neg":""}">${k.w}</span>`:""; })()}</button>`;
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=keyOf(x); return k?`<span class="kw ${k.neg?"neg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Picks adverses au rôle incertain (flex) : alerte visible pendant nos picks ET nos bans
 function flexBanner(){ const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
@@ -351,7 +351,7 @@ function pickBubbles(){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)); lastRecs={};
   // Mot-clé sous chaque suggestion : l'argument qui la distingue (un argument partagé par plus de la moitié de la ligne ne dit rien)
   Object.values(r).forEach(R=>{ const L=R.list.slice(0,14), f={}; L.forEach(x=>(x.args||[]).forEach(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); if(k) f[k[1]]=(f[k[1]]||0)+1; }));
-    L.forEach(x=>{ const ks=(x.args||[]).map(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); return k?k[1]:null; }).filter(Boolean);
+    L.forEach(x=>{ const ks=noMeta(x.args).map(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); return k?k[1]:null; }).filter(Boolean);
       x.kwPick=ks.find(k=>f[k]<=L.length/2||k==="Génie"||k==="Counter")||null; }); });
   // Anneau vert : parmi les meilleurs de la ligne, ce pick punit la compo adverse (seulement les 3 premiers concernés, pour ne pas surcharger)
   Object.values(r).forEach(R=>R.list.filter(x=>x.exploit).slice(0,3).forEach(x=>{ if(x.score>=(R.list[0]?R.list[0].score:0)-12) x.ring="exploit"; }));
@@ -359,7 +359,9 @@ function pickBubbles(){
   const mine=teamPicksNames(live.draft,live.draft.side), gaps=mine.length>=3?familyGaps(mine).filter(g=>g!=="catch"):[];
   if(gaps.length) Object.values(r).forEach(R=>{ R.list.filter(x=>x.fill&&!x.offpool).slice(0,4).forEach(x=>x.ring="strat"); R.list.filter(x=>x.offpool).forEach(x=>x.ring="strat"); });
   const fxb=flexBanner();
-  const banner=fxb+(gaps.length?`<div class="stratl deny"><i></i>Notre compo manque ${gaps.map(g=>g==="engage"?"d'engage":"de réception").join(" et ")} : les champions en bleu la combleraient (hors pool compris)</div>`:"");
+  { let bx=null; Object.values(r).forEach(R=>R.list.forEach(x=>{ if(!x.offpool&&(!bx||x.score>bx.score)) bx=x; })); if(bx) bx.top1=true; }
+  const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
+  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Notre compo manque ${gaps.map(g=>g==="engage"?"d'engage":"de réception").join(" et ")} : les champions en bleu la combleraient (hors pool compris)</div>`:"");
   return banner+Object.keys(r).map(role=>`<div class="rrow"><div class="rl"><b>${ROLE_NAMES[role]}</b></div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
@@ -419,11 +421,12 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   BAN_PRIO.forEach(([re,k])=>{ if(!k) return; w.forEach(t=>{ if(re.test(t)&&!out.includes(t)&&out.length<3){ if(k==="POOL"){ if(!kw) kw=pt?pt.t:"Confort"; return; } out.push(t.replace(/^Pick préparé par leurs bans$/,"Pick préparé : ils ont banni ses counters").replace(/^((?:Confort n°\d+|Son champion le plus joué|One-trick)[^·]*·[^·]*?)\s*·.*$/,"$1").replace(/…$/,"").replace(/^Blindable$/,"Sûr en blind pour eux")); if(!kw) kw=k; } }); });
   if(!kw&&pt) kw=pt.t; if(pt&&pt.t==="OTP"&&kw!=="Enferme"&&kw!=="Préparé") kw="OTP";
   return {...x, args:out.map(shorten), kw, who}; }
-const PICK_KW=[[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^First pick/,"1er pick"],[/^Très fort/,"Méta"]];
+const PICK_KW=[[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^First pick/,"1er pick"] ];
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
+const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));
 function tipHtml(x){
-  if(x.args&&x.verdict) return `<b>${esc(x.name)}</b> <span class="sc">${x.score} · ${x.verdict}</span>${x.args.length?`<ul class="kargs">${x.args.map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${x.alert?`<div class="kwarn">⚠ ${esc(shorten(x.alert))}</div>`:""}`;
+  if(x.args&&x.verdict) return `<b>${esc(x.name)}</b> <span class="sc">${x.score} · ${x.verdict}</span>${noMeta(x.args).length?`<ul class="kargs">${noMeta(x.args).map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${x.alert?`<div class="kwarn">⚠ ${esc(shorten(x.alert))}</div>`:""}`;
   if(!x.score||x.rank||x.prep!=null){ const b=banArgs(x); if(b.args.length) return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:""}</span>${b.who?`<div class="kwho">${esc(b.who)}</div>`:""}<ul class="kargs">${b.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`; }
   const parts=(x.parts||[]).filter(p=>!p[3]);
   return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
@@ -767,7 +770,7 @@ function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) r
   return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
 let _simT=null;
 function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
-  _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ addChamp(c.name,c.role||null); } },350); }
+  _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ let r=c.role||null; if(r&&STEPS[targetIndex()][0]==="pick"){ const them=live.draft.side==="B"?"R":"B", op=openRoles(teamPicks(live.draft,them)); if(op.filter(x=>simRealistic(c.name,x)).length>=2) r=null; } addChamp(c.name,r); } },350); }
 function addChamp(name,role){
   if(ui.sim&&STEPS[targetIndex()]&&STEPS[targetIndex()][1]===live.draft.side) ui.simPause=false;
   const i=targetIndex(); if(i<0) return false; const n=findChamp(name); if(!n){ flash("Champion inconnu"); return false; }
@@ -812,6 +815,7 @@ document.addEventListener("click",e=>{
   else if(act==="sim"){ ui.sim=!ui.sim; ui.simPause=false; render(); }
   else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; persist("live"); render(); }
   else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } persist("live"); render(); }
+  else if(act==="nextgame"&&draftComplete(live.draft)&&!live.draft.result){ flash("Indique d'abord Victoire ou Défaite"); const r=$("#view .res, [data-act=result]"); if(r) r.scrollIntoView({block:"center"}); return; }
   else if(act==="nextgame"){ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
     live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null});
     live.draft={side:live.draft.side,actions:Array(20).fill(null)}; ui.edit=null; ui.pending=null; ui.viewGame=null; persist("live"); flash(names.length+" champions verrouillés"); render(); }
@@ -880,9 +884,17 @@ function whyNotHtml(n){ const ti=targetIndex(); if(ti<0||STEPS[ti][0]!=="pick"||
   const best=roles.map(r=>{ try{ return scorePick(cfg,n,r,ctx); }catch(e){ return null; } }).filter(Boolean).sort((a,b)=>b.score-a.score)[0]; if(!best) return null;
   const L=R[best.role].list, rank=L.filter(y=>y.score>best.score).length+1, inPool=poolOf(cfg,prep.lineup[best.role],best.role).includes(n);
   return `<b>${esc(n)}</b> <span class="sc">${best.score} · ${best.verdict}</span><div class="kwho">${ROLE_NAMES[best.role]} · ${rank<=L.length?`n°${rank} des suggestions`:`derrière les ${L.length} suggestions`}${inPool?"":" · hors de son pool"}</div>${best.args.length?`<ul class="kargs">${best.args.map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${best.alert?`<div class="kwarn">⚠ ${esc(shorten(best.alert))}</div>`:""}`; }
+// Survol d'un pick adverse : bon pick ou pas ? (son matchup contre notre laner, sa meilleure synergie chez eux, blind)
+function enemyPickHtml(k){ const d=live.draft, a=d.actions[k]; if(!a||!a.name||STEPS[k][0]!=="pick"||STEPS[k][1]===d.side) return null;
+  const I=ctrIndex(cfg), them=STEPS[k][1], role=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null), ours=teamPicks(d,d.side), theirs=teamPicks(d,them).filter(t=>t.name!==a.name), L=[];
+  const lan=ours.find(o=>o.role===role); if(lan){ const w=laneWR(I,a.name,lan.name,role); if(w!=null) L.push(`vs ${lan.name} : ${String(Math.round(w*10)/10).replace(".",",")} % pour ${a.name}`+(w>=52?" (bon pick)":w<=48?" (mauvais pick)":"")); else L.push(`vs ${lan.name} : pas assez de données`); }
+  else { const bi=blindInfo(cfg,a.name,role); L.push(bi.badge==="B"?"Pické avant notre laner : sûr en blind":bi.badge==="C"?"Pické avant notre laner : risqué en blind"+(bi.hard.length?` (craint ${bi.hard.slice(0,2).map(h=>String(h).replace(/ [\d.]+%$/,"")).join(", ")})`:""):"Pické avant notre laner"); }
+  let bs=null; theirs.forEach(t=>{ const q=synVal(cfg,a.name,role,t.name,t.flex?null:t.role); if(q&&(!bs||q.v>bs.v)) bs={n:t.name,v:q.v}; }); if(bs&&Math.abs(bs.v)>=1) L.push(`${bs.v>0?"Synergie":"Anti-synergie"} ${bs.n} (${bs.v>0?"+":""}${String(bs.v).replace(".",",")} %)`);
+  return `<b>${esc(a.name)}</b>${role?` <span class="sc">${ROLE_NAMES[role]}</span>`:""}<ul class="kargs">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`; }
+document.addEventListener("mouseover",e=>{ const b=e.target.closest(".pkb"); if(!b||!b.dataset.k) return; const h=enemyPickHtml(+b.dataset.k); if(!h) return; const tip=$("#tip"); tip.innerHTML=h; const r=b.getBoundingClientRect(); tip.classList.add("on"); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right+8))+"px"; tip.style.top=(r.top+scrollY)+"px"; });
 let _gcT=null;
 document.addEventListener("mouseover",e=>{ const g=e.target.closest(".gc"); if(g&&!g.disabled){ clearTimeout(_gcT); _gcT=setTimeout(()=>{ const h=whyNotHtml(g.dataset.n), tip=$("#tip"); if(!h||!g.isConnected) return; tip.innerHTML=h; const r=g.getBoundingClientRect(); tip.classList.add("on"); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+6+scrollY)+"px"; },180); return; } clearTimeout(_gcT); });
-document.addEventListener("mouseover",e=>{ const b=e.target.closest(".bub"); const tip=$("#tip"); if(!b){ if(e.target.closest(".gc")) return; if(!e.target.closest("#tip")) tip.classList.remove("on"); return; }
+document.addEventListener("mouseover",e=>{ const b=e.target.closest(".bub"); const tip=$("#tip"); if(!b){ if(e.target.closest(".gc")||e.target.closest(".pkb")) return; if(!e.target.closest("#tip")) tip.classList.remove("on"); return; }
   const x=lastRecs[b.dataset.h]; if(!x) return; tip.innerHTML=tipHtml(x); const r=b.getBoundingClientRect();
   tip.classList.add("on"); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+6+scrollY)+"px"; });
 // Recherche : on masque/affiche les champions déjà présents dans la grille (aucun recalcul, instantané)

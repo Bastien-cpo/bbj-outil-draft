@@ -2,6 +2,16 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.44 — 02/12/2026
+- **Victoire / Défaite obligatoire** avant « Partie suivante ».
+- **Meilleure suggestion du moment mise en valeur** : son score passe en vert lumineux, quel que soit le rôle.
+- **Plus de « Méta » dans les mots-clés et le survol** (la force du champion compte toujours dans le score, mais n'est plus un argument affiché) : le mot-clé suivant (Blind, 1er pick, Counter…) prend sa place.
+- **Survol d'un pick adverse** : son matchup contre notre laner (« vs Viktor : 51,2 % pour Galio (bon/mauvais pick) »), ou s'il est pické avant notre laner, s'il est sûr ou risqué en blind ; sa meilleure synergie chez eux.
+- **Bans sans adversaire scouté : raisonnement « équipe pro »** : un champion n'est envisagé à un rôle que s'il y a déjà été joué en pro (≥ 2 games) ou s'il y est très présent en Diamant+ (≥ 10 %). Fini Hecarim ou Karthus contre Vi.
+- **Fearless : on ne se banne plus nos conforts** : un champion de nos tiers S/A pour un de nos rôles encore ouverts est fortement déclassé des bans 4-5 (« Confort de notre top : on préfère le garder »).
+- Le bandeau « notre compo manque de … » ne s'affiche que si au moins un pick proposé le comble.
+- Adversaire auto : un champion réaliste à plusieurs de ses rôles ouverts (Sylas, Poppy, Seraphine…) est posé sans rôle fixé, comme un vrai flex.
+
 ## 1.43 — 02/12/2026
 - **Adversaire auto réaliste** : sans pool scouté, il ne pick que des champions vraiment joués à ce rôle (présence Diamant+ ≥ 3 % à ce rôle) ET déjà vus en pro à ce rôle (ou très joués, ≥ 8 %). Ex. Wukong reste possible en jungle, plus au top ; Zac top exclu. Avec un pool scouté, ses picks atypiques restent possibles.
 - Bans : un champion du pool adverse joué à un rôle inhabituel est signalé « pick atypique en … » dans le survol.

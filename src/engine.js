@@ -580,7 +580,8 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     // Score = 60 % pool (son op.gg solo Q) + 40 % réflexion : counter de nos picks, synergie avec les leurs, méta, mécaniques qui nous punissent
     const ourObjs=ours.map(o=>({name:o.name,role:o.flex?null:o.role}));
     // rôle réaliste : dans le pool du joueur à ce rôle, ou vraiment joué à ce rôle (rôle principal, ou présence nette en Diamant+) — pas Zac top ni Zac support
-    const realRole=c=>{ if(pool[c]) return true; const m=metaInfo(c,role), pr=m.pres||0; return !m.off&&(CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5); };
+    // sans adversaire scouté à ce rôle : on raisonne « équipe pro » (champion déjà joué en pro à ce rôle, ou très présent en Diamant+), pas « solo Q »
+    const realRole=c=>{ if(pool[c]) return true; const m=metaInfo(c,role), pr=m.pres||0; if(m.off) return false; if(!pl){ const ps=PRO_SLOT[c+"|"+role]; return pr>=2&&((ps&&ps.n>=2)||pr>=10); } return CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5; };
     const list=[...cands].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&realRole(c)).map(c=>{
       const m=metaInfo(c,role), why=[]; let ctxv, cw=null;
       if(mine){ cw=laneWR(I,c,mine.name,role); ctxv=cw==null?0.5:clamp01(0.5+(cw-50)/12); if(cw!=null&&cw>=53) why.push(`Counter de votre ${mine.name} (${cw} %)`); }
@@ -847,7 +848,10 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
       if(x.fam&&depth<=3) why.push(`Pool réduit (${depth} champions à 10 games ou plus) : il restera plutôt sur ses conforts`); }
     const lk=lockOf(c,R.role); if(lk){ danger+=0.25+lk.g+(lk.cont?0.3:0); const t=lk.other==="ap"?"AP":"AD";
       why.unshift(`Enferme en ${t}${lk.partner?` (+ ${lk.partner})`:lk.cont?` (après ${lk.cont})`:""} : ${ROLE_NAMES[lk.role].toLowerCase()} sans option ${lk.other==="ap"?"AD":"AP"}, ≈ ${lk.minAfter.toFixed(1).replace(".",",")} source ${lk.other==="ap"?"AD":"AP"} restante → ${lk.other==="ap"?"RM":"armure"}`); }
-    out.push({name:c, s:x.s*(0.4+danger), p:x.s, danger, why:[...new Set(why)], prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
+    // Fearless : ne pas nous bannir nous-mêmes un confort (tiers S/A) d'un de nos rôles encore ouverts — on a de bonnes chances de le jouer
+    const ourOpen=openRoles(ours), mineSA=ourOpen.find(r=>CHAMPS[c]&&CHAMPS[c].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,c)));
+    let sc=x.s*(0.4+danger); if(mineSA){ sc*=0.3; why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
+    out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)], prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
   const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; });
   const list=Object.values(best).sort((a,b)=>b.s-a.s);
