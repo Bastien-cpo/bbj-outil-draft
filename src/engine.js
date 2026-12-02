@@ -386,7 +386,27 @@ function scorePick(cfg,c,role,ctx){
   if(NEXT_DELTA[c]) why.push((NEXT_DELTA[c]>0?"buff ":"nerf ")+PATCH_NEXT.v);
   { const sd=sinceDelta(c,role); if(sd.measured&&Math.abs(sd.pts)>=0.8) why.push(`${sd.pts>0?"plus fort":"plus faible"} qu'aux Worlds (${sd.pts>0?"+":""}${sd.pts} pts de winrate en solo Q)`); else if(!sd.measured&&SINCE_PRO[c]) why.push((SINCE_PRO[c]>0?"buffé":"nerfé")+" depuis les Worlds"); }
   if(exploit) why.unshift(`Exploite ${exploit.why} (${FAMS[exploit.fam].fr})`);
-  return {name:c, role, score, raw, parts, why, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
+  // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
+  // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
+  const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
+  parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
+    if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
+    else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role); if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
+    else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im,"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
+    else if(lab==="Compo"&&ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), bw=compTags(names).weak, aw=compTags(names.concat([c])).weak, fixd=bw.filter(x=>!aw.includes(x));
+      if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
+    else if(lab==="Exploite leur compo") key.push([im*1.3,"Punit leur compo : "+exploit.why]);
+    else if(lab==="Méta"){ if(v>=0.72) key.push([im*0.7,"Très fort en ce moment"+(p&&p.p+p.b>=80?` (${p.p+p.b} drafts pro)`:"")]); else if(v<=0.3) warn.push([im,"Faible dans la méta actuelle"]); }
+    else if(lab==="1er pick pro"&&im>0) key.push([im,"First pick qui gagne en pro"]);
+    else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
+    else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
+    else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
+  if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
+  if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
+  key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
+  const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;
+  const verdict=score>=93?"Pick idéal":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
+  return {name:c, role, score, raw, parts, why, args, alert, verdict, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
 }
 // Habitudes de l'équipe : jungle/mid/ADC en premier, top en pick 4-5, support après l'ADC
 function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5)?cfg.roleOrder:["J","A","S","M","T"]; return o; }

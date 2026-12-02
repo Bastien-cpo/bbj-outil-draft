@@ -342,13 +342,17 @@ function bubble(x,role,dim){
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
   return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role?`data-r="${role}"`:""} data-h="${esc(hk)}">
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.score>=85?"hi":x.score>=72?"md":""}">${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}<span class="bn">${esc(x.name)}</span></button>`;
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.score>=85?"hi":x.score>=72?"md":""}">${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}<span class="bn">${esc(x.name)}</span>${(()=>{ const k=keyOf(x); return k?`<span class="kw ${k.neg?"neg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Picks adverses au rôle incertain (flex) : alerte visible pendant nos picks ET nos bans
 function flexBanner(){ const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
   return fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)); lastRecs={};
+  // Mot-clé sous chaque suggestion : l'argument qui la distingue (un argument partagé par plus de la moitié de la ligne ne dit rien)
+  Object.values(r).forEach(R=>{ const L=R.list.slice(0,14), f={}; L.forEach(x=>(x.args||[]).forEach(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); if(k) f[k[1]]=(f[k[1]]||0)+1; }));
+    L.forEach(x=>{ const ks=(x.args||[]).map(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); return k?k[1]:null; }).filter(Boolean);
+      x.kwPick=ks.find(k=>f[k]<=L.length/2||k==="génie"||k==="counter")||null; }); });
   // Anneau vert : parmi les meilleurs de la ligne, ce pick punit la compo adverse (seulement les 3 premiers concernés, pour ne pas surcharger)
   Object.values(r).forEach(R=>R.list.filter(x=>x.exploit).slice(0,3).forEach(x=>{ if(x.score>=(R.list[0]?R.list[0].score:0)-12) x.ring="exploit"; }));
   // Picks 4-5 : bandeau + anneau bleu sur ce qui comble les faiblesses de notre compo (prioritaire sur le vert)
@@ -393,12 +397,24 @@ function grid(){
   return `<div class="gridbox"><div class="gtools"><input id="gq" data-act="gq" value="${esc(ui.gridQ)}" placeholder="Rechercher un champion…" autocomplete="off">
     ${[["all","Tous"],...ROLES.map(r=>[r,ROLE_NAMES[r]])].map(([k,l])=>`<button class="rf ${ui.gridRole===k?"on":""}" data-act="grole" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="cgrid">${list.map(n=>{ const off=un.has(n)&&!(ui.edit!=null&&live.draft.actions[ui.edit]&&live.draft.actions[ui.edit].name===n);
-      const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" title="${esc(n+(T[n]?` · tier ${T[n].t} de ${prep.lineup[T[n].r]} (${ROLE_NAMES[T[n].r]})`:""))}">${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div>
+      const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" ${ourPick?"":`title="${esc(n)}"`}>${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div>
     <div class="cbar">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:`<span class="muted">Clique un champion puis confirme (double-clic = direct)</span>`}<span class="sp"></span>
       ${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:(curStep()!==0?`<button class="btn" data-act="undo" title="Annuler la dernière étape">↶ Retour</button>`:"")}
       <button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div></div>`;
 }
+// Arguments d'un ban (synthèse) : les 3 raisons les plus fortes, sans les généralités
+const BAN_PRIO=[[/Pick préparé/,"préparé"],[/^Compléterait leur compo/,"complète"],[/^Renforcerait/,"synergie"],[/^Counter de votre/,"counter"],[/^Nous a souvent battus/,"nous bat"],[/^One-trick/,"one-trick"],[/^Son champion le plus joué/,"main"],[/^Ils ont banni/,"préparé"],[/^Banni par eux/,"préparé"],[/^Punit|^Poke dangereux|^Fort en early/,"punit"],[/^Confort n°/,"confort"],[/^Synergie avec leur/,"synergie"],[/^Contre nos/,"counter"],[/^Blindable/,"blind"],[/^Joué par/,"joué"],[/^Fearless/,null],[/^Très banni|^Présent dans/,"méta"],[/^Fort en solo Q/,"méta"],[/^Beaucoup joué mais/,null]];
+function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/^⚠\s*/,"")), out=[]; let kw=null, who=null;
+  w.forEach(t=>{ const m=t.match(/^Préparation n°\d+ · (.+)$/); if(m) who=m[1]; });
+  if(!who&&x.role){ const pl=(prep.players||[]).find(q=>q.role===x.role); if(pl){ const e=(pl.champs||[]).find(c=>findChamp(c[0])===x.name); who=`${pl.name.split("#")[0]} (${ROLE_NAMES[x.role]})${e?` · ${e[1]} games dessus, ${e[2]} %`:" · hors de son pool habituel"}`; } }
+  BAN_PRIO.forEach(([re,k])=>{ if(!k) return; w.forEach(t=>{ if(re.test(t)&&!out.includes(t)&&out.length<3){ out.push(t.replace(/^Pick préparé par leurs bans$/,"Pick préparé : ils ont banni ses counters").replace(/^((?:Confort n°\d+|Son champion le plus joué|One-trick)[^·]*·[^·]*?)\s*·.*$/,"$1").replace(/…$/,"").replace(/^Blindable$/,"Sûr en blind pour eux")); if(!kw) kw=k; } }); });
+  return {...x, args:out, kw, who}; }
+const PICK_KW=[[/^Pick de génie/,"génie"],[/^Counter de|^Dernier pick : counter/,"counter"],[/^Punit leur compo/,"punit"],[/^Comble/,"comble"],[/^Duo avéré/,"duo"],[/^Synergie/,"synergie"],[/^Sûr en blind/,"blind sûr"],[/^First pick/,"1er pick"],[/^Très fort/,"méta"]];
+function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
+  const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 function tipHtml(x){
+  if(x.args&&x.verdict) return `<b>${esc(x.name)}</b> <span class="sc">${x.score} · ${x.verdict}</span>${x.args.length?`<ul class="kargs">${x.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}${x.alert?`<div class="kwarn">⚠ ${esc(x.alert)}</div>`:""}`;
+  if(!x.score||x.rank||x.prep!=null){ const b=banArgs(x); if(b.args.length) return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:""}</span>${b.who?`<div class="kwho">${esc(b.who)}</div>`:""}<ul class="kargs">${b.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`; }
   const parts=(x.parts||[]).filter(p=>!p[3]);
   return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
 }
@@ -806,7 +822,17 @@ document.addEventListener("change",e=>{
   else if(act==="synq"){ ui.synQ=b.value; render(); }
   else if(act==="ctrq"){ ui.ctrQ=b.value; render(); }
 });
-document.addEventListener("mouseover",e=>{ const b=e.target.closest(".bub"); const tip=$("#tip"); if(!b){ if(!e.target.closest("#tip")) tip.classList.remove("on"); return; }
+// Grille, à notre pick : survol d'un champion = « pourquoi (pas) ? » — son score, son rang parmi les suggestions du rôle, ses arguments et l'alerte qui le freine
+function whyNotHtml(n){ const ti=targetIndex(); if(ti<0||STEPS[ti][0]!=="pick"||STEPS[ti][1]!==live.draft.side) return null;
+  const R=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)), open=Object.keys(R); if(!open.length||!CHAMPS[n]) return null;
+  const roles=(ui.gridRole!=="all"?[ui.gridRole]:CHAMPS[n].roles).filter(r=>open.includes(r)); if(!roles.length) return `<b>${esc(n)}</b><div class="kwho">Aucun rôle encore libre pour lui</div>`;
+  const ctx=pickContext(live.draft,prep.lineup,live.series); ctx.cfg=cfg;
+  const best=roles.map(r=>{ try{ return scorePick(cfg,n,r,ctx); }catch(e){ return null; } }).filter(Boolean).sort((a,b)=>b.score-a.score)[0]; if(!best) return null;
+  const L=R[best.role].list, rank=L.filter(y=>y.score>best.score).length+1, inPool=poolOf(cfg,prep.lineup[best.role],best.role).includes(n);
+  return `<b>${esc(n)}</b> <span class="sc">${best.score} · ${best.verdict}</span><div class="kwho">${ROLE_NAMES[best.role]} · ${rank<=L.length?`n°${rank} des suggestions`:`derrière les ${L.length} suggestions`}${inPool?"":" · hors de son pool"}</div>${best.args.length?`<ul class="kargs">${best.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:""}${best.alert?`<div class="kwarn">⚠ ${esc(best.alert)}</div>`:""}`; }
+let _gcT=null;
+document.addEventListener("mouseover",e=>{ const g=e.target.closest(".gc"); if(g&&!g.disabled){ clearTimeout(_gcT); _gcT=setTimeout(()=>{ const h=whyNotHtml(g.dataset.n), tip=$("#tip"); if(!h||!g.isConnected) return; tip.innerHTML=h; const r=g.getBoundingClientRect(); tip.classList.add("on"); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+6+scrollY)+"px"; },180); return; } clearTimeout(_gcT); });
+document.addEventListener("mouseover",e=>{ const b=e.target.closest(".bub"); const tip=$("#tip"); if(!b){ if(e.target.closest(".gc")) return; if(!e.target.closest("#tip")) tip.classList.remove("on"); return; }
   const x=lastRecs[b.dataset.h]; if(!x) return; tip.innerHTML=tipHtml(x); const r=b.getBoundingClientRect();
   tip.classList.add("on"); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; tip.style.top=(r.bottom+6+scrollY)+"px"; });
 // Recherche : on masque/affiche les champions déjà présents dans la grille (aucun recalcul, instantané)

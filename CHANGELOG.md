@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.31 — 02/12/2026
+- **Suggestions lisibles en un coup d'œil.**
+  - Sous chaque pick et chaque ban : un mot-clé, l'argument qui le distingue des autres de la ligne (counter, blind sûr, comble, synergie, duo, punit, méta, génie / préparé, complète, main, one-trick, nous bat…).
+  - Au survol : le score avec un verdict (Pick idéal, Excellent, Très bon, Correct, À éviter), puis **3 arguments au plus**, classés par ce qui pèse vraiment dans le score, et **une alerte** au plus. L'affinité compte toujours dans le calcul mais n'est plus un argument (elle n'apparaît qu'en alerte : « Peu joué par … »).
+  - Bans : le joueur visé et son historique sur le champion (« Good guy Zola (Top) · 98 games dessus, 54 % »), puis les raisons principales, sans la liste complète.
+- **« Pourquoi pas ? »** : à notre pick, survoler n'importe quel champion de la grille donne son score, son rang parmi les suggestions du rôle (ou « derrière les N suggestions », « hors de son pool ») et ce qui le freine. Utile quand l'équipe propose un champion absent des suggestions.
+
 ## 1.30 — 02/12/2026
 - **Plus rien ne tourne en arrière-plan** : la veille (1.29) est remplacée par **« Importer les series.bat »**, à lancer à la main après « Fin de série » (client LoL ouvert). Une seule passe : même rapprochement draft ↔ partie par les 10 champions, publication sur GitHub, résultat affiché dans la fenêtre.
 - « Desinstaller la veille.bat » retire la veille si elle avait été installée.
