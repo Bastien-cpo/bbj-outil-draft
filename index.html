@@ -258,7 +258,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.44 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.45 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -2733,9 +2733,8 @@ function whyNotHtml(n){ const ti=targetIndex(); if(ti<0||STEPS[ti][0]!=="pick"||
 // Survol d'un pick adverse : bon pick ou pas ? (son matchup contre notre laner, sa meilleure synergie chez eux, blind)
 function enemyPickHtml(k){ const d=live.draft, a=d.actions[k]; if(!a||!a.name||STEPS[k][0]!=="pick"||STEPS[k][1]===d.side) return null;
   const I=ctrIndex(cfg), them=STEPS[k][1], role=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null), ours=teamPicks(d,d.side), theirs=teamPicks(d,them).filter(t=>t.name!==a.name), L=[];
-  const lan=ours.find(o=>o.role===role); if(lan){ const w=laneWR(I,a.name,lan.name,role); if(w!=null) L.push(`vs ${lan.name} : ${String(Math.round(w*10)/10).replace(".",",")} % pour ${a.name}`+(w>=52?" (bon pick)":w<=48?" (mauvais pick)":"")); else L.push(`vs ${lan.name} : pas assez de données`); }
+  const lan=ours.find(o=>o.role===role); if(lan){ const w=laneWR(I,a.name,lan.name,role); if(w!=null) L.push(`vs ${lan.name} : ${String(Math.round(w*10)/10).replace(".",",")} % pour ${a.name}`+(w>=52?" (bon pick)":w<=48?" (mauvais pick)":"")); else L.push(`vs ${lan.name} : ≈ 50 %, matchup équilibré`); }
   else { const bi=blindInfo(cfg,a.name,role); L.push(bi.badge==="B"?"Pické avant notre laner : sûr en blind":bi.badge==="C"?"Pické avant notre laner : risqué en blind"+(bi.hard.length?` (craint ${bi.hard.slice(0,2).map(h=>String(h).replace(/ [\d.]+%$/,"")).join(", ")})`:""):"Pické avant notre laner"); }
-  let bs=null; theirs.forEach(t=>{ const q=synVal(cfg,a.name,role,t.name,t.flex?null:t.role); if(q&&(!bs||q.v>bs.v)) bs={n:t.name,v:q.v}; }); if(bs&&Math.abs(bs.v)>=1) L.push(`${bs.v>0?"Synergie":"Anti-synergie"} ${bs.n} (${bs.v>0?"+":""}${String(bs.v).replace(".",",")} %)`);
   return `<b>${esc(a.name)}</b>${role?` <span class="sc">${ROLE_NAMES[role]}</span>`:""}<ul class="kargs">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`; }
 document.addEventListener("mouseover",e=>{ const b=e.target.closest(".pkb"); if(!b||!b.dataset.k) return; const h=enemyPickHtml(+b.dataset.k); if(!h) return; const tip=$("#tip"); tip.innerHTML=h; const r=b.getBoundingClientRect(); tip.classList.add("on"); const w=tip.offsetWidth; tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right+8))+"px"; tip.style.top=(r.top+scrollY)+"px"; });
 let _gcT=null;

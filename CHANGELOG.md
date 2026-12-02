@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.45 — 02/12/2026
+- Survol d'un pick adverse : un matchup sans écart net affiche « ≈ 50 %, matchup équilibré » (plus de « pas assez de données ») ; la ligne synergie est retirée.
+
 ## 1.44 — 02/12/2026
 - **Victoire / Défaite obligatoire** avant « Partie suivante ».
 - **Meilleure suggestion du moment mise en valeur** : son score passe en vert lumineux, quel que soit le rôle.
