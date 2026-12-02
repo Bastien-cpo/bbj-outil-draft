@@ -64,7 +64,7 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===ui.tab));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory,settings:viewSettings}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&ae.id==="gq"?[ae.selectionStart,ae.selectionEnd]:null;
-  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(keep){ const g=$("#gq"); if(g){ g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
+  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#gq"); if(g){ g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
 }
 // Rafraîchissement ciblé de l'écran de draft (grille, barre de confirmation, cases, sélection) sans recalculer les suggestions
 function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&&!ui.tuto&&!ui.bld?$("#view .arena"):null; if(!ar) return render();
@@ -321,7 +321,7 @@ function viewDraft(){
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
     <div class="sl2">${ROLES.map(r=>`<span class="lu"><em>${ROLE_NAMES[r]}</em>${esc(prep.lineup[r])}</span>`).join("")}<button class="lnk" data-act="goprep">modifier</button></div>
-    ${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
+    <button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="Simuler l'adversaire : ses bans et ses picks sont joués automatiquement à son tour (pool scouté s'il y en a un, sinon méta solo Q et pro). ↶ Retour met la simulation en pause jusqu'à ta prochaine action.">${ui.sim?(ui.simPause?"Adversaire auto ⏸":"Adversaire auto ✓"):"Adversaire auto"}</button>${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
   return top+`<section class="arena">${boardCol("B",d)}<div class="center">${sideOk()?viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
@@ -730,7 +730,26 @@ function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[
   const pl=L.filter(k=>k.g>=10); let fx=null;
   if(pl.length>=2&&pl[1].g>=0.5*pl[0].g) fx={roles:pl.map(k=>k.r), txt:pl.map(k=>`${k.pl} (${ROLE_NAMES[k.r]}, ${k.g} games)`).join(" ou ")};
   return full?{r:best.r,fx}:best.r; }
+
+// ===== Simulation de l'adversaire (tests de draft) : bans et picks joués automatiquement à leur tour =====
+// Bans phase 1 : nos conforts (tiers S/A, forts en méta, déjà bannis contre nous) ; bans 4-5 : ce qu'on s'apprête le plus à picker ;
+// picks : prédiction adverse (pool scouté s'il y en a un, sinon méta solo Q + pro), avec un peu de hasard parmi les 3 meilleurs pour varier les tests.
+function pickW(L){ const T=L.slice(0,3); const W=T.map((x,k)=>[1,0.55,0.3][k]); let r=Math.random()*W.reduce((a,b)=>a+b,0); for(let k=0;k<T.length;k++){ r-=W[k]; if(r<=0) return T[k]; } return T[0]; }
+function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i][1]===d.side) return null; const un=unavailable(live.series,d);
+  if(STEPS[i][0]==="ban"){
+    if(i<12){ const past={}; (history.series||[]).forEach(se=>(se.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(a&&a.name&&STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side) past[a.name]=(past[a.name]||0)+1; })));
+      const L=[]; ROLES.forEach(r=>CHAMP_NAMES.forEach(c=>{ if(un.has(c)||!CHAMPS[c].roles.includes(r)) return; const t=tierFor(cfg,prep.lineup[r],r,c); if(t!=="S"&&t!=="A"&&!past[c]) return;
+        const m=metaInfo(c,r), pr=PRO[c]; L.push({name:c, s:(t==="S"?1:t==="A"?0.7:0.3)*(0.6+0.4*(m.v||0.5))+0.25*Math.min(3,past[c]||0)+(pr?0.15*Math.min(1,(pr.p+pr.b)/400):0)}); }));
+      const best={}; L.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; }); const S=Object.values(best).sort((a,b)=>b.s-a.s); return S.length?{name:pickW(S).name}:null; }
+    const R=recommendPicks(cfg,live.series,d,prep.lineup,6), L=Object.values(R).flatMap(x=>x.list.slice(0,3)).filter(x=>!un.has(x.name)).sort((a,b)=>b.score-a.score); return L.length?{name:pickW(L).name}:null; }
+  const them=d.side==="B"?"R":"B"; if(!teamPicks(d,them).length){ try{ const F=firstPickGuess(cfg,live.series,d,prep,prep.lineup,5).filter(x=>!un.has(x.name)); if(F.length) return pickW(F); }catch(e){} }
+  const C=enemyCandidates(cfg,live.series,d,prep,prep.lineup), L=C.flatMap(R=>R.list.filter(x=>!un.has(x.name)).slice(0,3).map(x=>({name:x.name,role:R.role,s:x.s}))).sort((a,b)=>b.s-a.s);
+  return L.length?pickW(L):null; }
+let _simT=null;
+function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
+  _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ addChamp(c.name,c.role||null); } },350); }
 function addChamp(name,role){
+  if(ui.sim&&STEPS[targetIndex()]&&STEPS[targetIndex()][1]===live.draft.side) ui.simPause=false;
   const i=targetIndex(); if(i<0) return false; const n=findChamp(name); if(!n){ flash("Champion inconnu"); return false; }
   const old=live.draft.actions[i];
   const un=unavailable(live.series,live.draft); if(un.has(n)&&!(old&&old.name===n)){ flash(n+" n'est plus disponible"); return false; }
@@ -770,7 +789,8 @@ document.addEventListener("click",e=>{
   else if(act==="clearslot"){ live.draft.actions[ui.edit]=null; if(live.draft.manual) delete live.draft.manual[ui.edit]; ui.edit=null; ui.pending=null; persist("live"); render(); }
   else if(act==="grole"){ ui.gridRole=b.dataset.v; patchDraft({grid:1}); }
   else if(act==="viewgame"){ const k=+b.dataset.k; ui.viewGame=k<0?null:k; render(); }
-  else if(act==="undo"){ let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; persist("live"); render(); }
+  else if(act==="sim"){ ui.sim=!ui.sim; ui.simPause=false; render(); }
+  else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; persist("live"); render(); }
   else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } persist("live"); render(); }
   else if(act==="nextgame"){ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
     live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null});

@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.36 — 02/12/2026
+- **Adversaire auto** (bouton à côté de « Nouvelle série ») : l'outil joue les bans et picks adverses à leur tour.
+  - Bans 1-3 : nos conforts (tiers S/A), pondérés par leur force en méta, leur présence pro et les bans déjà subis dans nos séries.
+  - Bans 4-5 : ce que l'outil nous conseillerait de picker ensuite.
+  - Picks : prédiction adverse (pool scouté s'il y en a un, sinon méta solo Q Diamant+ et pro ; first pick selon les habitudes pro), avec un peu de hasard parmi les 3 meilleurs choix pour varier les tests.
+  - ↶ Retour met la simulation en pause jusqu'à ta prochaine action, pour pouvoir corriger un pick.
+- **Patch 26.24 préparé** : buffs Akshan, Kennen, Neeko, Nocturne, Rumble, Ryze, Vayne, Ziggs ; nerfs Briar, Darius, Ekko, Kai'Sa, Leona, Shaco, Wukong, Xayah (Ivern : ajustement neutre). Appliqué automatiquement à partir du 09/12.
+
 ## 1.35 — 02/12/2026
 - **Fin de série = profils adverses retirés** (outil et artifact). Une préparation dont la série est déjà dans l'historique avec ses stats n'est plus jamais rechargée depuis team.json.
 - **Bans : OTP / Main / Confort** calculés sur le pool du joueur : OTP = au moins 30 % de ses parties et 60 games sur le champion ; Main = au moins 12 % ou 40 games ; sinon Confort. Le survol donne le joueur, le volume et sa part de parties.

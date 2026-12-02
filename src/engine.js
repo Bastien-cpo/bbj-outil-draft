@@ -16,7 +16,7 @@ function findChamp(s){ const k=normName(s); return NAME_BY_NORM[k]||CHAMP_NAMES.
 // ---- Matchups lolalytics Diamant+ (30 derniers jours, relevé du 02/12/2026) : « Δ2 » = écart propre au matchup, force générale des deux champions retirée.
 //      Les deux sens fusionnés, puis ramenés vers 50 % selon l'échantillon (n/(n+250)) ----
 const LOLA_N=LOLA_NAMES.split("|").map(n=>findChamp(n)||n);
-const NEXT_DELTA={}; PATCH_NEXT.buff.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=1); PATCH_NEXT.nerf.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=-1);
+const NEXT_DELTA={}; if(!PATCH_NEXT.from||new Date().toISOString().slice(0,10)>=PATCH_NEXT.from) PATCH_NEXT.buff.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=1); if(!PATCH_NEXT.from||new Date().toISOString().slice(0,10)>=PATCH_NEXT.from) PATCH_NEXT.nerf.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=-1);
 // Ajustement patch : buff = +0,07 de force méta et +0,6 % de WR (matchups compris), nerf = -0,09 et -0,8 %
 const PATCH_V=c=>NEXT_DELTA[c]>0?0.07:NEXT_DELTA[c]<0?-0.09:0, PATCH_WR=c=>NEXT_DELTA[c]>0?0.6:NEXT_DELTA[c]<0?-0.8:0;
 const BOTX={}; // ADC>support -> WR de l'ADC (matchups croisés en bot)
