@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.47 — 02/12/2026
+- Premiers picks : la force solo Q (winrate Diamant+) retrouve un poids renforcé, plus modéré qu'avant (×1,25 en B1, ×1,1 en R1-R2, au lieu de ×1,5 / ×1,25 avant la 1.46) : un champion faible en solo Q (ex. Orianna mid) est un peu moins poussé.
+
 ## 1.46 — 02/12/2026
 - **Premiers picks repensés « prouvé en pro »** (B1 côté bleu ; R1-R2 côté rouge avec un poids réduit, puisqu'on répond déjà à leur B1) : nouvelle composante qui mesure si les pros sortent ce champion tôt à ce rôle (position de pick moyenne), s'il est très présent (picks + bans), s'il gagne (winrate pro, et en B1 quand l'échantillon suffit), pondérée par le nombre de games.
   - La force solo Q (méta) n'a plus de poids renforcé sur les premiers picks (×1,5 → ×1).

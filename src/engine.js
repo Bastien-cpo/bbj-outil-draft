@@ -319,7 +319,7 @@ function scorePick(cfg,c,role,ctx){
   const duo=(role==="A"||role==="S")&&ctx.alliesRoles.includes(role==="A"?"S":"A");
   // Poids ajustés selon le côté et le moment de la draft
   const n=ctx.pickNo, side=ctx.side||"B";
-  const mMeta=ctx.firstPick?1.0:(n<=2?1.0:(ctx.lastPick?0.8:1)); // la force solo Q ne domine plus les premiers picks : c'est le « prouvé en pro » qui compte
+  const mMeta=ctx.firstPick?1.25:(n<=2?1.1:(ctx.lastPick?0.8:1)); // la force solo Q ne domine plus les premiers picks : c'est le « prouvé en pro » qui compte
   // Remplaçant : on priorise son confort → son affinité pèse 1,6×
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
   // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
