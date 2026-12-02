@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.43 — 02/12/2026
+- **Adversaire auto réaliste** : sans pool scouté, il ne pick que des champions vraiment joués à ce rôle (présence Diamant+ ≥ 3 % à ce rôle) ET déjà vus en pro à ce rôle (ou très joués, ≥ 8 %). Ex. Wukong reste possible en jungle, plus au top ; Zac top exclu. Avec un pool scouté, ses picks atypiques restent possibles.
+- Bans : un champion du pool adverse joué à un rôle inhabituel est signalé « pick atypique en … » dans le survol.
+
 ## 1.42 — 02/12/2026
 - **Barème des scores recalé** sur les vraies suggestions de nos drafts (le passage aux stats Δ2 avait tassé les scores) : neutre = 55, meilleur pick habituel ≈ 89 (90+ dans environ la moitié des situations), 5e suggestion ≈ 69.
   - Bonus d'arguments : +3 par vrai argument de draft cumulé (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque), jusqu'à +9.

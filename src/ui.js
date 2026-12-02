@@ -415,7 +415,7 @@ const shorten=t=>SHORT.reduce((s,[re,r])=>s.replace(re,r),String(t)).replace(/^C
 function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/^⚠\s*/,"")), out=[]; let kw=null, who=null;
   w.forEach(t=>{ const m=t.match(/^Préparation n°\d+ · (.+)$/); if(m) who=m[1]; });
   if(!who&&x.role){ const pl=(prep.players||[]).find(q=>q.role===x.role); if(pl){ const e=(pl.champs||[]).find(c=>findChamp(c[0])===x.name); who=`${pl.name.split("#")[0]} (${ROLE_NAMES[x.role]})${e?` · ${e[1]} games dessus, ${e[2]} %`:" · hors de son pool habituel"}`; } }
-  const pt=x.role?poolTag(x.name,x.role):null; if(pt) who=`${pt.who} · ${pt.t} : ${pt.g} games (${pt.sh} % de ses parties), ${pt.wr} %`;
+  const pt=x.role?poolTag(x.name,x.role):null; if(pt) who=`${pt.who} · ${pt.t} : ${pt.g} games (${pt.sh} % de ses parties), ${pt.wr} %${simRealistic(x.name,x.role)?"":` · pick atypique en ${ROLE_NAMES[x.role].toLowerCase()}`}`;
   BAN_PRIO.forEach(([re,k])=>{ if(!k) return; w.forEach(t=>{ if(re.test(t)&&!out.includes(t)&&out.length<3){ if(k==="POOL"){ if(!kw) kw=pt?pt.t:"Confort"; return; } out.push(t.replace(/^Pick préparé par leurs bans$/,"Pick préparé : ils ont banni ses counters").replace(/^((?:Confort n°\d+|Son champion le plus joué|One-trick)[^·]*·[^·]*?)\s*·.*$/,"$1").replace(/…$/,"").replace(/^Blindable$/,"Sûr en blind pour eux")); if(!kw) kw=k; } }); });
   if(!kw&&pt) kw=pt.t; if(pt&&pt.t==="OTP"&&kw!=="Enferme"&&kw!=="Préparé") kw="OTP";
   return {...x, args:out.map(shorten), kw, who}; }
@@ -757,10 +757,14 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
   const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
   const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]=Math.log(1+x.g)/Math.log(1+mx); }); }
-    const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ const m=metaInfo(c,role), pr=PRO[c]; if(CHAMPS[c].roles.includes(role)&&!m.off&&((m.pres||0)>=6||(pr&&pr.p>=60&&(m.pres||0)>=2))) cands.add(c); });
+    // Sans pool scouté : seulement des picks réalistes à ce rôle = vraiment joués en solo Q Diamant+ à ce rôle ET déjà vus en pro à ce rôle
+    // (Wukong top, Zac top… exclus). Avec un pool scouté, ses picks atypiques restent possibles : c'est un vrai signal.
+    const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) cands.add(c); });
     cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
       const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; L.push({name:c, role, s:x.score+(pool[c]!=null?18*pool[c]:6*pp)+3*(prio[role]||0)}); }); });
   L.sort((a,b)=>b.s-a.s); return L.length?pickW(L):null; }
+function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return false; const m=metaInfo(c,role), pres=m.pres||0, ps=PRO_SLOT[c+"|"+role];
+  return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
 let _simT=null;
 function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
   _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ addChamp(c.name,c.role||null); } },350); }
