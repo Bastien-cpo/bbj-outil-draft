@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.41 — 02/12/2026
+- **Rôles réalistes dans les prédictions adverses** (bans 4-5, picks prédits, adversaire auto) : un champion n'est envisagé à un rôle que s'il est dans le pool du joueur à ce rôle, ou vraiment joué à ce rôle en Diamant+ (rôle principal, ou présence nette ≥ 5 %). Plus de Zac top/support proposé quand leur jungle est déjà pickée.
+
 ## 1.40 — 02/12/2026
 - **Lecture des bans adverses corrigée (« Préparé »).** Un seul ban atypique (ex. Mordekaiser) faisait passer tous les champions qu'il contre en « pick préparé » et remplissait les bans 4-5.
   - Un ban sur un champion que nous jouons (tiers S/A/B, ou ≥ 10 games en solo Q chez un de nos joueurs à ce rôle) nous vise : il n'est plus lu comme une préparation.
