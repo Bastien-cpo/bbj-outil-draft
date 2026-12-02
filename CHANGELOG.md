@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.39 — 02/12/2026
+- **Picks de l'adversaire auto réécrits** : l'adversaire drafte avec le même moteur que nous, vu de son côté (matchups contre nos picks, synergies avec ses picks, équilibre de compo, blind, méta Diamant+, ordre de pick pro), sur son pool scouté s'il existe, sinon sur les champions réellement joués (méta ou pro). Fini les compos Shaco + Yasuo ADC + Katarina.
+
 ## 1.38 — 02/12/2026
 - **Adversaire auto = une équipe extérieure qui sait drafter** : il ne voit que nos comptes solo Q (plus nos scrims, le Parthénon ni nos tiers internes), plus la méta Diamant+, les drafts pro, les counters et les synergies.
   - Bans 1-3 : nos champions les plus joués en solo Q, pondérés par la méta et la présence pro.

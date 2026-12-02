@@ -752,9 +752,15 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
         const lan=theirs.find(t=>t.role===r), w=lan?laneWR(I,c,lan.name,r):null; L.push({name:c, s:1.1*u+0.35*(m.v||0.5)+0.5*pp+(w!=null?Math.max(0,(w-50)/6):0)}); }));
       L.sort((a,b)=>b.s-a.s); return L.length?{name:pickW(L).name}:null; }
   }
-  const them=d.side==="B"?"R":"B"; if(!teamPicks(d,them).length){ try{ const F=firstPickGuess(cfg,live.series,d,prep,prep.lineup,5).filter(x=>!un.has(x.name)); if(F.length) return pickW(F); }catch(e){} }
-  const C=enemyCandidates(cfg,live.series,d,prep,prep.lineup), L=C.flatMap(R=>R.list.filter(x=>!un.has(x.name)).slice(0,3).map(x=>({name:x.name,role:R.role,s:x.s}))).sort((a,b)=>b.s-a.s);
-  return L.length?pickW(L):null; }
+  // Picks : on fait drafter l'adversaire avec le même moteur que nous (matchups contre nos picks, synergies, compo, blind, méta, ordre pro),
+  // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
+  const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
+  const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
+  const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]=Math.log(1+x.g)/Math.log(1+mx); }); }
+    const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ const m=metaInfo(c,role), pr=PRO[c]; if(CHAMPS[c].roles.includes(role)&&!m.off&&((m.pres||0)>=6||(pr&&pr.p>=60&&(m.pres||0)>=2))) cands.add(c); });
+    cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
+      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; L.push({name:c, role, s:x.score+(pool[c]!=null?18*pool[c]:6*pp)+3*(prio[role]||0)}); }); });
+  L.sort((a,b)=>b.s-a.s); return L.length?pickW(L):null; }
 let _simT=null;
 function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
   _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ addChamp(c.name,c.role||null); } },350); }
