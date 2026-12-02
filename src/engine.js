@@ -13,7 +13,8 @@ const CHAMP_NAMES = Object.keys(CHAMPS).sort((a,b)=>a.localeCompare(b));
 const NAME_BY_NORM = {}; CHAMP_NAMES.forEach(n=>NAME_BY_NORM[normName(n)]=n);
 Object.assign(NAME_BY_NORM,{maitreyi:"Master Yi",monkeyking:"Wukong",renata:"Renata Glasc",nunuwillump:"Nunu",nunuetwillump:"Nunu",mundo:"Dr. Mundo",j4:"Jarvan IV",tf:"Twisted Fate",mf:"Miss Fortune",ksante:"K'Sante"});
 function findChamp(s){ const k=normName(s); return NAME_BY_NORM[k]||CHAMP_NAMES.find(n=>normName(n).startsWith(k)&&k.length>=3)||null; }
-// ---- Matchups lolalytics patch 16.22 : Maître+ et Émeraude+ (poids 0,35) croisés, les deux sens du matchup fusionnés, puis ramenés vers 50 % selon l'échantillon (n/(n+250)) ----
+// ---- Matchups lolalytics Diamant+ (30 derniers jours, relevé du 02/12/2026) : « Δ2 » = écart propre au matchup, force générale des deux champions retirée.
+//      Les deux sens fusionnés, puis ramenés vers 50 % selon l'échantillon (n/(n+250)) ----
 const LOLA_N=LOLA_NAMES.split("|").map(n=>findChamp(n)||n);
 const NEXT_DELTA={}; PATCH_NEXT.buff.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=1); PATCH_NEXT.nerf.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=-1);
 // Ajustement patch : buff = +0,07 de force méta et +0,6 % de WR (matchups compris), nerf = -0,09 et -0,8 %
@@ -43,7 +44,7 @@ function proDuoInfo(a,ra,b,rb){ if(ra&&rb){ return PRO_DUOS[[a+"|"+ra,b+"|"+rb].
 // Icônes : index dans la planche (ordre des ids Data Dragon)
 const ICON_INDEX = {}; ICON_KEYS.forEach((k,i)=>{ const n=NAME_BY_NORM[normName(k)]; if(n) ICON_INDEX[n]=i; });
 
-// ---- Méta : patch actuel (OP.GG Maître+ / Émeraude+) + patch à venir ; les Worlds servent à l'ordre des picks ----
+// ---- Méta : patch actuel (lolalytics Diamant+) + patch à venir ; les Worlds servent à l'ordre des picks ----
 // Drafts pro 2026 (gol.gg, Worlds + ligues majeures été/Summer + EWC, 2 481 games) : picks, bans, ordre de pick moyen, tour de ban moyen
 const PRO = {}; let PRO_MAX=1, PRO_BMAX=1;
 PRO3_RAW.split("|").forEach(s=>{const [n,p,b,w,rp,bt]=s.split(":"); const c=findChamp(n); if(!c) return;
@@ -185,12 +186,12 @@ function affinity(cfg,pid,role,c){
 }
 
 // ---- Synergies & matchups ----
-const BOT_SYN = BOT_SYN_RAW.split(";").map(s=>{const [a,b,g,v]=s.split("/"); return [a,b,parseFloat(v),+g];});
 // Toutes les synergies : [A, rôleA|null, B, rôleB|null, écart %, source]
+// Synergies solo Q : une seule source, lolalytics Diamant+ (toutes paires de rôles)
+const SYN_DP=SYN_DP_RAW.split(";").filter(Boolean).map(t=>{ const [ia,ra,ib,rb,v,n]=t.split(":"); return [LOLA_N[+ia],ra,LOLA_N[+ib],rb,+v,"Diamant+ "+(+n*100)+" g."]; });
+const SYN_DP_IDX={}; SYN_DP.forEach(z=>{ const n=parseInt(z[5].slice(9)); (SYN_DP_IDX[z[0]+"|"+z[2]]=SYN_DP_IDX[z[0]+"|"+z[2]]||[]).push({ra:z[1],rb:z[3],v:z[4],n}); (SYN_DP_IDX[z[2]+"|"+z[0]]=SYN_DP_IDX[z[2]+"|"+z[0]]||[]).push({ra:z[3],rb:z[1],v:z[4],n}); });
 function synPairs(cfg){
-  return BOT_SYN.map(x=>[x[0],"A",x[1],"S",x[2],"Maître+ "+x[3]+" g."])
-    .concat(SYN_META.map(x=>[x[0],x[1],x[2],x[3],x[4],"Émeraude+ "+x[5]+" g."]))
-    .concat(SYN_TOPMID.map(x=>[x[0],x[1],x[2],x[3],x[4],"Émeraude+ top-mid"]))
+  return SYN_DP
     .concat(Object.values(PRO_DUOS).filter(d=>d.n>=20).map(d=>[d.a,d.ra,d.b,d.rb,Math.round(d.lift*d.n/(d.n+20)*10)/10,"pro "+d.raw+" g."]))
     .concat(TEAM_SYN.map(x=>[x[0],null,x[1],null,x[2],"pro"]), cfg.synManual.map(x=>[x[0],null,x[1],null,x[2],"manuel"]));
 }
@@ -484,9 +485,10 @@ function provenDuo(cfg,a,ra,b,rb){
   const q=synVal(cfg,a,ra,b,rb); if(q&&q.v<0.5) return null;
   if(proDuoOK(pd)) return "pro";
   // solo Q : seulement si le duo gagne nettement plus ensemble (≥ +2,5 % de WR) sur un gros volume
-  if((ra==="A"&&rb==="S")||(ra==="S"&&rb==="A")){ const ad=ra==="A"?a:b, su=ra==="A"?b:a;
-    const x=BOT_SYN.find(z=>z[0]===ad&&z[1]===su); if(x&&x[3]>=450&&x[2]>=2.5) return "solo Q"; }
-  const y=SYN_META.find(z=>((z[0]===a&&z[2]===b&&(!ra||z[1]===ra)&&(!rb||z[3]===rb))||(z[0]===b&&z[2]===a&&(!rb||z[1]===rb)&&(!ra||z[3]===ra)))&&z[5]>=600&&z[4]>=2.5);
+  // duo avéré solo Q : Diamant+, ≥ 600 games ensemble et ≥ +2,5 pts (après ramenage vers 0)
+  // seulement entre rôles qui jouent vraiment ensemble tôt (bot, jungle avec une lane) : sinon c'est une synergie, pas un duo
+  const lanePair=(x,y)=>["AS","SA","JS","SJ","JM","MJ","JT","TJ"].includes(x+y);
+  const y=(SYN_DP_IDX[a+"|"+b]||[]).filter(z=>lanePair(z.ra,z.rb)).find(z=>(!ra||z.ra===ra)&&(!rb||z.rb===rb)&&z.n>=600&&z.v>=2.5);
   return y?"solo Q":null;
 }
 // ---- Botlane croisée : la lane se joue à deux ----

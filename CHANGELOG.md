@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.32 — 02/12/2026
+- **Stats solo Q en Diamant+ (lolalytics, 30 derniers jours), une seule source pour tout.**
+  - Matchups : « Δ2 » de lolalytics (écart propre au matchup, force générale des deux champions retirée) au lieu du winrate brut, 294 pages champion × lane (dont ADC contre supports), 9 616 matchups. Les deux sens sont fusionnés et les petits échantillons ramenés vers 50 % comme avant. Fini le mélange Maître+ / Émeraude+.
+  - Synergies : toutes les paires de rôles (plus seulement bot et top-mid), « Normalised Synergy Delta » Diamant+, ramenées vers 0 selon l'échantillon, gardées dès 300 games et 1 pt d'écart (9 346 paires). Remplace lolstats Maître+ (bot), metabot Émeraude+ (top-mid) et la table Émeraude+.
+  - Méta : winrate, pick et ban Diamant+ du patch en cours, winrate recentré sur la moyenne du rang (52,3 % en Diamant+ → 50 %).
+  - « Duo avéré solo Q » : seulement entre rôles qui jouent ensemble tôt (bot, jungle + lane), ≥ 600 games et ≥ +2,5 pts.
+
 ## 1.31 — 02/12/2026
 - **Suggestions lisibles en un coup d'œil.**
   - Sous chaque pick et chaque ban : un mot-clé, l'argument qui le distingue des autres de la ligne (counter, blind sûr, comble, synergie, duo, punit, méta, génie / préparé, complète, main, one-trick, nous bat…).

@@ -1,4 +1,4 @@
-# Guide de l'outil draft BBJ — version 1.31
+# Guide de l'outil draft BBJ — version 1.32
 
 **Lien de l'outil :** https://bastien-cpo.github.io/bbj-outil-draft/
 
@@ -165,9 +165,9 @@ Je m'occupe ensuite de récupérer la série et les stats des games depuis mon P
 ---
 
 ## D'où viennent les données
-- **Méta** : OP.GG Maître+ et Émeraude+, patch 26.22 ajusté avec le patch 26.23.
+- **Méta** : lolalytics Diamant+, patch en cours (winrate recentré sur la moyenne du rang).
 - **Pro** : 12 746 games pro 2025-2026 (ordre de pick, duos joués ensemble).
-- **Matchups** : lolalytics Maître+, complétés par lolstats.gg. **Synergies** : lolstats.gg et metabot.gg.
+- **Matchups** : lolalytics Diamant+, 30 derniers jours, écart propre au matchup (Δ2). **Synergies** : lolalytics Diamant+, toutes les paires de rôles.
 - **Nos games** : Parthénon (72 scrims jusqu'au 17/11), puis chaque série exportée avec « Fin de série ».
 - **Solo Q** : op.gg, tous les comptes de chaque joueur.
 - **Builds de base** : OP.GG patch 16.23 (Émeraude+), le core le plus joué de chaque champion de nos pools, relevé le 28/11. Les ajustements selon la compo sont des règles écrites à la main (à corriger avec vos retours).
