@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.30 — 02/12/2026
+- **Plus rien ne tourne en arrière-plan** : la veille (1.29) est remplacée par **« Importer les series.bat »**, à lancer à la main après « Fin de série » (client LoL ouvert). Une seule passe : même rapprochement draft ↔ partie par les 10 champions, publication sur GitHub, résultat affiché dans la fenêtre.
+- « Desinstaller la veille.bat » retire la veille si elle avait été installée.
+
 ## 1.29 — 01/12/2026
 - **Fin de série automatique.** Le bouton enregistre la série dans Téléchargements (`bbj-serie-….json`) au lieu d'ouvrir un lien que le navigateur pouvait bloquer.
   - Nouvelle **veille** sur le PC de Bastien (`scripts/bbj-veille.ps1`, lancée au démarrage de Windows par « Installer la veille Fin de serie.bat ») : elle repère le fichier, relie chaque draft à la partie perso dont **les 10 champions sont exactement ceux de la draft**, puis publie série + stats sur GitHub. Les autres parties personnalisées de l'historique sont ignorées.

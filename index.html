@@ -255,7 +255,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.29 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.30 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -2518,14 +2518,14 @@ document.addEventListener("click",e=>{
     let sp=""; try{ const c=JSON.parse(JSON.stringify(S0||{})); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
       sp="&s="+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c)))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); }catch(e){}
     ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); persist("history");
-    // Fichier « bbj-serie-<id>.json » dans Téléchargements : la veille du PC (bbj-veille) le récupère, retrouve dans l'historique LoL
+    // Fichier « bbj-serie-<id>.json » dans Téléchargements : « Importer les series.bat » (bbj-importer.ps1, lancé à la main) le récupère, retrouve dans l'historique LoL
     // les parties dont les 10 champions correspondent à chaque draft (les autres parties perso sont ignorées) et publie sur GitHub
     try{ const c=JSON.parse(JSON.stringify(S0)); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
       const KEY={}; Object.keys(RIOT_KEY).forEach(k=>KEY[RIOT_KEY[k]]=+k);
       c.games=c.games.filter((g,i,A)=>g.actions.some(Boolean)&&!A.slice(0,i).some(h=>JSON.stringify(h.actions)===JSON.stringify(g.actions))); c.cids=c.games.map(g=>g.actions.filter((x,i)=>x&&x.name&&STEPS[i][0]==="pick").map(x=>KEY[x.name]||0));
       const bl=new Blob([JSON.stringify({v:1,serie:c})],{type:"application/json"}), a=document.createElement("a");
       a.href=URL.createObjectURL(bl); a.download="bbj-serie-"+c.id+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-      flash("Série enregistrée : la veille du PC importe les parties dès qu'elles sont dans l'historique LoL"); }
+      flash("Série enregistrée dans Téléchargements : lance « Importer les series » (dossier BBJ) pour importer les parties"); }
     catch(e){ const a=document.createElement("a"); a.href="bbj-export://run?n="+n+sp; document.body.appendChild(a); a.click(); a.remove(); }
     flash("Série archivée · export des "+n+" games lancé sur ton PC"); ui.tab="hist"; render(); }
   else if(act==="hdelno"){ ui.delS=null; render(); }
