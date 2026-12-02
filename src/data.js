@@ -31,7 +31,7 @@ Galio;M,S;AP;2,1,3,3,2,0
 Gangplank;T;AD;1,3,2,0,0,2
 Garen;T;AD;2,1,1,1,0,0
 Gnar;T;AD;2,2,3,2,1,1
-Gragas;T,J,S;AP;2,1,2,2,2,1
+Gragas;T,J,S;AP;2,1,2,3,2,1
 Graves;J;AD;3,1,1,0,0,0
 Gwen;T,J;AP;1,3,2,1,0,0
 Hwei;M,S;AP;1,2,3,1,1,3
@@ -43,7 +43,7 @@ Jax;T,J;MIX;2,3,2,2,0,0
 Jayce;T,M;AD;3,1,1,0,0,3
 Jhin;A;AD;2,1,2,1,0,2
 Jinx;A;AD;1,3,3,0,0,1
-K'Sante;T;TK;2,2,2,2,2,0
+K'Sante;T;TK;2,2,2,3,2,0
 Kai'Sa;A;MIX;1,3,2,1,0,0
 Kalista;A;AD;3,0,2,2,0,0
 Karma;S,M;AP;3,1,2,0,2,2
@@ -72,14 +72,14 @@ Miss Fortune;A;AD;2,1,3,0,0,2
 Mordekaiser;T,J;AP;2,2,2,1,0,0
 Morgana;S;AP;1,1,2,2,2,0
 Naafiri;M;AD;3,1,1,1,0,0
-Nami;S;AP;2,2,2,2,2,1
+Nami;S;AP;2,2,2,2,3,1
 Nasus;T;AD;1,3,1,0,0,0
 Nautilus;S;TK;3,1,3,3,1,0
 Neeko;M,S;AP;2,2,3,3,0,1
 Nidalee;J;AP;3,0,0,0,0,2
 Nilah;A;AD;1,2,2,1,0,0
 Nocturne;J;AD;2,2,2,3,0,0
-Nunu;J;AP;2,1,2,2,1,0
+Nunu;J;AP;2,1,2,3,1,0
 Olaf;T,J;AD;3,1,2,1,0,0
 Orianna;M;AP;1,2,3,2,2,1
 Ornn;T;TK;1,3,3,3,1,0
@@ -104,7 +104,7 @@ Shaco;J,S;AD;3,0,0,0,0,0
 Shen;T,S;TK;2,1,2,2,2,0
 Shyvana;J;MIX;1,2,2,1,0,0
 Sion;T;TK;1,2,2,3,1,0
-Sivir;A;AD;1,2,2,1,0,1
+Sivir;A;AD;1,2,3,1,0,1
 Skarner;J,T;TK;2,1,2,3,1,0
 Smolder;A,M;MIX;0,3,2,0,0,2
 Sona;S;AP;1,3,3,1,2,1

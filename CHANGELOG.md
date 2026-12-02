@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.34 — 02/12/2026
+- **Badge blind recalé sur les matchups Δ2.** Avant, 161 champions joués sur 215 étaient « sûrs en blind » (75 %) : le badge ne voulait plus rien dire. Il compare maintenant les vrais counters (écart > 1 pt, pondéré par leur fréquence) : 29 « sûr en blind » (13 %) et 45 « risqué » (20 %) sur 220. Ex. sûrs : Orianna, Ezreal, Lulu, Lee Sin, Vi ; risqués : Gwen, Yone, Galio, Kassadin.
+- **Enfermement plus strict** : affiché seulement si, après le(s) ban(s), toute leur compo n'a presque plus de grosse source de l'autre type (≤ 1,3 en espérance : ex. ADC AP + mid AP connus, top privé de ses options AD, seule la jungle reste AD). Tanks et enchanteurs ne comptent pas comme sources. Le texte rappelle de punir aux items (RM ou armure). Sur nos drafts réels contre l'adversaire du 30/11 : ~15 % des bans 4.
+- **Familles revues** (compléter / renforcer / punir) : Gragas, K'Sante, Nunu en engage ; Nami en réception ; Sivir en teamfight ; Akshan, Malzahar, Nunu en pick ; Ekko, Nilah en dive ; Illaoi, Mordekaiser, Singed, Teemo en split. Gnar compte comme vraie source de dégâts.
+
 ## 1.33 — 02/12/2026
 - **Enfermement de compo (bans 4-5).**
   - Profil de dégâts de chaque champion (part magique, part brute, poids offensif ; variantes par rôle), contrôlé sur nos parties exportées et corrigé là où le réel différait (supports et tanks qui font aussi des dégâts physiques, Corki, Yunara, Sion…).

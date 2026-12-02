@@ -229,21 +229,24 @@ function ctrGet(I,a,b,r){ return I[a+">"+b+"|"+r]||I[a+">"+b+"|*"]||null; }
 // pondérés par la popularité de l'adversaire à ce rôle ; position de pick pro comparée à la moyenne du rôle.
 const PRO_ROLE_RP=(()=>{ const o={}; ROLES.forEach(r=>{ let n=0,t=0; for(const c in PRO){ const p=PRO[c]; if(!CHAMPS[c]||CHAMPS[c].roles[0]!==r||!p.rp) continue; n+=p.p; t+=p.p*p.rp; } o[r]=n?t/n:2; }); return o; })();
 let _ctrBy=null,_blindCache={};
+// Seuils du blind (recalés sur les matchups Δ2 Diamant+ : ~15 % « sûr en blind », ~15 % « risqué » parmi les champions joués)
+let BL_T=1.0, BL_D=30, BL_P=30, BL_B=0.63, BL_C=0.37;
 function blindInfo(cfg,c,role){
   const k=c+"|"+role; if(_blindCache[k]) return _blindCache[k];
   if(!_ctrBy){ _ctrBy={vs:{},beats:{}}; CTR_ALL.forEach(x=>{ (_ctrBy.vs[x[1]+"|"+x[4]]=_ctrBy.vs[x[1]+"|"+x[4]]||[]).push(x); (_ctrBy.beats[x[0]+"|"+x[4]]=_ctrBy.beats[x[0]+"|"+x[4]]||[]).push(x); }); }
   const rel=n=>{ const m=metaInfo(n,role); return m.off||m.pres==null?0.05:clamp01(m.pres/20); };
   const mi=metaInfo(c,role), bw=mi.wr||50;
   const L=_ctrBy.vs[k]||[], B=_ctrBy.beats[k]||[];
-  const hard=L.map(x=>({n:x[0],wr:x[2],d:rel(x[0])*Math.max(0,x[2]-(100-bw)-1.5)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
-  const preys=B.map(x=>({n:x[1],d:rel(x[1])*Math.max(0,x[2]-bw-1.5)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
+  // matchups en Δ2 (force générale retirée) : un écart de plus d'1 pt est un vrai counter, pondéré par la fréquence du champion à ce rôle
+  const hard=L.map(x=>({n:x[0],wr:x[2],d:rel(x[0])*Math.max(0,x[2]-50-BL_T)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
+  const preys=B.map(x=>({n:x[1],d:rel(x[1])*Math.max(0,x[2]-50-BL_T)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d);
   const danger=hard.reduce((s,x)=>s+x.d,0), punish=preys.reduce((s,x)=>s+x.d,0);
   const hasData=L.length+B.length>0;
-  const safety=hasData?1-clamp01(danger/35):0.5, counterness=clamp01(punish/25);
+  const safety=hasData?1-clamp01(danger/BL_D):0.5, counterness=clamp01(punish/BL_P);
   const ps=PRO_SLOT[c+"|"+role]; let pos=0.5; if(ps&&ps.n>=5){ const w=Math.min(1,ps.n/40); pos=0.5+w*(clamp01(0.5+(ROLE_SLOT_AVG[role]-ps.s)/1.6)-0.5); } // position de pick pro du champion à ce rôle vs moyenne du rôle
   let v=0.4*safety+0.35*pos+0.25*mi.v-0.2*Math.max(0,counterness-safety);
   v=clamp01(v);
-  const badge=v>=0.58&&safety>=0.55?"B":(v<=0.42||counterness>=safety+0.25)?"C":null;
+  const badge=v>=BL_B&&safety>=0.6?"B":(v<=BL_C||counterness>=safety+0.5)?"C":null;
   return _blindCache[k]={v,safety,counterness,pos,badge,hard:hard.slice(0,3).map(x=>x.n+" "+x.wr+"%"),preys:preys.slice(0,3).map(x=>x.n)};
 }
 function blindability(cfg,c,role){ return blindInfo(cfg,c,role).v; }
@@ -808,13 +811,15 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const other=sd==="ad"?"ap":"ad";
     const partner=ourBansLeft>=2?(d0.list.filter(x=>x.name!==c&&sideOf(x.name,role)===sd).sort((a,b)=>b.p-a.p)[0]||null):null;
     const rm=new Set([c,partner&&partner.name].filter(Boolean)), L=d0.list.filter(x=>!rm.has(x.name)), S=L.reduce((t,x)=>t+x.p,0)||1, L2=L.map(x=>({name:x.name,p:x.p/S}));
-    const before=typeP(d0.list,role,other), after=typeP(L2,role,other); if(after<0.65||after-before<(partner?0.12:0.06)) return null;
-    // sources du même type attendues dans toute leur compo : picks connus + rôles restants
-    const exp=carries(other)+after+dists.filter(d=>d.role!==role).reduce((x,d)=>x+d.list.reduce((y,z)=>y+(sideOf(z.name,d.role)===other&&dmgOf(z.name,d.role).w>=0.75?z.p:0),0),0);
-    if(exp<2.3) return null;
-    // suite d'un enfermement commencé à notre ban précédent (même rôle, même type de dégâts)
+    const before=typeP(d0.list,role,other), after=typeP(L2,role,other); if(after<0.65||after-before<0.05) return null;
+    // Condition stricte : après ce(s) ban(s), il ne leur reste presque plus de grosse source de l'autre type dans TOUTE la compo
+    // (ex. ADC AP + mid AP connus, top privé de ses options AD → ≤ 1 source physique). Tanks et enchanteurs ne comptent pas comme sources.
+    const srcOf=(t,D)=>carries(t)+D.reduce((x,d)=>x+d.list.reduce((y,z)=>y+(sideOf(z.name,d.role)===t&&dmgOf(z.name,d.role).w>=0.75?z.p:0),0),0);
+    const Dafter=dists.map(d=>d.role===role?{role,list:L2}:d), minBefore=srcOf(sd,dists), minAfter=srcOf(sd,Dafter), exp=srcOf(other,Dafter);
+    // suite d'un enfermement commencé à notre ban précédent (même rôle, même type de dégâts) : on le termine même si l'écart restant est petit
     const prev=draft.actions.find((a,k)=>a&&a.name&&k>=12&&STEPS[k][0]==="ban"&&STEPS[k][1]===us&&CHAMPS[a.name]&&CHAMPS[a.name].roles.includes(role)&&sideOf(a.name,role)===sd);
-    return {g:after-before, role, other, after, before, exp, partner:partner&&partner.name, cont:prev?prev.name:null}; };
+    if(minAfter>1.35||minBefore-minAfter<(prev?0.08:0.2)||exp<2.2) return null;
+    return {g:after-before, role, other, after, before, exp, minAfter, minBefore, partner:partner&&partner.name, cont:prev?prev.name:null}; };
   ECands.forEach(R=>{ R.list.forEach(x=>{
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
@@ -834,7 +839,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
       else if(dom.length){ danger+=(mode==="synergy"?0.35:0.05)*kd; if(mode==="synergy"){ why.unshift(`Renforcerait leur ${FAMS[dom[0]].fr} (déjà ${cnt[dom[0]]} champions) : synergie à casser`); x.fam="synergy"; } }
       if(x.fam&&depth<=3) why.push(`Pool réduit (${depth} champions à 10 games ou plus) : il restera plutôt sur ses conforts`); }
     const lk=lockOf(c,R.role); if(lk){ danger+=0.25+lk.g+(lk.cont?0.3:0); const t=lk.other==="ap"?"AP":"AD";
-      why.unshift(`Enferme leur ${ROLE_NAMES[lk.role].toLowerCase()} en ${t}${lk.partner?` (avec ${lk.partner} au ban suivant)`:lk.cont?` (suite du ban de ${lk.cont})`:""} : ses dégâts attendus ${Math.round(lk.after*100)} % ${lk.other==="ap"?"magiques":"physiques"} (${Math.round(lk.before*100)} % aujourd'hui), ≈ ${lk.exp.toFixed(1).replace(".",",")} grosses sources ${t} chez eux`); }
+      why.unshift(`Enferme leur compo en ${t}${lk.partner?` (avec ${lk.partner} au ban suivant)`:lk.cont?` (suite du ban de ${lk.cont})`:""} : leur ${ROLE_NAMES[lk.role].toLowerCase()} n'a presque plus d'option ${lk.other==="ap"?"AD":"AP"}, il leur resterait ≈ ${lk.minAfter.toFixed(1).replace(".",",")} source de dégâts ${lk.other==="ap"?"physiques":"magiques"} (${lk.minBefore.toFixed(1).replace(".",",")} aujourd'hui) → à punir aux items (${lk.other==="ap"?"résistance magique":"armure"})`); }
     out.push({name:c, s:x.s*(0.4+danger), p:x.s, danger, why:[...new Set(why)], prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
   const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; });
@@ -846,9 +851,9 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
 }
 // ---- Familles de jeu (philosophie de chaque champion) : 1 à 2 familles par champion ----
 const FAMS={engage:{fr:"Engage",ic:"⚔"},catch:{fr:"Pick / Catch",ic:"🎯"},peel:{fr:"Réception",ic:"🛡"},poke:{fr:"Poke",ic:"☄"},dive:{fr:"Dive",ic:"⤵"},teamfight:{fr:"Teamfight",ic:"✸"},split:{fr:"Split",ic:"↯"},scaling:{fr:"Scaling",ic:"⏳"},early:{fr:"Early game",ic:"⚡"}};
-const CATCH=new Set("Thresh,Blitzcrank,Pyke,Nautilus,Morgana,Bard,Ahri,Lux,Zoe,Elise,LeBlanc,Twisted Fate,Rengar,Kha'Zix,Nidalee,Evelynn,Lee Sin,Pantheon,Qiyana,Neeko,Ashe,Jhin,Varus,Caitlyn,Zyra,Tristana,Kalista,Shaco,Talon,Fiddlesticks,Nocturne,Draven,Ezreal,Syndra,Vex,Rek'Sai,Naafiri,Ambessa".split(","));
-const DIVE=new Set("Diana,Vi,Jarvan IV,Xin Zhao,Wukong,Camille,Irelia,Akali,Kai'Sa,Zed,Talon,Rek'Sai,Nocturne,Hecarim,Kayn,Viego,Yone,Yasuo,Samira,Ambessa,Naafiri,Fizz,Katarina,Sylas,Renekton,Tristana,Kha'Zix,Rengar,Lee Sin,Qiyana,Briar,Bel'Veth,Olaf,Darius,Volibear,Zac".split(","));
-const SPLIT=new Set("Fiora,Jax,Camille,Tryndamere,Yorick,Gwen,Nasus,Riven,Kayle,Trundle,Shen,Garen,Aatrox,Sion,Udyr,Gangplank,Quinn,Irelia".split(","));
+const CATCH=new Set("Akshan,Malzahar,Nunu,Thresh,Blitzcrank,Pyke,Nautilus,Morgana,Bard,Ahri,Lux,Zoe,Elise,LeBlanc,Twisted Fate,Rengar,Kha'Zix,Nidalee,Evelynn,Lee Sin,Pantheon,Qiyana,Neeko,Ashe,Jhin,Varus,Caitlyn,Zyra,Tristana,Kalista,Shaco,Talon,Fiddlesticks,Nocturne,Draven,Ezreal,Syndra,Vex,Rek'Sai,Naafiri,Ambessa".split(","));
+const DIVE=new Set("Ekko,Nilah,Diana,Vi,Jarvan IV,Xin Zhao,Wukong,Camille,Irelia,Akali,Kai'Sa,Zed,Talon,Rek'Sai,Nocturne,Hecarim,Kayn,Viego,Yone,Yasuo,Samira,Ambessa,Naafiri,Fizz,Katarina,Sylas,Renekton,Tristana,Kha'Zix,Rengar,Lee Sin,Qiyana,Briar,Bel'Veth,Olaf,Darius,Volibear,Zac".split(","));
+const SPLIT=new Set("Illaoi,Mordekaiser,Singed,Teemo,Fiora,Jax,Camille,Tryndamere,Yorick,Gwen,Nasus,Riven,Kayle,Trundle,Shen,Garen,Aatrox,Sion,Udyr,Gangplank,Quinn,Irelia".split(","));
 function familiesOf(c){ const ch=CHAMPS[c]; if(!ch) return []; const sc={};
   if(ch.engage>=3) sc.engage=3+ch.engage/10; if(ch.peel>=3||(ch.peel>=2&&ch.engage<2&&ch.roles.includes("S"))) sc.peel=2.9+ch.peel/10;
   if(CATCH.has(c)) sc.catch=2.8; if(ch.poke>=2) sc.poke=ch.poke>=3?3.1:2.4; if(DIVE.has(c)) sc.dive=2.7;
