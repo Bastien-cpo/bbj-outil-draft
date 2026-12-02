@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.42 — 02/12/2026
+- **Barème des scores recalé** sur les vraies suggestions de nos drafts (le passage aux stats Δ2 avait tassé les scores) : neutre = 55, meilleur pick habituel ≈ 89 (90+ dans environ la moitié des situations), 5e suggestion ≈ 69.
+  - Bonus d'arguments : +3 par vrai argument de draft cumulé (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque), jusqu'à +9.
+  - Seuil « gros counter » des scores 96-100 recalé sur le Δ2 (≈ +2,5 pts au lieu de 54 % brut).
+- **Hors pool** : jugé sur la draft uniquement, sans affinité, pour qu'un vrai pick exceptionnel ressorte avec un score qui le montre.
+
 ## 1.41 — 02/12/2026
 - **Rôles réalistes dans les prédictions adverses** (bans 4-5, picks prédits, adversaire auto) : un champion n'est envisagé à un rôle que s'il est dans le pool du joueur à ce rôle, ou vraiment joué à ce rôle en Diamant+ (rôle principal, ou présence nette ≥ 5 %). Plus de Zac top/support proposé quand leur jungle est déjà pickée.
 
