@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.35 — 02/12/2026
+- **Fin de série = profils adverses retirés** (outil et artifact). Une préparation dont la série est déjà dans l'historique avec ses stats n'est plus jamais rechargée depuis team.json.
+- **Bans : OTP / Main / Confort** calculés sur le pool du joueur : OTP = au moins 30 % de ses parties et 60 games sur le champion ; Main = au moins 12 % ou 40 games ; sinon Confort. Le survol donne le joueur, le volume et sa part de parties.
+- **Suggestions épurées** : plus de nom de champion sous l'icône (l'image suffit), plus de pseudo à côté du rôle ; mots-clés avec majuscule (Blind, Counter, Comble, Synergie, Duo, Punit, Méta, Anti-AP, Enferme, Préparé, Complète…) ; arguments du survol raccourcis (« Blind : aucun gros counter », « Punit : pas d'engage », « Enferme en AP (+ Camille) : top sans option AD, ≈ 1,3 source AD restante → RM »).
+- Corrigé : la ligne « Idées de first pick » montrait une bulle coupée en plus quand on sélectionnait un ban (5 idées affichées au maximum).
+- Corrigé : le bandeau « flex » ne cache plus de nom (les noms sont retirés).
+
 ## 1.34 — 02/12/2026
 - **Badge blind recalé sur les matchups Δ2.** Avant, 161 champions joués sur 215 étaient « sûrs en blind » (75 %) : le badge ne voulait plus rien dire. Il compare maintenant les vrais counters (écart > 1 pt, pondéré par leur fréquence) : 29 « sûr en blind » (13 %) et 45 « risqué » (20 %) sur 220. Ex. sûrs : Orianna, Ezreal, Lulu, Lee Sin, Vi ; risqués : Gwen, Yone, Galio, Kassadin.
 - **Enfermement plus strict** : affiché seulement si, après le(s) ban(s), toute leur compo n'a presque plus de grosse source de l'autre type (≤ 1,3 en espérance : ex. ADC AP + mid AP connus, top privé de ses options AD, seule la jungle reste AD). Tanks et enchanteurs ne comptent pas comme sources. Le texte rappelle de punir aux items (RM ou armure). Sur nos drafts réels contre l'adversaire du 30/11 : ~15 % des bans 4.

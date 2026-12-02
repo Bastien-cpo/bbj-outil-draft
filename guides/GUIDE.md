@@ -1,4 +1,4 @@
-# Guide de l'outil draft BBJ — version 1.34
+# Guide de l'outil draft BBJ — version 1.35
 
 **Lien de l'outil :** https://bastien-cpo.github.io/bbj-outil-draft/
 

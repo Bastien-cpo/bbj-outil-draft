@@ -770,7 +770,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   const short=w=>w.length>70?w.slice(0,68)+"…":w;
   if(!phase2){
     // Phase 1 : ~80 % préparation (dans l'ordre de priorité), ~20 % bans pro / méta joués un peu par l'adversaire
-    const plan=planAll.filter(x=>!un.has(x.name)).map((x,k)=>({name:x.name, prep:true,
+    const plan=planAll.filter(x=>!un.has(x.name)).map((x,k)=>({name:x.name, prep:true, role:x.role,
       why:[`Préparation n°${planAll.indexOf(x)+1} · ${x.player.split("#")[0]} (${ROLE_NAMES[x.role]})`, ...(lockedS.size?["Fearless : un de ses conforts encore disponibles"]:[]), ...x.tags, ...x.why.slice(0,2).map(short)]}));
     const inPlan=new Set(plan.map(x=>x.name));
     // Bans « pro / méta » : 45 % présence pro (picks + bans), 25 % force solo Q, 30 % danger pour nos champions S/A ; côté rouge +25 % blindable
@@ -839,7 +839,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
       else if(dom.length){ danger+=(mode==="synergy"?0.35:0.05)*kd; if(mode==="synergy"){ why.unshift(`Renforcerait leur ${FAMS[dom[0]].fr} (déjà ${cnt[dom[0]]} champions) : synergie à casser`); x.fam="synergy"; } }
       if(x.fam&&depth<=3) why.push(`Pool réduit (${depth} champions à 10 games ou plus) : il restera plutôt sur ses conforts`); }
     const lk=lockOf(c,R.role); if(lk){ danger+=0.25+lk.g+(lk.cont?0.3:0); const t=lk.other==="ap"?"AP":"AD";
-      why.unshift(`Enferme leur compo en ${t}${lk.partner?` (avec ${lk.partner} au ban suivant)`:lk.cont?` (suite du ban de ${lk.cont})`:""} : leur ${ROLE_NAMES[lk.role].toLowerCase()} n'a presque plus d'option ${lk.other==="ap"?"AD":"AP"}, il leur resterait ≈ ${lk.minAfter.toFixed(1).replace(".",",")} source de dégâts ${lk.other==="ap"?"physiques":"magiques"} (${lk.minBefore.toFixed(1).replace(".",",")} aujourd'hui) → à punir aux items (${lk.other==="ap"?"résistance magique":"armure"})`); }
+      why.unshift(`Enferme en ${t}${lk.partner?` (+ ${lk.partner})`:lk.cont?` (après ${lk.cont})`:""} : ${ROLE_NAMES[lk.role].toLowerCase()} sans option ${lk.other==="ap"?"AD":"AP"}, ≈ ${lk.minAfter.toFixed(1).replace(".",",")} source ${lk.other==="ap"?"AD":"AP"} restante → ${lk.other==="ap"?"RM":"armure"}`); }
     out.push({name:c, s:x.s*(0.4+danger), p:x.s, danger, why:[...new Set(why)], prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
   const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; });
