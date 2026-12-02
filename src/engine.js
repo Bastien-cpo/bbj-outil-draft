@@ -574,6 +574,9 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]={com:Math.log(1+x.g)/Math.log(1+mx), g:x.g, wr:x.wr}; }); }
     const cands=new Set(Object.keys(pool));
     CHAMP_NAMES.forEach(c=>{ const m=metaInfo(c,role), pr=PRO[c]; if(!m.off&&(m.pres>=8||(pr&&pr.p+pr.b>=150&&m.pres>=3))) cands.add(c); });
+    // champions pro à ce rôle (≥ 5 drafts pro) : un vrai duo de lane avec un de leurs picks entre dans la liste (ex. Ashe avec Seraphine)
+    CHAMP_NAMES.forEach(c=>{ const ps=PRO_SLOT[c+"|"+role]; if(!ps||ps.n<5||!CHAMPS[c].roles.includes(role)) return; if(ps.n>=40&&(metaInfo(c,role).pres||0)>=2) cands.add(c);
+      else if(theirs.some(t=>{ const q=synVal(cfg,c,role,t.name,t.flex?null:t.role); return q&&q.v>=1.5; })) cands.add(c); });
     if(mine) CHAMP_NAMES.forEach(c=>{ if(CHAMPS[c].roles.includes(role)){ const w=laneWR(I,c,mine.name,role); if(w!=null&&w>=54) cands.add(c); } });
     if(mine&&pl) vsAgainst(pl,mine.name).forEach(x=>{ if(x.g>=2) cands.add(x.c); });
     (series&&series.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(a&&a.name&&STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side&&CHAMPS[a.name]&&CHAMPS[a.name].roles.includes(role)) cands.add(a.name); }));
@@ -595,7 +598,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const ourObjs=ours.map(o=>({name:o.name,role:o.flex?null:o.role}));
     // rôle réaliste : dans le pool du joueur à ce rôle, ou vraiment joué à ce rôle (rôle principal, ou présence nette en Diamant+) — pas Zac top ni Zac support
     // sans adversaire scouté à ce rôle : on raisonne « équipe pro » (champion déjà joué en pro à ce rôle, ou très présent en Diamant+), pas « solo Q »
-    const realRole=c=>{ if(pool[c]) return true; const m=metaInfo(c,role), pr=m.pres||0; if(m.off) return false; if(!pl){ const ps=PRO_SLOT[c+"|"+role]; return pr>=2&&((ps&&ps.n>=2)||pr>=10); } return CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5; };
+    const realRole=c=>{ if(pool[c]) return true; const m=metaInfo(c,role), pr=m.pres||0; if(m.off) return false; if(!pl){ const ps=PRO_SLOT[c+"|"+role]; return pr>=2&&((ps&&ps.n>=2)||(pr>=10&&CHAMPS[c].roles[0]===role)); } return CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5; };
     const list=[...cands].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&realRole(c)).map(c=>{
       const m=metaInfo(c,role), why=[]; let ctxv, cw=null;
       if(mine){ cw=laneWR(I,c,mine.name,role); ctxv=cw==null?0.5:clamp01(0.5+(cw-50)/12); if(cw!=null&&cw>=53) why.push(`Counter de votre ${mine.name} (${cw} %)`); }
@@ -609,7 +612,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
       else { const pr=PRO[c], pop=Math.max(clamp01((m.pres||0)/25), pr?clamp01((pr.p+pr.b)/400):0); // populaire en solo Q ou en pro
         // hors de son pool : pris en compte légèrement, surtout en fin de draft (picks 4-5) et s'il casse notre compo
         const late=theirs.length>=3, tdv=traitDanger(c,ourObjs).v;
-        poolV=pl?(late?0.15+0.25*tdv:0.05)*pop:0.5*m.v;
+        const psr=PRO_SLOT[c+"|"+role], proR=psr?clamp01(psr.n/80):0; poolV=pl?(late?0.15+0.25*tdv:0.05)*pop:0.5*Math.max(m.v,0.35+0.5*proR); // sans scouting : équipe pro → la présence pro au rôle compte autant que la méta solo Q
         if(pl&&late&&tdv>=0.4&&pop>=0.3) why.push("Hors de son pool, mais punit votre compo"); else if(pl&&pop>=0.5) why.push("Hors de son pool"); }
       const it=intentOf(c); if(it.why.length) why.unshift(...it.why);
       // Ce qu'il joue d'habitude contre notre laner (solo Q) : un pick qu'il connaît dans ce matchup remonte
@@ -852,7 +855,11 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     if(weak.includes("engage")&&ch.poke>=2){ danger+=0.2; why.push("Poke dangereux face à votre manque d'engage"); }
     if(weak.includes("early")&&ch.early>=3){ danger+=0.15; why.push("Fort en early contre vous"); }
     { const td=traitDanger(c,ours.map(o=>({name:o.name,role:o.flex?null:o.role}))); if(td.v){ danger+=td.v; why.push(...td.why); } }
-    theirs.forEach(t=>{ const q=synVal(cfg,c,R.role,t.name,t.flex?null:t.role); if(q&&q.v>=2.5){ danger+=0.15; why.push(`Synergie avec leur ${t.name} (+${q.v} %)`); } });
+    // Synergie avec leurs picks : duo de lane (bot+support, jungle+mid/top/support) dès +1,5 %, autre paire dès +2,5 % ; pondéré par la présence pro du champion
+    const ps=PRO_SLOT[c+"|"+R.role], proW=ps&&ps.n>=5?1:ps&&ps.n>=2?0.7:0.35; let synB=0;
+    theirs.forEach(t=>{ const tr=t.flex?null:t.role, q=synVal(cfg,c,R.role,t.name,tr); if(!q) return; const lane=tr&&[R.role,tr].sort().join("")in{"AS":1,"JM":1,"JT":1,"JS":1};
+      if(q.v>=(lane?1.5:2.5)){ const b=(lane?0.3:0.15)*Math.min(1.5,q.v/2)*proW; if(b>synB) synB=b; for(let i=why.length-1;i>=0;i--) if(String(why[i]).includes("avec leur "+t.name)) why.splice(i,1); why.unshift(`${lane?"Duo":"Synergie"} avec leur ${t.name} (+${q.v} %)`); } });
+    danger+=synB;
     if(x.intent>=0.4){ danger+=0.5*x.intent; why.unshift("⚠ Pick préparé par leurs bans"); }
     // Familles : leur compo a un trou (pas d'engage / pas de réception) → bannir ce qui le comblerait ; une famille déjà marquée → bannir ce qui la renforce
     if(theirNames.length>=2){ const fc=familiesOf(c), gaps=familyGaps(theirNames), cnt=familyCount(theirNames), mode=strat?strat.mode:"deny";
@@ -860,7 +867,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
       const depth=depthOf[R.role]??5, kd=0.3+0.7*clamp01((depth-3)/5);
       const fill=fc.filter(f=>gaps.includes(f)), dom=fc.filter(f=>cnt[f]>=2);
       if(fill.length){ danger+=(mode==="deny"?0.4:0.15)*kd; why.unshift(`Compléterait leur compo : ${fill.map(f=>FAMS[f].fr).join(", ")} qui leur manque`); x.fam="deny"; }
-      else if(dom.length){ danger+=(mode==="synergy"?0.35:0.05)*kd; if(mode==="synergy"){ why.unshift(`Renforcerait leur ${FAMS[dom[0]].fr} (déjà ${cnt[dom[0]]} champions) : synergie à casser`); x.fam="synergy"; } }
+      else if(dom.length){ danger+=(mode==="synergy"?0.35*proW:0.05)*kd; if(mode==="synergy"){ why.unshift(`Renforcerait leur ${FAMS[dom[0]].fr} (déjà ${cnt[dom[0]]} champions) : synergie à casser`); x.fam="synergy"; } }
       if(x.fam&&depth<=3) why.push(`Pool réduit (${depth} champions à 10 games ou plus) : il restera plutôt sur ses conforts`); }
     const lk=lockOf(c,R.role); if(lk){ danger+=0.25+lk.g+(lk.cont?0.3:0); const t=lk.other==="ap"?"AP":"AD";
       why.unshift(`Enferme en ${t}${lk.partner?` (+ ${lk.partner})`:lk.cont?` (après ${lk.cont})`:""} : ${ROLE_NAMES[lk.role].toLowerCase()} sans option ${lk.other==="ap"?"AD":"AP"}, ≈ ${lk.minAfter.toFixed(1).replace(".",",")} source ${lk.other==="ap"?"AD":"AP"} restante → ${lk.other==="ap"?"RM":"armure"}`); }

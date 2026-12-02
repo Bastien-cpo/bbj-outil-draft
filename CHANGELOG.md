@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.50 — 02/12/2026
+- Bans 4-5 sans adversaire scouté : présence pro au rôle prise en compte (plus de Yasuo ADC) ; duos de lane avec leurs picks (ADC + support, jungle + lane) dès +1,5 % ; « synergie à casser » pondérée par la présence pro.
+
 ## 1.49 — 02/12/2026
 - Pick 3 : plus d'alerte ni de pénalité de compo (réception, scaling…) ; seulement ce que le pick comble. Les manques comptent à partir du pick 4.
 
