@@ -261,7 +261,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.93 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.94 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -858,6 +858,11 @@ function matchup(cfg,c,role,enemies){
     if(g){ s+=same*(g[2]-50)/12; if(same>=0.6||g[2]>=55) good.push(e.name+" "+g[2]+"%"); }
     if(b){ s-=same*(b[2]-50)/12; if(same>=0.6||b[2]>=55) bad.push(e.name+" "+(100-b[2]).toFixed(1)+"%"); }
   });
+  // Échange possible (deux flex attribués par les games, ex. Yone top / Akali mid) : ils choisiront jusqu'au bout lequel va où.
+  // On évalue notre champion contre les deux et on prend surtout le pire cas (c'est eux qui choisissent), un peu la moyenne.
+  if(laner&&laner.swap){ const alt=enemies.find(e=>e!==laner&&e.swap&&e.swap.includes(role)&&laner.swap.includes(e.roles[0]));
+    if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), v=0.65*Math.min(a,b2)+0.35*(a+b2)/2;
+      return {v:clamp01(0.5+(v-50)/12), good:a>=51&&b2>=51?[laner.name+" "+a+"%",alt.name+" "+b2+"%"]:[], bad:Math.min(a,b2)<49?[(a<b2?laner.name:alt.name)+" "+Math.min(a,b2)+"%"]:[], mode:"lane", laner:laner.name, swap:{a:[laner.name,a],b:[alt.name,b2]}}; } }
   if(laner) return {v:clamp01(0.5+s), good, bad, mode:"lane", laner:laner.name};
   const bl=blindability(cfg,c,role);
   return {v:bl, good, bad, mode:"blind", blind:bl};
@@ -906,7 +911,7 @@ function stepLabel(i){ const [t,s]=STEPS[i]; let n=0; for(let k=0;k<=i;k++) if(S
 function teamPicks(draft,team){ return draft.actions.map((a,i)=>({a,i})).filter(x=>x.a&&x.a.name&&STEPS[x.i][0]==="pick"&&STEPS[x.i][1]===team).map(x=>x.a); }
 function unavailable(series,draft){ const s=new Set(series.locked); draft.actions.forEach(a=>{ if(a&&a.name) s.add(a.name); }); return s; }
 function openRoles(picks){ const taken=new Set(picks.filter(p=>!p.flex&&p.role).map(p=>p.role)); return ROLES.filter(r=>!taken.has(r)); }
-function enemyInfo(picks){ return picks.map(p=>({name:p.name, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
+function enemyInfo(picks){ return picks.map(p=>({name:p.name, swap:p.swap||null, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
 
 // 4 critères : affinité, méta, synergie (avec nos picks), matchup (contre leurs picks).
 // Sans pick allié, la synergie est ignorée ; sans laner adverse connu, le matchup devient la capacité à être blind pick.
@@ -1030,7 +1035,8 @@ function scorePick(cfg,c,role,ctx){
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
   parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
-    if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
+    if(lab==="Matchup"&&mu.swap){ const [A,a]=mu.swap.a,[B,b]=mu.swap.b; const t=`Échange possible : ${A} ${a} % · ${B} ${b} %`; if(Math.min(a,b)>=51) key.push([im+0.01,"Bat les deux : "+t.replace("Échange possible : ","")]); else if(Math.min(a,b)<49) warn.push([Math.min(im,-0.01),t]); else if(a>=51||b>=51) key.push([im,t]); }
+    else if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
     else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role); if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
     else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
     else if(lab==="Dégâts"&&dmgB){ const t=dmgB.b0>=0.5?"physiques":"magiques"; if(v>=0.62) key.push([im+0.02,`Équilibre les dégâts : apporte des dégâts ${t}`]); else if(v<=0.38) warn.push([im,`Dégâts déséquilibrés : il manque des dégâts ${t}`]); }
@@ -2340,7 +2346,7 @@ function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d
   if(open.length!==F.length) return; let P=[]; try{ P=prepPlayers(prep); }catch(e){ return; }
   const g=(c,r)=>{ const p=P.find(q=>q.role===r); const x=p&&p.list.find(y=>y.c===c); return x?x.g:0; };
   let best=null; permutations(open).forEach(perm=>{ if(!F.every((a,i)=>a.fxr.includes(perm[i]))) return; const t=F.reduce((s,a,i)=>s+g(a.name,perm[i]),0); if(!best||t>best.t) best={t,perm}; });
-  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; delete a.fxr; }); }
+  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.swap=a.fxr.slice(); a.flex=false; delete a.fx; delete a.fxr; }); }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
   return fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
@@ -2424,7 +2430,7 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   const A=out.map(shorten), key=t=>t.toLowerCase().replace(/\(.*$/,"").replace(/[^a-zà-ÿ' ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
   const ded=[]; A.forEach(t=>{ const k=key(t), j=ded.findIndex(u=>key(u)===k||key(u).startsWith(k)||k.startsWith(key(u))); if(j<0) ded.push(t); else if(t.length>ded[j].length) ded[j]=t; });
   return {...x, args:ded, kw, who:x.prep?null:who}; }
-const PICK_KW=[[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
+const PICK_KW=[[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));

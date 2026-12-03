@@ -379,7 +379,7 @@ function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d
   if(open.length!==F.length) return; let P=[]; try{ P=prepPlayers(prep); }catch(e){ return; }
   const g=(c,r)=>{ const p=P.find(q=>q.role===r); const x=p&&p.list.find(y=>y.c===c); return x?x.g:0; };
   let best=null; permutations(open).forEach(perm=>{ if(!F.every((a,i)=>a.fxr.includes(perm[i]))) return; const t=F.reduce((s,a,i)=>s+g(a.name,perm[i]),0); if(!best||t>best.t) best={t,perm}; });
-  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; delete a.fxr; }); }
+  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.swap=a.fxr.slice(); a.flex=false; delete a.fx; delete a.fxr; }); }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
   return fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
@@ -463,7 +463,7 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   const A=out.map(shorten), key=t=>t.toLowerCase().replace(/\(.*$/,"").replace(/[^a-zà-ÿ' ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
   const ded=[]; A.forEach(t=>{ const k=key(t), j=ded.findIndex(u=>key(u)===k||key(u).startsWith(k)||k.startsWith(key(u))); if(j<0) ded.push(t); else if(t.length>ded[j].length) ded[j]=t; });
   return {...x, args:ded, kw, who:x.prep?null:who}; }
-const PICK_KW=[[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
+const PICK_KW=[[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));

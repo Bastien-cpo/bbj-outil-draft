@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.94 — 03/12/2026
+- Double flex attribué par les games (Akali mid / Yone top) : ils peuvent encore échanger. Le matchup de notre pick est évalué contre les deux (65 % pire cas, 35 % moyenne). Arguments « Bat les deux : Yone 51,6 % · Akali 51,8 % » (mot-clé Counter ×2) ou alerte « Échange possible : … ».
+
 ## 1.93 — 03/12/2026
 - Flex : seuil à 5 games pour les petits comptes (< 300 games) ; deux flex qui se partagent les mêmes rôles (Akali + Yone mid/top) sont attribués au joueur qui joue le plus chacun, bandeaux retirés.
 
