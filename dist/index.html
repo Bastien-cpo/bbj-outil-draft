@@ -258,7 +258,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.63 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.64 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -1025,6 +1025,8 @@ function scorePick(cfg,c,role,ctx){
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
   if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
+  // Top avant notre dernier pick : en pro (et chez nous), le top se garde pour le counter en dernier → léger retrait, sauf top vraiment sûr en blind
+  if(role==="T"&&(ctx.open||[]).length>=2&&(ctx.allies||[]).length>=2&&!strong){ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
   // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
   { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);

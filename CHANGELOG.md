@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.64 — 03/12/2026
+- Top avant notre dernier pick (pick 3-4) : −8 et alerte « à garder pour le dernier pick », sauf top sûr en blind.
+
 ## 1.63 — 03/12/2026
 - Duos : affichés tant qu'il nous reste un autre pick avant la prochaine phase de bans (B1, B2, R1, R2…), pas sur notre dernier pick de la phase ; tiers S/A/B.
 
