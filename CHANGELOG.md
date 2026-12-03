@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.82 — 03/12/2026
+- Paires R1-R2 : échelle ramenée à 100 au maximum (meilleure paire = 100 au plus), ordre conservé.
+
 ## 1.81 — 03/12/2026
 - Paires R1-R2 : score calculé sur les scores bruts des deux champions (plus de plafond à 97) + synergie, duo pro, déjà joué ensemble ; sans plafond à 100, vrai ordre.
 

@@ -706,6 +706,8 @@ function pickIdeas(cfg,series,draft,lineup,n=6){
     out.push({a,b,roles:[x,y],score:Math.round(sc),raw:sc,why}); /* sans plafond : un vrai ordre entre les paires */ }))));
   const used={}, res=[]; out.sort((p,q)=>q.raw-p.raw);
   for(const x of out){ if(res.length>=n) break; if((used[x.a.name]||0)>=2||(used[x.b.name]||0)>=2) continue; used[x.a.name]=(used[x.a.name]||0)+1; used[x.b.name]=(used[x.b.name]||0)+1; res.push(x); }
+  // échelle ramenée sous 100 : la meilleure paire vaut au plus 100, les autres gardent leur écart relatif
+  const mx=Math.max(100,...res.map(x=>x.raw)); res.forEach(x=>x.score=Math.round(x.raw*100/mx));
   return {kind:"R", list:res};
 }
 function nextIsDouble(draft){ const i=draft.actions.findIndex(a=>!a); if(i<0||i>=19) return false;
