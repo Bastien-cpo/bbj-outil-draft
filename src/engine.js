@@ -356,9 +356,16 @@ function scorePick(cfg,c,role,ctx){
             :clamp01(0.55+0.05*after.strong.length+0.08*before.weak.filter(x=>!after.weak.includes(x)).length);
     parts.push(["Compo",coh,W.synergie*(ctx.allies.length>=3?1:0.7)]); }
   // Équilibre des dégâts (profils mesurés lolalytics D+) : à partir de notre 4e pick, une équipe sans vraie source physique ou magique se contre avec un seul type de résistance
-  let dmgB=null; if((ctx.alliesObj||[]).length>=3){ const sh=L=>{ let ap=0,ad=0; L.forEach(o=>{ const d=dmgOf(o.name,o.role); ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; }); return ap+ad?ap/(ap+ad):0.5; };
-    const bal=x=>clamp01(1-Math.max(0,Math.abs(x-0.5)-0.15)/0.3), b0=sh(ctx.alliesObj), b1=sh(ctx.alliesObj.concat([{name:c,role}]));
-    dmgB={b0,b1,v:clamp01(0.5+(bal(b1)-bal(b0))*1.2)}; parts.push(["Dégâts",dmgB.v,W.synergie*(ctx.alliesObj.length>=4?1.1:0.7)]); }
+  let dmgB=null; if((ctx.alliesObj||[]).length>=3){
+    // projection de la compo complète : nos picks + ce champion + pour chaque rôle encore libre, le profil moyen des conforts S/A du joueur
+    const exp=r=>{ const pid=ctx.lineup&&ctx.lineup[r]; const P=(poolOf(ctx.cfg||cfg,pid,r)||[]).filter(b=>["S","A"].includes(tierFor(ctx.cfg||cfg,pid,r,b))&&!(ctx.un&&ctx.un.has(b))).slice(0,6); if(!P.length) return {m:0.5,t:0,w:0.8};
+      let m=0,t=0,w=0; P.forEach(b=>{ const d=dmgOf(b,r); m+=d.m*d.w; t+=d.t*d.w; w+=d.w; }); return {m:m/w,t:t/w,w:w/P.length}; };
+    const taken=new Set(ctx.alliesObj.map(o=>o.role)), rest=ROLES.filter(r=>!taken.has(r)&&r!==role);
+    const sh=(L,E)=>{ let ap=0,ad=0; L.forEach(o=>{ const d=dmgOf(o.name,o.role); ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; }); E.forEach(d=>{ ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; }); return ap+ad?ap/(ap+ad):0.5; };
+    const E=rest.map(exp), p0=sh(ctx.alliesObj,E.concat([exp(role)])), p1=sh(ctx.alliesObj.concat([{name:c,role}]),E);
+    const bal=x=>clamp01(1-Math.max(0,Math.abs(x-0.5)-0.15)/0.3);
+    dmgB={b0:p0,b1:p1,v:clamp01(0.5+(bal(p1)-bal(p0))*1.2+(Math.abs(p0-0.5)-Math.abs(p1-0.5))*1.5)};
+    if(Math.abs(dmgB.v-0.5)>0.03) parts.push(["Dégâts",dmgB.v,W.synergie*(ctx.alliesObj.length>=4?1.1:0.7)]); }
   // Premier pick bleu : léger ajustement d'après les B1 pro 2026
   // Premier pick prouvé en pro (B1 côté bleu ; R1-R2 côté rouge, un peu moins : on répond déjà à leur B1) :
   // pické tôt par les pros à ce rôle (position moyenne), très présent (picks + bans), gagnant (winrate pro, et en B1 si connu), avec assez de games

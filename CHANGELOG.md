@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.69 — 03/12/2026
+- Part « Dégâts » : projection de la compo complète (rôles restants = profil moyen des conforts S/A du joueur) ; récompense tout pick qui rapproche de l'équilibre, neutre (et sans effet) si la compo reste équilibrée.
+
 ## 1.68 — 03/12/2026
 - Nouvelle part « Dégâts » dans le score à partir de notre 4e pick (poids 0,7, puis 1,1 au 5e) : récompense le pick qui rééquilibre physique/magique (profils mesurés), pénalise celui qui déséquilibre. Mot-clé « Dégâts ».
 
