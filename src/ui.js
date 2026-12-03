@@ -10,6 +10,10 @@ let ui={tab:"draft", poolPlayer:"Romain", hover:null, synQ:"", ctrQ:"", tierPop:
 let sync={db:null, ok:false, readOnly:false, note:"Local"};
 
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Petits écrans : rappel compact de la draft (nos picks / leurs picks + bans) au-dessus des suggestions
+function mStrip(d){ const us=d.side, row=sd=>{ const P=STEPS.map((x,k)=>({x,k})).filter(o=>o.x[1]===sd), b=P.filter(o=>o.x[0]==="ban").map(o=>d.actions[o.k]), p=P.filter(o=>o.x[0]==="pick").map(o=>d.actions[o.k]);
+    return `<div class="msr ${sd===us?"us":"them"}"><b>${sd===us?"BBJ":"Adv."}</b>${p.map(a=>a&&a.name?av(a.name,"sm"):'<i class="msx"></i>').join("")}<span class="msb">${b.map(a=>a&&a.name?av(a.name,"sm"):'<i class="msx"></i>').join("")}</span></div>`; };
+  return `<div class="mstrip">${row(us)}${row(us==="B"?"R":"B")}</div>`; }
 function av(n,cls=""){ const i=ICON_INDEX[n];
   if(i==null) return `<span class="av ${cls}">${esc(String(n).slice(0,2))}</span>`;
   return `<span class="av ${cls}" title="${esc(n)}" style="--c:${i%14};--r:${Math.floor(i/14)}"></span>`; }
@@ -343,7 +347,7 @@ function viewDraft(){
     <button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="Simuler l'adversaire : ses bans et ses picks sont joués automatiquement à son tour (pool scouté s'il y en a un, sinon méta solo Q et pro). ↶ Retour met la simulation en pause jusqu'à ta prochaine action.">${ui.sim?(ui.simPause?"Adversaire auto ⏸":"Adversaire auto ✓"):"Adversaire auto"}</button>${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
-  return top+`<section class="arena">${boardCol("B",d)}<div class="center">${sideOk()?viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
+  return top+`<section class="arena">${boardCol("B",d)}<div class="center">${sideOk()?mStrip(d)+viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
 }
 function viewCenter(){
   const d=live.draft, i=targetIndex();
@@ -571,7 +575,7 @@ function scoutProfile(p,P){
   const shown=q=>q.list.slice(0,15).filter(y=>y.g>=5);
   const fx=shown(p).map(x=>({c:x.c, o:(P||[]).filter(q=>q.name!==p.name&&shown(q).some(y=>y.c===x.c))})).filter(x=>x.o.length).slice(0,4);
   const lines=[shape,
-    fx.length?`Flex : ${fx.map(x=>`${x.c} — il le joue, et ${x.o.map(q=>`${q.name.split("#")[0]} aussi (${ROLE_NAMES[q.role].toLowerCase()})`).join(", ")}`).join(" · ")}`:"",
+    "",
     trap?`À laisser : ${trap.c} sous-performe nettement (${trap.g} games, ${trap.wr} %${trap.kda?`, KDA ${trap.kda}`:""})`:""];
   return lines.filter(Boolean);
 }
@@ -621,7 +625,7 @@ function scoutModal(){
    <div class="schead"><span class="scno r${me.rank}" title="Place dans leur cinq (LP et pic, puis rendement, puis pool méta)">#${me.rank}</span>${roleIcon(r,26)}<div><b>${esc(p.name.split("#")[0])}</b><span class="muted"> · ${ROLE_NAMES[r]}</span></div><button class="btn sm" data-act="scoutclose">✕</button></div>
    <div class="scstats">${p.rank?`<span><em>Rang</em>${esc(p.rank)}</span>`:""}${p.peak?`<span><em>Pic</em>${esc(p.peak)}</span>`:""}${S.games?`<span><em>Games</em>${S.games}</span>`:""}${S.wr!=null?`<span><em>WR</em>${S.wr} %</span>`:""}</div>
 
-   <h4>Profil</h4><ul>${p.note?`<li class="flx">${esc(p.note)}</li>`:""}${scoutProfile({...p,list:p.list.filter(x=>!un.has(x.c))},P.map(q=>({...q,list:q.list.filter(x=>!un.has(x.c))}))).map(l=>`<li>${esc(l)}</li>`).join("")}${(()=>{ if(!live.series.locked.length) return "";
+   <h4>Profil</h4><ul>${p.note?`<li class="flx">${esc(p.note)}</li>`:""}${(()=>{ const F=p.list.filter(x=>x.g>=10).map(x=>{ const o=P.filter(q=>q!==p&&q.list.some(y=>y.c===x.c&&y.g>=10)).map(q=>ROLE_NAMES[q.role].toLowerCase()); return o.length?`${x.c} (${o.join(", ")})`:null; }).filter(Boolean).slice(0,4); return F.length?`<li>Flex : ${esc(F.join(" · "))}</li>`:""; })()}${scoutProfile({...p,list:p.list.filter(x=>!un.has(x.c))},P.map(q=>({...q,list:q.list.filter(x=>!un.has(x.c))}))).map(l=>`<li>${esc(l)}</li>`).join("")}${(()=>{ if(!live.series.locked.length) return "";
       const top=p.list.slice(0,6), used=top.filter(x=>live.series.locked.includes(x.c)), left=top.filter(x=>!un.has(x.c)).slice(0,4);
       return `<li class="flx">Fearless : ${used.length?`déjà joués ${used.map(x=>x.c).join(", ")}`:"aucun de ses conforts joué"}${left.length?` · il lui reste ${left.map(x=>x.c).join(", ")}`:" · plus aucun confort disponible"}</li>`; })()}</ul>
    <h4>Champion pool</h4>

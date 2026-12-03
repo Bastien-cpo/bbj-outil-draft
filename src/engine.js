@@ -791,7 +791,7 @@ function banPlan(cfg,prep,lineup,un,tb){
       const wrS=x.wr==null?0.5:((x.wr/100)*x.g+0.5*20)/(x.g+20);
       const perf=clamp01((wrS-0.45)/0.12), kd=x.kda==null?0.5:clamp01((x.kda-1.8)/2.2);
       // Un ban vise d'abord un vrai confort du compte (volume + rendement) ; la force sur le patch ne compte que s'il sait le jouer
-      const vol=Math.min(1,Math.log1p(x.g)/Math.log1p(120));
+      const vol=Math.min(1.25,Math.log1p(x.g)/Math.log1p(120)); // au-delà de 120 games, un OTP extrême (800 games) pèse encore un peu plus
       const comfort=vol*(0.55+0.3*perf+0.15*kd)*(0.6+0.4*Math.min(1,share/0.2)); // part de ses games : un 4e champion pèse moins qu'un main
       // Bans 1-3 : on tâte le terrain → uniquement l'affinité du compte avec le champion (pas la méta)
       let s=comfort;
@@ -802,6 +802,9 @@ function banPlan(cfg,prep,lineup,un,tb){
       else why.push(`Confort n°${i+1} : ${st}`);
       if(x.g>=20&&x.wr!=null&&x.wr<48) why.push(`Beaucoup joué mais seulement ${x.wr} % de victoires`);
       if(PRO[x.c]&&PRO[x.c].b>=100) why.push(`Très banni en pro (${PRO[x.c].b} bans)`);
+      // Ses résultats contre NOS conforts S/A à ce rôle (matchups relevés sur son op.gg) : s'il les bat souvent, le ban vaut plus
+      const ourRole=lineup&&lineup[pl.role], beats=((pl.vs||{})[x.c]||[]).map(([o,g,w])=>[findChamp(o),g,w]).filter(([o,g,w])=>o&&g>=5&&w>=55&&["S","A"].includes(tierFor(cfg,ourRole,pl.role,o)));
+      if(beats.length){ s+=Math.min(0.3,0.1*beats.length); why.unshift(`Bat nos conforts : ${beats.slice(0,3).map(([o,g,w])=>`${o} ${w} % (${g} g.)`).join(", ")}`); tags.push("Bat nos conforts"); }
       const rk=R[pl.name]?R[pl.name].rank:3; s+=[0.12,0.06,0.02,0,-0.04][rk-1]*vol;
       if(rk===1) tags.push("Meilleur joueur");
       // Notre équipe compte aussi : si notre joueur a un vrai counter qu'il maîtrise (et encore dispo), ce confort adverse est moins prioritaire
@@ -813,15 +816,15 @@ function banPlan(cfg,prep,lineup,un,tb){
         if(k>=0.12){ s=s*(1+0.5*k)+0.12*k; why.unshift(`⚠ Ils ont banni ${hit.map(o=>o.champ).join(", ")}, notre counter : pick probable`); tags.unshift("Préparé par leurs bans"); } }
       if(oc.length){ const k=Math.max(...oc.map(o=>clamp01((o.wr-51)/5)*affinity(cfg,o.player,pl.role,o.champ).v));
         if(k>0.05){ s*=1-0.3*k*[0.4,0.7,1,1,1][rk-1]; /* le meilleur joueur adverse joue mieux autour d’un counter */ tags.push("Contrable par nous"); } }
-      out.push({name:x.c, player:pl.name||"", role:pl.role, score:Math.round(100*clamp01(s)), why, tags, counters:oc});
+      out.push({name:x.c, player:pl.name||"", role:pl.role, score:Math.round(100*Math.max(0,s)) /* pas de plafond : vrai ordre de priorité */, why, tags, counters:oc});
     });
   });
   // Croisement des profils : un champion joué par plusieurs de leurs joueurs (flex, ex. Vladimir top + mid) → bannir vaut plus, et on ne peut pas savoir sur quel rôle il sortira
   const by={}; out.forEach(x=>{ (by[x.name]=by[x.name]||[]).push(x); });
   const best={}; Object.entries(by).forEach(([c,L])=>{ L.sort((a,b)=>b.score-a.score); const b=L[0];
     const sec=L.slice(1).filter(x=>x.player!==b.player&&x.score>=25);
-    if(sec.length){ const add=Math.round(sec.reduce((s,x)=>s+x.score,0)*0.35); b.score=Math.min(100,b.score+add);
-      const nm=x=>(x.player||"").split("#")[0]; b.why.unshift(`Flex : joué par ${nm(b)} (${ROLE_NAMES[b.role].toLowerCase()}) et ${sec.map(x=>`${nm(x)} (${ROLE_NAMES[(CHAMPS[c]&&!CHAMPS[c].roles.includes(x.role))?CHAMPS[c].roles[0]:x.role].toLowerCase()})`).join(", ")}`); b.tags.unshift("Flex"); }
+    if(sec.length){ const add=Math.round(sec.reduce((s,x)=>s+x.score,0)*0.35); b.score=b.score+add;
+      const nm=x=>(x.player||"").split("#")[0]; b.why.unshift(`Flex : ${[b,...sec].map(x=>ROLE_NAMES[(CHAMPS[c]&&!CHAMPS[c].roles.includes(x.role))?CHAMPS[c].roles[0]:x.role].toLowerCase()).join(" + ")}`); b.tags.unshift("Flex"); }
     best[c]=b; });
   // Réflexion globale : pas de quota par joueur ; si un joueur domine avec deux gros conforts, ses deux champions passent devant
   const sorted=Object.values(best).sort((a,b)=>b.score-a.score); sorted.forEach(x=>x.prio=x.score);

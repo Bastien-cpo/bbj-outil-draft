@@ -1,5 +1,5 @@
 {
- "at": 1796309707239,
+ "at": 1796310092543,
  "config": {
   "ctrManual": [],
   "ctrOff": [],
@@ -368,7 +368,7 @@
       1.47
      ]
     ],
-    "note": "Top bagarreur, OTP Vladimir (aussi joué mid). Sinon Garen, Darius, Olaf, Camille. Son Yasuo perd contre Garen et Darius. Flex : Vladimir mid.",
+    "note": "Top bagarreur, OTP Vladimir. Sinon Garen, Darius, Olaf, Camille. Son Yasuo perd contre Garen et Darius.",
     "vs": {
      "Vladimir": [
       [
@@ -639,7 +639,7 @@
       1.16
      ]
     ],
-    "note": "Jungle assassin, OTP Kha'Zix, puis Ekko et Wukong : cherche les kills tôt. Son Kha'Zix perd contre Graves (4 V sur 11). Flex : aucun.",
+    "note": "Jungle assassin, OTP Kha'Zix, puis Ekko et Wukong : cherche les kills tôt. Son Kha'Zix perd contre Graves (4 V sur 11).",
     "vs": {
      "Kha'Zix": [
       [
@@ -919,7 +919,7 @@
       3.57
      ]
     ],
-    "note": "OTP Kassadin (843 games). Bat Ahri, Syndra et Viktor (55 à 63 %) : ne pas les prendre en blind contre lui. Perd contre Yasuo. Flex : Vladimir top, Milio et Karma support.",
+    "note": "Mage assassin, OTP Kassadin (843 games). Bat Ahri, Syndra et Viktor (55 à 63 %) : ne pas les prendre en blind contre lui. Perd contre Yasuo.",
     "vs": {
      "Kassadin": [
       [
@@ -1199,7 +1199,7 @@
       4.12
      ]
     ],
-    "note": "Plus fort sur les mages que sur les ADC (Ezreal, Caitlyn, Kai'Sa sous 42 %). Meilleurs picks : Syndra, Mel, Jinx, Smolder. Flex : Syndra, Hwei et Twisted Fate mid.",
+    "note": "Plus fort sur les mages que sur les ADC (Ezreal, Caitlyn, Kai'Sa sous 42 %). Meilleurs picks : Syndra, Mel, Jinx, Smolder.",
     "vs": {
      "Ezreal": [
       [
@@ -1506,7 +1506,7 @@
       2.67
      ]
     ],
-    "note": "Support enchanteur (Janna, Karma, Nami, Seraphine). Gêné par l'engage dur : sa Nami n'a jamais battu Leona (0 V sur 6), sa Janna perd contre Thresh (3 V sur 8). Faible sur Lulu. Flex : Syndra et Mel mid.",
+    "note": "Support enchanteur (Janna, Karma, Nami, Seraphine). Gêné par l'engage dur : sa Nami n'a jamais battu Leona (0 V sur 6), sa Janna perd contre Thresh (3 V sur 8). Faible sur Lulu.",
     "vs": {
      "Karma": [
       [

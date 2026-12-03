@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.77 — 03/12/2026
+- Bans de préparation : score sans plafond (vrai ordre), « Bat nos conforts » (ses résultats contre nos S/A), flex « top + mid ».
+- Fiches : ligne Flex séparée « Champion (rôle) », winrates centrés, 3 colonnes sur téléphone.
+- Petits écrans : rappel compact de la draft (picks et bans des deux équipes) collé en haut des suggestions.
+
 ## 1.76 — 03/12/2026
 - Fiches adverses : images sans noms, jusqu'à 10 matchups, une ligne de stats (rang, pic solo Q, games, WR), notes synthétiques avec flex « Champion rôle ».
 - Bans de préparation : croisement des profils, un champion joué par deux de leurs joueurs (ex. Vladimir top + mid) monte, argument « Flex ».
