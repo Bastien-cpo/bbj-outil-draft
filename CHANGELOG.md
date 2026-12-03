@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.95 — 03/12/2026
+- Double flex : bandeau « Rôles probables » avec les games et winrates des deux joueurs sur les deux champions et la probabilité de l'attribution ; attribution certaine (plus d'échange) quand un joueur a une écrasante majorité de games (≥ 80 %) ; matchup pondéré par cette probabilité (70 %) + pire cas (30 %).
+
 ## 1.94 — 03/12/2026
 - Double flex attribué par les games (Akali mid / Yone top) : ils peuvent encore échanger. Le matchup de notre pick est évalué contre les deux (65 % pire cas, 35 % moyenne). Arguments « Bat les deux : Yone 51,6 % · Akali 51,8 % » (mot-clé Counter ×2) ou alerte « Échange possible : … ».
 

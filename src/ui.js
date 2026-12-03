@@ -379,9 +379,16 @@ function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d
   if(open.length!==F.length) return; let P=[]; try{ P=prepPlayers(prep); }catch(e){ return; }
   const g=(c,r)=>{ const p=P.find(q=>q.role===r); const x=p&&p.list.find(y=>y.c===c); return x?x.g:0; };
   let best=null; permutations(open).forEach(perm=>{ if(!F.every((a,i)=>a.fxr.includes(perm[i]))) return; const t=F.reduce((s,a,i)=>s+g(a.name,perm[i]),0); if(!best||t>best.t) best={t,perm}; });
-  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.swap=a.fxr.slice(); a.flex=false; delete a.fx; delete a.fxr; }); }
+  if(!best||best.t<=0) return;
+  // probabilité de l'attribution : poids en games de l'attribution retenue face à l'échange (écrasant = certain, plus d'échange)
+  const alt=permutations(open).filter(pm=>pm.join()!==best.perm.join()&&F.every((a,i)=>a.fxr.includes(pm[i]))).map(pm=>F.reduce((s,a,i)=>s+g(a.name,pm[i]),0)), t2=Math.max(0,...alt);
+  const pMain=best.t/(best.t+t2||1), stats=F.map(a=>({c:a.name, by:a.fxr.map(r=>{ const pl=P.find(q=>q.role===r), x=pl&&pl.list.find(y=>y.c===a.name); return {r, who:pl?String(pl.name).split("#")[0]:ROLE_NAMES[r], g:x?x.g:0, wr:x?x.wr:null}; })}));
+  F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; const sw=a.fxr.slice(); delete a.fxr; if(pMain<0.8){ a.swap=sw; a.swapP=pMain; a.swapStats=stats; } else { delete a.swap; } }); }
+function swapBanner(){ const them=live.draft.side==="B"?"R":"B", S=teamPicks(live.draft,them).filter(p=>p.swap&&p.swapStats); if(S.length<2) return "";
+  const st=S[0].swapStats, line=x=>`<b>${esc(x.c)}</b> : ${x.by.map(b=>`${esc(b.who)} (${ROLE_NAMES[b.r]}) ${b.g} g.${b.wr!=null?` · ${b.wr} %`:""}`).join(" — ")}`;
+  return `<div class="flexw"><b>⚠ Rôles probables : ${S.map(p=>`${esc(p.name)} ${ROLE_NAMES[p.role]}`).join(", ")} (${Math.round(100*S[0].swapP)} %) — échange encore possible</b><span>${st.map(line).join("<br>")}</span></div>`; }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
-  return fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
+  return swapBanner()+fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)); lastRecs={};
   // Mot-clé sous chaque suggestion : l'argument qui la distingue (un argument partagé par plus de la moitié de la ligne ne dit rien)

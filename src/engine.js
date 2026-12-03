@@ -275,7 +275,7 @@ function matchup(cfg,c,role,enemies){
   // Échange possible (deux flex attribués par les games, ex. Yone top / Akali mid) : ils choisiront jusqu'au bout lequel va où.
   // On évalue notre champion contre les deux et on prend surtout le pire cas (c'est eux qui choisissent), un peu la moyenne.
   if(laner&&laner.swap){ const alt=enemies.find(e=>e!==laner&&e.swap&&e.swap.includes(role)&&laner.swap.includes(e.roles[0]));
-    if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), v=0.65*Math.min(a,b2)+0.35*(a+b2)/2;
+    if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), pM=laner.swapP||0.5, v=0.3*Math.min(a,b2)+0.7*(pM*a+(1-pM)*b2); // probabilité de l'attribution (games des deux joueurs) + un peu de pire cas
       return {v:clamp01(0.5+(v-50)/12), good:a>=51&&b2>=51?[laner.name+" "+a+"%",alt.name+" "+b2+"%"]:[], bad:Math.min(a,b2)<49?[(a<b2?laner.name:alt.name)+" "+Math.min(a,b2)+"%"]:[], mode:"lane", laner:laner.name, swap:{a:[laner.name,a],b:[alt.name,b2]}}; } }
   if(laner) return {v:clamp01(0.5+s), good, bad, mode:"lane", laner:laner.name};
   const bl=blindability(cfg,c,role);
@@ -325,7 +325,7 @@ function stepLabel(i){ const [t,s]=STEPS[i]; let n=0; for(let k=0;k<=i;k++) if(S
 function teamPicks(draft,team){ return draft.actions.map((a,i)=>({a,i})).filter(x=>x.a&&x.a.name&&STEPS[x.i][0]==="pick"&&STEPS[x.i][1]===team).map(x=>x.a); }
 function unavailable(series,draft){ const s=new Set(series.locked); draft.actions.forEach(a=>{ if(a&&a.name) s.add(a.name); }); return s; }
 function openRoles(picks){ const taken=new Set(picks.filter(p=>!p.flex&&p.role).map(p=>p.role)); return ROLES.filter(r=>!taken.has(r)); }
-function enemyInfo(picks){ return picks.map(p=>({name:p.name, swap:p.swap||null, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
+function enemyInfo(picks){ return picks.map(p=>({name:p.name, swap:p.swap||null, swapP:p.swapP||0.5, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
 
 // 4 critères : affinité, méta, synergie (avec nos picks), matchup (contre leurs picks).
 // Sans pick allié, la synergie est ignorée ; sans laner adverse connu, le matchup devient la capacité à être blind pick.

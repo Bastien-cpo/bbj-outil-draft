@@ -261,7 +261,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.94 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.95 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -861,7 +861,7 @@ function matchup(cfg,c,role,enemies){
   // Échange possible (deux flex attribués par les games, ex. Yone top / Akali mid) : ils choisiront jusqu'au bout lequel va où.
   // On évalue notre champion contre les deux et on prend surtout le pire cas (c'est eux qui choisissent), un peu la moyenne.
   if(laner&&laner.swap){ const alt=enemies.find(e=>e!==laner&&e.swap&&e.swap.includes(role)&&laner.swap.includes(e.roles[0]));
-    if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), v=0.65*Math.min(a,b2)+0.35*(a+b2)/2;
+    if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), pM=laner.swapP||0.5, v=0.3*Math.min(a,b2)+0.7*(pM*a+(1-pM)*b2); // probabilité de l'attribution (games des deux joueurs) + un peu de pire cas
       return {v:clamp01(0.5+(v-50)/12), good:a>=51&&b2>=51?[laner.name+" "+a+"%",alt.name+" "+b2+"%"]:[], bad:Math.min(a,b2)<49?[(a<b2?laner.name:alt.name)+" "+Math.min(a,b2)+"%"]:[], mode:"lane", laner:laner.name, swap:{a:[laner.name,a],b:[alt.name,b2]}}; } }
   if(laner) return {v:clamp01(0.5+s), good, bad, mode:"lane", laner:laner.name};
   const bl=blindability(cfg,c,role);
@@ -911,7 +911,7 @@ function stepLabel(i){ const [t,s]=STEPS[i]; let n=0; for(let k=0;k<=i;k++) if(S
 function teamPicks(draft,team){ return draft.actions.map((a,i)=>({a,i})).filter(x=>x.a&&x.a.name&&STEPS[x.i][0]==="pick"&&STEPS[x.i][1]===team).map(x=>x.a); }
 function unavailable(series,draft){ const s=new Set(series.locked); draft.actions.forEach(a=>{ if(a&&a.name) s.add(a.name); }); return s; }
 function openRoles(picks){ const taken=new Set(picks.filter(p=>!p.flex&&p.role).map(p=>p.role)); return ROLES.filter(r=>!taken.has(r)); }
-function enemyInfo(picks){ return picks.map(p=>({name:p.name, swap:p.swap||null, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
+function enemyInfo(picks){ return picks.map(p=>({name:p.name, swap:p.swap||null, swapP:p.swapP||0.5, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
 
 // 4 critères : affinité, méta, synergie (avec nos picks), matchup (contre leurs picks).
 // Sans pick allié, la synergie est ignorée ; sans laner adverse connu, le matchup devient la capacité à être blind pick.
@@ -2346,9 +2346,16 @@ function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d
   if(open.length!==F.length) return; let P=[]; try{ P=prepPlayers(prep); }catch(e){ return; }
   const g=(c,r)=>{ const p=P.find(q=>q.role===r); const x=p&&p.list.find(y=>y.c===c); return x?x.g:0; };
   let best=null; permutations(open).forEach(perm=>{ if(!F.every((a,i)=>a.fxr.includes(perm[i]))) return; const t=F.reduce((s,a,i)=>s+g(a.name,perm[i]),0); if(!best||t>best.t) best={t,perm}; });
-  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.swap=a.fxr.slice(); a.flex=false; delete a.fx; delete a.fxr; }); }
+  if(!best||best.t<=0) return;
+  // probabilité de l'attribution : poids en games de l'attribution retenue face à l'échange (écrasant = certain, plus d'échange)
+  const alt=permutations(open).filter(pm=>pm.join()!==best.perm.join()&&F.every((a,i)=>a.fxr.includes(pm[i]))).map(pm=>F.reduce((s,a,i)=>s+g(a.name,pm[i]),0)), t2=Math.max(0,...alt);
+  const pMain=best.t/(best.t+t2||1), stats=F.map(a=>({c:a.name, by:a.fxr.map(r=>{ const pl=P.find(q=>q.role===r), x=pl&&pl.list.find(y=>y.c===a.name); return {r, who:pl?String(pl.name).split("#")[0]:ROLE_NAMES[r], g:x?x.g:0, wr:x?x.wr:null}; })}));
+  F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; const sw=a.fxr.slice(); delete a.fxr; if(pMain<0.8){ a.swap=sw; a.swapP=pMain; a.swapStats=stats; } else { delete a.swap; } }); }
+function swapBanner(){ const them=live.draft.side==="B"?"R":"B", S=teamPicks(live.draft,them).filter(p=>p.swap&&p.swapStats); if(S.length<2) return "";
+  const st=S[0].swapStats, line=x=>`<b>${esc(x.c)}</b> : ${x.by.map(b=>`${esc(b.who)} (${ROLE_NAMES[b.r]}) ${b.g} g.${b.wr!=null?` · ${b.wr} %`:""}`).join(" — ")}`;
+  return `<div class="flexw"><b>⚠ Rôles probables : ${S.map(p=>`${esc(p.name)} ${ROLE_NAMES[p.role]}`).join(", ")} (${Math.round(100*S[0].swapP)} %) — échange encore possible</b><span>${st.map(line).join("<br>")}</span></div>`; }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
-  return fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
+  return swapBanner()+fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)); lastRecs={};
   // Mot-clé sous chaque suggestion : l'argument qui la distingue (un argument partagé par plus de la moitié de la ligne ne dit rien)
