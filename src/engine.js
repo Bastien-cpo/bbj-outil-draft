@@ -315,6 +315,13 @@ function enemyInfo(picks){ return picks.map(p=>({name:p.name, roles: p.flex? (p.
 
 // 4 critères : affinité, méta, synergie (avec nos picks), matchup (contre leurs picks).
 // Sans pick allié, la synergie est ignorée ; sans laner adverse connu, le matchup devient la capacité à être blind pick.
+// Duos dépendants : un ADC/support qui ne marche vraiment qu'avec 1-2 partenaires (synergie ≥ +2 % avec eux, nettement négative avec le reste)
+const _dep={};
+function depPartners(cfg,c,role){ const pr={A:"S",S:"A"}[role]; if(!pr) return null; const k=c+"|"+role; if(k in _dep) return _dep[k];
+  const L=CHAMP_NAMES.filter(x=>(metaInfo(x,pr).pres||0)>=2).map(x=>{ const q=synVal(cfg,c,role,x,pr); return q&&q.n>=1?[x,q.v]:null; }).filter(Boolean);
+  let r=null; if(L.length>=8){ const v=L.map(x=>x[1]).sort((a,b)=>a-b), med=v[v.length>>1], good=L.filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]);
+    if(good.length&&good.length<=2&&good[0][1]>=3.4&&good[0][1]-med>=4.8&&(L.filter(x=>x[1]>=1).length<=4||good[0][1]>=6)) r={role:pr, list:good.map(x=>x[0]), best:good[0][1], med}; }
+  return _dep[k]=r; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
@@ -429,6 +436,8 @@ function scorePick(cfg,c,role,ctx){
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
   if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
+  // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
+  { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;
   const verdict=score>=93?"Pick idéal":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
@@ -882,6 +891,8 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     // … sauf s'il colle mal avec notre partenaire de lane déjà pické (on ne le jouera pas : ex. Ashe avec notre Nautilus) — alors le ban ne nous coûte rien
     const LP={A:"S",S:"A"}, ourMate=mineSA&&LP[mineSA]?ours.find(o=>!o.flex&&o.role===LP[mineSA]):null, mq=ourMate?synVal(cfg,c,mineSA,ourMate.name,ourMate.role):null;
     const unfit=mq&&mq.v<=-1.5;
+    // Duo dépendant : s'ils ne peuvent plus avoir son partenaire (pris, banni, fearless) et que le rôle est encore ouvert chez eux → ban peu utile
+    { const dp=depPartners(cfg,c,R.role); if(dp&&!theirs.some(t=>t.role===dp.role)&&dp.list.every(x=>un.has(x))){ danger*=0.4; why.unshift(`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort, ban peu utile`); } }
     let sc=x.s*(0.4+danger); if(mineSA&&!unfit){ sc*=synB>=0.25?0.6:0.3; why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
     else if(unfit) why.push(`Peu jouable pour nous avec ${ourMate.name} (${mq.v} %) : le bannir ne nous coûte rien`);
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});

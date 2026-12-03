@@ -338,7 +338,7 @@ function viewDraft(){
 }
 function viewCenter(){
   const d=live.draft, i=targetIndex();
-  const locked=live.series.locked.length?`<div class="locked"><span>Fearless</span>${live.series.locked.map(n=>`<span class="lk" title="${esc(n)}">${av(n,"sm")}</span>`).join("")}</div>`:"";
+  const locked=false&&live.series.locked.length?`<div class="locked"><span>Fearless</span>${live.series.locked.map(n=>`<span class="lk" title="${esc(n)}">${av(n,"sm")}</span>`).join("")}</div>`:"";
   if(i===-1) return locked+finalHtml(d,false);
   const [t,s]=STEPS[i], ours=s===d.side, editing=ui.edit!=null;
   const who=editing?"CORRECTION":(ours?ourName():theirName());
