@@ -914,8 +914,10 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const prev=draft.actions.find((a,k)=>a&&a.name&&k>=12&&STEPS[k][0]==="ban"&&STEPS[k][1]===us&&CHAMPS[a.name]&&CHAMPS[a.name].roles.includes(role)&&sideOf(a.name,role)===sd);
     if(minAfter>1.35||minBefore-minAfter<(prev?0.08:0.2)||exp<2.2) return null;
     return {g:after-before, role, other, after, before, exp, minAfter, minBefore, partner:partner&&partner.name, cont:prev?prev.name:null}; };
-  ECands.forEach(R=>{ R.list.forEach(x=>{
+  ECands.forEach(R=>{ R.list.forEach((x,rk)=>{
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
+    // Cohérence avec la prédiction affichée sous leur joueur : son pick le plus probable à ce rôle doit être un ban fort
+    if(rk<2&&(x.lockM==null||x.lockM===1)&&x.s>0.25){ danger+=rk===0?0.3:0.15; why.unshift(rk===0?"Son pick le plus probable à ce rôle":"2e pick probable à ce rôle"); }
     if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.lockM===1){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter")||w.startsWith("Son pick probable"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
     else if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }

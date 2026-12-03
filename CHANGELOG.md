@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.90 — 03/12/2026
+- Bans 4-5 alignés sur la prédiction affichée sous leurs joueurs : 1er pick probable à un rôle +0,3, 2e +0,15 (« Son pick le plus probable à ce rôle »).
+
 ## 1.89 — 03/12/2026
 - Bans 4-5 : un pick qui rendrait leur compo à plus de 75 % physique ou magique (projection : leurs picks + lui + conforts encore dispos des autres rôles ouverts) est jugé peu probable (×0,45), argument « Peu probable : compo presque toute physique ».
 
