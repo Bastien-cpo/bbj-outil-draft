@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.80 — 03/12/2026
+- Fiches : matchups classés en suivant son pool par popularité, 1 à 3 par champion adverse ; « contrent nos meilleurs » sur nos S d'abord, puis A.
+- Bans : « Contrable par nous : X, Y » (nos S en priorité) ; libellé « Bans » agrandi en doré ; logo BBJ dans le bandeau quand c'est à nous.
+
 ## 1.79 — 03/12/2026
 - Survol des bans de préparation : titre doré « Ban n°X : rôle », plus de ligne pseudo, plus d'argument en double.
 

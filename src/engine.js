@@ -815,7 +815,8 @@ function banPlan(cfg,prep,lineup,un,tb){
         const k=Math.max(...hit.map(o=>{ const t=tierFor(cfg,o.player,pl.role,o.champ); return clamp01((o.wr-51)/5)*affinity(cfg,o.player,pl.role,o.champ).v*(t==="S"||t==="A"?0.35:1); }));
         if(k>=0.12){ s=s*(1+0.5*k)+0.12*k; why.unshift(`⚠ Ils ont banni ${hit.map(o=>o.champ).join(", ")}, notre counter : pick probable`); tags.unshift("Préparé par leurs bans"); } }
       if(oc.length){ const k=Math.max(...oc.map(o=>clamp01((o.wr-51)/5)*affinity(cfg,o.player,pl.role,o.champ).v));
-        if(k>0.05){ s*=1-0.3*k*[0.4,0.7,1,1,1][rk-1]; /* le meilleur joueur adverse joue mieux autour d’un counter */ tags.push("Contrable par nous"); } }
+        if(k>0.05){ s*=1-0.3*k*[0.4,0.7,1,1,1][rk-1]; /* le meilleur joueur adverse joue mieux autour d’un counter */ const best=oc.slice().sort((a,b)=>{ const ta=tierFor(cfg,a.player,pl.role,a.champ)==="S"?1:0, tb2=tierFor(cfg,b.player,pl.role,b.champ)==="S"?1:0; return tb2-ta||b.wr-a.wr; }).slice(0,2);
+          tags.push(`Contrable par nous : ${best.map(o=>o.champ).join(", ")}`); } }
       out.push({name:x.c, top3:list.filter(y=>CHAMPS[y.c]&&CHAMPS[y.c].roles.includes(pl.role)).slice(0,3).some(y=>y.c===x.c), player:pl.name||"", role:pl.role, score:Math.round(100*Math.max(0,s)) /* pas de plafond : vrai ordre de priorité */, why, tags, counters:oc});
     });
   });
