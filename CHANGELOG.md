@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.86 — 03/12/2026
+- Bilan sous les picks en texte (remplace les icônes) : Forces, Profils, manques, répartition des dégâts (avec la réponse en items côté adverse).
+
 ## 1.85 — 03/12/2026
 - Fiche adverse : une fois notre laner pické, chaque champion de son pool affiche le winrate de notre pick contre lui (vert / rouge).
 

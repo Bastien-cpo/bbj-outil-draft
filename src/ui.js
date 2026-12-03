@@ -548,8 +548,13 @@ function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams"
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
 function famSummary(names,us){ if(!names.length) return ""; const n=familyCount(names), gaps=familyGaps(names), tp=compTempo(names);
   const tl=tp?`<div class="tempo ${tp}">${tp==="early"?(us?"⚡ Notre compo mise sur l'early sans scaling : il faut prendre l'avantage tôt et finir vite":"⚡ Leur compo mise tout sur l'early, sans scaling : même menés, chaque minute joue pour nous"):(us?"⏳ Notre compo est faite pour scaler : jouer safe et tenir l'early":"⏳ Leur compo mise sur le scaling, sans early : c'est à nous de les punir tôt")}</div>`:"";
-  const have=Object.keys(FAMS).filter(f=>n[f]).map(f=>`<span class="fs" title="${esc(FAMS[f].fr)}">${FAMS[f].ic}${n[f]>1?`<b>×${n[f]}</b>`:""}</span>`).join("");
-  return `<div class="famsum">${have}${gaps.filter(g=>g!=="catch").map(g=>`<span class="fs miss" title="${esc(FAMS[g].fr)} manquant(e)">${FAMS[g].ic}✗</span>`).join("")}</div>${tl}`; }
+  // Bilan en texte (plus lisible que les icônes) : forces, manques, répartition des dégâts
+  const T=compTags(names), cp=compProfile(names), tot=cp.ad+cp.ap, apS=tot?Math.round(100*cp.ap/tot):50;
+  const fams=Object.keys(FAMS).filter(f=>n[f]).map(f=>FAMS[f].fr+(n[f]>1?` ×${n[f]}`:""));
+  const miss=names.length>=3?gaps.filter(g=>g!=="catch").map(g=>`Pas de ${FAMS[g].fr.toLowerCase()}`):[];
+  const weak=[...new Set([...T.weak,...miss])];
+  let dmg=""; if(names.length>=3&&tot>=1.5){ dmg=apS>=70?`Dégâts surtout magiques (${apS} %)${us?"":" : la résistance magique les punit"}`:apS<=30?`Dégâts surtout physiques (${100-apS} %)${us?"":" : l'armure les punit"}`:`Dégâts mixtes (${apS} % magiques)`; }
+  return `<div class="famtxt">${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${fams.length?`<div class="ft"><b>Profils</b> ${fams.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
 
 // ---------- Fiches des joueurs adverses (icônes sous les bans adverses) ----------
 const ROLE_SVG={
