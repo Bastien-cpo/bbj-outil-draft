@@ -355,6 +355,10 @@ function scorePick(cfg,c,role,ctx){
     coh=late?clamp01(0.55-0.2*after.weak.length+0.05*after.strong.length-(after.weak.length>before.weak.length?0.1:0))
             :clamp01(0.55+0.05*after.strong.length+0.08*before.weak.filter(x=>!after.weak.includes(x)).length);
     parts.push(["Compo",coh,W.synergie*(ctx.allies.length>=3?1:0.7)]); }
+  // Équilibre des dégâts (profils mesurés lolalytics D+) : à partir de notre 4e pick, une équipe sans vraie source physique ou magique se contre avec un seul type de résistance
+  let dmgB=null; if((ctx.alliesObj||[]).length>=3){ const sh=L=>{ let ap=0,ad=0; L.forEach(o=>{ const d=dmgOf(o.name,o.role); ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; }); return ap+ad?ap/(ap+ad):0.5; };
+    const bal=x=>clamp01(1-Math.max(0,Math.abs(x-0.5)-0.15)/0.3), b0=sh(ctx.alliesObj), b1=sh(ctx.alliesObj.concat([{name:c,role}]));
+    dmgB={b0,b1,v:clamp01(0.5+(bal(b1)-bal(b0))*1.2)}; parts.push(["Dégâts",dmgB.v,W.synergie*(ctx.alliesObj.length>=4?1.1:0.7)]); }
   // Premier pick bleu : léger ajustement d'après les B1 pro 2026
   // Premier pick prouvé en pro (B1 côté bleu ; R1-R2 côté rouge, un peu moins : on répond déjà à leur B1) :
   // pické tôt par les pros à ce rôle (position moyenne), très présent (picks + bans), gagnant (winrate pro, et en B1 si connu), avec assez de games
@@ -433,6 +437,7 @@ function scorePick(cfg,c,role,ctx){
     if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
     else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role); if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
     else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
+    else if(lab==="Dégâts"&&dmgB){ const t=dmgB.b0>=0.5?"physiques":"magiques"; if(v>=0.62) key.push([im+0.02,`Équilibre les dégâts : apporte des dégâts ${t}`]); else if(v<=0.38) warn.push([im,`Dégâts déséquilibrés : il manque des dégâts ${t}`]); }
     else if(lab==="Compo"&&ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), bw=compTags(names).weak, aw=compTags(names.concat([c])).weak, fixd=bw.filter(x=>!aw.includes(x));
       if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length&&ctx.allies.length>=3) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
     else if(lab==="Exploite leur compo") key.push([im*1.3,"Punit leur compo : "+exploit.why]);
