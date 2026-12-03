@@ -1,5 +1,5 @@
 {
- "at": 1796308563052,
+ "at": 1796309707239,
  "config": {
   "ctrManual": [],
   "ctrOff": [],
@@ -233,7 +233,7 @@
     "rank": "Maître 73 LP",
     "w": 384,
     "l": 371,
-    "peak": "Maître 170 LP · S2025 Diamant 4 · clash Émeraude 2 · Top 61 %, Mid 26 %",
+    "peak": "Maître 170 LP",
     "champs": [
      [
       "Vladimir",
@@ -368,7 +368,7 @@
       1.47
      ]
     ],
-    "note": "Top 61 % (aussi mid 26 %). Pool large et agressif : Vladimir quasi-OTP (192 g., 59 %) joué top et mid, puis Garen 60 %, Yasuo, Darius, Olaf, Camille. Contre Garen/Darius de Romain : Yasuo perd vs Garen (2/5) et vs Darius (0/3) ; son Darius bat Renekton/Ornn. Vladimir = ban prioritaire ou à punir en lane (early).",
+    "note": "Top bagarreur, OTP Vladimir (aussi joué mid). Sinon Garen, Darius, Olaf, Camille. Son Yasuo perd contre Garen et Darius. Flex : Vladimir mid.",
     "vs": {
      "Vladimir": [
       [
@@ -540,7 +540,7 @@
     "rank": "Maître 601 LP",
     "w": 226,
     "l": 205,
-    "peak": "Jungle 95 %",
+    "peak": "",
     "champs": [
      [
       "Kha'Zix",
@@ -639,7 +639,7 @@
       1.16
      ]
     ],
-    "note": "Jungle 95 %, OTP Kha'Zix (240 g., 56 %), puis Ekko 52 %, Wukong 57 %. Pool assassin/early. Kha'Zix vs Lee Sin 8/14, vs Nocturne 6/14, vs Graves 4/11 (perd). Bannir Kha'Zix le prive de son confort ; le jungle de Fabien doit tracker et éviter d'être isolé.",
+    "note": "Jungle assassin, OTP Kha'Zix, puis Ekko et Wukong : cherche les kills tôt. Son Kha'Zix perd contre Graves (4 V sur 11). Flex : aucun.",
     "vs": {
      "Kha'Zix": [
       [
@@ -784,7 +784,7 @@
     "rank": "Maître 520 LP",
     "w": 859,
     "l": 823,
-    "peak": "Maître 776 LP · S2025 Platine 1 · Mid 64 %, Support 13 %",
+    "peak": "Maître 776 LP",
     "champs": [
      [
       "Kassadin",
@@ -919,7 +919,7 @@
       3.57
      ]
     ],
-    "note": "Mid 64 % (support 13 % : Milio). OTP Kassadin (843 g., 55 %). Gagne contre nos mids : vs Ahri 30/48 (63 %), vs Syndra 21/34 (62 %), vs Viktor 18/33 (55 %) ; perd vs Yasuo (41 %). Second : Vladimir 49 %. Kassadin = ban n°1 sinon le punir avant 6/11 (lane très agressive).",
+    "note": "OTP Kassadin (843 games). Bat Ahri, Syndra et Viktor (55 à 63 %) : ne pas les prendre en blind contre lui. Perd contre Yasuo. Flex : Vladimir top, Milio et Karma support.",
     "vs": {
      "Kassadin": [
       [
@@ -1064,7 +1064,7 @@
     "rank": "Maître 144 LP",
     "w": 281,
     "l": 279,
-    "peak": "Maître 429 LP · flex Grand Maître 1217 LP · S2025 Diamant 1 · ADC 51 %, Mid 29 %",
+    "peak": "Maître 429 LP",
     "champs": [
      [
       "Ezreal",
@@ -1199,7 +1199,7 @@
       4.12
      ]
     ],
-    "note": "ADC 51 %, mid 29 %. Ses vrais ADC sont faibles (Ezreal 41 %, Caitlyn 42 %, Kai'Sa 41 %) ; meilleur sur Jinx 63 %, Smolder 67 % et en mages/APC (Hwei 54 %, Syndra 71 %, Mel 73 %, Yasuo 69 %). Flex possible APC bot ou mid.",
+    "note": "Plus fort sur les mages que sur les ADC (Ezreal, Caitlyn, Kai'Sa sous 42 %). Meilleurs picks : Syndra, Mel, Jinx, Smolder. Flex : Syndra, Hwei et Twisted Fate mid.",
     "vs": {
      "Ezreal": [
       [
@@ -1371,7 +1371,7 @@
     "rank": "Maître 1026 LP",
     "w": 240,
     "l": 205,
-    "peak": "Maître 1319 LP · flex Grand Maître 760 LP · S2025 Maître",
+    "peak": "Maître 1319 LP",
     "champs": [
      [
       "Janna",
@@ -1506,7 +1506,7 @@
       2.67
      ]
     ],
-    "note": "Support enchanteur : Janna 67 % (92 g.), Karma 54 %, Nami 52 %, Seraphine 64 %, Senna 63 %, Milio 62 %. Mauvais sur Lulu (39 %). Janna vs Leona 8/9, vs Thresh 3/8 (perd) ; Nami vs Leona 0/6 → engage dur (Leona, Thresh, Nautilus) le gêne. Peut flex Syndra/Mel mid.",
+    "note": "Support enchanteur (Janna, Karma, Nami, Seraphine). Gêné par l'engage dur : sa Nami n'a jamais battu Leona (0 V sur 6), sa Janna perd contre Thresh (3 V sur 8). Faible sur Lulu. Flex : Syndra et Mel mid.",
     "vs": {
      "Karma": [
       [

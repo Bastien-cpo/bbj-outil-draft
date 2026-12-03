@@ -816,7 +816,13 @@ function banPlan(cfg,prep,lineup,un,tb){
       out.push({name:x.c, player:pl.name||"", role:pl.role, score:Math.round(100*clamp01(s)), why, tags, counters:oc});
     });
   });
-  const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].score<x.score) best[x.name]=x; });
+  // Croisement des profils : un champion joué par plusieurs de leurs joueurs (flex, ex. Vladimir top + mid) → bannir vaut plus, et on ne peut pas savoir sur quel rôle il sortira
+  const by={}; out.forEach(x=>{ (by[x.name]=by[x.name]||[]).push(x); });
+  const best={}; Object.entries(by).forEach(([c,L])=>{ L.sort((a,b)=>b.score-a.score); const b=L[0];
+    const sec=L.slice(1).filter(x=>x.player!==b.player&&x.score>=25);
+    if(sec.length){ const add=Math.round(sec.reduce((s,x)=>s+x.score,0)*0.35); b.score=Math.min(100,b.score+add);
+      const nm=x=>(x.player||"").split("#")[0]; b.why.unshift(`Flex : joué par ${nm(b)} (${ROLE_NAMES[b.role].toLowerCase()}) et ${sec.map(x=>`${nm(x)} (${ROLE_NAMES[(CHAMPS[c]&&!CHAMPS[c].roles.includes(x.role))?CHAMPS[c].roles[0]:x.role].toLowerCase()})`).join(", ")}`); b.tags.unshift("Flex"); }
+    best[c]=b; });
   // Réflexion globale : pas de quota par joueur ; si un joueur domine avec deux gros conforts, ses deux champions passent devant
   const sorted=Object.values(best).sort((a,b)=>b.score-a.score); sorted.forEach(x=>x.prio=x.score);
   return sorted;

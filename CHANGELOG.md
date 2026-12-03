@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.76 — 03/12/2026
+- Fiches adverses : images sans noms, jusqu'à 10 matchups, une ligne de stats (rang, pic solo Q, games, WR), notes synthétiques avec flex « Champion rôle ».
+- Bans de préparation : croisement des profils, un champion joué par deux de leurs joueurs (ex. Vladimir top + mid) monte, argument « Flex ».
+
 ## 1.75 — 03/12/2026
 - Drafter : une game 6 ouverte sur Drafter après la game 5 est ignorée.
 
