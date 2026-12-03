@@ -667,10 +667,16 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
       if(hv&&hv.g>=2){ hab=Math.min(1,hv.g/6)*(0.6+0.4*clamp01((hv.wr-35)/30)); why.unshift(`Contre votre ${mine.name} en solo Q : ${hv.g} games (${hv.wr} %)`); }
       // Counter direct de notre laner déjà pické : fort signal de ce qu'il va sortir en réponse
       const ctrB=cw!=null&&cw>50?0.5*clamp01((cw-50)/4):0;
-      const s=0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5);
+      // Équilibre des dégâts de LEUR compo projetée (leurs picks + lui + profil moyen des conforts encore dispos des autres rôles ouverts) :
+      // un pick qui les laisserait presque tout physique ou tout magique est peu probable (on n'aurait qu'à acheter armure / résistance magique)
+      let lockM=1; if(theirs.length>=2){ const add=(o,ap)=>{ ap[0]+=o.m*o.w; ap[1]+=(1-o.m-o.t)*o.w; };
+        const ap=[0,0]; theirs.forEach(t=>add(dmgOf(t.name,t.flex?null:t.role),ap)); add(dmgOf(c,role),ap);
+        open.filter(r=>r!==role).forEach(r=>{ const q=P.find(x=>x.role===r); const L=q?q.list.filter(x=>x.g>=10&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(r)&&!un.has(x.c)).slice(0,4):[]; if(!L.length){ ap[0]+=0.4; ap[1]+=0.4; return; } const e=[0,0]; L.forEach(x=>add(dmgOf(x.c,r),e)); ap[0]+=e[0]/L.length; ap[1]+=e[1]/L.length; });
+        const sh=ap[0]/Math.max(0.01,ap[0]+ap[1]); if(sh<0.25||sh>0.75){ lockM=0.45; why.push(`Peu probable : leur compo serait presque toute ${sh<0.25?"physique":"magique"} (${Math.round(100*(sh<0.25?1-sh:sh))} %), facile à contrer en items`); } }
+      const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM;
       // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
       const danger=(cw!=null&&cw>=54)||td.v>=0.4;
-      return {name:c, s, why, cw, mine:mine?mine.name:null, inPool:!!p, intent:it.v, habit:hab, danger:danger||hab>=0.6};
+      return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, intent:it.v, habit:hab, danger:danger||hab>=0.6};
     }).sort((a,b)=>b.s-a.s);
     return {role, player:pl?pl.name.split("#")[0]:null, list};
   });
@@ -910,7 +916,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     return {g:after-before, role, other, after, before, exp, minAfter, minBefore, partner:partner&&partner.name, cont:prev?prev.name:null}; };
   ECands.forEach(R=>{ R.list.forEach(x=>{
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
-    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
+    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.lockM===1){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter")||w.startsWith("Son pick probable"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
     else if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
     // Nous en bleu : leurs rôles encore ouverts seront pickés en dernier (R5, souvent le top) → ils contre-pickent, le côté blind ne compte pas
