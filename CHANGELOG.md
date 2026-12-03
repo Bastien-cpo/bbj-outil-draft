@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.56 — 03/12/2026
+- Botlane : 796 duos ADC+support Diamant+ (≥ 1000 games, y compris les petits écarts) en complément des synergies ; survol avec les games pro du duo et leur winrate.
+
 ## 1.55 — 03/12/2026
 - Synergies pondérées par rôles : ADC+support ×1,5 ; jungle+mid/support ×1 ; jungle+ADC, mid+support ×0,8 ; jungle+top ×0,6 ; autres paires (ADC+top…) ×0,2 et plus affichées. Poids des synergies dans les chances de victoire réduit.
 
