@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.60 — 03/12/2026
+- Adversaire auto : avant son dernier pick, évite les picks contrables (blind risqué, picks tardifs en pro), garde le top pour la fin, et évite ce que nos picks visibles contrent (ex. Jax face au Garen de Romain).
+
 ## 1.59 — 03/12/2026
 - Pick de confiance : « souvent banni contre nous » ne compte que si on le prend ≥ 30 % des games où il est ouvert, sans perdre. Mot-clé « Confiance » (valable bleu et rouge) au lieu de « Notre B1 ».
 

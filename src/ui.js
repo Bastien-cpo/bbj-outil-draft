@@ -775,12 +775,18 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
   // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
   const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
-  const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]=Math.log(1+x.g)/Math.log(1+mx); }); }
+  const use=ourUsage(); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]=Math.log(1+x.g)/Math.log(1+mx); }); }
     // Sans pool scouté : seulement des picks réalistes à ce rôle = vraiment joués en solo Q Diamant+ à ce rôle ET déjà vus en pro à ce rôle
     // (Wukong top, Zac top… exclus). Avec un pool scouté, ses picks atypiques restent possibles : c'est un vrai signal.
     const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) cands.add(c); });
     cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
-      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; L.push({name:c, role, s:x.score+(pool[c]!=null?18*pool[c]:6*pp)+3*(prio[role]||0)}); }); });
+      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; let s0=x.score+(pool[c]!=null?18*pool[c]:6*pp)+3*(prio[role]||0);
+      // Pas encore leur dernier pick : un pick exposé au counter se garde pour plus tard (top surtout, pické en 4-5 en pro)
+      if(ctx.open.length>=2){ const bi=blindInfo(cfg,c,role); s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
+        const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickNo||1)-0.5);
+        // notre rôle encore ouvert : nos picks visibles (solo Q / matchs) qui le contrent
+        if(!teamPicks(d,d.side).some(o=>o.role===role)){ const I=ctrIndex(cfg); let worst=0, by=null; Object.entries(use).forEach(([k,u])=>{ const [oc,or]=k.split("|"); if(or!==role||u<0.3||un.has(oc)) return; const w=laneWR(I,oc,c,role); if(w!=null&&w-50>worst){ worst=w-50; by=oc; } }); if(worst>=2) s0-=worst*2.5; } }
+      L.push({name:c, role, s:s0}); }); });
   L.sort((a,b)=>b.s-a.s); return L.length?pickW(L):null; }
 function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return false; const m=metaInfo(c,role), pres=m.pres||0, ps=PRO_SLOT[c+"|"+role];
   return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
