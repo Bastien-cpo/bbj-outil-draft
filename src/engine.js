@@ -558,7 +558,7 @@ function botEdge(cfg,oA,oS,tA,tS){
 
 // ---- Profil de dégâts et « enfermement » de compo ----
 const DMG={}; DMG_RAW.split(";").forEach(t=>{ const a=t.split(":"), w=+a.pop(), tr=+a.pop(), m=+a.pop(), k=a.join(":"); const [n,r]=k.split("|"), c=findChamp(n)||n; DMG[r?c+"|"+r:c]={m:m/100,t:tr/100,w}; });
-function dmgOf(c,r){ return DMG[c+"|"+r]||DMG[c]||{m:0.5,t:0,w:0.7}; }
+function dmgOf(c,r){ return DMG[c+"|"+r]||DMG[c]||(CHAMPS[c]&&CHAMPS[c].roles.map(x=>DMG[c+"|"+x]).find(Boolean))||{m:0.5,t:0,w:0.7}; } // mesuré (lolalytics D+ : dégâts moyens aux champions par type, toutes builds confondues)
 // Part de dégâts magiques attendue d'une équipe : picks connus + rôles restants pondérés par la probabilité de chaque champion
 function teamDmg(known,dists){ let M=0,T=0,W=0;
   known.forEach(k=>{ const d=dmgOf(k.name,k.role); M+=d.m*d.w; T+=d.t*d.w; W+=d.w; });

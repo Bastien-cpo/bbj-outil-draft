@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.67 — 03/12/2026
+- Profils de dégâts mesurés : lolalytics Diamant+ (287 champion/rôle), dégâts moyens infligés aux champions par type (physique/magique/brut), toutes builds confondues. Poids = dégâts totaux / médiane (~23 300). Remplace la table manuelle (enfermement, bilan de compo). Données brutes dans data/.
+
 ## 1.66 — 03/12/2026
 - Profil de dégâts de compo : table de dégâts réels pondérée (tanks et enchanteurs comptent peu) au lieu du type du champion ; alerte « presque tous magiques/physiques » seulement sur une compo complète. Corki surtout physique/brut, Nunu jungle tank.
 
