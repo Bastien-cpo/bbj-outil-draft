@@ -797,12 +797,14 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
   // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
   const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
-  const use=ourUsage(); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]=Math.log(1+x.g)/Math.log(1+mx); }); }
+  const use=ourUsage(); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus
+      const R=pl.list.filter(x=>x.g>=5&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(role)).slice(0,8), mx=Math.max(1,...R.map(x=>x.g));
+      R.forEach(x=>{ const vol=Math.log(1+x.g)/Math.log(1+mx), wr=x.wr==null?0.5:((x.wr/100)*x.g+0.5*15)/(x.g+15); pool[x.c]=Math.pow(vol,1.5)*(0.6+2*(wr-0.5)+0.4); }); }
     // Sans pool scouté : seulement des picks réalistes à ce rôle = vraiment joués en solo Q Diamant+ à ce rôle ET déjà vus en pro à ce rôle
     // (Wukong top, Zac top… exclus). Avec un pool scouté, ses picks atypiques restent possibles : c'est un vrai signal.
     const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) cands.add(c); });
     cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
-      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; let s0=x.score+(pool[c]!=null?18*pool[c]:6*pp)+3*(prio[role]||0);
+      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0);
       // Pas encore leur dernier pick : un pick exposé au counter se garde pour plus tard (top surtout, pické en 4-5 en pro)
       if(ctx.open.length>=2){ const bi=blindInfo(cfg,c,role); s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
         const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickNo||1)-0.5);

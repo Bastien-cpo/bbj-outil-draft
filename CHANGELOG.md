@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.84 — 03/12/2026
+- Adversaire auto avec profils : pick limité à ses 8 champions les plus joués au rôle, pondéré par volume et winrate (poids du pool ×1,7).
+
 ## 1.83 — 03/12/2026
 - Idées de paires R1-R2 : toujours 5 au maximum (plus de 6e paire qui déborde pendant la sélection d'un ban).
 
