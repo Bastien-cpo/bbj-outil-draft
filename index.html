@@ -261,7 +261,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.86 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.87 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -2501,8 +2501,8 @@ function famSummary(names,us){ if(!names.length) return ""; const n=familyCount(
   const fams=Object.keys(FAMS).filter(f=>n[f]).map(f=>FAMS[f].fr+(n[f]>1?` ×${n[f]}`:""));
   const miss=names.length>=3?gaps.filter(g=>g!=="catch").map(g=>`Pas de ${FAMS[g].fr.toLowerCase()}`):[];
   const weak=[...new Set([...T.weak,...miss])];
-  let dmg=""; if(names.length>=3&&tot>=1.5){ dmg=apS>=70?`Dégâts surtout magiques (${apS} %)${us?"":" : la résistance magique les punit"}`:apS<=30?`Dégâts surtout physiques (${100-apS} %)${us?"":" : l'armure les punit"}`:`Dégâts mixtes (${apS} % magiques)`; }
-  return `<div class="famtxt">${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${fams.length?`<div class="ft"><b>Profils</b> ${fams.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
+  let dmg=""; if(names.length>=3&&tot>=1.5){ dmg=apS>=70?`Dégâts surtout magiques (${apS} %)${us?"":" : la résistance magique les punit"}`:apS<=30?`Dégâts surtout physiques (${100-apS} %)${us?"":" : l'armure les punit"}`:""; }
+  return `<div class="famtxt">${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
 
 // ---------- Fiches des joueurs adverses (icônes sous les bans adverses) ----------
 const ROLE_SVG={

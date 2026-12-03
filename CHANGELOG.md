@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.87 — 03/12/2026
+- Bilan sous les picks allégé : plus de ligne Profils ; Dégâts seulement si déséquilibrés (moins de 30 % d'un type).
+
 ## 1.86 — 03/12/2026
 - Bilan sous les picks en texte (remplace les icônes) : Forces, Profils, manques, répartition des dégâts (avec la réponse en items côté adverse).
 

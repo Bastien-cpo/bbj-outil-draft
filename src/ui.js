@@ -553,8 +553,8 @@ function famSummary(names,us){ if(!names.length) return ""; const n=familyCount(
   const fams=Object.keys(FAMS).filter(f=>n[f]).map(f=>FAMS[f].fr+(n[f]>1?` ×${n[f]}`:""));
   const miss=names.length>=3?gaps.filter(g=>g!=="catch").map(g=>`Pas de ${FAMS[g].fr.toLowerCase()}`):[];
   const weak=[...new Set([...T.weak,...miss])];
-  let dmg=""; if(names.length>=3&&tot>=1.5){ dmg=apS>=70?`Dégâts surtout magiques (${apS} %)${us?"":" : la résistance magique les punit"}`:apS<=30?`Dégâts surtout physiques (${100-apS} %)${us?"":" : l'armure les punit"}`:`Dégâts mixtes (${apS} % magiques)`; }
-  return `<div class="famtxt">${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${fams.length?`<div class="ft"><b>Profils</b> ${fams.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
+  let dmg=""; if(names.length>=3&&tot>=1.5){ dmg=apS>=70?`Dégâts surtout magiques (${apS} %)${us?"":" : la résistance magique les punit"}`:apS<=30?`Dégâts surtout physiques (${100-apS} %)${us?"":" : l'armure les punit"}`:""; }
+  return `<div class="famtxt">${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
 
 // ---------- Fiches des joueurs adverses (icônes sous les bans adverses) ----------
 const ROLE_SVG={
