@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.71 — 03/12/2026
+- Nos réponses habituelles : pour chaque laner adverse connu, bonus (jusqu'à +7) aux champions qu'on a déjà joués contre lui en scrim/compétition, selon le nombre de games et le winrate lissé. Mot-clé « Habitude ».
+- « 1er pick pro » réduit à 20 % (au lieu de supprimé) quand le laner adverse est connu.
+
 ## 1.70 — 03/12/2026
 - « 1er pick pro » ne compte plus quand le laner adverse est déjà connu (réponse, pas premier pick) : ex. R2 support contre une Lulu B1.
 

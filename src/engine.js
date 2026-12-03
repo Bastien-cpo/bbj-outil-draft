@@ -127,6 +127,8 @@ function force(cfg,c,role){ return clamp01(0.65*proAdj(c,role)+0.35*metaInfo(c,r
 const B1_PRO={"Lee Sin":[58,30],"Camille":[18,7],"Bard":[25,8],"Varus":[41,22],"Jarvan IV":[131,57],"Ryze":[105,50],"Vi":[127,71],"Karma":[56,24],"Jayce":[46,18],"Rumble":[76,41],"Orianna":[127,69],"Nocturne":[83,38],"Ezreal":[95,55],"Naafiri":[22,11],"Viktor":[24,14],"Seraphine":[34,20],"Cassiopeia":[100,63],"Lulu":[18,11],"Lucian":[40,19],"Pantheon":[37,16],"Olaf":[23,13],"Syndra":[25,7],"Annie":[34,16],"Ashe":[21,13]};
 // Nos premiers picks de confiance (rempli par l'interface) : champion → {why, v} — mains S qui gagnent chez nous, ou toujours bannis contre nous
 const TEAM_FP={};
+// Nos réponses habituelles : TEAM_VS[notreChamp|rôle|leurChamp] = {g,w} (scrims, compétitions, archive)
+const TEAM_VS={};
 function b1Adj(c){ const x=B1_PRO[c]; if(!x) return 0; return (x[1]/x[0]-0.5)*x[0]/(x[0]+60); }
 const OUR_SQ = {}; for(const p in OUR_SOLOQ){ OUR_SQ[p]={}; OUR_SOLOQ[p].split("|").forEach(x=>{const [n,g,w]=x.split(":"); const c=findChamp(n); if(c) OUR_SQ[p][c]={g:+g,wr:+w};}); }
 
@@ -370,12 +372,12 @@ function scorePick(cfg,c,role,ctx){
   // Premier pick prouvé en pro (B1 côté bleu ; R1-R2 côté rouge, un peu moins : on répond déjà à leur B1) :
   // pické tôt par les pros à ce rôle (position moyenne), très présent (picks + bans), gagnant (winrate pro, et en B1 si connu), avec assez de games
   const b1=0; let fpv=null;
-  if((ctx.firstPick||ctx.redDuo)&&mu.mode!=="lane"){ // laner adverse déjà connu : c'est une réponse, pas un premier pick
+  if(ctx.firstPick||ctx.redDuo){ const ansK=mu.mode==="lane"?0.2:1; // laner adverse déjà connu : c'est une réponse → critère « premier pick » très réduit, le counter passe devant
   const ps=PRO_SLOT[c+"|"+role], pr=PRO[c];
     if(ps&&pr&&ps.n>=10){ const early=clamp01((3.2-ps.s)/1.7), pres=clamp01((pr.p+pr.b)/450), b=B1_PRO[c], wr=b&&b[0]>=15?b[1]/b[0]:pr.w/Math.max(1,pr.p);
       fpv=clamp01((0.45*early+0.3*pres+0.25*clamp01(0.5+(wr-0.5)*4))*ps.n/(ps.n+25)+0.1); }
     else fpv=0.15;
-    parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)]); }
+    parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)*ansK]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
   if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
@@ -460,8 +462,12 @@ function scorePick(cfg,c,role,ctx){
   if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
   // Top avant notre dernier pick : en pro (et chez nous), le top se garde pour le counter en dernier → léger retrait, sauf top vraiment sûr en blind
   if(role==="T"&&(ctx.open||[]).length>=2&&(ctx.allies||[]).length>=2&&!strong){ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
+  // Notre réponse habituelle à leur laner : popularité (nombre de games) + réussite (winrate lissé) dans nos scrims/compétitions
+  let habit=null; if(mu.mode==="lane"){ const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
+    if(h&&h.g>=2){ const pop=Math.min(1,h.g/5), wr=(h.w+1)/(h.g+2), v=clamp01(pop*(0.5+(wr-0.5)*1.6)); if(v>0.1){ const add=Math.round(7*v); score=Math.min(97,score+add); habit={opp:opp.name,...h,add}; } } }
   // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
   { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
+  if(habit) key.push([0.05+0.01*habit.add,`Notre réponse à ${habit.opp} : ${habit.w} V / ${habit.g} games`]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;
   const verdict=score>=93?"Pick idéal":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
