@@ -382,7 +382,10 @@ function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 function duoRow(){
-  const D=memo("duos",()=>recommendDuos(cfg,live.series,live.draft,prep.lineup,20)); if(!D.length) return "";
+  // Duo seulement quand on peut prendre les deux à la suite (R1-R2, B2-B3, B4-B5), et avec nos champions de confiance (S/A)
+  const i=targetIndex(), us=live.draft.side; if(i<0||!STEPS[i+1]||STEPS[i][0]!=="pick"||STEPS[i][1]!==us||STEPS[i+1][0]!=="pick"||STEPS[i+1][1]!==us) return "";
+  const ok=(c,r)=>["S","A"].includes(tierFor(cfg,prep.lineup[r],r,c));
+  const D=memo("duos",()=>recommendDuos(cfg,live.series,live.draft,prep.lineup,20)).filter(x=>ok(x.a.name,x.roles[0])&&ok(x.b.name,x.roles[1])); if(!D.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Duos</b></div><div class="bubs fill duos">${D.map(x=>`<button class="duob${x.team?" team":""}" data-act="duo" data-a="${esc(x.a.name)}" data-ra="${x.roles[0]}" data-b="${esc(x.b.name)}" data-rb="${x.roles[1]}" title="${esc(x.a.name)} + ${esc(x.b.name)}${x.pro?` · ${x.pro.n} games ensemble en pro (${x.pro.wr} % de victoires)`:""}${x.team?" · déjà joués en équipe":""}${x.answer?" · répond à leurs picks":""}${x.edge&&x.edge.why.length?` · botlane estimée ${x.edge.v>0?"+":""}${x.edge.v} pts (${esc(x.edge.why.join(", "))})`:""}">
      ${av(x.a.name,"md")}${av(x.b.name,"md")}</button>`).join("")}</div></div>`;
 }

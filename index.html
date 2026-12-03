@@ -258,7 +258,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.61 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.62 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -920,7 +920,7 @@ function scorePick(cfg,c,role,ctx){
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
   // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
   const parts=ctx.noAff?[["Méta",fo,W.force*mMeta]]:[["Affinité",af.v,W.affinite*(isSub?1.6:1)],["Méta",fo,W.force*mMeta]];
-  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.6:1)*(n<=3?1.2:1)*(mu.mode==="lane"?0.6:1)]); // laner adverse connu : le counter prime (~70/30)
+  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.6:1)*(n<=3?1.2:1)]);
   const tW=[1,0.7,0.4,0.15,0][Math.min(4,n-1)]*(ctx.firstPick?1.2:1);
   let tim=null; if(tW>0){ tim=timingScore(cfg,c,role,ctx); /* un confort S/A du joueur peut sortir tôt : le timing pro ne doit pas l'enterrer */ const tt=af.tier; if(tt==="S") tim=Math.max(tim,0.75); else if(tt==="A") tim=Math.max(tim,0.5); parts.push(["Timing",tim,W.force*tW]); }
   let duoPart=null;
@@ -946,7 +946,7 @@ function scorePick(cfg,c,role,ctx){
     parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
-  if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK*1.4]);
+  if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
   else {
     const open=ctx.theirOpen||ROLES; expo=open.includes(role)?Math.min(1,(ctx.enemyAfter||0)/Math.max(1,open.length)):0;
     if(expo>0) parts.push(["Blind",mu.v,W.matchup*topK]);
@@ -2290,7 +2290,10 @@ function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 function duoRow(){
-  const D=memo("duos",()=>recommendDuos(cfg,live.series,live.draft,prep.lineup,20)); if(!D.length) return "";
+  // Duo seulement quand on peut prendre les deux à la suite (R1-R2, B2-B3, B4-B5), et avec nos champions de confiance (S/A)
+  const i=targetIndex(), us=live.draft.side; if(i<0||!STEPS[i+1]||STEPS[i][0]!=="pick"||STEPS[i][1]!==us||STEPS[i+1][0]!=="pick"||STEPS[i+1][1]!==us) return "";
+  const ok=(c,r)=>["S","A"].includes(tierFor(cfg,prep.lineup[r],r,c));
+  const D=memo("duos",()=>recommendDuos(cfg,live.series,live.draft,prep.lineup,20)).filter(x=>ok(x.a.name,x.roles[0])&&ok(x.b.name,x.roles[1])); if(!D.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Duos</b></div><div class="bubs fill duos">${D.map(x=>`<button class="duob${x.team?" team":""}" data-act="duo" data-a="${esc(x.a.name)}" data-ra="${x.roles[0]}" data-b="${esc(x.b.name)}" data-rb="${x.roles[1]}" title="${esc(x.a.name)} + ${esc(x.b.name)}${x.pro?` · ${x.pro.n} games ensemble en pro (${x.pro.wr} % de victoires)`:""}${x.team?" · déjà joués en équipe":""}${x.answer?" · répond à leurs picks":""}${x.edge&&x.edge.why.length?` · botlane estimée ${x.edge.v>0?"+":""}${x.edge.v} pts (${esc(x.edge.why.join(", "))})`:""}">
      ${av(x.a.name,"md")}${av(x.b.name,"md")}</button>`).join("")}</div></div>`;
 }

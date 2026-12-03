@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.62 — 03/12/2026
+- Score inchangé (retour au calcul 1.60) ; seul l'affichage met le counter avant la synergie.
+- Duos affichés seulement quand on a 2 picks à la suite (R1-R2, B2-B3, B4-B5) et avec nos champions S/A.
+
 ## 1.61 — 03/12/2026
 - Laner adverse connu : counter ≈ 70 %, synergie ≈ 30 % (score) ; le counter passe en premier argument et en mot-clé. Sans laner connu, la synergie reste mise en avant.
 
