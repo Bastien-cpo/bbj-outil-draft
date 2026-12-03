@@ -778,7 +778,7 @@ function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[
     const k=cand[p.role]||(cand[p.role]={r:p.role,s:0,g:0}); k.g=x.g; k.pl=String(p.name||"").split("#")[0];
     k.s=(C.roles.includes(p.role)?0.3:0)+Math.min(1,x.g/50); });
   const L=Object.values(cand).sort((a,b)=>b.s-a.s), best=L[0]; if(!best) return null;
-  const pl=L.filter(k=>k.g>=10&&(C.roles.includes(k.r)||k.g>=25)); let fx=null; // Thresh « ADC » avec 10 games : pas un vrai flex
+  const pl=L.filter(k=>k.g>=10&&(C.roles.includes(k.r)||(metaInfo(c,k.r).pres||0)>=3)); let fx=null; // Thresh « ADC » avec 10 games : pas un vrai flex
   if(pl.length>=2&&pl[1].g>=0.5*pl[0].g) fx={roles:pl.map(k=>k.r), txt:pl.map(k=>`${k.pl} (${ROLE_NAMES[k.r]}, ${k.g} games)`).join(" ou ")};
   return full?{r:best.r,fx}:best.r; }
 

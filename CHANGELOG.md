@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.92 — 03/12/2026
+- Flex : le 2e joueur doit avoir ≥ 10 games du champion ET le champion doit être réellement joué à son rôle (rôle officiel ou ≥ 3 % de présence Diamant+) — jamais Thresh « ADC ».
+
 ## 1.91 — 03/12/2026
 - Flex adverse : se résout tout seul quand ses autres rôles sont pris (Akali mid/top puis Olaf top → Akali mid, bandeau retiré) ; prédiction des rôles restants en tenant compte du rôle présélectionné ; flex seulement si le 2e joueur le joue vraiment à son rôle (≥ 10 games au rôle du champion, ou ≥ 25 games).
 
