@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.85 — 03/12/2026
+- Fiche adverse : une fois notre laner pické, chaque champion de son pool affiche le winrate de notre pick contre lui (vert / rouge).
+
 ## 1.84 — 03/12/2026
 - Adversaire auto avec profils : pick limité à ses 8 champions les plus joués au rôle, pondéré par volume et winrate (poids du pool ×1,7).
 
