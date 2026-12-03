@@ -337,7 +337,7 @@ function scorePick(cfg,c,role,ctx){
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
   // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
   const parts=ctx.noAff?[["Méta",fo,W.force*mMeta]]:[["Affinité",af.v,W.affinite*(isSub?1.6:1)],["Méta",fo,W.force*mMeta]];
-  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.6:1)*(n<=3?1.2:1)]);
+  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.6:1)*(n<=3?1.2:1)*(mu.mode==="lane"?0.6:1)]); // laner adverse connu : le counter prime (~70/30)
   const tW=[1,0.7,0.4,0.15,0][Math.min(4,n-1)]*(ctx.firstPick?1.2:1);
   let tim=null; if(tW>0){ tim=timingScore(cfg,c,role,ctx); /* un confort S/A du joueur peut sortir tôt : le timing pro ne doit pas l'enterrer */ const tt=af.tier; if(tt==="S") tim=Math.max(tim,0.75); else if(tt==="A") tim=Math.max(tim,0.5); parts.push(["Timing",tim,W.force*tW]); }
   let duoPart=null;
@@ -363,7 +363,7 @@ function scorePick(cfg,c,role,ctx){
     parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
-  if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
+  if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK*1.4]);
   else {
     const open=ctx.theirOpen||ROLES; expo=open.includes(role)?Math.min(1,(ctx.enemyAfter||0)/Math.max(1,open.length)):0;
     if(expo>0) parts.push(["Blind",mu.v,W.matchup*topK]);
@@ -429,7 +429,7 @@ function scorePick(cfg,c,role,ctx){
   parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
     if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
     else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role); if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
-    else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im,"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
+    else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
     else if(lab==="Compo"&&ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), bw=compTags(names).weak, aw=compTags(names.concat([c])).weak, fixd=bw.filter(x=>!aw.includes(x));
       if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length&&ctx.allies.length>=3) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
     else if(lab==="Exploite leur compo") key.push([im*1.3,"Punit leur compo : "+exploit.why]);

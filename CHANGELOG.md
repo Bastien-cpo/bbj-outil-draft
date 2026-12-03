@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.61 — 03/12/2026
+- Laner adverse connu : counter ≈ 70 %, synergie ≈ 30 % (score) ; le counter passe en premier argument et en mot-clé. Sans laner connu, la synergie reste mise en avant.
+
 ## 1.60 — 03/12/2026
 - Adversaire auto : avant son dernier pick, évite les picks contrables (blind risqué, picks tardifs en pro), garde le top pour la fin, et évite ce que nos picks visibles contrent (ex. Jax face au Garen de Romain).
 
