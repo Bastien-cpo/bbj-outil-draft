@@ -1,5 +1,5 @@
 {
- "at": 1796325870726,
+ "at": 1796329649489,
  "config": {
   "ctrManual": [],
   "ctrOff": [],
@@ -218,13 +218,13 @@
  "prep": {
   "team": "BBJ",
   "opponent": "Adversaire 03/12",
-  "link": "https://op.gg/fr/lol/multisearch/euw?summoners=EXID+Hani%23exid%2CCheasceak%23GAF%2CAlwaysInYourBush%23EUW%2CFiirakos%23EUW%2CElectroZap%23EUW",
+  "link": "https://op.gg/fr/lol/multisearch/euw?summoners=EXID+Hani%23exid%2CCheasceak%23GAF%2CAlwaysInYourBush%23EUW%2CFiirakos%23EUW%2CMusa+Sapientum%23EUW",
   "ids": [
    "EXID Hani#exid",
    "Cheasceak#GAF",
    "AlwaysInYourBush#EUW",
    "Fiirakos#EUW",
-   "ElectroZap#EUW"
+   "Musa Sapientum#EUW"
   ],
   "players": [
    {
@@ -779,230 +779,284 @@
     }
    },
    {
-    "name": "ElectroZap#EUW",
+    "name": "Musa Sapientum#EUW",
     "role": "M",
-    "rank": "Maître 507 LP",
-    "w": 437,
-    "l": 407,
-    "peak": "Maître 640 LP",
+    "rank": "Maître 520 LP",
+    "w": 859,
+    "l": 823,
+    "peak": "Maître 776 LP",
     "champs": [
      [
-      "Shaco",
-      214,
-      57,
-      3.29
-     ],
-     [
-      "Cho'Gath",
-      193,
-      60,
-      3.54
-     ],
-     [
-      "Pyke",
-      78,
+      "Kassadin",
+      843,
       55,
-      2.48
+      3.37
      ],
      [
-      "Poppy",
-      74,
-      50,
-      2.71
+      "Milio",
+      118,
+      58,
+      5.14
      ],
      [
-      "Kha'Zix",
-      57,
-      51,
-      2.58
-     ],
-     [
-      "Vayne",
-      38,
-      42,
-      1.88
-     ],
-     [
-      "Xerath",
-      33,
-      45,
+      "Vladimir",
+      103,
+      49,
       2.53
      ],
      [
-      "Vel'Koz",
-      20,
-      40,
-      2.04
+      "Riven",
+      58,
+      48,
+      2.32
      ],
      [
-      "Warwick",
-      14,
-      36,
-      2.15
+      "Zed",
+      43,
+      42,
+      3.16
      ],
      [
-      "Lillia",
-      11,
+      "Ryze",
+      42,
       45,
-      2.86
-     ],
-     [
-      "Kayn",
-      11,
-      27,
-      1.46
-     ],
-     [
-      "Nasus",
-      10,
-      50,
-      3.34
-     ],
-     [
-      "Tristana",
-      10,
-      30,
-      1.65
-     ],
-     [
-      "Bard",
-      9,
-      44,
-      2.82
-     ],
-     [
-      "Caitlyn",
-      7,
-      57,
-      2.06
-     ],
-     [
-      "Lee Sin",
-      7,
-      14,
-      1.94
-     ],
-     [
-      "Miss Fortune",
-      6,
-      67,
-      2.24
+      2.41
      ],
      [
       "Sylas",
-      6,
-      50,
-      3.03
+      36,
+      67,
+      3.11
      ],
      [
-      "Vex",
-      5,
-      40,
+      "Akali",
+      36,
+      42,
+      2.64
+     ],
+     [
+      "Karma",
+      34,
+      50,
+      3.65
+     ],
+     [
+      "Dr. Mundo",
+      28,
+      39,
+      1.76
+     ],
+     [
+      "Garen",
+      23,
+      52,
+      2.43
+     ],
+     [
+      "Leona",
+      22,
+      32,
       2.28
      ],
      [
-      "Vi",
-      5,
+      "Draven",
+      21,
+      19,
+      1.39
+     ],
+     [
+      "Yone",
       20,
-      2.47
+      40,
+      2.39
      ],
      [
-      "Ezreal",
-      4,
-      100,
-      4.64
+      "Ambessa",
+      19,
+      47,
+      2.86
      ],
      [
-      "Kennen",
-      4,
-      50,
-      2.29
+      "Orianna",
+      19,
+      47,
+      3.52
+     ],
+     [
+      "Nasus",
+      17,
+      47,
+      2.99
+     ],
+     [
+      "Braum",
+      17,
+      41,
+      3.15
+     ],
+     [
+      "Lissandra",
+      14,
+      43,
+      3.6
+     ],
+     [
+      "Sivir",
+      13,
+      46,
+      2.24
+     ],
+     [
+      "Twitch",
+      13,
+      38,
+      1.64
+     ],
+     [
+      "Master Yi",
+      12,
+      67,
+      3.57
      ]
     ],
+    "note": "Mage assassin, OTP Kassadin (843 games). Bat Ahri, Syndra et Viktor (55 à 63 %) : ne pas les prendre en blind contre lui. Perd contre Yasuo.",
     "vs": {
-     "Shaco": [
+     "Kassadin": [
       [
-       "Kha'Zix",
-       17,
-       47
-      ],
-      [
-       "Viego",
-       12,
-       58
-      ],
-      [
-       "Talon",
-       9,
-       89
-      ],
-      [
-       "Master Yi",
-       9,
-       56
-      ],
-      [
-       "Kayn",
-       9,
-       44
-      ]
-     ],
-     "Cho'Gath": [
-      [
-       "Sylas",
-       12,
-       50
-      ],
-      [
-       "Viego",
-       9,
-       78
-      ],
-      [
-       "Kha'Zix",
-       9,
-       67
-      ],
-      [
-       "Graves",
-       8,
+       "Ahri",
+       48,
        63
       ],
       [
-       "Volibear",
-       7,
-       86
-      ]
-     ],
-     "Xerath": [
+       "Syndra",
+       34,
+       62
+      ],
+      [
+       "Yasuo",
+       34,
+       41
+      ],
       [
        "Viktor",
+       33,
+       55
+      ],
+      [
+       "Katarina",
+       31,
+       52
+      ]
+     ],
+     "Vladimir": [
+      [
+       "Zed",
+       24,
+       50
+      ],
+      [
+       "Yasuo",
+       13,
+       46
+      ],
+      [
+       "Yone",
+       4,
+       75
+      ],
+      [
+       "Qiyana",
+       4,
+       0
+      ],
+      [
+       "Ekko",
+       3,
+       100
+      ]
+     ],
+     "Zed": [
+      [
+       "Master Yi",
+       3,
+       100
+      ],
+      [
+       "Briar",
        3,
        0
       ],
       [
-       "Katarina",
+       "Veigar",
        2,
        100
       ],
       [
-       "Veigar",
+       "Kassadin",
        2,
        50
       ],
       [
-       "Draven",
+       "Hecarim",
+       2,
+       50
+      ]
+     ],
+     "Ryze": [
+      [
+       "Zoe",
+       4,
+       50
+      ],
+      [
+       "Aurora",
+       3,
+       100
+      ],
+      [
+       "Viktor",
+       3,
+       33
+      ],
+      [
+       "Akshan",
        2,
        50
       ],
       [
-       "Mel",
-       1,
+       "Anivia",
+       2,
+       50
+      ]
+     ],
+     "Sylas": [
+      [
+       "Jarvan IV",
+       3,
+       67
+      ],
+      [
+       "Shyvana",
+       3,
+       67
+      ],
+      [
+       "Teemo",
+       2,
+       100
+      ],
+      [
+       "Malphite",
+       2,
+       100
+      ],
+      [
+       "Fiddlesticks",
+       2,
        100
       ]
      ]
-    },
-    "note": "Remplaçant, pas un mid : jungler (69 % jungle), Shaco et Cho'Gath surtout joués en jungle. Au mid, son vrai pool est mince : Cho'Gath, Xerath, Vel'Koz, quelques Sylas/Vex/Kennen. Le punir en lane, bans moins utiles au mid."
+    }
    },
    {
     "name": "Fiirakos#EUW",
@@ -1647,7 +1701,7 @@
    }
   ],
   "request": null,
-  "updatedAt": "03/12/2026 20:30",
+  "updatedAt": "03/12/2026 21:30",
   "lineup": {
    "T": "Romain",
    "J": "Fabien",
