@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.91 — 03/12/2026
+- Flex adverse : se résout tout seul quand ses autres rôles sont pris (Akali mid/top puis Olaf top → Akali mid, bandeau retiré) ; prédiction des rôles restants en tenant compte du rôle présélectionné ; flex seulement si le 2e joueur le joue vraiment à son rôle (≥ 10 games au rôle du champion, ou ≥ 25 games).
+
 ## 1.90 — 03/12/2026
 - Bans 4-5 alignés sur la prédiction affichée sous leurs joueurs : 1er pick probable à un rôle +0,3, 2e +0,15 (« Son pick le plus probable à ce rôle »).
 
