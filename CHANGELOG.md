@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.88 — 03/12/2026
+- Bans 4-5 avec profils : son pool est recalculé sur ce qui reste disponible à son rôle (s'ils ont banni son main, le suivant devient son pick probable), winrate pris en compte ; un champion de son pool qui contre notre laner déjà pické passe devant (« Son pick probable contre votre X ») ; synergie jungle-top ne compte plus comme duo de lane.
+
 ## 1.87 — 03/12/2026
 - Bilan sous les picks allégé : plus de ligne Profils ; Dégâts seulement si déséquilibrés (moins de 30 % d'un type).
 

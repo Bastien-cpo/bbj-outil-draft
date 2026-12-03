@@ -261,7 +261,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.87 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.88 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -1201,7 +1201,9 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
   const order=roleOrderOf(cfg);
   return open.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(role=>{
     const pl=P.find(p=>p.role===role); const mine=ours.find(p=>!p.flex&&p.role===role);
-    const pool={}; if(pl){ const mx=Math.max(1,...pl.list.map(x=>x.g)); pl.list.forEach(x=>{ if(x.g>=5) pool[x.c]={com:Math.log(1+x.g)/Math.log(1+mx), g:x.g, wr:x.wr}; }); }
+    const pool={}; if(pl){ // son pool À CE RÔLE parmi ce qui reste disponible : s'ils ont banni/pris son main, le suivant devient son pick probable
+      const R=pl.list.filter(x=>x.g>=5&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(role)&&!un.has(x.c)), mx=Math.max(1,...R.map(x=>x.g));
+      pl.list.forEach(x=>{ if(x.g<5) return; const wr=x.wr==null?0.5:((x.wr/100)*x.g+0.5*15)/(x.g+15); pool[x.c]={com:Math.min(1,Math.log(1+x.g)/Math.log(1+mx))*clamp01(0.75+1.5*(wr-0.5)), g:x.g, wr:x.wr}; }); }
     const cands=new Set(Object.keys(pool));
     CHAMP_NAMES.forEach(c=>{ const m=metaInfo(c,role), pr=PRO[c]; if(!m.off&&(m.pres>=8||(pr&&pr.p+pr.b>=150&&m.pres>=3))) cands.add(c); });
     // champions pro à ce rôle (≥ 5 drafts pro) : un vrai duo de lane avec un de leurs picks entre dans la liste (ex. Ashe avec Seraphine)
@@ -1231,7 +1233,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const realRole=c=>{ if(pool[c]) return true; const m=metaInfo(c,role), pr=m.pres||0; if(m.off) return false; if(!pl){ const ps=PRO_SLOT[c+"|"+role]; return pr>=2&&((ps&&ps.n>=2)||(pr>=10&&CHAMPS[c].roles[0]===role)); } return CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5; };
     const list=[...cands].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&realRole(c)).map(c=>{
       const m=metaInfo(c,role), why=[]; let ctxv, cw=null;
-      if(mine){ cw=laneWR(I,c,mine.name,role); ctxv=cw==null?0.5:clamp01(0.5+(cw-50)/12); if(cw!=null&&cw>=53) why.push(`Counter de votre ${mine.name} (${cw} %)`); }
+      if(mine){ cw=laneWR(I,c,mine.name,role); ctxv=cw==null?0.5:clamp01(0.5+(cw-50)/12); if(cw!=null&&cw>=51) why.push(`Counter de votre ${mine.name} (${cw} %)`); }
       else if(them==="R"&&theirs.length>=3){ ctxv=0.5; } // rouge en picks 4-5 : dernier pick, il contre-pick → blind sans objet
       else { const bi=blindInfo(cfg,c,role); ctxv=bi.v; if(bi.badge==="B") why.push("Blindable"); }
       let syn=0, synW=null; theirs.forEach(t=>{ const q=synVal(cfg,c,role,t.name,t.flex?null:t.role); if(q&&q.v>syn){ syn=q.v; synW=t.name; } });
@@ -1249,7 +1251,9 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
       // Ce qu'il joue d'habitude contre notre laner (solo Q) : un pick qu'il connaît dans ce matchup remonte
       let hab=0; const hv=mine?vsHabit(pl,c,mine.name):null;
       if(hv&&hv.g>=2){ hab=Math.min(1,hv.g/6)*(0.6+0.4*clamp01((hv.wr-35)/30)); why.unshift(`Contre votre ${mine.name} en solo Q : ${hv.g} games (${hv.wr} %)`); }
-      const s=0.6*poolV+0.4*reason+0.45*it.v+0.4*hab;
+      // Counter direct de notre laner déjà pické : fort signal de ce qu'il va sortir en réponse
+      const ctrB=cw!=null&&cw>50?0.5*clamp01((cw-50)/4):0;
+      const s=0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5);
       // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
       const danger=(cw!=null&&cw>=54)||td.v>=0.4;
       return {name:c, s, why, cw, mine:mine?mine.name:null, inPool:!!p, intent:it.v, habit:hab, danger:danger||hab>=0.6};
@@ -1492,7 +1496,8 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     return {g:after-before, role, other, after, before, exp, minAfter, minBefore, partner:partner&&partner.name, cont:prev?prev.name:null}; };
   ECands.forEach(R=>{ R.list.forEach(x=>{
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
-    if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
+    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
+    if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter")||w.startsWith("Son pick probable"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
     else if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
     // Nous en bleu : leurs rôles encore ouverts seront pickés en dernier (R5, souvent le top) → ils contre-pickent, le côté blind ne compte pas
     // … ce qui compte : à quel point il contre notre pool à ce rôle (nos conforts S/A encore dispos)
@@ -1505,7 +1510,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     { const td=traitDanger(c,ours.map(o=>({name:o.name,role:o.flex?null:o.role}))); if(td.v){ danger+=td.v; why.push(...td.why); } }
     // Synergie avec leurs picks : duo de lane (bot+support, jungle+mid/top/support) dès +1,5 %, autre paire dès +2,5 % ; pondéré par la présence pro du champion
     const ps=PRO_SLOT[c+"|"+R.role], proW=ps&&ps.n>=5?1:ps&&ps.n>=2?0.7:0.35; let synB=0;
-    theirs.forEach(t=>{ const tr=t.flex?null:t.role, q=synVal(cfg,c,R.role,t.name,tr); if(!q) return; const lane=tr&&[R.role,tr].sort().join("")in{"AS":1,"JM":1,"JT":1,"JS":1};
+    theirs.forEach(t=>{ const tr=t.flex?null:t.role, q=synVal(cfg,c,R.role,t.name,tr); if(!q) return; const lane=tr&&[R.role,tr].sort().join("")in{"AS":1,"JM":1,"JS":1}; // jungle-top : rarement décisif aujourd'hui
       if(q.v>=(lane?1.5:2.5)){ const b=(lane?0.3:0.15)*Math.min(2.5,q.v/2)*proW; if(b>synB) synB=b; for(let i=why.length-1;i>=0;i--) if(String(why[i]).includes("avec leur "+t.name)) why.splice(i,1); why.unshift(`${lane?"Duo":"Synergie"} avec leur ${t.name} (+${q.v} %)`); } });
     danger+=synB;
     if(x.intent>=0.4){ danger+=0.5*x.intent; why.unshift("⚠ Pick préparé par leurs bans"); }
