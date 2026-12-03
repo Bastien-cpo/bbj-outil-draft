@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.65 — 03/12/2026
+- Affinité : plancher selon la tier list (S 0,90 · A 0,78 · B 0,55) — un confort S/A n'est plus traité comme peu joué.
+
 ## 1.64 — 03/12/2026
 - Top avant notre dernier pick (pick 3-4) : −8 et alerte « à garder pour le dernier pick », sauf top sûr en blind.
 

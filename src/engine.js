@@ -185,6 +185,8 @@ function affinity(cfg,pid,role,c){
   else v*=0.9;
   // résultats en scrim : bonus/malus lissé, au plus ±15 % (peu de games → presque neutre)
   if(tg) v=clamp01(v*(1+Math.max(-0.15,Math.min(0.15,(st.w+3)/(tg+6)-0.5))));
+  // la tier list fixe un plancher de confort : S = joué avec confiance, A = confort aussi (on l'a déjà joué en scrim/compétition)
+  v=Math.max(v,{S:0.9,A:0.78,B:0.55}[t]||0);
   return {v, tier:t||"-", games:tg, wr:st?Math.round(100*st.w/tg):null, sq:sq||null};
 }
 
