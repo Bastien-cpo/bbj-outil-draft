@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.59 — 03/12/2026
+- Pick de confiance : « souvent banni contre nous » ne compte que si on le prend ≥ 30 % des games où il est ouvert, sans perdre. Mot-clé « Confiance » (valable bleu et rouge) au lieu de « Notre B1 ».
+
 ## 1.58 — 03/12/2026
 - Scores des 2 premiers picks (sans laner adverse connu) : échelle étirée, les bons picks ressortent à 80-90 au lieu de 65-75.
 

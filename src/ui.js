@@ -290,14 +290,20 @@ function reviewSummaryHtml(){ const S=realSeries(); const key=JSON.stringify(S.m
 // en lecture seule, jamais enregistrées dans le navigateur ni dans team.json, et exclues du bilan des drafts (picks sans ordre ni bans)
 let ARCH=null, _archLoading=false;
 // Nos premiers picks de confiance : main S d'un joueur qui gagne chez nous (games Parthénon + séries), ou champion S presque toujours banni contre nous
-function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; const ban={}, play={};
+function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; const ban={}, play={}, open={}, took={};
+  // par game : champion laissé ouvert (ni banni ni pris en face) → l'avons-nous pris ?
+  (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>{ const A=(g.actions||[]).filter(Boolean), banned=new Set(), ours=new Set(), theirs=new Set();
+    (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return; if(STEPS[k][0]==="ban") banned.add(a.name); else (STEPS[k][1]===g.side?ours:theirs).add(a.name); });
+    if(!A.length) return; CHAMP_NAMES.forEach(c=>{ if(banned.has(c)||theirs.has(c)) return; open[c]=(open[c]||0)+1; if(ours.has(c)) took[c]=(took[c]||0)+1; }); }));
   (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return;
     if(STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side) ban[a.name]=(ban[a.name]||0)+1;
     else if(STEPS[k][0]==="pick"&&STEPS[k][1]===g.side&&a.role&&!se.arch){ const x=play[a.name+"|"+a.role]=play[a.name+"|"+a.role]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; } })));
   ROLES.forEach(r=>{ const pid=prep.lineup[r]; CHAMP_NAMES.forEach(c=>{ if(!CHAMPS[c].roles.includes(r)||tierFor(cfg,pid,r,c)!=="S") return;
     const tp=((TEAM_P[pid]||{})[r]||{})[c]||{g:0,w:0}, h=play[c+"|"+r]||{g:0,w:0}, g=tp.g+h.g, w=tp.w+h.w, b=ban[c]||0; let v=0, why=null;
     if(g>=6&&w/g>=0.55){ v=Math.min(1,0.5+(w/g-0.55)*3); why=`Main qui gagne chez nous : ${w} V / ${g} games`; }
-    if(b>=4&&b>=g){ v=Math.max(v,0.75); why=why||`Banni ${b} fois contre nous : à prendre s'il est ouvert`; }
+    // Souvent banni contre nous : ne compte que si on le prend vraiment quand il est ouvert (≥ 30 % des games) et qu'il ne perd pas (≥ 50 % sur 3 games ou plus)
+    const op=open[c]||0, tk=took[c]||0, rate=op?tk/op:0, wrOk=g<3||w/g>=0.5;
+    if(b>=4&&op>=3&&rate>=0.3&&wrOk){ v=Math.max(v,0.5+0.3*Math.min(1,rate/0.6)); why=why||`Souvent banni contre nous (${b}×), pris ${tk}/${op} fois quand ouvert${g>=3?`, ${Math.round(w/g*100)} % de victoires`:""}`; }
     if(why) TEAM_FP[c]={v,why,roles:[r]}; }); }); }
 function loadArchive(){ if(ARCH||_archLoading) return; _archLoading=true;
   fetch("db/archive-parthenon.json").then(r=>r.ok?r.json():null).then(d=>{ ARCH=(d&&d.series||[]).map(x=>Object.assign(x,{arch:true})); try{ refreshTeamFP(); }catch(e){} if(ui.tab==="hist") render(); }).catch(()=>{ ARCH=[]; }); }
@@ -431,7 +437,7 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   BAN_PRIO.forEach(([re,k])=>{ if(!k) return; w.forEach(t=>{ if(re.test(t)&&!out.includes(t)&&out.length<3){ if(k==="POOL"){ if(!kw) kw=pt?pt.t:"Confort"; return; } out.push(t.replace(/^Pick préparé par leurs bans$/,"Pick préparé : ils ont banni ses counters").replace(/^((?:Confort n°\d+|Son champion le plus joué|One-trick)[^·]*·[^·]*?)\s*·.*$/,"$1").replace(/…$/,"").replace(/^Blindable$/,"Sûr en blind pour eux")); if(!kw) kw=k; } }); });
   if(!kw&&pt) kw=pt.t; if(pt&&pt.t==="OTP"&&kw!=="Enferme"&&kw!=="Préparé") kw="OTP";
   return {...x, args:out.map(shorten), kw, who}; }
-const PICK_KW=[[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Banni \d+ fois contre nous/,"Notre B1"] ];
+const PICK_KW=[[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));
