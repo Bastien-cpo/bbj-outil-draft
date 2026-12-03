@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.70 — 03/12/2026
+- « 1er pick pro » ne compte plus quand le laner adverse est déjà connu (réponse, pas premier pick) : ex. R2 support contre une Lulu B1.
+
 ## 1.69 — 03/12/2026
 - Part « Dégâts » : projection de la compo complète (rôles restants = profil moyen des conforts S/A du joueur) ; récompense tout pick qui rapproche de l'équilibre, neutre (et sans effet) si la compo reste équilibrée.
 

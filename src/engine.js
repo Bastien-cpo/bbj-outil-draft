@@ -370,7 +370,8 @@ function scorePick(cfg,c,role,ctx){
   // Premier pick prouvé en pro (B1 côté bleu ; R1-R2 côté rouge, un peu moins : on répond déjà à leur B1) :
   // pické tôt par les pros à ce rôle (position moyenne), très présent (picks + bans), gagnant (winrate pro, et en B1 si connu), avec assez de games
   const b1=0; let fpv=null;
-  if(ctx.firstPick||ctx.redDuo){ const ps=PRO_SLOT[c+"|"+role], pr=PRO[c];
+  if((ctx.firstPick||ctx.redDuo)&&mu.mode!=="lane"){ // laner adverse déjà connu : c'est une réponse, pas un premier pick
+  const ps=PRO_SLOT[c+"|"+role], pr=PRO[c];
     if(ps&&pr&&ps.n>=10){ const early=clamp01((3.2-ps.s)/1.7), pres=clamp01((pr.p+pr.b)/450), b=B1_PRO[c], wr=b&&b[0]>=15?b[1]/b[0]:pr.w/Math.max(1,pr.p);
       fpv=clamp01((0.45*early+0.3*pres+0.25*clamp01(0.5+(wr-0.5)*4))*ps.n/(ps.n+25)+0.1); }
     else fpv=0.15;
