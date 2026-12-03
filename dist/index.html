@@ -258,7 +258,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.72 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.73 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -2331,14 +2331,14 @@ function banBubbles(){
   const phase2=live.draft.actions.filter((a,i)=>a&&STEPS[i][0]==="pick").length>=6;
   // Bans 4-5 : la stratégie (les priver de ce qui manque / casser leur synergie) et un anneau bleu sur les bans qui la servent
   const strat=phase2?memo("bstrat",()=>banStrategy(cfg,live.series,live.draft,prep.lineup,prep)):null;
-  if(strat) r.slice(0,6).forEach(x=>{ if(x.fam===strat.mode) x.ring="strat"; });
+  let nRing=0; if(strat) r.forEach(x=>{ if(x.fam===strat.mode){ x.ring="strat"; nRing++; } }); // tous les bans affichés qui servent la stratégie
   // Bans 1-3 : rappel de nos 3 premiers bans de la game précédente (souvent les mêmes), à part des autres suggestions
   let prevRow=""; const G=live.series.games, ti=targetIndex();
   if(!phase2&&G.length&&ti>=0&&ti<6&&STEPS[ti][1]===live.draft.side){ const g=G[G.length-1], un=unavailable(live.series,live.draft);
     const pb=STEPS.map((s,k)=>({s,k})).filter(x=>x.k<6&&x.s[0]==="ban"&&x.s[1]===g.side).map(x=>g.actions[x.k]).filter(a=>a&&a.name&&!a.miss).map(a=>a.name);
     const items=pb.filter(n=>!un.has(n)).map(n=>{ const x=r.find(y=>y.name===n); return {...(x||{name:n,why:[]}),rank:x?x.rank:null,score:"–",ring:null,why:[`Banni par nous en game ${G.length}`,...((x&&x.why)||[])]}; });
     if(pb.length) prevRow=`<div class="rrow prevb"><div class="rl"><b>Game ${G.length}</b><span>nos bans 1-3</span></div><div class="bubs">${items.length?items.map(x=>bubble(x,null,false)).join(""):'<span class="muted">déjà bannis ou joués</span>'}</div></div>`; }
-  return `${flexBanner()}${strat?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b>Bans</b><span>${phase2?"picks 4-5":(prep.players||[]).length?"préparation":"pro / méta"}</span></div>
+  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b>Bans</b><span>${phase2?"picks 4-5":(prep.players||[]).length?"préparation":"pro / méta"}</span></div>
     <div class="bubs fill">${r.map(x=>bubble(x,null,false)).join("")}</div></div>`;
 }
 function grid(){

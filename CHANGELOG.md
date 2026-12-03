@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.73 — 03/12/2026
+- Bans 4-5 : la phrase de stratégie (cadre bleu) n'apparaît que si au moins un ban proposé porte l'anneau bleu ; l'anneau est mis sur tous les bans affichés qui servent la stratégie.
+
 ## 1.72 — 03/12/2026
 - Mention « Duo » sous les bulles : seulement les duos pro avérés avec un partenaire S/A/B encore disponible (plus de duos solo Q improbables) — cohérent avec la ligne Duos.
 
