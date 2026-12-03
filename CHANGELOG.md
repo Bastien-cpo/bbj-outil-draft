@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.55 — 03/12/2026
+- Synergies pondérées par rôles : ADC+support ×1,5 ; jungle+mid/support ×1 ; jungle+ADC, mid+support ×0,8 ; jungle+top ×0,6 ; autres paires (ADC+top…) ×0,2 et plus affichées. Poids des synergies dans les chances de victoire réduit.
+
 ## 1.54 — 03/12/2026
 - Survol ADC/support : synergie avec notre partenaire de botlane (ou « neutre ») et duel face à leur laner, toujours affichés.
 
