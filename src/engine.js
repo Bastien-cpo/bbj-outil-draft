@@ -882,7 +882,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     // Synergie avec leurs picks : duo de lane (bot+support, jungle+mid/top/support) dès +1,5 %, autre paire dès +2,5 % ; pondéré par la présence pro du champion
     const ps=PRO_SLOT[c+"|"+R.role], proW=ps&&ps.n>=5?1:ps&&ps.n>=2?0.7:0.35; let synB=0;
     theirs.forEach(t=>{ const tr=t.flex?null:t.role, q=synVal(cfg,c,R.role,t.name,tr); if(!q) return; const lane=tr&&[R.role,tr].sort().join("")in{"AS":1,"JM":1,"JT":1,"JS":1};
-      if(q.v>=(lane?1.5:2.5)){ const b=(lane?0.3:0.15)*Math.min(1.5,q.v/2)*proW; if(b>synB) synB=b; for(let i=why.length-1;i>=0;i--) if(String(why[i]).includes("avec leur "+t.name)) why.splice(i,1); why.unshift(`${lane?"Duo":"Synergie"} avec leur ${t.name} (+${q.v} %)`); } });
+      if(q.v>=(lane?1.5:2.5)){ const b=(lane?0.3:0.15)*Math.min(2.5,q.v/2)*proW; if(b>synB) synB=b; for(let i=why.length-1;i>=0;i--) if(String(why[i]).includes("avec leur "+t.name)) why.splice(i,1); why.unshift(`${lane?"Duo":"Synergie"} avec leur ${t.name} (+${q.v} %)`); } });
     danger+=synB;
     if(x.intent>=0.4){ danger+=0.5*x.intent; why.unshift("⚠ Pick préparé par leurs bans"); }
     // Familles : leur compo a un trou (pas d'engage / pas de réception) → bannir ce qui le comblerait ; une famille déjà marquée → bannir ce qui la renforce
@@ -902,7 +902,11 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const unfit=mq&&mq.v<=-1.5;
     // Duo dépendant : s'ils ne peuvent plus avoir son partenaire (pris, banni, fearless) et que le rôle est encore ouvert chez eux → ban peu utile
     { const dp=depPartners(cfg,c,R.role); if(dp&&!theirs.some(t=>t.role===dp.role)&&dp.list.every(x=>un.has(x))){ danger*=0.4; why.unshift(`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort, ban peu utile`); } }
-    let sc=x.s*(0.4+danger); if(mineSA&&!unfit){ sc*=synB>=0.25?0.6:0.3; why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
+    // Popularité : un ban « compo » vise ce qu'ils vont vraiment pick → champion rare à ce rôle (ni pro, ni présent en Diamant+) fortement réduit (sauf pool scouté)
+    if(!x.inPool){ const pres=metaInfo(c,R.role).pres||0, pn=(PRO_SLOT[c+"|"+R.role]||{n:0}).n; danger*=0.35+0.65*clamp01(Math.max(pres/10,pn/50)); }
+    // ADC AP alors qu'ils ont déjà un carry AP : double AP → leur dernier pick serait enfermé, peu probable
+    if(R.role==="A"&&!x.inPool&&sideOf(c,"A")==="ap"&&carries("ap")>=1){ danger*=0.5; }
+    let sc=x.s*(0.4+danger); if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
     else if(unfit) why.push(`Peu jouable pour nous avec ${ourMate.name} (${mq.v} %) : le bannir ne nous coûte rien`);
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });

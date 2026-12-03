@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.57 — 03/12/2026
+- Bans 4-5 : pondérés par la popularité du champion à ce rôle (pro + Diamant+) ; duo très fort (Xayah-Rakan) prioritaire même si c'est un de nos conforts ; ADC AP moins probable quand ils ont déjà un carry AP (double AP enfermant).
+
 ## 1.56 — 03/12/2026
 - Botlane : 796 duos ADC+support Diamant+ (≥ 1000 games, y compris les petits écarts) en complément des synergies ; survol avec les games pro du duo et leur winrate.
 
