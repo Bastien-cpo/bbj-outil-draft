@@ -372,7 +372,14 @@ function bubble(x,role,dim){
 function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d.side==="B"?"R":"B";
   d.actions.forEach((a,k)=>{ if(!a||!a.flex||!a.fxr||STEPS[k][0]!=="pick"||STEPS[k][1]!==them) return;
     const taken=d.actions.filter((b,j)=>b&&b!==a&&b.name&&!b.flex&&STEPS[j][0]==="pick"&&STEPS[j][1]===them).map(b=>b.role);
-    const left=a.fxr.filter(r=>!taken.includes(r)); if(left.length<=1){ if(left[0]) a.role=left[0]; a.flex=false; delete a.fx; delete a.fxr; } }); }
+    const left=a.fxr.filter(r=>!taken.includes(r)); if(left.length<=1){ if(left[0]) a.role=left[0]; a.flex=false; delete a.fx; delete a.fxr; } });
+  // Plusieurs flex qui se partagent les mêmes rôles (Akali + Yone, mid/top) : chacun va au joueur qui le joue le plus
+  const F=d.actions.filter((a,k)=>a&&a.flex&&a.fxr&&STEPS[k][0]==="pick"&&STEPS[k][1]===them); if(F.length<2) return;
+  const roles=[...new Set(F.flatMap(a=>a.fxr))], taken=d.actions.filter((b,j)=>b&&b.name&&!b.flex&&STEPS[j][0]==="pick"&&STEPS[j][1]===them).map(b=>b.role), open=roles.filter(r=>!taken.includes(r));
+  if(open.length!==F.length) return; let P=[]; try{ P=prepPlayers(prep); }catch(e){ return; }
+  const g=(c,r)=>{ const p=P.find(q=>q.role===r); const x=p&&p.list.find(y=>y.c===c); return x?x.g:0; };
+  let best=null; permutations(open).forEach(perm=>{ if(!F.every((a,i)=>a.fxr.includes(perm[i]))) return; const t=F.reduce((s,a,i)=>s+g(a.name,perm[i]),0); if(!best||t>best.t) best={t,perm}; });
+  if(best&&best.t>0) F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; delete a.fxr; }); }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
   return fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
@@ -775,10 +782,10 @@ function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[
   const prior=[1,0.55,0.3,0.2], cand={};
   C.roles.forEach((r,i)=>{ if(!taken.includes(r)) cand[r]={r,s:(prior[i]||0.15),g:0}; });
   P.forEach(p=>{ if(!p.role||taken.includes(p.role)) return; const x=(p.all||p.list||[]).find(y=>y.c===c); if(!x||!x.g) return;
-    const k=cand[p.role]||(cand[p.role]={r:p.role,s:0,g:0}); k.g=x.g; k.pl=String(p.name||"").split("#")[0];
+    const k=cand[p.role]||(cand[p.role]={r:p.role,s:0,g:0}); k.g=x.g; k.pl=String(p.name||"").split("#")[0]; k.small=((p.w||0)+(p.l||0)||(p.list||[]).reduce((t,y)=>t+y.g,0))<300; // petit compte : 5 games suffisent
     k.s=(C.roles.includes(p.role)?0.3:0)+Math.min(1,x.g/50); });
   const L=Object.values(cand).sort((a,b)=>b.s-a.s), best=L[0]; if(!best) return null;
-  const pl=L.filter(k=>k.g>=10&&(C.roles.includes(k.r)||(metaInfo(c,k.r).pres||0)>=3)); let fx=null; // Thresh « ADC » avec 10 games : pas un vrai flex
+  const pl=L.filter(k=>k.g>=(k.small?5:10)&&(C.roles.includes(k.r)||(metaInfo(c,k.r).pres||0)>=3)); let fx=null; // Thresh « ADC » avec 10 games : pas un vrai flex
   if(pl.length>=2&&pl[1].g>=0.5*pl[0].g) fx={roles:pl.map(k=>k.r), txt:pl.map(k=>`${k.pl} (${ROLE_NAMES[k.r]}, ${k.g} games)`).join(" ou ")};
   return full?{r:best.r,fx}:best.r; }
 

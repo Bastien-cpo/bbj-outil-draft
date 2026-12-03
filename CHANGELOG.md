@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.93 — 03/12/2026
+- Flex : seuil à 5 games pour les petits comptes (< 300 games) ; deux flex qui se partagent les mêmes rôles (Akali + Yone mid/top) sont attribués au joueur qui joue le plus chacun, bandeaux retirés.
+
 ## 1.92 — 03/12/2026
 - Flex : le 2e joueur doit avoir ≥ 10 games du champion ET le champion doit être réellement joué à son rôle (rôle officiel ou ≥ 3 % de présence Diamant+) — jamais Thresh « ADC ».
 
