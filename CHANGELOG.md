@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.83 — 03/12/2026
+- Idées de paires R1-R2 : toujours 5 au maximum (plus de 6e paire qui déborde pendant la sélection d'un ban).
+
 ## 1.82 — 03/12/2026
 - Paires R1-R2 : échelle ramenée à 100 au maximum (meilleure paire = 100 au plus), ordre conservé.
 
