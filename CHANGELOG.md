@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.75 — 03/12/2026
+- Drafter : une game 6 ouverte sur Drafter après la game 5 est ignorée.
+
 ## 1.74 — 03/12/2026
 - Série limitée à 5 games : plus de bouton « Partie suivante » après la game 5 (Fin de série seulement).
 

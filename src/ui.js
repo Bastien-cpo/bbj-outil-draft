@@ -126,6 +126,7 @@ function applyDrafter(st){
   else live.sideHow=live.sideManual===curGameNo()?"manuel":"?";
   // nouvelle game sur Drafter : la game précédente part dans la série (fearless) et on repart d'une draft vide
   if(live.drafterGame&&st.game&&st.game!==live.drafterGame){
+    if(st.game>live.drafterGame&&live.series.games.length>=4) return false; // 5 games maximum : pas de game 6 depuis Drafter
     if(st.game>live.drafterGame&&live.draft.actions.some(Boolean)){ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
       live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null}); }
     live.draft={side,actions:Array(20).fill(null)}; }
