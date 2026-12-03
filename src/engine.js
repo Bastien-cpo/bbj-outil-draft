@@ -277,7 +277,8 @@ function matchup(cfg,c,role,enemies){
 function compProfile(names){
   const p={}; AXES.forEach(a=>p[a]=0); let ad=0,ap=0;
   names.forEach(n=>{const c=CHAMPS[n]; if(!c) return; AXES.forEach(a=>p[a]+=c[a]);
-    if(c.dmg==="AD") ad+=1; else if(c.dmg==="AP") ap+=1; else if(c.dmg==="MIX"){ad+=.5;ap+=.5;} });
+    // dégâts réels pondérés par le rôle de dégâts du champion (un tank ou un enchanteur pèse peu) — table DMG validée sur builds pro
+    const d=dmgOf(n,null); ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; });
   return {p,ad,ap};
 }
 const AXIS_AVG={}; AXES.forEach(a=>{ AXIS_AVG[a]=CHAMP_NAMES.reduce((s,n)=>s+CHAMPS[n][a],0)/CHAMP_NAMES.length; });
@@ -1003,7 +1004,8 @@ function compTags(names){
   if(rel.early>=1.25) strong.push("Early game"); if(rel.scaling>=1.25) strong.push("Scaling");
   if(rel.peel>=1.3) strong.push("Réception / protection");
   if(n>=3){ if(rel.peel<0.7) weak.push("Peu de réception"); if(rel.engage<0.7) weak.push("Peu d'engage"); if(rel.early<0.8) weak.push("Early faible"); if(rel.scaling<0.8) weak.push("Scaling limité"); if(rel.teamfight<0.8) weak.push("Teamfight faible");
-    const c=compProfile(names); const t=c.ad+c.ap; if(t>=4&&c.ad/t>0.8) weak.push("Dégâts presque tous physiques"); if(t>=4&&c.ap/t>0.8) weak.push("Dégâts presque tous magiques"); }
+    // seulement sur une compo complète : avant, le dernier pick (souvent le top) peut encore équilibrer
+    if(n>=5){ const c=compProfile(names); const t=c.ad+c.ap; if(t>=2.5&&c.ad/t>0.8) weak.push("Dégâts presque tous physiques"); if(t>=2.5&&c.ap/t>0.8) weak.push("Dégâts presque tous magiques"); } }
   return {strong,weak};
 }
 function analyzeDraft(cfg,draft){

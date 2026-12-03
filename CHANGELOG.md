@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.66 — 03/12/2026
+- Profil de dégâts de compo : table de dégâts réels pondérée (tanks et enchanteurs comptent peu) au lieu du type du champion ; alerte « presque tous magiques/physiques » seulement sur une compo complète. Corki surtout physique/brut, Nunu jungle tank.
+
 ## 1.65 — 03/12/2026
 - Affinité : plancher selon la tier list (S 0,90 · A 0,78 · B 0,55) — un confort S/A n'est plus traité comme peu joué.
 
