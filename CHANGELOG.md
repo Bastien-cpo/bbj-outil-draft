@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.58 — 03/12/2026
+- Scores des 2 premiers picks (sans laner adverse connu) : échelle étirée, les bons picks ressortent à 80-90 au lieu de 65-75.
+
 ## 1.57 — 03/12/2026
 - Bans 4-5 : pondérés par la popularité du champion à ce rôle (pro + Diamant+) ; duo très fort (Xayah-Rakan) prioritaire même si c'est un de nos conforts ; ADC AP moins probable quand ils ont déjà un carry AP (double AP enfermant).
 

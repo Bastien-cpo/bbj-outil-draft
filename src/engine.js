@@ -389,7 +389,9 @@ function scorePick(cfg,c,role,ctx){
   // Bonus d'arguments : un pick qui cumule de vrais arguments de draft (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque) monte au-dessus des autres
   const nArg=3*Math.min(3,(mu.mode==="lane"&&mu.v>=0.65?1:0)+(sy.v>=0.62?1:0)+(exploit?1:0)+(coh!=null&&coh>=0.65?1:0));
   // Barème recalé (02/12) sur les tops réels de nos drafts : neutre (0,5) = 55, meilleur pick habituel ≈ 85-90, pick à 3 vrais arguments ≈ 95
-  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*160+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
+  // Début de draft (nos 2 premiers picks, pas de laner adverse connu au rôle) : peu d'infos → toutes les parts restent proches du neutre ; on étire l'échelle pour que les bons picks ressortent à 80-90
+  const earlyP=(ctx.allies||[]).length<=1&&!(ctx.enemies||[]).some(e=>e.roles&&e.roles.length===1&&e.roles[0]===role);
+  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*(earlyP?230:160)+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
   const genius=!!breaker;
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
