@@ -261,7 +261,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v1.77 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v1.78 · patch 26.23</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="pools">Pools</button><button data-tab="hist">Historique</button><button data-tab="settings">Réglages</button></nav></header>
 <main id="view"></main>
@@ -1382,15 +1382,15 @@ function banPlan(cfg,prep,lineup,un,tb){
       // Bans 1-3 : on tâte le terrain → uniquement l'affinité du compte avec le champion (pas la méta)
       let s=comfort;
       // Raisons courtes, chacune appuyée par une stat
-      const st=`${x.g} games${x.wr!=null?` · ${x.wr} % de victoires`:""}${x.kda?` · KDA ${x.kda}`:""} · ${Math.round(share*100)} % de ses parties`;
-      if(i===0 && x.g>=25 && second && x.g>=2.5*Math.max(1,second.g)){ s+=0.25; tags.push("One-trick"); why.push(`One-trick : ${st} (2e champion : ${second.c}, ${second.g} g.)`); }
-      else if(i===0){ tags.push("Main"); why.push(`Son champion le plus joué : ${st}`); }
-      else why.push(`Confort n°${i+1} : ${st}`);
+      const st=`${x.g} games${x.wr!=null?`, ${x.wr} %`:""}`;
+      if(i===0 && x.g>=25 && second && x.g>=2.5*Math.max(1,second.g)){ s+=0.25; tags.push("One-trick"); why.push(`One-trick (${st})`); }
+      else if(i===0){ tags.push("Main"); why.push(`Son main (${st})`); }
+      else why.push(`Confort n°${i+1} (${st})`);
       if(x.g>=20&&x.wr!=null&&x.wr<48) why.push(`Beaucoup joué mais seulement ${x.wr} % de victoires`);
       if(PRO[x.c]&&PRO[x.c].b>=100) why.push(`Très banni en pro (${PRO[x.c].b} bans)`);
       // Ses résultats contre NOS conforts S/A à ce rôle (matchups relevés sur son op.gg) : s'il les bat souvent, le ban vaut plus
-      const ourRole=lineup&&lineup[pl.role], beats=((pl.vs||{})[x.c]||[]).map(([o,g,w])=>[findChamp(o),g,w]).filter(([o,g,w])=>o&&g>=5&&w>=55&&["S","A"].includes(tierFor(cfg,ourRole,pl.role,o)));
-      if(beats.length){ s+=Math.min(0.3,0.1*beats.length); why.unshift(`Bat nos conforts : ${beats.slice(0,3).map(([o,g,w])=>`${o} ${w} % (${g} g.)`).join(", ")}`); tags.push("Bat nos conforts"); }
+      const ourRole=lineup&&lineup[pl.role], beats=((pl.vs||{})[x.c]||[]).map(([o,g,w])=>[findChamp(o),g,w]).filter(([o,g,w])=>o&&g>=15&&w>=58&&["S","A"].includes(tierFor(cfg,ourRole,pl.role,o)));
+      if(beats.length){ s+=Math.min(0.3,0.12*beats.length); why.unshift(`Bat nos conforts : ${beats.slice(0,3).map(([o])=>o).join(", ")}`); tags.push("Bat nos conforts"); }
       const rk=R[pl.name]?R[pl.name].rank:3; s+=[0.12,0.06,0.02,0,-0.04][rk-1]*vol;
       if(rk===1) tags.push("Meilleur joueur");
       // Notre équipe compte aussi : si notre joueur a un vrai counter qu'il maîtrise (et encore dispo), ce confort adverse est moins prioritaire
@@ -1402,15 +1402,15 @@ function banPlan(cfg,prep,lineup,un,tb){
         if(k>=0.12){ s=s*(1+0.5*k)+0.12*k; why.unshift(`⚠ Ils ont banni ${hit.map(o=>o.champ).join(", ")}, notre counter : pick probable`); tags.unshift("Préparé par leurs bans"); } }
       if(oc.length){ const k=Math.max(...oc.map(o=>clamp01((o.wr-51)/5)*affinity(cfg,o.player,pl.role,o.champ).v));
         if(k>0.05){ s*=1-0.3*k*[0.4,0.7,1,1,1][rk-1]; /* le meilleur joueur adverse joue mieux autour d’un counter */ tags.push("Contrable par nous"); } }
-      out.push({name:x.c, player:pl.name||"", role:pl.role, score:Math.round(100*Math.max(0,s)) /* pas de plafond : vrai ordre de priorité */, why, tags, counters:oc});
+      out.push({name:x.c, top3:list.filter(y=>CHAMPS[y.c]&&CHAMPS[y.c].roles.includes(pl.role)).slice(0,3).some(y=>y.c===x.c), player:pl.name||"", role:pl.role, score:Math.round(100*Math.max(0,s)) /* pas de plafond : vrai ordre de priorité */, why, tags, counters:oc});
     });
   });
   // Croisement des profils : un champion joué par plusieurs de leurs joueurs (flex, ex. Vladimir top + mid) → bannir vaut plus, et on ne peut pas savoir sur quel rôle il sortira
   const by={}; out.forEach(x=>{ (by[x.name]=by[x.name]||[]).push(x); });
   const best={}; Object.entries(by).forEach(([c,L])=>{ L.sort((a,b)=>b.score-a.score); const b=L[0];
     const sec=L.slice(1).filter(x=>x.player!==b.player&&x.score>=25);
-    if(sec.length){ const add=Math.round(sec.reduce((s,x)=>s+x.score,0)*0.35); b.score=b.score+add;
-      const nm=x=>(x.player||"").split("#")[0]; b.why.unshift(`Flex : ${[b,...sec].map(x=>ROLE_NAMES[(CHAMPS[c]&&!CHAMPS[c].roles.includes(x.role))?CHAMPS[c].roles[0]:x.role].toLowerCase()).join(" + ")}`); b.tags.unshift("Flex"); }
+    if(sec.length){ const add=Math.round(sec.reduce((s,x)=>s+x.score*(x.top3?0.8:0.35),0)); b.score=b.score+add;
+      const nm=x=>(x.player||"").split("#")[0]; b.why.unshift(`${sec.some(x=>x.top3)?"Confort de deux joueurs":"Flex"} : ${[b,...sec].map(x=>ROLE_NAMES[(CHAMPS[c]&&!CHAMPS[c].roles.includes(x.role))?CHAMPS[c].roles[0]:x.role].toLowerCase()).join(" + ")}`); b.tags.unshift("Flex"); }
     best[c]=b; });
   // Réflexion globale : pas de quota par joueur ; si un joueur domine avec deux gros conforts, ses deux champions passent devant
   const sorted=Object.values(best).sort((a,b)=>b.score-a.score); sorted.forEach(x=>x.prio=x.score);
@@ -2559,7 +2559,12 @@ function scoutModal(){
   const theirs=theirPick?[]:p.list.filter(x=>x.g>=5&&!un.has(x.c)).slice(0,12);
   const habits=myPick?vsAgainst(p,myPick.name).filter(x=>!un.has(x.c)&&x.g>=2).slice(0,6):[];
   const threats=[], answers=[];
-  theirs.forEach(x=>ours.forEach(o=>{ const g=ctrGet(I,x.c,o,r); if(g&&g[2]>=51.5) threats.push({c:x.c,o,wr:g[2],g:x.g}); const h=ctrGet(I,o,x.c,r); if(h&&h[2]>=51.5) answers.push({c:o,vs:x.c,wr:h[2],g:x.g}); }));
+  // Nos réponses : tout champion déjà joué chez nous (scrim / compétition) à ce rôle, nos S/A, ou très joué en solo Q (mêmes critères que « Contrable par nous »)
+  const ansPool=myPick?[myPick.name]:CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&!un.has(c)&&(affinity(cfg,our,r,c).games>=1||["S","A"].includes(tierFor(cfg,our,r,c))||(((OUR_SQ[our]||{})[c]||{}).g>=30)));
+  const ourG=c=>affinity(cfg,our,r,c).games||0;
+  theirs.forEach(x=>{ ours.forEach(o=>{ const g=ctrGet(I,x.c,o,r); if(g&&g[2]>=51.5) threats.push({c:x.c,o,wr:g[2],g:x.g}); });
+    ansPool.forEach(o=>{ const h=ctrGet(I,o,x.c,r); if(h&&h[2]>=51.5) answers.push({c:o,vs:x.c,wr:h[2],g:x.g+4*ourG(o)}); }); });
+  // ordre : le champion qu'il joue le plus / qu'on joue le plus d'abord, puis l'écart de winrate
   const rank=a=>a.sort((x,y)=>(y.wr-50)*Math.log(2+y.g)-(x.wr-50)*Math.log(2+x.g));
   const st=c=>un.has(c)?(live.series.locked.includes(c)?"fearless":"pris/banni"):"";
   const chip=(c,extra="")=>`<span class="scc ${st(c)?"off":""} ${st(c)==="fearless"?"fl":""}" title="${esc(c+(st(c)?" · "+st(c):""))}">${av(c,"md")}${extra}</span>`;

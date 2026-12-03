@@ -614,7 +614,12 @@ function scoutModal(){
   const theirs=theirPick?[]:p.list.filter(x=>x.g>=5&&!un.has(x.c)).slice(0,12);
   const habits=myPick?vsAgainst(p,myPick.name).filter(x=>!un.has(x.c)&&x.g>=2).slice(0,6):[];
   const threats=[], answers=[];
-  theirs.forEach(x=>ours.forEach(o=>{ const g=ctrGet(I,x.c,o,r); if(g&&g[2]>=51.5) threats.push({c:x.c,o,wr:g[2],g:x.g}); const h=ctrGet(I,o,x.c,r); if(h&&h[2]>=51.5) answers.push({c:o,vs:x.c,wr:h[2],g:x.g}); }));
+  // Nos réponses : tout champion déjà joué chez nous (scrim / compétition) à ce rôle, nos S/A, ou très joué en solo Q (mêmes critères que « Contrable par nous »)
+  const ansPool=myPick?[myPick.name]:CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&!un.has(c)&&(affinity(cfg,our,r,c).games>=1||["S","A"].includes(tierFor(cfg,our,r,c))||(((OUR_SQ[our]||{})[c]||{}).g>=30)));
+  const ourG=c=>affinity(cfg,our,r,c).games||0;
+  theirs.forEach(x=>{ ours.forEach(o=>{ const g=ctrGet(I,x.c,o,r); if(g&&g[2]>=51.5) threats.push({c:x.c,o,wr:g[2],g:x.g}); });
+    ansPool.forEach(o=>{ const h=ctrGet(I,o,x.c,r); if(h&&h[2]>=51.5) answers.push({c:o,vs:x.c,wr:h[2],g:x.g+4*ourG(o)}); }); });
+  // ordre : le champion qu'il joue le plus / qu'on joue le plus d'abord, puis l'écart de winrate
   const rank=a=>a.sort((x,y)=>(y.wr-50)*Math.log(2+y.g)-(x.wr-50)*Math.log(2+x.g));
   const st=c=>un.has(c)?(live.series.locked.includes(c)?"fearless":"pris/banni"):"";
   const chip=(c,extra="")=>`<span class="scc ${st(c)?"off":""} ${st(c)==="fearless"?"fl":""}" title="${esc(c+(st(c)?" · "+st(c):""))}">${av(c,"md")}${extra}</span>`;

@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.78 — 03/12/2026
+- Bans de préparation : « Confort de deux joueurs » (champion dans le top 3 de deux adversaires) pèse beaucoup plus ; « Bat nos conforts » seulement à 15 games et 58 % ; arguments raccourcis.
+- Fiches : nos réponses incluent tout champion déjà joué chez nous (scrim/compétition), nos S/A et nos counters solo Q ; classées par popularité puis écart.
+
 ## 1.77 — 03/12/2026
 - Bans de préparation : score sans plafond (vrai ordre), « Bat nos conforts » (ses résultats contre nos S/A), flex « top + mid ».
 - Fiches : ligne Flex séparée « Champion (rôle) », winrates centrés, 3 colonnes sur téléphone.
