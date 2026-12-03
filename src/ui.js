@@ -447,16 +447,19 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   const pt=x.role?poolTag(x.name,x.role):null; if(pt) who=`${pt.who} · ${pt.t} : ${pt.g} games (${pt.sh} % de ses parties), ${pt.wr} %${simRealistic(x.name,x.role)?"":` · pick atypique en ${ROLE_NAMES[x.role].toLowerCase()}`}`;
   BAN_PRIO.forEach(([re,k])=>{ if(!k) return; w.forEach(t=>{ if(re.test(t)&&!out.includes(t)&&out.length<3){ if(k==="POOL"){ if(!kw) kw=pt?pt.t:"Confort"; return; } out.push(t.replace(/^Pick préparé par leurs bans$/,"Pick préparé : ils ont banni ses counters").replace(/^((?:Confort n°\d+|Son champion le plus joué|One-trick)[^·]*·[^·]*?)\s*·.*$/,"$1").replace(/…$/,"").replace(/^Blindable$/,"Sûr en blind pour eux")); if(!kw) kw=k; } }); });
   if(!kw&&pt) kw=pt.t; if(pt&&pt.t==="OTP"&&kw!=="Enferme"&&kw!=="Préparé") kw="OTP";
-  return {...x, args:out.map(shorten), kw, who}; }
+  // pas deux fois le même argument (« One-trick » et « One-trick (240 games, 56 %) ») : on garde la version la plus précise
+  const A=out.map(shorten), key=t=>t.toLowerCase().replace(/\(.*$/,"").replace(/[^a-zà-ÿ' ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
+  const ded=[]; A.forEach(t=>{ const k=key(t), j=ded.findIndex(u=>key(u)===k||key(u).startsWith(k)||k.startsWith(key(u))); if(j<0) ded.push(t); else if(t.length>ded[j].length) ded[j]=t; });
+  return {...x, args:ded, kw, who:x.prep?null:who}; }
 const PICK_KW=[[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));
 function tipHtml(x){
   if(x.args&&x.verdict) return `<b>${esc(x.name)}</b> <span class="sc">${x.score} · ${x.verdict}</span>${(x.botl||[]).length?`<div class="kwho">${x.botl.map(esc).join("<br>")}</div>`:""}${noMeta(x.args).length?`<ul class="kargs">${noMeta(x.args).map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${x.alert?`<div class="kwarn">⚠ ${esc(shorten(x.alert))}</div>`:""}`;
-  if(!x.score||x.rank||x.prep!=null){ const b=banArgs(x); if(b.args.length) return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:""}</span>${b.who?`<div class="kwho">${esc(b.who)}</div>`:""}<ul class="kargs">${b.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`; }
+  if(!x.score||x.rank||x.prep!=null){ const b=banArgs(x); if(b.args.length) return `${x.prep&&x.rank&&x.role?`<b class="kban">Ban n°${x.rank} : ${esc(ROLE_NAMES[x.role])}</b>`:`<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:""}</span>`}${b.who?`<div class="kwho">${esc(b.who)}</div>`:""}<ul class="kargs">${b.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`; }
   const parts=(x.parts||[]).filter(p=>!p[3]);
-  return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
+  return `${x.prep&&x.rank&&x.role?`<b class="kban">Ban n°${x.rank} : ${esc(ROLE_NAMES[x.role])}</b>`:`<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>`}${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
 }
 function finalHtml(d,ro){
   const A=analyzeFinal(cfg,d,prep,prep.lineup); const us=d.side;

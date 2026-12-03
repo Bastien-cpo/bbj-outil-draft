@@ -852,7 +852,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   if(!phase2){
     // Phase 1 : ~80 % préparation (dans l'ordre de priorité), ~20 % bans pro / méta joués un peu par l'adversaire
     const plan=planAll.filter(x=>!un.has(x.name)).map((x,k)=>({name:x.name, prep:true, role:x.role,
-      why:[`Préparation n°${planAll.indexOf(x)+1} · ${x.player.split("#")[0]} (${ROLE_NAMES[x.role]})`, ...(lockedS.size?["Fearless : un de ses conforts encore disponibles"]:[]), ...x.tags, ...x.why.slice(0,2).map(short)]}));
+      why:[...x.why.slice(0,3).map(short), ...x.tags.filter(t=>!["One-trick","Main","Flex","Bat nos conforts"].includes(t)&&!x.why.slice(0,3).some(w=>w.toLowerCase().startsWith(t.toLowerCase().slice(0,8)))), ...(lockedS.size?["Fearless : un de ses conforts encore disponible"]:[])], player:x.player}));
     const inPlan=new Set(plan.map(x=>x.name));
     // Bans « pro / méta » : 45 % présence pro (picks + bans), 25 % force solo Q, 30 % danger pour nos champions S/A ; côté rouge +25 % blindable
     const PMAX=Math.max(...CHAMP_NAMES.map(c=>PRO[c]?PRO[c].p+PRO[c].b:0))||1;

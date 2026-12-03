@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.79 — 03/12/2026
+- Survol des bans de préparation : titre doré « Ban n°X : rôle », plus de ligne pseudo, plus d'argument en double.
+
 ## 1.78 — 03/12/2026
 - Bans de préparation : « Confort de deux joueurs » (champion dans le top 3 de deux adversaires) pèse beaucoup plus ; « Bat nos conforts » seulement à 15 games et 58 % ; arguments raccourcis.
 - Fiches : nos réponses incluent tout champion déjà joué chez nous (scrim/compétition), nos S/A et nos counters solo Q ; classées par popularité puis écart.
