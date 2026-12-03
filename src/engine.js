@@ -348,7 +348,7 @@ function scorePick(cfg,c,role,ctx){
   let duoPart=null;
   if(ctx.redDuo&&!ctx.allies.length){ // rouge : duo enchaîné en picks 1-2
     for(const r2 of (ctx.open||[])){ if(r2===role) continue; const pid2=ctx.lineup[r2]; if(!pid2) continue;
-      const pt=poolOf(ctx.cfg||{tiers:{}},pid2,r2).find(b=>!ctx.un.has(b)&&b!==c&&provenDuo(cfg,c,role,b,r2)); if(pt){ duoPart=pt; break; } }
+      const C2=ctx.cfg||cfg, pt=poolOf(C2,pid2,r2).find(b=>!ctx.un.has(b)&&b!==c&&["S","A","B"].includes(tierFor(C2,pid2,r2,b))&&provenDuo(cfg,c,role,b,r2)==="pro"); if(pt){ duoPart=pt; break; } }
     if(duoPart) parts.push(["Duo",1,W.synergie*0.6]);
   }
   // Cohérence de compo (calibrage pro : une compo sans faiblesse est le meilleur prédicteur de victoire)
