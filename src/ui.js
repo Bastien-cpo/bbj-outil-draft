@@ -436,7 +436,7 @@ function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));
 function tipHtml(x){
-  if(x.args&&x.verdict) return `<b>${esc(x.name)}</b> <span class="sc">${x.score} · ${x.verdict}</span>${noMeta(x.args).length?`<ul class="kargs">${noMeta(x.args).map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${x.alert?`<div class="kwarn">⚠ ${esc(shorten(x.alert))}</div>`:""}`;
+  if(x.args&&x.verdict) return `<b>${esc(x.name)}</b> <span class="sc">${x.score} · ${x.verdict}</span>${(x.botl||[]).length?`<div class="kwho">${x.botl.map(esc).join("<br>")}</div>`:""}${noMeta(x.args).length?`<ul class="kargs">${noMeta(x.args).map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${x.alert?`<div class="kwarn">⚠ ${esc(shorten(x.alert))}</div>`:""}`;
   if(!x.score||x.rank||x.prep!=null){ const b=banArgs(x); if(b.args.length) return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:""}</span>${b.who?`<div class="kwho">${esc(b.who)}</div>`:""}<ul class="kargs">${b.args.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`; }
   const parts=(x.parts||[]).filter(p=>!p[3]);
   return `<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;

@@ -441,7 +441,11 @@ function scorePick(cfg,c,role,ctx){
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;
   const verdict=score>=93?"Pick idéal":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
-  return {name:c, role, score, raw, parts, why, args, alert, verdict, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
+  // Botlane : synergie avec notre partenaire de lane déjà pické + duel face à leur laner (ADC ↔ support), toujours affichés
+  const botl=[]; if(role==="A"||role==="S"){ const pr=role==="A"?"S":"A", mate=(ctx.alliesObj||[]).find(a=>a.role===pr);
+    if(mate){ const q=synVal(cfg,c,role,mate.name||mate,pr); botl.push(q?`Avec notre ${mate.name||mate} : ${q.v>0?"+":""}${q.v} %${q.v>=1.5?" (bon duo)":q.v<=-1.5?" (duo à éviter)":""}`:`Avec notre ${mate.name||mate} : ≈ neutre (aucun écart mesuré)`); }
+    const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); if(opp){ const w=laneWR(ctrIndex(cfg),c,opp.name,role); botl.push(w!=null?`Face à leur ${opp.name} : ${String(w).replace(".",",")} %`:`Face à leur ${opp.name} : ≈ 50 %`); } }
+  return {name:c, role, score, raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
 }
 // Habitudes de l'équipe : jungle/mid/ADC en premier, top en pick 4-5, support après l'ADC
 function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5)?cfg.roleOrder:["J","A","S","M","T"]; return o; }

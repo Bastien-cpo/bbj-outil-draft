@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.54 — 03/12/2026
+- Survol ADC/support : synergie avec notre partenaire de botlane (ou « neutre ») et duel face à leur laner, toujours affichés.
+
 ## 1.53 — 03/12/2026
 - Bandeau fearless (champions grisés sous les bans) retiré.
 - Duos dépendants (Kalista ↔ Yuumi/Renata, Yunara ↔ Braum/Nautilus, Xayah ↔ Rakan) : −8 au score si le partenaire est indisponible, ban peu utile chez eux.
