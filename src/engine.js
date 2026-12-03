@@ -699,11 +699,11 @@ function pickIdeas(cfg,series,draft,lineup,n=6){
   const roles=Object.keys(r), out=[];
   roles.forEach((x,i)=>roles.slice(i+1).forEach(y=>r[x].list.slice(0,5).forEach(a=>r[y].list.slice(0,5).forEach(b=>{ if(a.name===b.name) return;
     const q=synVal(cfg,a.name,x,b.name,y), pd=provenDuo(cfg,a.name,x,b.name,y)?proDuoInfo(a.name,x,b.name,y):null, team=teamDuo(a.name,b.name);
-    const sc=(a.score+b.score)/2+(q?Math.max(-3,Math.min(6,q.v)):0)+(pd?duoAdj(pd):0)+(team?3:0);
+    const sc=(a.raw!=null&&b.raw!=null?55+((a.raw+b.raw)/2-0.5)*150:(a.score+b.score)/2)+ /* scores bruts (non plafonnés à 97) : départage réel */(q?Math.max(-3,Math.min(6,q.v)):0)+(pd?duoAdj(pd):0)+(team?3:0);
     const why=[`${a.name} ${a.score} + ${b.name} ${b.score}`]; if(q&&q.v>=1) why.push(`synergie +${q.v} %`); if(pd) why.push(`duo pro, ${pd.raw} games ensemble (${pd.lift>=0?"+":""}${pd.lift} pts vs attendu)`); if(team) why.push("déjà joués en équipe");
     // paires de premières rotations : deux champions où nos joueurs sont en confiance (tiers S/A/B), sauf paire vraiment exceptionnelle
     const conf=t=>["S","A","B"].includes(t); if(!(conf(a.tier)&&conf(b.tier))&&sc<92) return;
-    out.push({a,b,roles:[x,y],score:Math.min(100,Math.round(sc)),raw:sc,why}); }))));
+    out.push({a,b,roles:[x,y],score:Math.round(sc),raw:sc,why}); /* sans plafond : un vrai ordre entre les paires */ }))));
   const used={}, res=[]; out.sort((p,q)=>q.raw-p.raw);
   for(const x of out){ if(res.length>=n) break; if((used[x.a.name]||0)>=2||(used[x.b.name]||0)>=2) continue; used[x.a.name]=(used[x.a.name]||0)+1; used[x.b.name]=(used[x.b.name]||0)+1; res.push(x); }
   return {kind:"R", list:res};
