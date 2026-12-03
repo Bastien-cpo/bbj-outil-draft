@@ -385,8 +385,8 @@ function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d
   const pMain=best.t/(best.t+t2||1), stats=F.map(a=>({c:a.name, by:a.fxr.map(r=>{ const pl=P.find(q=>q.role===r), x=pl&&pl.list.find(y=>y.c===a.name); return {r, who:pl?String(pl.name).split("#")[0]:ROLE_NAMES[r], g:x?x.g:0, wr:x?x.wr:null}; })}));
   F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; const sw=a.fxr.slice(); delete a.fxr; if(pMain<0.8){ a.swap=sw; a.swapP=pMain; a.swapStats=stats; } else { delete a.swap; } }); }
 function swapBanner(){ const them=live.draft.side==="B"?"R":"B", S=teamPicks(live.draft,them).filter(p=>p.swap&&p.swapStats); if(S.length<2) return "";
-  const st=S[0].swapStats, line=x=>`<b>${esc(x.c)}</b> : ${x.by.map(b=>`${esc(b.who)} (${ROLE_NAMES[b.r]}) ${b.g} g.${b.wr!=null?` · ${b.wr} %`:""}`).join(" — ")}`;
-  return `<div class="flexw"><b>⚠ Rôles probables : ${S.map(p=>`${esc(p.name)} ${ROLE_NAMES[p.role]}`).join(", ")} (${Math.round(100*S[0].swapP)} %) — échange encore possible</b><span>${st.map(line).join("<br>")}</span></div>`; }
+  const st=S[0].swapStats, line=x=>`<b>${esc(x.c)}</b> : ${x.by.map(b=>`${ROLE_NAMES[b.r].toLowerCase()} ${b.g} games`).join(", ")}`;
+  return `<div class="flexw"><b>⚠ Rôles probables : ${S.map(p=>`${esc(p.name)} ${ROLE_NAMES[p.role].toLowerCase()}`).join(", ")} — ${Math.round(100*S[0].swapP)} % de chances (d'après leurs games), échange possible</b><span>${st.map(line).join(" · ")}</span></div>`; }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
   return swapBanner()+fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}

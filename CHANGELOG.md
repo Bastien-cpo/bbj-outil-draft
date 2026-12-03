@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 2.0 — 03/12/2026
+- Bandeau double flex synthétique : « Akali : mid 36 games, top 22 games », % de chances d'après leurs games. Version 2.0 : tout le travail du 02-03/12 (stats Diamant+, profils de dégâts mesurés, réponses habituelles, bans hiérarchisés et croisés, flex, adversaire auto, fiches, petits écrans).
+
 ## 1.95 — 03/12/2026
 - Double flex : bandeau « Rôles probables » avec les games et winrates des deux joueurs sur les deux champions et la probabilité de l'attribution ; attribution certaine (plus d'échange) quand un joueur a une écrasante majorité de games (≥ 80 %) ; matchup pondéré par cette probabilité (70 %) + pire cas (30 %).
 
