@@ -779,7 +779,7 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
 function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return false; const m=metaInfo(c,role), pres=m.pres||0, ps=PRO_SLOT[c+"|"+role];
   return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
 let _simT=null;
-function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
+function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||!sideOk()||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
   _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ let r=c.role||null; if(r&&STEPS[targetIndex()][0]==="pick"){ const them=live.draft.side==="B"?"R":"B", op=openRoles(teamPicks(live.draft,them)); if(op.filter(x=>simRealistic(c.name,x)).length>=2) r=null; } addChamp(c.name,r); } },350); }
 function addChamp(name,role){
   if(ui.sim&&STEPS[targetIndex()]&&STEPS[targetIndex()][1]===live.draft.side) ui.simPause=false;

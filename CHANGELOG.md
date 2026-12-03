@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## 1.52 — 03/12/2026
+- Bans 4-5 en bleu : plus de « Blindable » (le rouge contre-pick en dernier) ; à la place, ce qui contre le pool de notre joueur au rôle.
+- Adversaire auto : attend le choix du côté avant de bannir.
+
 ## 1.51 — 02/12/2026
 - Bans 4-5 : un confort de notre ADC/support qui colle mal avec notre partenaire déjà pické (ex. Ashe + Nautilus, −3,8 %) n'est plus protégé ; un duo fort chez eux réduit aussi cette protection.
 

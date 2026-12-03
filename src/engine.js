@@ -602,6 +602,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const list=[...cands].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&realRole(c)).map(c=>{
       const m=metaInfo(c,role), why=[]; let ctxv, cw=null;
       if(mine){ cw=laneWR(I,c,mine.name,role); ctxv=cw==null?0.5:clamp01(0.5+(cw-50)/12); if(cw!=null&&cw>=53) why.push(`Counter de votre ${mine.name} (${cw} %)`); }
+      else if(them==="R"&&theirs.length>=3){ ctxv=0.5; } // rouge en picks 4-5 : dernier pick, il contre-pick → blind sans objet
       else { const bi=blindInfo(cfg,c,role); ctxv=bi.v; if(bi.badge==="B") why.push("Blindable"); }
       let syn=0, synW=null; theirs.forEach(t=>{ const q=synVal(cfg,c,role,t.name,t.flex?null:t.role); if(q&&q.v>syn){ syn=q.v; synW=t.name; } });
       if(syn>=2) why.push(`Synergie avec leur ${synW} (+${syn} %)`);
@@ -850,7 +851,12 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   ECands.forEach(R=>{ R.list.forEach(x=>{
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
-    else if(!x.mine){ const bi=blindInfo(cfg,c,R.role); danger+=(us==="R"?0.6:0.3)*bi.v; if(us==="R"&&bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
+    else if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
+    // Nous en bleu : leurs rôles encore ouverts seront pickés en dernier (R5, souvent le top) → ils contre-pickent, le côté blind ne compte pas
+    // … ce qui compte : à quel point il contre notre pool à ce rôle (nos conforts S/A encore dispos)
+    if(us==="B"&&!x.mine&&lineup[R.role]){ const I2=ctrIndex(cfg), mine=poolOf(cfg,lineup[R.role],R.role).filter(b=>!["B","C"].includes(tierFor(cfg,lineup[R.role],R.role,b))).slice(0,5);
+      const ws=mine.map(b=>laneWR(I2,c,b,R.role)).filter(w=>w!=null); if(ws.length>=2){ const avg=ws.reduce((a,b)=>a+b,0)/ws.length; if(avg>=51.5){ danger+=clamp01((avg-50)/5)*0.7; why.unshift(`Contre le pool de notre ${ROLE_NAMES[R.role].toLowerCase()} (${avg.toFixed(1).replace(".",",")} % en moyenne)`); } } }
+    if(us==="B"){ for(let i=why.length-1;i>=0;i--) if(String(why[i]).startsWith("Blindable")) why.splice(i,1); }
     if(weak.includes("peel")&&ch.engage>=3&&ch.early>=2){ danger+=0.3; why.push("Punit votre manque de réception"); }
     if(weak.includes("engage")&&ch.poke>=2){ danger+=0.2; why.push("Poke dangereux face à votre manque d'engage"); }
     if(weak.includes("early")&&ch.early>=3){ danger+=0.15; why.push("Fort en early contre vous"); }
