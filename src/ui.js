@@ -65,7 +65,7 @@ async function initDb(){
 function renderSync(){ const el=$("#sync"); if(el){ el.textContent=sync.note; el.className=sync.ok?(sync.readOnly?"ro":"ok"):""; } }
 
 function render(){ try{ resolveFlex(); }catch(e){}
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===ui.tab));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory,settings:viewSettings}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&ae.id==="gq"?[ae.selectionStart,ae.selectionEnd]:null;
   $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#gq"); if(g){ g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
@@ -604,7 +604,7 @@ function scoutProfile(p,P){
   const fx=shown(p).map(x=>({c:x.c, o:(P||[]).filter(q=>q.name!==p.name&&shown(q).some(y=>y.c===x.c))})).filter(x=>x.o.length).slice(0,4);
   const lines=[shape,
     "",
-    trap?`À laisser : ${trap.c} sous-performe nettement (${trap.g} games, ${trap.wr} %${trap.kda?`, KDA ${trap.kda}`:""})`:""];
+    trap?`${trap.c} : stats solo Q faibles (${trap.g} games, ${trap.wr} %), mais il le sort quand même : à garder en tête`:""];
   return lines.filter(Boolean);
 }
 // Champions absents de son op.gg mais crédibles à son rôle : très présents en pro ou très joués en solo Q, proches de son style
@@ -628,7 +628,7 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <p>Quand Drafter est lié, l'outil ne sert qu'au conseil : c'est Drafter qui fait foi pour les picks et les bans.</p>
   <h3>Le score d'un pick (sur 100)</h3><table>${R("Affinité 25","Notre tier list + nos games en équipe et en solo Q")}${R("Méta 25","60 % pro, 40 % solo Q Master+, buffs / nerfs du patch")}${R("Synergie 25","Avec nos champions déjà pris ; bonus si duo gagnant, malus s'il perd")}${R("Matchup ou blind 25","Laner adverse connu → counter à 100 % ; pas encore connu → blindabilité à 100 %. Top +35 %")}</table>
   <p>Jusqu'à 92 = normal ; 93-98 = gros counter + synergie + joueur en confiance ; 98-100 = en plus, casse la compo adverse.</p>
-  <h3>Les onglets</h3><table>${R("Préparation","Avant-match : plan de bans expliqué et profils de leurs joueurs")}${R("Pools","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}${R("Réglages","Favori Drafter, poids du calcul")}</table>
+  <h3>Les onglets</h3><table>${R("Préparation","Avant-match : plan de bans expliqué et profils de leurs joueurs")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}${R("Réglages","Favori Drafter, poids du calcul")}</table>
   <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
   ${bookmarkCard()}
   <p class="muted">Ce tuto se rouvre avec le bouton <b>Tuto</b> en haut.</p></div></div>`; }
@@ -668,6 +668,8 @@ function scoutModal(){
       return `<li class="flx">Fearless : ${used.length?`déjà joués ${used.map(x=>x.c).join(", ")}`:"aucun de ses conforts joué"}${left.length?` · il lui reste ${left.map(x=>x.c).join(", ")}`:" · plus aucun confort disponible"}</li>`; })()}</ul>
    <h4>Champion pool${myPick?` <span class="muted" style="text-transform:none;font-weight:400">· 2e ligne : winrate de notre ${esc(myPick.name)} contre chacun</span>`:""}</h4>
    ${theirPick?`<p class="flx">A pické <b>${esc(theirPick.name)}</b>.</p>`:""}<div class="scpool grid" style="--n:${(n=>n<=8?n:Math.ceil(n/2))(Math.min(12,p.list.filter(x=>x.g>=5&&!un.has(x.c)).length))}">${p.list.filter(x=>x.g>=5&&!un.has(x.c)).slice(0,12).map(x=>{ const m=myPick&&ctrGet(I,x.c,myPick.name,r); const v=m?Math.round((100-m[2])*10)/10:null; return chip(x.c,`<em>${x.g} g${x.wr!=null?` · ${x.wr} %`:""}</em>${myPick?`<em class="${v==null?"":v>=51?"vsg":v<=49?"vsb":""}" title="Winrate de notre ${esc(myPick.name)} contre ${esc(x.c)} (Diamant+)">${v==null?"≈ 50 %":v+" %"}</em>`:""}`); }).join("")}</div>
+   ${theirPick?"":(()=>{ const known=new Set((p.all||p.list).map(x=>x.c)); const M=CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&!known.has(c)&&!un.has(c)).map(c=>{ const m=metaInfo(c,r); return {c,v:(m.off?0:(m.pres||0))+((PRO_SLOT[c+"|"+r]||{}).n||0)/10}; }).filter(x=>x.v>=4).sort((a,b)=>b.v-a.v).slice(0,6);
+     return M.length?`<h4>Peut sortir sans historique (méta du rôle)</h4><p class="muted">Peu ou pas joué en solo Q (moins de ${Math.min(...(p.all||p.list).map(x=>x.g))} games), mais très présent à ce rôle : réponse possible à notre pick.</p><div class="scpool grid" style="--n:${M.length}">${M.map(x=>chip(x.c)).join("")}</div>`:""; })()}
    ${myPick?`<h4>Ce qu'il joue d'habitude contre ${esc(myPick.name)} (solo Q)</h4>${habits.length?`<div class="scpool grid" style="--n:${habits.length}">${habits.map(x=>chip(x.c,`<em>${x.g} g · ${x.wr} %</em>`)).join("")}</div>`:`<p class="muted">Pas d'habitude repérée contre ${esc(myPick.name)}.</p>`}`:""}
    ${theirPick?"":`<h4>${myPick?`Ses champions qui contrent notre ${esc(myPick.name)}`:`Ses champions qui contrent nos meilleurs (${esc(our||"?")})`}</h4>`}
    ${theirPick?"":threats.length?`<div class="scduels">${threats.map(t=>duel(t.o,t.c,t.wr,false)).join("")}</div>`:`<p class="muted">Aucun counter net dans les données de matchups.</p>`}
@@ -692,7 +694,7 @@ function viewPrep(){
       <select data-act="prole" data-k="${P.indexOf(p)}">${ROLES.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select></div>
      ${p.note?`<p class="pnote">${esc(p.note)}</p>`:""}
      <div class="pchamps">${L.map(x=>`<div class="pch" title="${esc(`${x.c} : ${x.g} games${x.wr!=null?`, ${x.wr} %`:""}`)}">${av(x.c,"md")}<span class="pg">${x.g}</span><i class="bar"><s style="width:${Math.round(100*x.g/mx)}%"></s></i><em class="${wrc(x.wr)}">${x.wr!=null?x.wr+" %":""}</em></div>`).join("")||'<span class="muted">Moins de 5 games sur chaque champion.</span>'}</div></div>`; };
-  return `<section class="card prephero"><h3>Avant-match${prep.opponent?` : BBJ contre ${esc(prep.opponent)}`:""}</h3>
+  return `<section class="card prephero"><div class="row" style="justify-content:space-between"><h3>Avant-match${prep.opponent?` : BBJ contre ${esc(prep.opponent)}`:""}</h3><button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs (scrims, solo Q)">Nos pools</button></div>
      <div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px">${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">Leurs op.gg ↗</a>`:""}</div>
      <div class="lineup">${ROLES.map(r=>`<label><em>${ROLE_NAMES[r]}</em><select data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div>
      ${dupWarn()}${prep.updatedAt?`<p class="muted">Profils adverses du ${esc(prep.updatedAt)}.</p>`:""}</section>
@@ -739,7 +741,7 @@ function viewPools(){
   for(const k in rows) rows[k].sort((x,y)=>y.a.v-x.a.v);
   const TS=teamStats(history), mine=(TS[p.id]||{})[role]||{};
   const cell=x=>{ const t=mine[x.c], sq=(OUR_SQ[p.id]||{})[x.c];
-    return `<button class="pc" data-act="tierpop" data-c="${esc(x.c)}">${av(x.c,"lg")}<span class="pn">${esc(x.c)}</span>
+    return `<div class="row"><button class="btn sm" data-act="goprep">← Préparation</button></div><button class="pc" data-act="tierpop" data-c="${esc(x.c)}">${av(x.c,"lg")}<span class="pn">${esc(x.c)}</span>
      <span class="pm2"><span class="tm${t?"":" none"}" title="Scrims + compétition"><b>${t?t[0]:0}</b><em>équipe</em></span><span class="sq" title="Solo Q (op.gg)"><b>${sq?sq.g:0}</b><em>SQ</em></span></span></button>`; };
   return `<nav class="ptabs">${PLAYERS.map(x=>`<button data-act="pplayer" data-p="${esc(x.id)}" class="${x.id===p.id?"on":""}">${esc(x.id)}<em>${ROLE_NAMES[x.main]}</em></button>`).join("")}</nav>
   <section class="card">
@@ -937,6 +939,8 @@ document.addEventListener("click",e=>{
   else if(act==="addctr"){ const x=findChamp($("#ctr-a").value), y=findChamp($("#ctr-b").value); if(!x||!y) return flash("Champion inconnu"); cfg.ctrManual.push([x,y,+$("#ctr-v").value||55,0]); persist("config"); render(); }
   else if(act==="ctroff"){ const k=b.dataset.a+">"+b.dataset.b+"|"+(b.dataset.r||"*"); cfg.ctrManual=cfg.ctrManual.filter(x=>x[0]+">"+x[1]+"|*"!==k); if(CTR_DATA.some(x=>ctrKey(x)===k)) cfg.ctrOff.push(k); persist("config"); render(); }
   else if(act==="ctrrestore"){ cfg.ctrOff=[]; persist("config"); render(); }
+  else if(act==="gopools"){ ui.tab="pools"; render(); }
+  else if(act==="goprep"){ ui.tab="prep"; render(); }
   else if(act==="reset"){ cfg=defaultConfig(); persist("config"); flash("Réglages réinitialisés"); render(); }
 });
 document.addEventListener("change",e=>{

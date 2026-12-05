@@ -610,7 +610,7 @@ function firstPickGuess(cfg,series,draft,prep,lineup,k=5){
     const bi=blindInfo(cfg,x.name,R.role), m=metaInfo(x.name,R.role), pr=PRO[x.name], pp=pr?clamp01((pr.p+pr.b)/400):0;
     const appeal=0.5*bi.v+0.3*m.v+0.2*pp;
     const why=[...x.why.filter(w=>w!=="Blindable")]; if(bi.badge==="B") why.push("Blindable"); if(pp>=0.5) why.push("Très présent en pro");
-    out.push({name:x.name, role:R.role, s:x.s*(0.5+0.5*appeal)*(0.35+0.65*PRO_FIRST.B[R.role]/fmax)*(1+1.5*(x.intent||0)), why:[ROLE_NAMES[R.role]+(R.player?" · "+R.player:""), ...why]}); }); });
+    out.push({name:x.name, role:R.role, s:x.s*(0.5+0.5*appeal)*(0.35+0.65*PRO_FIRST.B[R.role]/fmax)*(1+1.5*(x.intent||0))*banMod(x.name).k, why:[ROLE_NAMES[R.role]+(R.player?" · "+R.player:""), ...why]}); }); });
   const seen={}, per={}; return out.sort((a,b)=>b.s-a.s).filter(x=>{ if(seen[x.name]||(per[x.role]||0)>=2) return false; seen[x.name]=1; per[x.role]=(per[x.role]||0)+1; return true; }).slice(0,k); // 2 par rôle max
 }
 function enemyCandidates(cfg,series,draft,prep,lineup){
@@ -795,6 +795,9 @@ function ourCounters(cfg,c,role,lineup){
     const m=ctrGet(I,x,c,role); if(m&&m[2]>=52) out.push({player:pid,champ:x,wr:m[2]}); });
   return out.sort((a,b)=>b.wr-a.wr).slice(0,4);
 }
+// Choix d'équipe (05/12) : les enchanteurs ne valent pas un ban (on a des réponses en lane et en teamfight) ; un champion jamais vu en pro perd un peu
+const ENCHANTERS=new Set(["Janna","Karma","Nami","Lulu","Milio","Seraphine","Sona","Soraka","Yuumi","Renata Glasc","Senna","Zilean","Taric","Bard","Ivern"]);
+function banMod(c){ const pr=PRO[c]; const noPro=!pr||((pr.p||0)+(pr.b||0))===0; return {k:(ENCHANTERS.has(c)?0.55:1)*(noPro?0.92:1), ench:ENCHANTERS.has(c), noPro}; }
 function banPlan(cfg,prep,lineup,un,tb){
   const out=[]; const PP=prepPlayers(prep);
   const vals=PP.map(p=>rankValue(p.rank)); const R={}; rankPlayers(PP).forEach(x=>R[x.p.name]=x);
@@ -835,6 +838,7 @@ function banPlan(cfg,prep,lineup,un,tb){
       if(oc.length){ const k=Math.max(...oc.map(o=>clamp01((o.wr-51)/5)*affinity(cfg,o.player,pl.role,o.champ).v));
         if(k>0.05){ s*=1-0.3*k*[0.4,0.7,1,1,1][rk-1]; /* le meilleur joueur adverse joue mieux autour d’un counter */ const best=oc.slice().sort((a,b)=>{ const ta=tierFor(cfg,a.player,pl.role,a.champ)==="S"?1:0, tb2=tierFor(cfg,b.player,pl.role,b.champ)==="S"?1:0; return tb2-ta||b.wr-a.wr; }).slice(0,2);
           tags.push(`Contrable par nous : ${best.map(o=>o.champ).join(", ")}`); } }
+      { const bm=banMod(x.c); s*=bm.k; if(bm.ench) why.push("Enchanteur : on a les réponses, ban peu rentable"); }
       out.push({name:x.c, top3:list.filter(y=>CHAMPS[y.c]&&CHAMPS[y.c].roles.includes(pl.role)).slice(0,3).some(y=>y.c===x.c), player:pl.name||"", role:pl.role, score:Math.round(100*Math.max(0,s)) /* pas de plafond : vrai ordre de priorité */, why, tags, counters:oc});
     });
   });
@@ -963,7 +967,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     if(!x.inPool){ const pres=metaInfo(c,R.role).pres||0, pn=(PRO_SLOT[c+"|"+R.role]||{n:0}).n; danger*=0.35+0.65*clamp01(Math.max(pres/10,pn/50)); }
     // ADC AP alors qu'ils ont déjà un carry AP : double AP → leur dernier pick serait enfermé, peu probable
     if(R.role==="A"&&!x.inPool&&sideOf(c,"A")==="ap"&&carries("ap")>=1){ danger*=0.5; }
-    let sc=x.s*(0.4+danger); if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
+    let sc=x.s*(0.4+danger)*banMod(c).k; if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
     else if(unfit) why.push(`Peu jouable pour nous avec ${ourMate.name} (${mq.v} %) : le bannir ne nous coûte rien`);
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });

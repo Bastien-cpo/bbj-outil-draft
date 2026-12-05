@@ -11,6 +11,9 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 - Préparation devient l'avant-match : tableau du plan de bans avec le pourquoi, cartes des joueurs adverses (12 champions max, ≥ 5 games). Retirés : bans probables contre nous, demande d'analyse op.gg.
 - Fiches : pool limité aux 12 champions les plus joués (≥ 5 games), complété au fil des picks/bans/fearless.
 - Pools alignés avec l'outil (Shaco A, Wukong S).
+- Bans : enchanteurs ×0,55 (choix d'équipe : on a les réponses), champion jamais vu en pro ×0,92.
+- Fiches : plus de « À laisser » (un champion faible en solo Q peut sortir), nouvelle ligne « Peut sortir sans historique » (méta du rôle hors de son op.gg).
+- Onglet Pools retiré du haut : bouton « Nos pools » dans Préparation.
 
 ## 2.0 — 03/12/2026
 - Bandeau double flex synthétique : « Akali : mid 36 games, top 22 games », % de chances d'après leurs games. Version 2.0 : tout le travail du 02-03/12 (stats Diamant+, profils de dégâts mesurés, réponses habituelles, bans hiérarchisés et croisés, flex, adversaire auto, fiches, petits écrans).
