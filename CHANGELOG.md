@@ -14,6 +14,7 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 - Bans : enchanteurs ×0,55 (choix d'équipe : on a les réponses), champion jamais vu en pro ×0,92.
 - Fiches : tous les champions joués en solo Q (moins de 5 games grisés), plus de « À laisser ».
 - Prédiction (donc bans et Adversaire auto) : joueur scouté sans aucune game sur le champion → ×0,25 ; 1 à 4 games → ×0,6.
+- Drafter : le numéro de game de Drafter fait foi (game N = N-1 games dans la série) ; doublons de game supprimés (fenêtre rouverte entre deux games).
 - Bans 4-5 alignés sur les picks probables (poids de la probabilité relative) : 3,4 sur 6 en commun en moyenne sur l'historique.
 - Onglet Pools retiré du haut : bouton « Nos pools » dans Préparation.
 

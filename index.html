@@ -2109,9 +2109,14 @@ function applyDrafter(st){
   // nouvelle game sur Drafter : la game précédente part dans la série (fearless) et on repart d'une draft vide
   if(live.drafterGame&&st.game&&st.game!==live.drafterGame){
     if(st.game>live.drafterGame&&live.series.games.length>=4) return false; // 5 games maximum : pas de game 6 depuis Drafter
-    if(st.game>live.drafterGame&&live.draft.actions.some(Boolean)){ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
+    const same=(g)=>g&&JSON.stringify((g.actions||[]).map(a=>a&&a.name))===JSON.stringify(live.draft.actions.map(a=>a&&a.name));
+    if(st.game>live.drafterGame&&live.draft.actions.some(Boolean)&&live.series.games.length<st.game-1&&!same(live.series.games[live.series.games.length-1])){ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
       live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null}); }
     live.draft={side,actions:Array(20).fill(null)}; }
+  // Drafter fait foi sur le numéro de game : en game N, la série contient exactement N-1 games terminées (fenêtre rouverte, doublon…)
+  if(st.game){ const want=st.game-1, G=live.series.games;
+    for(let i=G.length-1;i>0;i--){ if(JSON.stringify(G[i].actions.map(a=>a&&a.name))===JSON.stringify(G[i-1].actions.map(a=>a&&a.name))) G.splice(i,1); }
+    if(G.length>want){ const gone=G.splice(want); const rm=gone.flatMap(g=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name)); live.series.locked=live.series.locked.filter(c=>!rm.includes(c)); } }
   live.drafterGame=st.game||1; if(opponentFromDrafter(st,side)) {}
   const src={ban:{B:st.bb||[],R:st.rb||[]},pick:{B:st.bp||[],R:st.rp||[]}}, cnt={ban:{B:0,R:0},pick:{B:0,R:0}};
   const old=live.draft.actions, acts=Array(20).fill(null), taken={B:[],R:[]};
