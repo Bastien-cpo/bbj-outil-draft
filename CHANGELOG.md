@@ -7,7 +7,10 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 - Rôle adverse : Xerath compté mid (pas support), Sivir plus jamais « flex » (présence par rôle réelle + games du joueur + rôles déjà pris).
 - Wukong passe S chez Fabien.
 - Onglet Réglages supprimé : sources des stats et favori Drafter déplacés dans le Tuto.
-- Import des séries : correspondance des parties via le détail des 10 joueurs.
+- Import des séries : correspondance des parties via le détail des 10 joueurs ; série du 03/12 importée.
+- Préparation devient l'avant-match : tableau du plan de bans avec le pourquoi, cartes des joueurs adverses (12 champions max, ≥ 5 games). Retirés : bans probables contre nous, demande d'analyse op.gg.
+- Fiches : pool limité aux 12 champions les plus joués (≥ 5 games), complété au fil des picks/bans/fearless.
+- Pools alignés avec l'outil (Shaco A, Wukong S).
 
 ## 2.0 — 03/12/2026
 - Bandeau double flex synthétique : « Akali : mid 36 games, top 22 games », % de chances d'après leurs games. Version 2.0 : tout le travail du 02-03/12 (stats Diamant+, profils de dégâts mesurés, réponses habituelles, bans hiérarchisés et croisés, flex, adversaire auto, fiches, petits écrans).
