@@ -12,7 +12,8 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 - Fiches : pool limité aux 12 champions les plus joués (≥ 5 games), complété au fil des picks/bans/fearless.
 - Pools alignés avec l'outil (Shaco A, Wukong S).
 - Bans : enchanteurs ×0,55 (choix d'équipe : on a les réponses), champion jamais vu en pro ×0,92.
-- Fiches : plus de « À laisser » (un champion faible en solo Q peut sortir), nouvelle ligne « Peut sortir sans historique » (méta du rôle hors de son op.gg).
+- Fiches : tous les champions joués en solo Q (moins de 5 games grisés), plus de « À laisser ».
+- Bans/prédiction : joueur scouté sans aucune game sur le champion → ×0,25 ; 1 à 4 games → ×0,6.
 - Onglet Pools retiré du haut : bouton « Nos pools » dans Préparation.
 
 ## 2.0 — 03/12/2026

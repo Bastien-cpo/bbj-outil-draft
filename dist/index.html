@@ -260,6 +260,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 .tutobox{max-width:720px;max-height:86vh;overflow:auto;line-height:1.45;font-size:13.5px}.tutobox h2{margin:0 0 6px;color:#d4ad52;font-size:18px}.tutobox h3{margin:14px 0 4px;font-size:14px;color:#e9d9a8}.tutobox ol,.tutobox ul{margin:4px 0;padding-left:20px}.tutobox li{margin:2px 0}.tutobox table{border-collapse:collapse;width:100%;margin:4px 0}.tutobox td,.tutobox th{border-bottom:1px solid #262e3c;padding:3px 6px;text-align:left;vertical-align:top}.tutobox code{font-size:11px;word-break:break-all;background:#0b0e14;padding:4px;display:block;border-radius:6px}
 .bantab{width:100%;border-collapse:collapse}.bantab th{text-align:left;font-size:12px;color:var(--mut,#9aa);padding:4px 6px;border-bottom:1px solid #ffffff22}.bantab td{padding:6px;border-bottom:1px solid #ffffff11;vertical-align:middle}.bantab .rk{color:#e8b84a;font-weight:700;font-size:18px;width:24px}.bantab .bc{white-space:nowrap}.bantab .bc b{margin-left:6px}.bantab .num{white-space:nowrap}.bwhy1{font-size:12px;margin-top:3px}.good{color:#5ec27a}.bad{color:#e06c6c}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.pcard{border:1px solid #ffffff18;border-radius:10px;padding:10px;background:#ffffff06}.phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.phead select{margin-left:auto}.pnote{font-size:13px;margin:6px 0;color:#cfd6dc}.pchamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}.pch{position:relative;display:flex;flex-direction:column;align-items:center;font-size:11px}.pch .pg{position:absolute;top:0;right:2px;background:#000c;border-radius:6px;padding:0 4px;font-weight:700}.pch .bar{display:block;width:100%;height:3px;background:#ffffff14;margin-top:2px}.pch .bar s{display:block;height:3px;background:#e8b84a}.pch em{font-style:normal}
+.few{opacity:.5}
 </style>
 </head>
 <body>
@@ -1270,7 +1271,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
       const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM;
       // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
       const danger=(cw!=null&&cw>=54)||td.v>=0.4;
-      return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, intent:it.v, habit:hab, danger:danger||hab>=0.6};
+      return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, pg:p?p.g:0, scouted:!!pl, pname:pl?pl.name.split("#")[0]:"", intent:it.v, habit:hab, danger:danger||hab>=0.6};
     }).sort((a,b)=>b.s-a.s);
     return {role, player:pl?pl.name.split("#")[0]:null, list};
   });
@@ -1552,7 +1553,9 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     // Duo dépendant : s'ils ne peuvent plus avoir son partenaire (pris, banni, fearless) et que le rôle est encore ouvert chez eux → ban peu utile
     { const dp=depPartners(cfg,c,R.role); if(dp&&!theirs.some(t=>t.role===dp.role)&&dp.list.every(x=>un.has(x))){ danger*=0.4; why.unshift(`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort, ban peu utile`); } }
     // Popularité : un ban « compo » vise ce qu'ils vont vraiment pick → champion rare à ce rôle (ni pro, ni présent en Diamant+) fortement réduit (sauf pool scouté)
-    if(!x.inPool){ const pres=metaInfo(c,R.role).pres||0, pn=(PRO_SLOT[c+"|"+R.role]||{n:0}).n; danger*=0.35+0.65*clamp01(Math.max(pres/10,pn/50)); }
+    // Joueur scouté : un champion absent de son solo Q ne sort quasiment jamais (seuil : 5 games = jouable, 1-4 = possible mais rare)
+    if(x.scouted){ if(!x.inPool){ danger*=0.25; why.unshift(`${x.pname} : aucune game en solo Q, sortie très improbable`); } else if(x.pg<5){ danger*=0.6; why.push(`${x.pname} : seulement ${x.pg} games en solo Q`); } }
+    else if(!x.inPool){ const pres=metaInfo(c,R.role).pres||0, pn=(PRO_SLOT[c+"|"+R.role]||{n:0}).n; danger*=0.35+0.65*clamp01(Math.max(pres/10,pn/50)); }
     // ADC AP alors qu'ils ont déjà un carry AP : double AP → leur dernier pick serait enfermé, peu probable
     if(R.role==="A"&&!x.inPool&&sideOf(c,"A")==="ap"&&carries("ap")>=1){ danger*=0.5; }
     let sc=x.s*(0.4+danger)*banMod(c).k; if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
@@ -2640,9 +2643,7 @@ function scoutModal(){
       const top=p.list.slice(0,6), used=top.filter(x=>live.series.locked.includes(x.c)), left=top.filter(x=>!un.has(x.c)).slice(0,4);
       return `<li class="flx">Fearless : ${used.length?`déjà joués ${used.map(x=>x.c).join(", ")}`:"aucun de ses conforts joué"}${left.length?` · il lui reste ${left.map(x=>x.c).join(", ")}`:" · plus aucun confort disponible"}</li>`; })()}</ul>
    <h4>Champion pool${myPick?` <span class="muted" style="text-transform:none;font-weight:400">· 2e ligne : winrate de notre ${esc(myPick.name)} contre chacun</span>`:""}</h4>
-   ${theirPick?`<p class="flx">A pické <b>${esc(theirPick.name)}</b>.</p>`:""}<div class="scpool grid" style="--n:${(n=>n<=8?n:Math.ceil(n/2))(Math.min(12,p.list.filter(x=>x.g>=5&&!un.has(x.c)).length))}">${p.list.filter(x=>x.g>=5&&!un.has(x.c)).slice(0,12).map(x=>{ const m=myPick&&ctrGet(I,x.c,myPick.name,r); const v=m?Math.round((100-m[2])*10)/10:null; return chip(x.c,`<em>${x.g} g${x.wr!=null?` · ${x.wr} %`:""}</em>${myPick?`<em class="${v==null?"":v>=51?"vsg":v<=49?"vsb":""}" title="Winrate de notre ${esc(myPick.name)} contre ${esc(x.c)} (Diamant+)">${v==null?"≈ 50 %":v+" %"}</em>`:""}`); }).join("")}</div>
-   ${theirPick?"":(()=>{ const known=new Set((p.all||p.list).map(x=>x.c)); const M=CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&!known.has(c)&&!un.has(c)).map(c=>{ const m=metaInfo(c,r); return {c,v:(m.off?0:(m.pres||0))+((PRO_SLOT[c+"|"+r]||{}).n||0)/10}; }).filter(x=>x.v>=4).sort((a,b)=>b.v-a.v).slice(0,6);
-     return M.length?`<h4>Peut sortir sans historique (méta du rôle)</h4><p class="muted">Peu ou pas joué en solo Q (moins de ${Math.min(...(p.all||p.list).map(x=>x.g))} games), mais très présent à ce rôle : réponse possible à notre pick.</p><div class="scpool grid" style="--n:${M.length}">${M.map(x=>chip(x.c)).join("")}</div>`:""; })()}
+   ${theirPick?`<p class="flx">A pické <b>${esc(theirPick.name)}</b>.</p>`:""}<div class="scpool grid" style="--n:${(n=>n<=8?n:Math.ceil(n/2))(Math.min(12,(p.all||p.list).filter(x=>!un.has(x.c)).length))}">${(p.all||p.list).filter(x=>!un.has(x.c)).map(x=>{ const m=myPick&&ctrGet(I,x.c,myPick.name,r); const v=m?Math.round((100-m[2])*10)/10:null; return (x.g<5?'<span class="few" title="Moins de 5 games cette saison : sortie rare">':"")+chip(x.c,`<em>${x.g} g${x.wr!=null?` · ${x.wr} %`:""}</em>${myPick?`<em class="${v==null?"":v>=51?"vsg":v<=49?"vsb":""}" title="Winrate de notre ${esc(myPick.name)} contre ${esc(x.c)} (Diamant+)">${v==null?"≈ 50 %":v+" %"}</em>`:""}`)+(x.g<5?"</span>":""); }).join("")}</div>
    ${myPick?`<h4>Ce qu'il joue d'habitude contre ${esc(myPick.name)} (solo Q)</h4>${habits.length?`<div class="scpool grid" style="--n:${habits.length}">${habits.map(x=>chip(x.c,`<em>${x.g} g · ${x.wr} %</em>`)).join("")}</div>`:`<p class="muted">Pas d'habitude repérée contre ${esc(myPick.name)}.</p>`}`:""}
    ${theirPick?"":`<h4>${myPick?`Ses champions qui contrent notre ${esc(myPick.name)}`:`Ses champions qui contrent nos meilleurs (${esc(our||"?")})`}</h4>`}
    ${theirPick?"":threats.length?`<div class="scduels">${threats.map(t=>duel(t.o,t.c,t.wr,false)).join("")}</div>`:`<p class="muted">Aucun counter net dans les données de matchups.</p>`}
@@ -2714,9 +2715,9 @@ function viewPools(){
   for(const k in rows) rows[k].sort((x,y)=>y.a.v-x.a.v);
   const TS=teamStats(history), mine=(TS[p.id]||{})[role]||{};
   const cell=x=>{ const t=mine[x.c], sq=(OUR_SQ[p.id]||{})[x.c];
-    return `<div class="row"><button class="btn sm" data-act="goprep">← Préparation</button></div><button class="pc" data-act="tierpop" data-c="${esc(x.c)}">${av(x.c,"lg")}<span class="pn">${esc(x.c)}</span>
+    return `<button class="pc" data-act="tierpop" data-c="${esc(x.c)}">${av(x.c,"lg")}<span class="pn">${esc(x.c)}</span>
      <span class="pm2"><span class="tm${t?"":" none"}" title="Scrims + compétition"><b>${t?t[0]:0}</b><em>équipe</em></span><span class="sq" title="Solo Q (op.gg)"><b>${sq?sq.g:0}</b><em>SQ</em></span></span></button>`; };
-  return `<nav class="ptabs">${PLAYERS.map(x=>`<button data-act="pplayer" data-p="${esc(x.id)}" class="${x.id===p.id?"on":""}">${esc(x.id)}<em>${ROLE_NAMES[x.main]}</em></button>`).join("")}</nav>
+  return `<div class="row"><button class="btn sm" data-act="goprep">← Préparation</button></div><nav class="ptabs">${PLAYERS.map(x=>`<button data-act="pplayer" data-p="${esc(x.id)}" class="${x.id===p.id?"on":""}">${esc(x.id)}<em>${ROLE_NAMES[x.main]}</em></button>`).join("")}</nav>
   <section class="card">
    ${["S","A","B","C","D","?"].map(t=>rows[t].length||t!=="?"?`<div class="trow"><div class="tl t${t==="?"?"Q":t}">${t==="?"?"Hors tier":t}</div><div class="tcs">${rows[t].map(cell).join("")||'<span class="muted">—</span>'}</div></div>`:"").join("")}
    ${ui.tierPop?`<div class="pop">${champSheet(p.id,role,ui.tierPop)}<div class="poprow"><span class="muted">Tier :</span>${["S","A","B","C","D"].map(t=>`<button data-act="settier" data-t="${t}" class="${(cfg.tiers[p.id]||{})[ui.tierPop]===t?"on":""}">${t}</button>`).join("")}<button data-act="settier" data-t="-">Retirer</button><button data-act="settier" data-t="x">×</button></div></div>`:""}
