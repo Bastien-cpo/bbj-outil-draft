@@ -1199,7 +1199,7 @@ function firstPickGuess(cfg,series,draft,prep,lineup,k=5){
     const bi=blindInfo(cfg,x.name,R.role), m=metaInfo(x.name,R.role), pr=PRO[x.name], pp=pr?clamp01((pr.p+pr.b)/400):0;
     const appeal=0.5*bi.v+0.3*m.v+0.2*pp;
     const why=[...x.why.filter(w=>w!=="Blindable")]; if(bi.badge==="B") why.push("Blindable"); if(pp>=0.5) why.push("Très présent en pro");
-    out.push({name:x.name, role:R.role, s:x.s*(0.5+0.5*appeal)*(0.35+0.65*PRO_FIRST.B[R.role]/fmax)*(1+1.5*(x.intent||0))*banMod(x.name).k, why:[ROLE_NAMES[R.role]+(R.player?" · "+R.player:""), ...why]}); }); });
+    out.push({name:x.name, role:R.role, s:x.s*(0.5+0.5*appeal)*(0.35+0.65*PRO_FIRST.B[R.role]/fmax)*(1+1.5*(x.intent||0)), why:[ROLE_NAMES[R.role]+(R.player?" · "+R.player:""), ...why]}); }); });
   const seen={}, per={}; return out.sort((a,b)=>b.s-a.s).filter(x=>{ if(seen[x.name]||(per[x.role]||0)>=2) return false; seen[x.name]=1; per[x.role]=(per[x.role]||0)+1; return true; }).slice(0,k); // 2 par rôle max
 }
 function enemyCandidates(cfg,series,draft,prep,lineup){
@@ -1268,7 +1268,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
         const ap=[0,0]; theirs.forEach(t=>add(dmgOf(t.name,t.flex?null:t.role),ap)); add(dmgOf(c,role),ap);
         open.filter(r=>r!==role).forEach(r=>{ const q=P.find(x=>x.role===r); const L=q?q.list.filter(x=>x.g>=10&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(r)&&!un.has(x.c)).slice(0,4):[]; if(!L.length){ ap[0]+=0.4; ap[1]+=0.4; return; } const e=[0,0]; L.forEach(x=>add(dmgOf(x.c,r),e)); ap[0]+=e[0]/L.length; ap[1]+=e[1]/L.length; });
         const sh=ap[0]/Math.max(0.01,ap[0]+ap[1]); if(sh<0.25||sh>0.75){ lockM=0.45; why.push(`Peu probable : leur compo serait presque toute ${sh<0.25?"physique":"magique"} (${Math.round(100*(sh<0.25?1-sh:sh))} %), facile à contrer en items`); } }
-      const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM;
+      const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM*(pl?(p?(p.g>=5?1:0.6):0.25):1); // joueur scouté : 0 game → quasi jamais, 1-4 → rare
       // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
       const danger=(cw!=null&&cw>=54)||td.v>=0.4;
       return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, pg:p?p.g:0, scouted:!!pl, pname:pl?pl.name.split("#")[0]:"", intent:it.v, habit:hab, danger:danger||hab>=0.6};
@@ -1490,7 +1490,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   // Phase 2 : un seul calcul avec la prédiction — score = probabilité qu'ils le pickent × danger pour vous
   const weak=weaknesses(ours.map(p=>p.name)); const out=[]; const theirNames=theirs.map(t=>t.name); const strat=banStrategy(cfg,series,draft,lineup,prep);
   const depthOf={}; try{ prepPlayers(prep).forEach(p=>{ depthOf[p.role]=p.list.filter(x=>x.g>=10&&!un.has(x.c)).length; }); }catch(e){}
-  const ECands=enemyCandidates(cfg,series,draft,prep,lineup), hasPrep=prepPlayers(prep).length>0;
+  const ECands=enemyCandidates(cfg,series,draft,prep,lineup), hasPrep=prepPlayers(prep).length>0, SMAX=Math.max(1e-6,...ECands.flatMap(R=>R.list.map(x=>x.s)));
   // Enfermement : quel ban rend leur compo la plus mono-dégâts (≥ 3 sources du même type) — seulement avec un pool adverse scouté
   const theirKnown=theirs.map(t=>({name:t.name,role:t.flex?null:t.role})), dists=enemyDists(ECands), base=hasPrep?teamDmg(theirKnown,dists):null;
   const ourBansLeft=draft.actions.filter((a,k)=>!a&&STEPS[k][0]==="ban"&&STEPS[k][1]===us).length;
@@ -1553,12 +1553,13 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     // Duo dépendant : s'ils ne peuvent plus avoir son partenaire (pris, banni, fearless) et que le rôle est encore ouvert chez eux → ban peu utile
     { const dp=depPartners(cfg,c,R.role); if(dp&&!theirs.some(t=>t.role===dp.role)&&dp.list.every(x=>un.has(x))){ danger*=0.4; why.unshift(`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort, ban peu utile`); } }
     // Popularité : un ban « compo » vise ce qu'ils vont vraiment pick → champion rare à ce rôle (ni pro, ni présent en Diamant+) fortement réduit (sauf pool scouté)
-    // Joueur scouté : un champion absent de son solo Q ne sort quasiment jamais (seuil : 5 games = jouable, 1-4 = possible mais rare)
-    if(x.scouted){ if(!x.inPool){ danger*=0.25; why.unshift(`${x.pname} : aucune game en solo Q, sortie très improbable`); } else if(x.pg<5){ danger*=0.6; why.push(`${x.pname} : seulement ${x.pg} games en solo Q`); } }
+    if(x.scouted){ if(!x.inPool) why.unshift(`${x.pname} : aucune game en solo Q, sortie très improbable`); else if(x.pg<5) why.push(`${x.pname} : seulement ${x.pg} games en solo Q`); }
     else if(!x.inPool){ const pres=metaInfo(c,R.role).pres||0, pn=(PRO_SLOT[c+"|"+R.role]||{n:0}).n; danger*=0.35+0.65*clamp01(Math.max(pres/10,pn/50)); }
     // ADC AP alors qu'ils ont déjà un carry AP : double AP → leur dernier pick serait enfermé, peu probable
     if(R.role==="A"&&!x.inPool&&sideOf(c,"A")==="ap"&&carries("ap")>=1){ danger*=0.5; }
-    let sc=x.s*(0.4+danger)*banMod(c).k; if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
+    // Cohérence avec les picks probables : un ban vise d'abord ce qu'ils vont vraiment prendre (probabilité relative au pick le plus probable)
+    const likely=clamp01(x.s/Math.max(1e-6,SMAX));
+    let sc=x.s*(0.4+danger)*(0.35+0.65*likely)*banMod(c).k; if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
     else if(unfit) why.push(`Peu jouable pour nous avec ${ourMate.name} (${mq.v} %) : le bannir ne nous coûte rien`);
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
