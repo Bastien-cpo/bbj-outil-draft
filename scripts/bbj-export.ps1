@@ -163,13 +163,13 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
     Log "Publication GitHub..."
     $cur = Invoke-RestMethod -Uri $api -Headers $h
     $txt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($cur.content -replace '\s','')))
-    if ($serie.id -and $txt.Contains('"id":' + $serie.id + ',')) { $pub = "deja publiee" } else {
-      $mark = '"history":{"series":['
-      $k = $txt.IndexOf($mark); if ($k -lt 0) { throw "team.json : format inattendu, serie non publiee." }
-      $k += $mark.Length; $sep = $(if ($txt.Substring($k, 1) -eq ']') { '' } else { ',' })
+    if ($serie.id -and ($txt -match ('"id"\s*:\s*' + $serie.id + '\s*,'))) { $pub = "deja publiee" } else {
+      # team.json peut etre compact ou indente : on tolere les espaces autour du marqueur
+      $mh = [regex]::Match($txt, '"history"\s*:\s*\{\s*"series"\s*:\s*\[\s*'); if (-not $mh.Success) { throw "team.json : format inattendu, serie non publiee." }
+      $k = $mh.Index + $mh.Length; $sep = $(if ($txt.Substring($k, 1) -eq ']') { '' } else { ',' })
       $txt = $txt.Substring(0, $k) + $serieJson + $sep + $txt.Substring($k)
       $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-      $txt = [regex]::Replace($txt, '^\{"at":\d+', '{"at":' + $now)
+      $txt = [regex]::Replace($txt, '^\{\s*"at"\s*:\s*\d+', '{"at":' + $now)
       $body = @{ message = "Historique : serie vs $($serie.opponent) du $($serie.date) (stats du client)"; content = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt)); sha = $cur.sha } | ConvertTo-Json
       Invoke-RestMethod -Method Put -Uri $api -Headers $h -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8' | Out-Null
       $pub = "publiee sur GitHub (visible par l'equipe d'ici 1 a 2 minutes)"
