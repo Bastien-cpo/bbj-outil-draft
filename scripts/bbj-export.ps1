@@ -82,11 +82,18 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
     $hist = Get-Lcu "/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=80"
     $since = [DateTimeOffset]::UtcNow.AddDays(-7).ToUnixTimeMilliseconds()
     $cand = @($hist.games.games) | Where-Object { ($_.gameType -eq 'CUSTOM_GAME' -or $_.queueId -eq 0) -and $_.gameCreation -ge $since }
-    $used = @{}; $games = @(); $manque = @()
+    $used = @{}; $games = @(); $manque = @(); $detail = @{}
     $k = 0
     foreach ($ids in @($serie.cids)) {
       $want = (@($ids) | ForEach-Object { [int]$_ } | Sort-Object) -join ','
-      $hit = $cand | Where-Object { -not $used.ContainsKey([string]$_.gameId) -and ((@($_.participants | ForEach-Object { [int]$_.championId }) | Sort-Object) -join ',') -eq $want } | Sort-Object gameCreation | Select-Object -First 1
+      # La liste de l'historique ne contient que NOTRE joueur : on charge le detail de la partie (10 participants) pour comparer
+      $hit = $null
+      foreach ($c in @($cand | Sort-Object gameCreation)) {
+        if ($used.ContainsKey([string]$c.gameId)) { continue }
+        $mine = @($c.participants | ForEach-Object { [int]$_.championId })
+        if ($mine.Count -lt 10) { if (-not ($mine | Where-Object { @($ids) -contains $_ })) { continue }; if (-not $detail.ContainsKey([string]$c.gameId)) { $detail[[string]$c.gameId] = Get-Lcu "/lol-match-history/v1/games/$($c.gameId)" }; $full = $detail[[string]$c.gameId] } else { $full = $c }
+        if (((@($full.participants | ForEach-Object { [int]$_.championId }) | Sort-Object) -join ',') -eq $want) { $hit = $full; break }
+      }
       $k++
       if ($hit) { $used[[string]$hit.gameId] = 1; $games += $hit } else { $manque += "game $k" }
     }

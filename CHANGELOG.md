@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.1 (05/12)
+- Drafter lié : outil en lecture seule (plus de clic sur champions, cases, Adversaire auto masqué).
+- Rôle adverse : Xerath compté mid (pas support), Sivir plus jamais « flex » (présence par rôle réelle + games du joueur + rôles déjà pris).
+- Wukong passe S chez Fabien.
+- Onglet Réglages supprimé : sources des stats et favori Drafter déplacés dans le Tuto.
+- Import des séries : correspondance des parties via le détail des 10 joueurs.
+
 ## 2.0 — 03/12/2026
 - Bandeau double flex synthétique : « Akali : mid 36 games, top 22 games », % de chances d'après leurs games. Version 2.0 : tout le travail du 02-03/12 (stats Diamant+, profils de dégâts mesurés, réponses habituelles, bans hiérarchisés et croisés, flex, adversaire auto, fiches, petits écrans).
 
