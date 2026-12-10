@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.2 (10/12)
+- Outils de préparation économes : tools/opgg-extract.js (25 champions + vs des 5 premiers en ~11 appels par joueur) et tools/prep_build.py (texte compact → team.json + base).
+
 ## v2.1 (05/12)
 - Drafter lié : outil en lecture seule (plus de clic sur champions, cases, Adversaire auto masqué).
 - Rôle adverse : Xerath compté mid (pas support), Sivir plus jamais « flex » (présence par rôle réelle + games du joueur + rôles déjà pris).
