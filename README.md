@@ -28,3 +28,5 @@ puis ouvrir `dist/index.html` dans un navigateur.
 
 ## Versions
 Voir [CHANGELOG.md](CHANGELOG.md).
+
+**Reprise du développement (Claude ou humain)** : lire d'abord [docs/CONTEXTE.md](docs/CONTEXTE.md) — règles, calculs, procédure de préparation, pistes ouvertes.

@@ -17,15 +17,13 @@ Les conseils sont des propositions, pas des ordres. La décision finale reste ce
 
 ---
 
-## Les 5 onglets
+## Les 3 onglets
 
 | Onglet | À quoi il sert |
 |---|---|
 | **Draft** | La draft en direct : suggestions de bans et de picks, prédiction adverse, analyse finale |
-| **Préparation** | Notre lineup, l'adversaire, ses op.gg, les bans conseillés |
-| **Pools** | Les tier lists de chaque joueur, avec nos stats en scrim |
+| **Préparation** | L'avant-match : notre lineup, le plan de bans expliqué, les profils adverses, et le bouton « Nos pools » |
 | **Historique** | Nos séries passées : drafts, résultats, stats des games |
-| **Réglages** | Poids du score, ordre des rôles, matchups et synergies, favori Drafter |
 
 ---
 
@@ -112,16 +110,15 @@ Le bouton **↶ Retour** (à côté de « Partie suivante ») revient à l'étap
 
 ![Préparation](img/tool_prep.png)
 
-- **Notre équipe** : qui joue quel rôle. Si un remplaçant joue, change-le ici : tout l'outil s'adapte.
-- **Adversaire** : nom, lien multi-op.gg, pseudos (avec le #TAG).
-- **Demander l'analyse op.gg** : c'est moi qui prépare les profils et les bans conseillés. Si tu as le multi-op.gg d'une équipe, envoie-le-moi sur Discord.
-- **Bans conseillés** : par ordre de priorité, chacun avec sa raison chiffrée (games, winrate, KDA, part de ses parties).
-- **Profils adverses** : les champions de chaque joueur, avec ses games et son winrate.
+- **Avant-match** : nom de l'adversaire, notre lineup (si un remplaçant joue, change-le ici : tout l'outil s'adapte), lien vers leurs op.gg.
+- **Plan de bans** : tableau par ordre de priorité, avec le joueur visé, son volume et son winrate sur le champion, et le pourquoi. On en discute avant la série.
+- **Leurs joueurs** : une carte par joueur (rang, pic, note, champions les plus joués avec games et winrate).
+- **Nos pools** : bouton en haut à droite (voir plus bas).
 - **Saisie manuelle** : pour entrer un pool à la main si besoin.
 
 ---
 
-## 3. Onglet Pools
+## 3. Nos pools (bouton dans Préparation)
 
 ![Pools](img/tool_pool.png)
 
@@ -141,15 +138,6 @@ Chaque série jouée : date, adversaire, score, et pour chaque game notre côté
 
 ---
 
-## 5. Onglet Réglages
-
-- **Poids du score** (25 / 25 / 25 / 25 par défaut).
-- **Ordre des rôles en draft** : le rôle qu'on pick le plus tôt, jusqu'au plus tard.
-- **Synergies** et **Counters** : on peut ajouter les nôtres à la main (par exemple un matchup qu'on connaît bien en équipe).
-- **Favori Drafter** : le bouton à glisser dans la barre de favoris.
-
----
-
 ## Remplacer Bastien pendant une série
 
 Si je ne suis pas là, l'un de vous fait tourner l'outil pendant la draft. Rien à installer à part le favori.
@@ -160,7 +148,7 @@ Si je ne suis pas là, l'un de vous fait tourner l'outil pendant la draft. Rien 
 4. À la fin de chaque game, entre le résultat (Victoire / Défaite). L'outil passe tout seul à la game suivante quand Drafter change de game. Si la pastille « ● BBJ synchro » n'apparaît pas sur la page Drafter de la nouvelle game, reclique le favori sur cette page : une nouvelle fenêtre de l'outil reprend la série et l'ancienne se ferme.
 5. **À la fin de la série, ne clique pas sur « Fin de série »** : envoie-moi simplement le **lien de la room Drafter** sur Discord.
 
-Je m'occupe ensuite de récupérer la série et les stats des games depuis mon PC : elles arriveront dans l'Historique et dans les fiches de l'onglet Pools pour toute l'équipe.
+Je m'occupe ensuite de récupérer la série et les stats des games depuis mon PC : elles arriveront dans l'Historique et dans les fiches de Nos pools pour toute l'équipe.
 
 **Bon à savoir :** ce que tu modifies sur le lien (tiers, préparation, historique) reste **dans ton navigateur**. Quand je publie une mise à jour, l'outil la récupère à la prochaine ouverture et remplace tes modifications. Pour changer une tier list pour toute l'équipe, envoie-moi tes changements.
 

@@ -13,10 +13,10 @@ La barre de favoris apparaît sous la barre d'adresse.
 
 ---
 
-## Étape 2 — Ouvrir les Réglages de l'outil
+## Étape 2 — Ouvrir le Tuto de l'outil
 
 1. Ouvre l'outil : **https://bastien-cpo.github.io/bbj-outil-draft/**
-2. Clique l'onglet **Réglages**, puis descends jusqu'à **Favori Drafter**.
+2. Clique le bouton **Tuto** en haut, puis descends jusqu'à **Favori Drafter** (tout en bas).
 
 ![Section Favori Drafter](img/fav_section.png)
 

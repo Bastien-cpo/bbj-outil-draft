@@ -3,6 +3,7 @@
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
 ## v2.2 (10/12)
+- docs/CONTEXTE.md : synthèse complète (règles, calculs, préparation, backlog) pour reprendre dans une nouvelle conversation ; guides mis à jour (3 onglets, favori dans le Tuto).
 - Outils de préparation économes : tools/opgg-extract.js (25 champions + vs des 5 premiers en ~11 appels par joueur) et tools/prep_build.py (texte compact → team.json + base).
 
 ## v2.1 (05/12)
