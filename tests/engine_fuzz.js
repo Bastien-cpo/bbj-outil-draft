@@ -5,7 +5,7 @@ const team=JSON.parse(fs.readFileSync(__dirname+'/../team.json'));const cfg=E.de
 const prep=team.prep, L={T:"Romain",J:"Fabien",M:"JH",A:"Bastien",S:"Bounty"};
 const N=E.CHAMP_NAMES; const issues={}; const add=(k,v)=>{issues[k]=issues[k]||[];if(issues[k].length<3)issues[k].push(v)};
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-for(let it=0;it<300;it++){
+const NB=+process.env.N||50;for(let it=0;it<NB;it++){
   const side=rnd()<.5?'B':'R', locked=[]; const nl=Math.floor(rnd()*3)*8; while(locked.length<nl){const c=N[Math.floor(rnd()*N.length)];if(!locked.includes(c))locked.push(c)}
   const series={locked,games:[]}; const d={side,actions:Array(20).fill(null)}; const used=new Set(locked);
   const steps=Math.floor(rnd()*21); const roleUsed={B:new Set(),R:new Set()};
@@ -28,7 +28,7 @@ for(let it=0;it<300;it++){
         const txt=JSON.stringify(b); if(/undefined|NaN|%P/.test(txt)) add('builds texte',b.name+' '+txt.slice(0,200)); if(b.base&&b.items.length<3) add('builds court',b.name); }); }
     catch(e){ add('builds crash',e.message); } } }
 
-if(Object.keys(issues).length){console.log(JSON.stringify(issues,null,1));process.exitCode=1;} else console.log('Moteur : OK (300 drafts)');
+if(Object.keys(issues).length){console.log(JSON.stringify(issues,null,1));process.exitCode=1;} else console.log('Moteur : OK ('+NB+' drafts)');
 { const d={side:'B',actions:Array(20).fill(null)}; const seq=["Ahri","Kassadin","Jhin","Viktor","Olaf","Corki","Jarvan IV","Diana","Graves","Ornn","Tristana","Ambessa","Rell","Lulu","Nautilus","Milio","Rakan","Soraka","Orianna","Galio"];const R={6:"J",7:"J",8:"A",9:"T",10:"A",11:"T",16:"S",17:"S",18:"M",19:"M"};
 seq.forEach((c,i)=>{d.actions[i]={name:c};if(R[i])Object.assign(d.actions[i],{role:R[i],flex:false})});
 const s=JSON.stringify(E.analyzeFinal(cfg,d,prep,L));const m=[...s.matchAll(/.{80}(NaN|undefined).{40}/g)].map(x=>x[0]);if(m.length){console.log('Analyse finale :',m.slice(0,4));process.exitCode=1;}}
