@@ -38,6 +38,15 @@ for raw in txt:
     for it in l.split(";"):
         m = re.match(r"\s*(.+?) (\d+) (\d+) ([\d.]+)\s*$", it)
         if m: p["champs"].append([m[1], int(m[2]), int(m[3]), float(m[4])])
+# Hors rôle : on retire les champions que le moteur ne connaît pas à ce rôle (ex. Caitlyn pour un top)
+js_roles = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const C=vm.runInContext('CHAMPS',x),F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);const o={};N.forEach(n=>{const k=F(n);o[n]=k&&C[k]?C[k].roles:null});console.log(JSON.stringify(o))" % R
+allc = sorted({c for q in prep["players"] for c, *_ in q["champs"]})
+RL = json.loads(subprocess.run(["node", "-e", js_roles, json.dumps(allc)], capture_output=True, text=True).stdout)
+for q in prep["players"]:
+    out = [c for c, *_ in q["champs"] if RL.get(c) is not None and q["role"] not in RL[c]]
+    q["champs"] = [x for x in q["champs"] if x[0] not in out]
+    q["vs"] = {c: L for c, L in q["vs"].items() if c not in out}
+    if out: print("Hors rôle retirés", q["role"], q["name"], ":", ", ".join(out))
 team["prep"] = prep
 team["at"] = int(time.time() * 1000)  # sinon les navigateurs qui ont déjà vu ce team.json ignorent la nouvelle préparation
 json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
