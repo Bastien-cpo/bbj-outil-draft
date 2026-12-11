@@ -39,6 +39,7 @@ for raw in txt:
         m = re.match(r"\s*(.+?) (\d+) (\d+) ([\d.]+)\s*$", it)
         if m: p["champs"].append([m[1], int(m[2]), int(m[3]), float(m[4])])
 team["prep"] = prep
+team["at"] = int(time.time() * 1000)  # sinon les navigateurs qui ont déjà vu ce team.json ignorent la nouvelle préparation
 json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump({"at": int(time.time() * 1000), "v": prep}, open("/tmp/prep_db.json", "w", encoding="utf-8"), ensure_ascii=False)
 # Contrôle des noms (moteur)
