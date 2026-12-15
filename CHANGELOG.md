@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.4 (15/12)
+- Nos conseils de draft : méta 65/35 pro/solo Q, « 1er pick pro » et échelle des notes redevenus ceux de la v3.0 (la v3.3 les avait changés par erreur). Ce qui reste commun à l'outil et à l'adversaire auto : picks simultanés (B2-B3, B4-B5, R1-R2) et malus « top à garder » retiré en B4-B5 / top connu.
+- Adversaire auto, 2 modes : sans famille = les meilleurs picks du moteur (méta 50/50 pro/solo Q, réglage propre à l'adversaire) ; famille cochée = il ne choisit que des champions du plan (d'abord les typiques, note 3, sinon note 2), le meilleur selon le moteur (counters, synergies, compo). Split : le top seulement. Si le meilleur du plan perd sa lane ou s'il y en a moins de 3 à ce rôle, le rôle reste libre. Plus de bonus de plan quand une famille est cochée. Ex. front-to-back : Orianna, Graves, Braum, Yunara, Shen (plus d'Ezreal ni Lucian).
+- À revoir : le niveau « Extrême » avec famille = meilleur du plan, pas meilleur de la méta.
+
 ## v3.3 (15/12)
 - Picks simultanés (règle de Bastien) : B2-B3, B4-B5 et R1-R2 ont exactement les mêmes bonus/malus de timing (avant, B2 et B3 n'avaient pas la même échelle de note). Le malus « top à garder pour le dernier pick » ne s'applique plus en B4-B5 (plus aucun pick après), ni quand le top adverse est connu. Même règle pour l'adversaire auto.
 - Méta plus solo Q : force = 50 % pro / 50 % solo Q (avant 65/35), critère « 1er pick pro » = 60 % pro / 40 % solo Q, échelle des notes resserrée (×170 partout au lieu de ×230 aux premiers picks). Ex. 1er pick ADC : Ezreal 93 → 76, Jinx 45 → 49, Zeri 47 → 57, Xayah 46 → 61. À revoir : Aphelios reste bas (39 : WR solo Q 49,3 %, plusieurs counters).

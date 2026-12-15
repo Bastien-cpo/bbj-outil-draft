@@ -122,7 +122,8 @@ const SINCE_WR={}; (typeof SINCE_PRO_WR_RAW!=="undefined"?SINCE_PRO_WR_RAW:"").s
 function sinceDelta(c,role){ let x=role?SINCE_WR[c+"|"+role]:null; if(!x){ let best=null; for(const r of ["T","J","M","A","S"]){ const y=SINCE_WR[c+"|"+r]; if(y&&(!best||y.g>best.g)) best=y; } x=best; }
   if(x){ const w=x.g/(x.g+4000); return {d:x.d*w, pts:x.d, measured:true}; } const n=SINCE_PRO[c]||0; return {d:0.8*Math.max(-2,Math.min(2,n)), pts:null, measured:false}; }
 const proAdj=(c,role)=>clamp01(proScore(c)+Math.max(-0.12,Math.min(0.12,0.035*sinceDelta(c,role).d)));
-function force(cfg,c,role){ return clamp01(0.5*proAdj(c,role)+0.5*metaInfo(c,role).v); } // v3.3 : 50/50 pro / solo Q (avant 65/35 : un ADC peu joué en pro comme Jinx finissait 45-50 points sous Ezreal)
+let SIMW=false; // v3.4 : vrai seulement pendant les calculs de l'adversaire auto (ui.js) → ces réglages ne touchent pas nos conseils
+function force(cfg,c,role){ return SIMW?clamp01(0.5*proAdj(c,role)+0.5*metaInfo(c,role).v):clamp01(0.65*proAdj(c,role)+0.35*metaInfo(c,role).v); } // adversaire auto : 50/50 pro / solo Q ; nos conseils : 65/35 comme avant
 // Premier pick bleu en pro 2026 (games, victoires) : léger bonus/malus, ramené vers 50 % selon l'échantillon
 const B1_PRO={"Lee Sin":[58,30],"Camille":[18,7],"Bard":[25,8],"Varus":[41,22],"Jarvan IV":[131,57],"Ryze":[105,50],"Vi":[127,71],"Karma":[56,24],"Jayce":[46,18],"Rumble":[76,41],"Orianna":[127,69],"Nocturne":[83,38],"Ezreal":[95,55],"Naafiri":[22,11],"Viktor":[24,14],"Seraphine":[34,20],"Cassiopeia":[100,63],"Lulu":[18,11],"Lucian":[40,19],"Pantheon":[37,16],"Olaf":[23,13],"Syndra":[25,7],"Annie":[34,16],"Ashe":[21,13]};
 // Nos premiers picks de confiance (rempli par l'interface) : champion → {why, v} — mains S qui gagnent chez nous, ou toujours bannis contre nous
@@ -393,7 +394,7 @@ function scorePick(cfg,c,role,ctx){
     if(ps&&pr&&ps.n>=10){ const early=clamp01((3.2-ps.s)/1.7), pres=clamp01((pr.p+pr.b)/450), b=B1_PRO[c], wr=b&&b[0]>=15?b[1]/b[0]:pr.w/Math.max(1,pr.p);
       fpv=clamp01((0.45*early+0.3*pres+0.25*clamp01(0.5+(wr-0.5)*4))*ps.n/(ps.n+25)+0.1); }
     else fpv=0.15;
-    fpv=0.6*fpv+0.4*metaInfo(c,role).v; // v3.3 : 60 % pro / 40 % solo Q (un ADC solide en solo Q mais rare en pro n'est plus enterré au 1er pick)
+    if(SIMW) fpv=0.6*fpv+0.4*metaInfo(c,role).v; // adversaire auto seulement : 60 % pro / 40 % solo Q
     parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)*ansK]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
@@ -425,7 +426,7 @@ function scorePick(cfg,c,role,ctx){
   // Barème recalé (02/12) sur les tops réels de nos drafts : neutre (0,5) = 55, meilleur pick habituel ≈ 85-90, pick à 3 vrais arguments ≈ 95
   // Début de draft (nos 2 premiers picks, pas de laner adverse connu au rôle) : peu d'infos → toutes les parts restent proches du neutre ; on étire l'échelle pour que les bons picks ressortent à 80-90
   const earlyP=(ctx.allies||[]).length<=1&&!(ctx.enemies||[]).some(e=>e.roles&&e.roles.length===1&&e.roles[0]===role);
-  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*170+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
+  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*(SIMW?170:earlyP?230:160)+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
   const genius=!!breaker;
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);

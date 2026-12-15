@@ -638,7 +638,7 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <table>${R("Plan","Bonus si le pick apporte un plan absent ou l'outil qui manque au plan ; malus si la compo devient mono-plan. Dive et poke peuvent s'assumer : pas de malus s'ils ont leurs outils, bonus « Renforce »")}${R("Réponse","Dès leur 2e pick : bonus si notre pick répond à leur plan (relations mesurées en pro : engage > poke, pick > F2B, engage > F2B)")}${R("Fin de draft","Facteur « Plans de jeu » ±6 : plan contre plan, compo plus mixte ou plus mono-plan, outils manquants")}</table>
   <p class="muted">Calibré sur 2 678 games pro 2026 : les compos qui mélangent les plans gagnent plus (53 % contre 47 %). Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
   <h3>Adversaire auto (simulation sans Drafter)</h3><p>Bouton <b>Adversaire auto</b> : l'outil joue les bans et picks adverses à leur tour, avec le même moteur que nos conseils (matchups contre nos picks, synergies, familles, blind, ordre de pick pro). Avec un adversaire préparé, il drafte dans le pool de ses joueurs ; sinon, méta solo Q Diamant+ et pro. ↶ Retour met la simulation en pause.</p>
-  <table>${R("▾ Famille assumée","Coup de pouce vers le plan (3 champions dont un carry ; split = un top qui split), le moteur reste le juge. En blue, il n'ouvre sur le plan qu'avec un pick fort en blind")}${R("Choix des picks","Bonus aux counters et aux picks du plan à 50-50, malus aux picks moyens ou perdants : pris en compte dans la note, pas obligatoire")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
+  <table>${R("▾ Famille assumée","Seulement des champions du plan, le meilleur selon le moteur (counters, synergies, compo). Split : le top seulement. Sans famille cochée : les meilleurs picks")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
   <h3>Les onglets</h3><table>${R("Préparation","Avant-match : plan de bans expliqué et profils de leurs joueurs")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}</table>
   <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
   ${bookmarkCard()}
@@ -850,7 +850,7 @@ const simCarry=c=>dmgOf(c,null).w>=0.9; // carry = gros dégâts (Shen, tank : n
 // Split = un top qui split (carry) ; un 2e side-laner mid compte à moitié ; jungle, support, ADC : non
 const simFW=(c,k,role)=>{ const w=famW(c,k); if(k!=="S"||!role) return w; return role==="T"?w:role==="M"?w*0.6:0; }; // jungle : pas un split (Bel'Veth seulement après le Nashor)
 // Bonus de plan (v3.1) : simple coup de pouce, le moteur reste le régulateur (max ≈ +9 points sur une note sur 100)
-function simStyleBonus(c,role,mine,plan,blueFirst){ if(!plan) return 0; const w=simFW(c,plan.k,role), names=mine.map(x=>x.name);
+function simStyleBonus(c,role,mine,plan,blueFirst){ if(!plan||plan.f>=1) return 0; /* famille cochée (f=1) : choix restreint à la famille, pas de bonus */ const w=simFW(c,plan.k,role), names=mine.map(x=>x.name);
   const P=mine.filter(x=>simFW(x.name,plan.k,x.role)>=2), n=P.length, need=plan.k==="S"?1:plan.f>=1?3:2;
   if(w<1){ if(!names.length) return 0; const R2=planRead(names.concat([c])); return R2.main&&R2.main!==plan.k&&n<need?-3*plan.f:0; }
   if(n>=need) return 0; // plan déjà assumé : le moteur choisit librement
@@ -861,12 +861,18 @@ function simStyleBonus(c,role,mine,plan,blueFirst){ if(!plan) return 0; const w=
 function simDuel(c,o,role){ const w=laneWR(ctrIndex(cfg),c,o,role); if(w!=null) return {w,est:false}; const x=metaInfo(c,role).wr, y=metaInfo(o,role).wr; return {w:x&&y?50+(x-y)/2:50,est:true}; }
 // Règle de choix (v3.0, demande de Bastien) : chaque pick est soit un COUNTER (gagnant contre notre pick de la lane),
 // soit un pick du PLAN assumé (au moins 50-50). Un pick ni l'un ni l'autre (« à moitié ») est écarté, un pick perdant encore plus.
+// Famille cochée : à chaque rôle concerné (split = top seulement), on ne garde que les champions du plan (note ≥ 2), tant qu'il y en a
+// assez (≥ 3) ; sinon le rôle reste libre. Ils restent jugés par le moteur (counters, synergies, blind, compo) : le meilleur DU PLAN gagne.
+function simFamSet(role,cands,un){ const sc=simCfg(); if(!sc.fam||!FAMS[sc.plan]) return null; if(sc.plan==="S"&&role!=="T") return null;
+  const all=new Set(cands); CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) all.add(c); });
+  const F=[...all].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&simFW(c,sc.plan,role)>=2); const F3=F.filter(c=>simFW(c,sc.plan,role)>=3); return F3.length>=3?new Set(F3):F.length>=3?new Set(F):null; } // d'abord les champions typiques du plan (note 3), sinon les plus légers (note 2)
 function simRule(c,role,opp,plan){ const onPlan=plan&&simFW(c,plan.k,role)>=2; if(!opp) return {s:0,t:onPlan?"plan":"blind"};
   const {w,est}=simDuel(c,opp,role), win=est?51.5:51;
   if(w>=win) return {s:Math.min(6,1.5*(w-50)),t:"counter",w};
   if(w>=49) return onPlan?{s:0,t:"plan",w}:{s:-4,t:"moyen",w};
   return {s:-Math.min(15,6+1.5*(49-w)),t:"perdant",w}; }
-function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i][1]===d.side) return null; const un=unavailable(live.series,d);
+function simEnemyChoice(){ SIMW=true; try{ return simEnemyChoice0(); } finally{ SIMW=false; } }
+function simEnemyChoice0(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i][1]===d.side) return null; const un=unavailable(live.series,d);
   if(STEPS[i][0]==="ban"){
     // Ce que l'adversaire voit de nous : nos picks récents en scrim/compétition (historique + Parthénon), puis nos conforts et notre solo Q
     const use=ourUsage();
@@ -893,19 +899,22 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
     // Sans pool scouté : seulement des picks réalistes à ce rôle = vraiment joués en solo Q Diamant+ à ce rôle ET déjà vus en pro à ce rôle
     // (Wukong top, Zac top… exclus). Avec un pool scouté, ses picks atypiques restent possibles : c'est un vrai signal.
     const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) cands.add(c); });
-    cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
+    const famOnly=simFamSet(role,cands,un);  // famille cochée : seulement les champions du plan à ce rôle (si le rôle s'y prête)
+    const run=set=>{ const T=[]; set.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
       const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0, opp=ourLane[role], ru=simRule(c,role,opp,plan); let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0)+simStyleBonus(c,role,theirP,plan,blueFirst)+ru.s;
       // Pas encore leur dernier pick : un pick exposé au counter se garde pour plus tard (top surtout, pické en 4-5 en pro)
       if(ctx.after>0&&!opp){ const bi=blindInfo(cfg,c,role); /* notre pick de la lane déjà connu : plus d'exposition au counter */ s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
         const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickGrp||ctx.pickNo||1)-0.5);
         // notre rôle encore ouvert : nos picks visibles (solo Q / matchs) qui le contrent
         if(!teamPicks(d,d.side).some(o=>o.role===role)){ const I=ctrIndex(cfg); let worst=0, by=null; Object.entries(use).forEach(([k,u])=>{ const [oc,or]=k.split("|"); if(or!==role||u<0.3||un.has(oc)) return; const w=laneWR(I,oc,c,role); if(w!=null&&w-50>worst){ worst=w-50; by=oc; } }); if(worst>=2) s0-=worst*2.5; } }
-      L.push({name:c, role, s:s0, why:ru.t+(ru.w!=null?" "+ru.w.toFixed(1):"")}); }); });
+      T.push({name:c, role, s:s0, why:ru.t+(ru.w!=null?" "+ru.w.toFixed(1):"")}); }); return T; };
+    let T=run(famOnly||cands); if(famOnly&&(!T.length||T.slice().sort((x,y)=>y.s-x.s)[0].why.startsWith("perdant"))) T=run(cands); /* le meilleur du plan perd sa lane : rôle libre */
+    L.push(...T); });
   L.sort((a,b)=>b.s-a.s); return L.length?pickW(L):null; }
 function simMenuHtml(){ const sc=simCfg(), pp=sc.fam?null:simPoolPlan();
   return `<div class="simset"><b>Adversaire auto</b>
   <label class="simrow"><input type="checkbox" data-act="simfam"${sc.fam?" checked":""}> Famille assumée <select data-act="simplan"${sc.fam?"":" disabled"}>${PLAN_KEYS.map(k=>`<option value="${k}"${sc.plan===k?" selected":""}>${FAMS[k].ic} ${FAMS[k].fr}</option>`).join("")}</select></label>
-  <p class="muted sm">${sc.fam?(sc.plan==="S"?"Un top qui split (carry).":"3 champions du plan, dont un carry."):pp?`Leurs pools : ${FAMS[pp.plan].ic} ${FAMS[pp.plan].s} (×${String(pp.lift).replace(".",",")}).`:"Pas de plan imposé."} Préfère un counter ou un pick du plan à 50-50.</p>
+  <p class="muted sm">${sc.fam?(sc.plan==="S"?"Top : seulement des splitters.":"Seulement des champions du plan."):pp?`Leurs pools : ${FAMS[pp.plan].ic} ${FAMS[pp.plan].s} (×${String(pp.lift).replace(".",",")}).`:"Pas de plan imposé."} Sans famille : les meilleurs picks.</p>
   <div class="simrow">Niveau <span class="seg">${Object.entries(SIM_LVL).map(([k,v])=>`<button data-act="simlvl" data-v="${k}" class="${sc.lvl===k?"on":""}">${v.t}</button>`).join("")}</span></div>
   <p class="muted sm">${sc.lvl==="n"?"Hésite entre choix proches.":sc.lvl==="f"?"Hésite peu · bans 4-5 contre notre plan.":"Toujours le meilleur choix."}</p>
   <div class="simrow"><button class="btn sm" data-act="simreplay" title="Même tirage : mêmes choix de notre côté = même adversaire">↺ Rejouer</button><button class="btn sm" data-act="simseed" title="Change le tirage de l'adversaire">🎲 Nouveau tirage</button><span class="muted sm">n° ${sc.seed}</span></div></div>`; }
