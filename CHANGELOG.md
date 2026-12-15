@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.8 (15/12)
+- Adversaire auto : menu de réglages (▾). « Famille assumée » (case + plan) : l'adversaire construit autour du plan comme une vraie compo (bonus fort sur ses 2 premiers champions du plan, faible au 3e, nul ensuite ; malus aux picks hors plan qui feraient basculer la compo sur un autre plan). Avec un adversaire préparé, il reste dans le pool de ses joueurs.
+- Niveaux : Réaliste (hasard seulement entre choix à ≤ 6 points du meilleur, au lieu du top 3 quel que soit l'écart), Fort (≤ 3 points, bans 4-5 qui lisent notre plan : outil manquant ou renfort du plan principal), Extrême (toujours le meilleur choix, limité au pool de ses joueurs).
+- Tirage reproductible (graine) : « Rejouer la game » vide la game et garde le tirage (mêmes choix de notre côté = même adversaire) ; « Nouveau tirage ».
+- Tuto : sections « Plans de jeu (familles) » et « Adversaire auto ».
+- À revoir : en test, le plan imposé sort comme plan principal environ 4 fois sur 5 en poke, plus rarement en pick et split (plans proches de l'engage ou rares).
+
 ## v2.7 (15/12)
 - Dive et poke « assumés » : une compo dive ou poke qui a ses outils n'a plus de malus mono-plan (ni au pick, ni en fin de draft) ; un pick qui renforce ce plan a un petit bonus (tag « Renforce : dive »). Ex. Ambessa/Vi/Ahri → Kai'Sa 65 (avant 58), Jinx 57 (avant 59). Base : avis de Bastien sur les games pro + poke+poke ×1,12 en pro. Le malus mono-plan reste pour les autres familles.
 - À revoir : vérifier le winrate des compos concentrées famille par famille à la prochaine collecte pro.

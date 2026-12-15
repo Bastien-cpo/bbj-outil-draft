@@ -350,7 +350,7 @@ function viewDraft(){
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
     <div class="sl2">${ROLES.map(r=>`<span class="lu"><em>${ROLE_NAMES[r]}</em>${esc(prep.lineup[r])}</span>`).join("")}<button class="lnk" data-act="goprep">modifier</button></div>
-    ${drafterLinked()?"":`<button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="Simuler l'adversaire : ses bans et ses picks sont joués automatiquement à son tour (pool scouté s'il y en a un, sinon méta solo Q et pro). ↶ Retour met la simulation en pause jusqu'à ta prochaine action.">${ui.sim?(ui.simPause?"Adversaire auto ⏸":"Adversaire auto ✓"):"Adversaire auto"}</button>`}${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
+    ${drafterLinked()?"":`<span class="simgrp"><button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="Simuler l'adversaire : ses bans et ses picks sont joués automatiquement à son tour (pool scouté s'il y en a un, sinon méta solo Q et pro). ↶ Retour met la simulation en pause jusqu'à ta prochaine action.">${ui.sim?(ui.simPause?"Adversaire auto ⏸":"Adversaire auto ✓"):"Adversaire auto"}${(()=>{ const sc=simCfg(); return ` · ${SIM_LVL[sc.lvl].t}${sc.fam&&FAMS[sc.plan]?" · "+FAMS[sc.plan].s:""}`; })()}</button><button class="btn sm${ui.simMenu?" pri":""}" data-act="simmenu" title="Réglages de l'adversaire auto">▾</button>${ui.simMenu?simMenuHtml():""}</span>`}${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
   return top+`<section class="arena">${boardCol("B",d)}<div class="center${drafterLinked()?" linked":""}">${sideOk()?mStrip(d)+viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
@@ -634,6 +634,11 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <p>Quand Drafter est lié, l'outil ne sert qu'au conseil : c'est Drafter qui fait foi pour les picks et les bans.</p>
   <h3>Le score d'un pick (sur 100)</h3><table>${R("Affinité 25","Notre tier list + nos games en équipe et en solo Q")}${R("Méta 25","60 % pro, 40 % solo Q Master+, buffs / nerfs du patch")}${R("Synergie 25","Avec nos champions déjà pris ; bonus si duo gagnant, malus s'il perd")}${R("Matchup ou blind 25","Laner adverse connu → counter à 100 % ; pas encore connu → blindabilité à 100 %. Top +35 %")}</table>
   <p>Jusqu'à 92 = normal ; 93-98 = gros counter + synergie + joueur en confiance ; 98-100 = en plus, casse la compo adverse.</p>
+  <h3>Plans de jeu (familles)</h3><p>Chaque champion a un profil sur 6 plans : ${PLAN_KEYS.map(k=>FAMS[k].ic+" "+FAMS[k].fr).join(", ")}. L'outil lit le plan d'une compo à partir de 2 picks (pas sur le first pick seul).</p>
+  <table>${R("Plan","Bonus si le pick apporte un plan absent ou l'outil qui manque au plan ; malus si la compo devient mono-plan. Dive et poke peuvent s'assumer : pas de malus s'ils ont leurs outils, bonus « Renforce »")}${R("Réponse","Dès leur 2e pick : bonus si notre pick répond à leur plan (relations mesurées en pro : engage > poke, pick > F2B, engage > F2B)")}${R("Fin de draft","Facteur « Plans de jeu » ±6 : plan contre plan, compo plus mixte ou plus mono-plan, outils manquants")}</table>
+  <p class="muted">Calibré sur 2 678 games pro 2026 : les compos qui mélangent les plans gagnent plus (53 % contre 47 %). Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
+  <h3>Adversaire auto (simulation sans Drafter)</h3><p>Bouton <b>Adversaire auto</b> : l'outil joue les bans et picks adverses à leur tour, avec le même moteur que nos conseils (matchups contre nos picks, synergies, familles, blind, ordre de pick pro). Avec un adversaire préparé, il drafte dans le pool de ses joueurs ; sinon, méta solo Q Diamant+ et pro. ↶ Retour met la simulation en pause.</p>
+  <table>${R("▾ Famille assumée","Cocher puis choisir un plan : il construit autour (2-3 champions du plan, le reste comble les manques)")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
   <h3>Les onglets</h3><table>${R("Préparation","Avant-match : plan de bans expliqué et profils de leurs joueurs")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}</table>
   <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
   ${bookmarkCard()}
@@ -814,33 +819,50 @@ function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[
 // Ce que l'adversaire peut savoir de nous : seulement nos comptes solo Q (pas les scrims, ni le Parthénon, ni nos tiers internes)
 function ourUsage(){ const U={}; ROLES.forEach(r=>{ const pid=prep.lineup[r], sq=OUR_SQ[pid]||{}, mx=Math.max(1,...Object.values(sq).map(x=>x.g||0));
   for(const c in sq) if(CHAMPS[c]&&CHAMPS[c].roles.includes(r)&&sq[c].g>=5) U[c+"|"+r]=Math.log(1+sq[c].g)/Math.log(1+mx); }); return U; }
-// légère variation (erreurs humaines) : le meilleur choix 2 fois sur 3 environ
-function pickW(L){ const T=L.slice(0,3); const W=T.map((x,k)=>[1,0.3,0.15][k]); let r=Math.random()*W.reduce((a,b)=>a+b,0); for(let k=0;k<T.length;k++){ r-=W[k]; if(r<=0) return T[k]; } return T[0]; }
+// Réglages de l'adversaire auto (v2.8), gardés dans le navigateur : famille assumée, niveau, tirage (graine)
+const SIM_LS="bbj-sim", SIM_LVL={n:{t:"Réaliste",pk:6,bn:0.25},f:{t:"Fort",pk:3,bn:0.12},x:{t:"Extrême",pk:0,bn:0}};
+function simCfg(){ if(!ui.simCfg){ let s=null; try{ s=JSON.parse(localStorage.getItem(SIM_LS)||"null"); }catch(e){} ui.simCfg=Object.assign({fam:false,plan:"D",lvl:"n",seed:1+Math.floor(Math.random()*1e6)},s||{}); if(!SIM_LVL[ui.simCfg.lvl]) ui.simCfg.lvl="n"; } return ui.simCfg; }
+function simSave(){ try{ localStorage.setItem(SIM_LS,JSON.stringify(ui.simCfg)); }catch(e){} }
+// Tirage reproductible : même graine + mêmes actions avant ce tour → même choix (« Rejouer la game » rejoue le même adversaire si on refait les mêmes choix)
+function simRand(){ const d=live.draft, key=simCfg().seed+"|"+d.side+"|"+(live.series.games.length)+"|"+d.actions.map(a=>a?a.name:"-").join(","); let h=2166136261;
+  for(let k=0;k<key.length;k++){ h^=key.charCodeAt(k); h=Math.imul(h,16777619); } h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }
+// Variation humaine réaliste : le hasard ne joue qu'entre des choix proches du meilleur (écart max selon le niveau ; Extrême = toujours le meilleur)
+function pickW(L,ban){ const lv=SIM_LVL[simCfg().lvl], gap=ban?lv.bn:lv.pk; if(!L.length) return null; if(!gap) return L[0];
+  const T=L.slice(0,4).filter(x=>x.s>=L[0].s-gap), W=T.map(x=>Math.exp(-(L[0].s-x.s)/(gap/2.5)));
+  let r=simRand()*W.reduce((a,b)=>a+b,0); for(let k=0;k<T.length;k++){ r-=W[k]; if(r<=0) return T[k]; } return T[0]; }
+// Famille assumée : l'adversaire construit autour d'un plan, mais comme une vraie compo : 2-3 champions du plan (dont ses carries), le reste comble les manques
+function simStyleBonus(c,names){ const sc=simCfg(); if(!sc.fam||!FAMS[sc.plan]) return 0; const w=famW(c,sc.plan);
+  // pick hors plan : permis (il comble les manques), sauf s'il fait basculer la compo sur un autre plan
+  if(w<2){ const R2=planRead(names.concat([c])); return R2.main&&R2.main!==sc.plan?(names.length?-6:-3):0; }
+  const n=names.filter(x=>famW(x,sc.plan)>=2).length; return n>=3?0:n===2?2*w:n===1?5*w:6*w; }
 function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i][1]===d.side) return null; const un=unavailable(live.series,d);
   if(STEPS[i][0]==="ban"){
     // Ce que l'adversaire voit de nous : nos picks récents en scrim/compétition (historique + Parthénon), puis nos conforts et notre solo Q
     const use=ourUsage();
     if(i<12){ const L=[]; ROLES.forEach(r=>CHAMP_NAMES.forEach(c=>{ if(un.has(c)||!CHAMPS[c].roles.includes(r)) return; const u=use[c+"|"+r]||0, m=metaInfo(c,r), pr=PRO[c], pp=pr?Math.min(1,(pr.p+pr.b)/400):0;
         if(!u&&pp<0.5) return; L.push({name:c, s:1.2*u+0.35*(m.v||0.5)+0.6*pp}); }));
-      const best={}; L.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; }); const S=Object.values(best).sort((a,b)=>b.s-a.s); return S.length?{name:pickW(S).name}:null; }
+      const best={}; L.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; }); const S=Object.values(best).sort((a,b)=>b.s-a.s); return S.length?{name:pickW(S,1).name}:null; }
     // bans 4-5 : nos picks probables dans nos rôles encore ouverts, vus de l'extérieur : solo Q, force méta, présence pro, counter de leurs picks
     { const I=ctrIndex(cfg), us=d.side, theirs=teamPicks(d,us==="B"?"R":"B"), open=openRoles(teamPicks(d,us)); const L=[];
+      // Niveau Fort / Extrême : l'adversaire lit notre plan (dès 2 picks) et bannit l'outil qui nous manque ou le champion qui renforce notre plan principal
+      const ourN=teamPicks(d,us).map(p=>p.name), fr=simCfg().lvl!=="n"&&ourN.length>=2?planRead(ourN):null, fg=fr?familyGaps(ourN):[];
       open.forEach(r=>CHAMP_NAMES.forEach(c=>{ if(un.has(c)||!CHAMPS[c].roles.includes(r)) return; const u=use[c+"|"+r]||0, m=metaInfo(c,r), pr=PRO[c], pp=pr?Math.min(1,(pr.p+pr.b)/400):0; if(!u&&pp<0.4) return;
-        const lan=theirs.find(t=>t.role===r), w=lan?laneWR(I,c,lan.name,r):null; L.push({name:c, s:1.1*u+0.35*(m.v||0.5)+0.5*pp+(w!=null?Math.max(0,(w-50)/6):0)}); }));
-      L.sort((a,b)=>b.s-a.s); return L.length?{name:pickW(L).name}:null; }
+        const lan=theirs.find(t=>t.role===r), w=lan?laneWR(I,c,lan.name,r):null; const fb=fr?(gapFill(c,fg)?0.6:0)+(fr.conf>=0.45&&famW(c,fr.main)>=2?0.15*famW(c,fr.main):0):0;
+        L.push({name:c, s:1.1*u+0.35*(m.v||0.5)+0.5*pp+(w!=null?Math.max(0,(w-50)/6):0)+fb}); }));
+      L.sort((a,b)=>b.s-a.s); return L.length?{name:pickW(L,1).name}:null; }
   }
   // Picks : on fait drafter l'adversaire avec le même moteur que nous (matchups contre nos picks, synergies, compo, blind, méta, ordre pro),
   // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
   const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
-  const use=ourUsage(); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus
+  const use=ourUsage(), theirN=teamPicks(d,them).map(p=>p.name); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus
       const R=pl.list.filter(x=>x.g>=5&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(role)).slice(0,8), mx=Math.max(1,...R.map(x=>x.g));
       R.forEach(x=>{ const vol=Math.log(1+x.g)/Math.log(1+mx), wr=x.wr==null?0.5:((x.wr/100)*x.g+0.5*15)/(x.g+15); pool[x.c]=Math.pow(vol,1.5)*(0.6+2*(wr-0.5)+0.4); }); }
     // Sans pool scouté : seulement des picks réalistes à ce rôle = vraiment joués en solo Q Diamant+ à ce rôle ET déjà vus en pro à ce rôle
     // (Wukong top, Zac top… exclus). Avec un pool scouté, ses picks atypiques restent possibles : c'est un vrai signal.
     const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) cands.add(c); });
     cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
-      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0);
+      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0; let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0)+simStyleBonus(c,theirN);
       // Pas encore leur dernier pick : un pick exposé au counter se garde pour plus tard (top surtout, pické en 4-5 en pro)
       if(ctx.open.length>=2){ const bi=blindInfo(cfg,c,role); s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
         const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickNo||1)-0.5);
@@ -848,6 +870,13 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
         if(!teamPicks(d,d.side).some(o=>o.role===role)){ const I=ctrIndex(cfg); let worst=0, by=null; Object.entries(use).forEach(([k,u])=>{ const [oc,or]=k.split("|"); if(or!==role||u<0.3||un.has(oc)) return; const w=laneWR(I,oc,c,role); if(w!=null&&w-50>worst){ worst=w-50; by=oc; } }); if(worst>=2) s0-=worst*2.5; } }
       L.push({name:c, role, s:s0}); }); });
   L.sort((a,b)=>b.s-a.s); return L.length?pickW(L):null; }
+function simMenuHtml(){ const sc=simCfg();
+  return `<div class="simset"><b>Réglages de l'adversaire auto</b>
+  <label class="simrow"><input type="checkbox" data-act="simfam"${sc.fam?" checked":""}> Famille assumée <select data-act="simplan"${sc.fam?"":" disabled"}>${PLAN_KEYS.map(k=>`<option value="${k}"${sc.plan===k?" selected":""}>${FAMS[k].ic} ${FAMS[k].fr}</option>`).join("")}</select></label>
+  <p class="muted sm">L'adversaire construit autour de ce plan comme une vraie compo : 2-3 champions du plan, le reste comble les manques. Avec un adversaire préparé, il reste dans le pool de ses joueurs.</p>
+  <div class="simrow">Niveau <span class="seg">${Object.entries(SIM_LVL).map(([k,v])=>`<button data-act="simlvl" data-v="${k}" class="${sc.lvl===k?"on":""}">${v.t}</button>`).join("")}</span></div>
+  <p class="muted sm">${sc.lvl==="n"?"Réaliste : bon ordre de pick, hésite seulement entre des choix proches (écart ≤ 6 points), bans sur nos conforts.":sc.lvl==="f"?"Fort : hésite moins (≤ 3 points) et, aux bans 4-5, lit notre plan pour bannir ce qui nous manque.":"Extrême : toujours son meilleur choix selon l'outil, bans qui lisent notre plan. Il reste limité au pool de ses joueurs : pas de draft « parfaite »."}</p>
+  <div class="simrow"><button class="btn sm" data-act="simreplay" title="Vide la game en cours et garde le même tirage : si tu refais les mêmes choix, l'adversaire refait les mêmes">↺ Rejouer la game</button><button class="btn sm" data-act="simseed" title="Change le tirage de l'adversaire">🎲 Nouveau tirage</button><span class="muted sm">tirage n° ${sc.seed}</span></div></div>`; }
 function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return false; const m=metaInfo(c,role), pres=m.pres||0, ps=PRO_SLOT[c+"|"+role];
   return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
 let _simT=null;
@@ -880,7 +909,7 @@ document.addEventListener("click",e=>{
   if(sc&&sc.dataset.act==="tutoclose"){ ui.tuto=false; render(); return; }
   const b=e.target.closest("[data-act]"); if(!b||["SELECT","INPUT","TEXTAREA"].includes(b.tagName)) return; const act=b.dataset.act;
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
-  if(drafterLinked()&&["choose","confirm","sim","undo","clearslot","editslot","duo","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
+  if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","duo","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
   if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; persist("live"); render(); }
   else if(act==="choose"){ const n=b.dataset.n, now=Date.now();
     // double-clic : le premier clic redessine la grille, donc on le détecte nous-mêmes (même champion cliqué deux fois en moins de 450 ms)
@@ -897,6 +926,10 @@ document.addEventListener("click",e=>{
   else if(act==="grole"){ ui.gridRole=b.dataset.v; patchDraft({grid:1}); }
   else if(act==="viewgame"){ const k=+b.dataset.k; ui.viewGame=k<0?null:k; render(); }
   else if(act==="sim"){ ui.sim=!ui.sim; ui.simPause=false; render(); }
+  else if(act==="simmenu"){ ui.simMenu=!ui.simMenu; render(); }
+  else if(act==="simlvl"){ simCfg().lvl=b.dataset.v; simSave(); render(); }
+  else if(act==="simseed"){ simCfg().seed=1+Math.floor(Math.random()*1e6); simSave(); render(); }
+  else if(act==="simreplay"){ live.draft.actions=live.draft.actions.map(()=>null); delete live.draft.manual; ui.pending=null; ui.edit=null; ui.simPause=false; persist("live"); render(); }
   else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; persist("live"); render(); }
   else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } persist("live"); render(); }
   else if(act==="nextgame"&&draftComplete(live.draft)&&!live.draft.result){ flash("Indique d'abord Victoire ou Défaite"); const r=$("#view .res, [data-act=result]"); if(r) r.scrollIntoView({block:"center"}); return; }
@@ -949,6 +982,8 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const b=e.target; const act=b.dataset&&b.dataset.act; if(!act) return;
+  if(act==="simfam"){ simCfg().fam=b.checked; simSave(); render(); return; }
+  if(act==="simplan"){ simCfg().plan=b.value; simSave(); render(); return; }
   if(act==="lineup"){ prep.lineup[b.dataset.r]=b.value; persist("prep"); render(); }
   else if(act==="hopp"){ history.series[+b.dataset.s].opponent=b.value.trim()||"Adversaire"; persist("history"); render(); }
   else if(act==="role"){ live.draft.actions[+b.dataset.k].role=b.value; persist("live"); render(); }
