@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.5 (15/12)
+- Nos conseils (demande de Bastien) : écart Ezreal/Jinx au 1er pick ADC trop grand (91 contre 37 : c'était bien le score final). Critère « 1er pick pro » : un champion avec peu de games pro à ce rôle n'est plus jugé comme faible (donnée absente), on complète avec la solo Q (poids du pro = games/25) ; échelle des notes des 1ers picks 230 → 195. Maintenant : Ezreal 88, Lucian 80, Xayah 59, Zeri 51, Jinx 47, Aphelios 37. À revoir : la méta pro (proScore) pèse encore lourd (Jinx 35 contre Ezreal 67 sur ce critère).
+- Adversaire auto : chaque tirage a ses goûts (±7 points par champion en Réaliste, ±4 Fort, ±3 Extrême, fixes pendant la game, changent à « Nouveau tirage ») ; choix plus souple entre picks proches, et au 1er pick l'hésitation est plus large. Test : sur 16 tirages, l'ouverture n'est plus toujours Ezreal-Karma (Leona, Lucian, Sylas, Camille apparaissent).
+- Famille cochée : seuls les champions réellement joués au rôle (≥ 20 games pro à ce rôle ou ≥ 60 % de leur présence solo Q à ce rôle) sont retenus : plus d'Irelia mid ni de Yasuo ADC. Rôle peu représenté dans la famille : libre, le moteur choisit (counter, synergie avec l'ADC en place).
+
 ## v3.4 (15/12)
 - Nos conseils de draft : méta 65/35 pro/solo Q, « 1er pick pro » et échelle des notes redevenus ceux de la v3.0 (la v3.3 les avait changés par erreur). Ce qui reste commun à l'outil et à l'adversaire auto : picks simultanés (B2-B3, B4-B5, R1-R2) et malus « top à garder » retiré en B4-B5 / top connu.
 - Adversaire auto, 2 modes : sans famille = les meilleurs picks du moteur (méta 50/50 pro/solo Q, réglage propre à l'adversaire) ; famille cochée = il ne choisit que des champions du plan (d'abord les typiques, note 3, sinon note 2), le meilleur selon le moteur (counters, synergies, compo). Split : le top seulement. Si le meilleur du plan perd sa lane ou s'il y en a moins de 3 à ce rôle, le rôle reste libre. Plus de bonus de plan quand une famille est cochée. Ex. front-to-back : Orianna, Graves, Braum, Yunara, Shen (plus d'Ezreal ni Lucian).

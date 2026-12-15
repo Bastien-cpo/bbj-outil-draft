@@ -394,7 +394,7 @@ function scorePick(cfg,c,role,ctx){
     if(ps&&pr&&ps.n>=10){ const early=clamp01((3.2-ps.s)/1.7), pres=clamp01((pr.p+pr.b)/450), b=B1_PRO[c], wr=b&&b[0]>=15?b[1]/b[0]:pr.w/Math.max(1,pr.p);
       fpv=clamp01((0.45*early+0.3*pres+0.25*clamp01(0.5+(wr-0.5)*4))*ps.n/(ps.n+25)+0.1); }
     else fpv=0.15;
-    if(SIMW) fpv=0.6*fpv+0.4*metaInfo(c,role).v; // adversaire auto seulement : 60 % pro / 40 % solo Q
+    { const mv=metaInfo(c,role).v, ng=ps?ps.n:0, wP=Math.min(1,ng/25); fpv=wP*fpv+(1-wP)*Math.max(fpv,0.2+0.6*mv); } // v3.5 : peu de games pro au rôle = donnée absente, pas preuve de faiblesse → on complète avec la solo Q (poids du pro : games/25)
     parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)*ansK]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
@@ -426,7 +426,7 @@ function scorePick(cfg,c,role,ctx){
   // Barème recalé (02/12) sur les tops réels de nos drafts : neutre (0,5) = 55, meilleur pick habituel ≈ 85-90, pick à 3 vrais arguments ≈ 95
   // Début de draft (nos 2 premiers picks, pas de laner adverse connu au rôle) : peu d'infos → toutes les parts restent proches du neutre ; on étire l'échelle pour que les bons picks ressortent à 80-90
   const earlyP=(ctx.allies||[]).length<=1&&!(ctx.enemies||[]).some(e=>e.roles&&e.roles.length===1&&e.roles[0]===role);
-  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*(SIMW?170:earlyP?230:160)+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
+  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*(SIMW?170:earlyP?195:160)+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
   const genius=!!breaker;
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);

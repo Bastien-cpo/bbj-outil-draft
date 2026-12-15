@@ -638,7 +638,7 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <table>${R("Plan","Bonus si le pick apporte un plan absent ou l'outil qui manque au plan ; malus si la compo devient mono-plan. Dive et poke peuvent s'assumer : pas de malus s'ils ont leurs outils, bonus « Renforce »")}${R("Réponse","Dès leur 2e pick : bonus si notre pick répond à leur plan (relations mesurées en pro : engage > poke, pick > F2B, engage > F2B)")}${R("Fin de draft","Facteur « Plans de jeu » ±6 : plan contre plan, compo plus mixte ou plus mono-plan, outils manquants")}</table>
   <p class="muted">Calibré sur 2 678 games pro 2026 : les compos qui mélangent les plans gagnent plus (53 % contre 47 %). Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
   <h3>Adversaire auto (simulation sans Drafter)</h3><p>Bouton <b>Adversaire auto</b> : l'outil joue les bans et picks adverses à leur tour, avec le même moteur que nos conseils (matchups contre nos picks, synergies, familles, blind, ordre de pick pro). Avec un adversaire préparé, il drafte dans le pool de ses joueurs ; sinon, méta solo Q Diamant+ et pro. ↶ Retour met la simulation en pause.</p>
-  <table>${R("▾ Famille assumée","Seulement des champions du plan, le meilleur selon le moteur (counters, synergies, compo). Split : le top seulement. Sans famille cochée : les meilleurs picks")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
+  <table>${R("▾ Famille assumée","Seulement des champions du plan réellement joués à ce rôle, le meilleur selon le moteur. Split : le top seulement. Sans famille : les meilleurs picks. Chaque tirage a ses goûts : drafts variées")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
   <h3>Les onglets</h3><table>${R("Préparation","Avant-match : plan de bans expliqué et profils de leurs joueurs")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}</table>
   <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
   ${bookmarkCard()}
@@ -820,15 +820,17 @@ function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[
 function ourUsage(){ const U={}; ROLES.forEach(r=>{ const pid=prep.lineup[r], sq=OUR_SQ[pid]||{}, mx=Math.max(1,...Object.values(sq).map(x=>x.g||0));
   for(const c in sq) if(CHAMPS[c]&&CHAMPS[c].roles.includes(r)&&sq[c].g>=5) U[c+"|"+r]=Math.log(1+sq[c].g)/Math.log(1+mx); }); return U; }
 // Réglages de l'adversaire auto (v2.8), gardés dans le navigateur : famille assumée, niveau, tirage (graine)
-const SIM_LS="bbj-sim", SIM_LVL={n:{t:"Réaliste",pk:6,bn:0.25},f:{t:"Fort",pk:3,bn:0.12},x:{t:"Extrême",pk:0,bn:0}};
+const SIM_LS="bbj-sim", SIM_LVL={n:{t:"Réaliste",pk:6,bn:0.25,nz:7},f:{t:"Fort",pk:3,bn:0.12,nz:4},x:{t:"Extrême",pk:0,bn:0,nz:3}};
 function simCfg(){ if(!ui.simCfg){ let s=null; try{ s=JSON.parse(localStorage.getItem(SIM_LS)||"null"); }catch(e){} ui.simCfg=Object.assign({fam:false,plan:"D",lvl:"n",seed:1+Math.floor(Math.random()*1e6)},s||{}); if(!SIM_LVL[ui.simCfg.lvl]) ui.simCfg.lvl="n"; } return ui.simCfg; }
 function simSave(){ try{ localStorage.setItem(SIM_LS,JSON.stringify(ui.simCfg)); }catch(e){} }
 // Tirage reproductible : même graine + mêmes actions avant ce tour → même choix (« Rejouer la game » rejoue le même adversaire si on refait les mêmes choix)
 function simRand(){ const d=live.draft, key=simCfg().seed+"|"+d.side+"|"+(live.series.games.length)+"|"+d.actions.map(a=>a?a.name:"-").join(","); let h=2166136261;
   for(let k=0;k<key.length;k++){ h^=key.charCodeAt(k); h=Math.imul(h,16777619); } h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }
 // Variation humaine réaliste : le hasard ne joue qu'entre des choix proches du meilleur (écart max selon le niveau ; Extrême = toujours le meilleur)
-function pickW(L,ban){ const lv=SIM_LVL[simCfg().lvl], gap=ban?lv.bn:lv.pk; if(!L.length) return null; if(!gap) return L[0];
-  const T=L.slice(0,4).filter(x=>x.s>=L[0].s-gap), W=T.map(x=>Math.exp(-(L[0].s-x.s)/(gap/2.5)));
+// v3.5 : chaque tirage a ses goûts (±nz points par champion, fixes pendant toute la game) → pas toujours les mêmes drafts, ni toujours Ezreal-Karma
+function simTaste(c){ let h=simCfg().seed*2654435761>>>0; for(const ch of c) h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0; return ((h%2001)/1000-1)*SIM_LVL[simCfg().lvl].nz; }
+function pickW(L,ban,wide){ const lv=SIM_LVL[simCfg().lvl], gap=(ban?lv.bn:lv.pk)*(wide||1); if(!L.length) return null; if(!gap) return L[0];
+  const T=L.slice(0,4).filter(x=>x.s>=L[0].s-gap), W=T.map(x=>Math.exp(-(L[0].s-x.s)/(gap/1.4)));
   let r=simRand()*W.reduce((a,b)=>a+b,0); for(let k=0;k<T.length;k++){ r-=W[k]; if(r<=0) return T[k]; } return T[0]; }
 // Famille assumée : l'adversaire construit autour d'un plan, mais comme une vraie compo : 2-3 champions du plan (dont ses carries), le reste comble les manques
 // Plan probable tiré des pools (v2.9) : adversaire préparé, sans famille imposée → ses joueurs penchent vers les plans de leurs champions habituels.
@@ -863,9 +865,11 @@ function simDuel(c,o,role){ const w=laneWR(ctrIndex(cfg),c,o,role); if(w!=null) 
 // soit un pick du PLAN assumé (au moins 50-50). Un pick ni l'un ni l'autre (« à moitié ») est écarté, un pick perdant encore plus.
 // Famille cochée : à chaque rôle concerné (split = top seulement), on ne garde que les champions du plan (note ≥ 2), tant qu'il y en a
 // assez (≥ 3) ; sinon le rôle reste libre. Ils restent jugés par le moteur (counters, synergies, blind, compo) : le meilleur DU PLAN gagne.
+// « Joué » à ce rôle : vu en pro à ce rôle (≥ 20 games) ou rôle principal du champion (≥ 60 % de sa présence solo Q) : Irelia mid, Yasuo ADC ne comptent pas
+function simPlayed(c,role){ const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=20) return true; let t=0; ROLES.forEach(x=>{ const m=metaInfo(c,x); if(!m.off&&m.pres) t+=m.pres; }); const m=metaInfo(c,role); return !m.off&&t>0&&m.pres/t>=0.6; }
 function simFamSet(role,cands,un){ const sc=simCfg(); if(!sc.fam||!FAMS[sc.plan]) return null; if(sc.plan==="S"&&role!=="T") return null;
   const all=new Set(cands); CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) all.add(c); });
-  const F=[...all].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&simFW(c,sc.plan,role)>=2); const F3=F.filter(c=>simFW(c,sc.plan,role)>=3); return F3.length>=3?new Set(F3):F.length>=3?new Set(F):null; } // d'abord les champions typiques du plan (note 3), sinon les plus légers (note 2)
+  const F=[...all].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&simFW(c,sc.plan,role)>=2&&simPlayed(c,role)); const F3=F.filter(c=>simFW(c,sc.plan,role)>=3); return F3.length>=3?new Set(F3):F.length>=3?new Set(F):null; } // d'abord les champions typiques du plan (note 3), sinon les plus légers (note 2)
 function simRule(c,role,opp,plan){ const onPlan=plan&&simFW(c,plan.k,role)>=2; if(!opp) return {s:0,t:onPlan?"plan":"blind"};
   const {w,est}=simDuel(c,opp,role), win=est?51.5:51;
   if(w>=win) return {s:Math.min(6,1.5*(w-50)),t:"counter",w};
@@ -901,7 +905,7 @@ function simEnemyChoice0(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i
     const cands=new Set(Object.keys(pool)); if(!pl) CHAMP_NAMES.forEach(c=>{ if(simRealistic(c,role)) cands.add(c); });
     const famOnly=simFamSet(role,cands,un);  // famille cochée : seulement les champions du plan à ce rôle (si le rôle s'y prête)
     const run=set=>{ const T=[]; set.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
-      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0, opp=ourLane[role], ru=simRule(c,role,opp,plan); let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0)+simStyleBonus(c,role,theirP,plan,blueFirst)+ru.s;
+      const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0, opp=ourLane[role], ru=simRule(c,role,opp,plan); let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0)+simStyleBonus(c,role,theirP,plan,blueFirst)+ru.s; s0+=simTaste(c);
       // Pas encore leur dernier pick : un pick exposé au counter se garde pour plus tard (top surtout, pické en 4-5 en pro)
       if(ctx.after>0&&!opp){ const bi=blindInfo(cfg,c,role); /* notre pick de la lane déjà connu : plus d'exposition au counter */ s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
         const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickGrp||ctx.pickNo||1)-0.5);
@@ -910,7 +914,7 @@ function simEnemyChoice0(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i
       T.push({name:c, role, s:s0, why:ru.t+(ru.w!=null?" "+ru.w.toFixed(1):"")}); }); return T; };
     let T=run(famOnly||cands); if(famOnly&&(!T.length||T.slice().sort((x,y)=>y.s-x.s)[0].why.startsWith("perdant"))) T=run(cands); /* le meilleur du plan perd sa lane : rôle libre */
     L.push(...T); });
-  L.sort((a,b)=>b.s-a.s); return L.length?pickW(L):null; }
+  L.sort((a,b)=>b.s-a.s); return L.length?pickW(L,0,theirN.length<=1?1.8:1):null; } // 1er pick : on hésite plus (pas toujours le même ouvreur)
 function simMenuHtml(){ const sc=simCfg(), pp=sc.fam?null:simPoolPlan();
   return `<div class="simset"><b>Adversaire auto</b>
   <label class="simrow"><input type="checkbox" data-act="simfam"${sc.fam?" checked":""}> Famille assumée <select data-act="simplan"${sc.fam?"":" disabled"}>${PLAN_KEYS.map(k=>`<option value="${k}"${sc.plan===k?" selected":""}>${FAMS[k].ic} ${FAMS[k].fr}</option>`).join("")}</select></label>
