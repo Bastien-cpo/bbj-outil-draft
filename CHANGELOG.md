@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.0 (15/12)
+- Adversaire auto, règle des picks : chaque pick est soit un counter (≥ 51 % contre notre pick de la lane, mesuré ou estimé), soit un pick du plan à 50-50 minimum (≥ 49 %). Pick moyen hors plan −18, pick perdant −30 et plus. Test sur 60 drafts sans préparation : 170 counters, 2 picks moyens, 0 perdant.
+- Famille assumée : il s'engage vraiment (3 champions du plan, 2 side-laners pour le split, dont un carry ; Shen ou un tank ne suffit pas). Pick hors plan −20 s'il ne reste plus assez de places. Le split ne compte qu'en top, jungle et mid (Camille support ≠ split).
+- Side : en blue, son 1er pick n'ouvre sur le plan que s'il est fort en blind ; en red, il voit notre pick avant de choisir.
+- Sans famille cochée : le plan est lu sur ses 2 premiers picks (confiance ≥ 0,45), sinon tiré des pools.
+- Menu ▾ raccourci (une ligne par réglage). À revoir : les duels sans données (jungle surtout) sont estimés par l'écart de winrate solo Q (ex. Bel'Veth contre J4 ≈ 50,7 %).
+
 ## v2.9 (15/12)
 - Adversaire auto : plan probable tiré des pools. Avec un adversaire préparé et sans famille cochée, l'outil compare le profil de familles des pools de ses joueurs (8 champions max par joueur, pondérés par les games) à la moyenne des champions réalistes du rôle ; si un plan ressort (≥ 1,15 × la moyenne), l'adversaire y penche légèrement (bonus moitié de la famille assumée, sans malus hors plan). Affiché dans le menu ▾. Ex. adversaire du 11/12 : engage ×1,33.
 
