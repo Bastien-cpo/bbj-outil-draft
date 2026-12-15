@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.8 (15/12)
+- Échelle des notes commune à tous les rôles (moteur d'équipe + adversaire auto) : ≤ 92 pick normal (compression au-delà de 85) ; 93-95 « 3 critères » (counter ≥ ~53 %, synergie/compo ≥ 0,65, confort) ; 96-100 « pick de génie » = 3 critères + casse leur compo + complète la nôtre, jamais s'il perd contre leur plan. Avant : 96-97 atteints par des picks normaux (36 % des drafts en jungle).
+- Blind noté par rapport à la moyenne du rôle (`blindRel` : top 0,41 … support 0,59) ; ×1,35 du top conservé ; badges, alertes, bans et adversaire auto gardent le blind absolu.
+- Sur 400 drafts simulées : médianes du meilleur pick 86-91 selon le rôle (top 88) ; « génie » ≈ 1 % (Sejuani/J4 contre peu de réception ou early faible, Syndra qui poke sans engage adverse).
+
 ## v3.7 (15/12)
 - Matchups plus lourds (moteur d'équipe + adversaire auto), à la demande de Bastien (on pick au ressenti du matchup) : top/mid/support ×1,35, ADC/jungle ×1,2 (avant : top seul ×1,35).
 - Bot lane complète : le support est jugé aussi contre l'ADC adverse et l'ADC contre le support adverse (matchups croisés lolalytics déjà en base, coeff. 0,7) ; mode « lane » dès qu'un des deux adversaires bot est connu.

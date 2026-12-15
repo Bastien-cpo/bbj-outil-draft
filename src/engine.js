@@ -262,6 +262,9 @@ function blindInfo(cfg,c,role){
   const badge=v>=BL_B&&safety>=0.6?"B":(v<=BL_C||counterness>=safety+0.5)?"C":null;
   return _blindCache[k]={v,safety,counterness,pos,badge,hard:hard.slice(0,3).map(x=>x.n+" "+x.wr+"%"),preys:preys.slice(0,3).map(x=>x.n)};
 }
+// v3.8 : blind moyen des 20 champions les plus forts du rôle (top 0,41 … support 0,59) → la note de blind se lit par rapport à son rôle ; badges et alertes gardent la valeur absolue
+let _blAvg=null; function blindRel(cfg,v,role){ if(!_blAvg){ _blAvg={}; ROLES.forEach(r=>{ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(r)).map(c=>[force(cfg,c,r),blindability(cfg,c,r)]).sort((a,b)=>b[0]-a[0]).slice(0,20); _blAvg[r]=cs.reduce((t,x)=>t+x[1],0)/Math.max(1,cs.length); }); }
+  return clamp01(0.5+(v-_blAvg[role])); }
 function blindability(cfg,c,role){ return blindInfo(cfg,c,role).v; }
 function pickBadge(c,role){ return blindInfo(null,c,role||(CHAMPS[c]?CHAMPS[c].roles[0]:"M")).badge; }
 // matchup : si le laner adverse est connu => matchup de lane ; sinon => capacité à être pické à l'aveugle
@@ -414,7 +417,7 @@ function scorePick(cfg,c,role,ctx){
   if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
   else {
     const open=ctx.theirOpen||ROLES; expo=open.includes(role)?Math.min(1,(ctx.enemyAfter||0)/Math.max(1,open.length)):0;
-    if(expo>0) parts.push(["Blind",mu.v,W.matchup*topK]);
+    if(expo>0) parts.push(["Blind",blindRel(cfg,mu.v,role),W.matchup*topK]); // v3.8 : blind noté par rapport à la moyenne du rôle (le top est structurellement plus counterable)
   }
   // Réponse à leur plan (familles v2, dès leur 2e pick, pondérée par la confiance de la lecture) : bonus si ce pick bat leur plan, malus s'il perd
   const resp=(ctx.enemies||[]).length>=2?exploitOf(c,ctx.enemies.map(x=>x.name)):null, exploit=resp&&resp.v>=0.4?resp:null;
@@ -425,7 +428,7 @@ function scorePick(cfg,c,role,ctx){
   // Échelle : ≤ 92 = score normal (90+ = très bon pick) ; 93–98 = les 3 critères (gros counter de sa lane, synergie/compo, confiance du joueur),
   // d'autant plus haut qu'ils sont maximisés ; 98–100 = 3 critères + pick qui casse la compo adverse (exploite une faiblesse ou écrase sa lane)
   const synBest=!ctx.allies.length?0:(coh==null?sy.v:(sy.v+coh)/2);
-  const strong=af.v>=0.75&&mu.mode==="lane"&&mu.v>=0.74&&synBest>=0.7; // gros counter (Δ2 Diamant+ ≈ +2,5 pts) // gros counter ≈ 54 %+ de WR en lane
+  const strong=af.v>=0.75&&mu.mode==="lane"&&mu.v>=0.77&&synBest>=0.65; /* v3.8 : vrai counter ≈ 53 %+ */ // gros counter (Δ2 Diamant+ ≈ +2,5 pts) // gros counter ≈ 54 %+ de WR en lane
   let breaker=null;
   if(strong&&(ctx.enemies||[]).length>=3){ const C=CHAMPS[c]||{}, ew=compTags(ctx.enemies.map(x=>x.name)).weak;
     if(ew.includes("Peu de réception")&&(C.engage||0)>=3) breaker="punit leur manque de réception";
@@ -433,14 +436,17 @@ function scorePick(cfg,c,role,ctx){
     else if(ew.includes("Teamfight faible")&&(C.teamfight||0)>=3) breaker="gagne les teamfights contre une compo qui n'en veut pas";
     else if(ew.includes("Early faible")&&(C.early||0)>=3) breaker="punit leur early faible";
     else if(mu.v>=0.99) breaker="écrase sa lane"; }
-  const q=strong?(clamp01((af.v-0.75)/0.25)+clamp01((mu.v-0.74)/0.26)+clamp01((synBest-0.7)/0.3))/3:0;
+  const q=strong?(clamp01((af.v-0.75)/0.25)+clamp01((mu.v-0.77)/0.23)+clamp01((synBest-0.65)/0.35))/3:0;
   // Bonus d'arguments : un pick qui cumule de vrais arguments de draft (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque) monte au-dessus des autres
   const nArg=3*Math.min(3,(mu.mode==="lane"&&mu.v>=0.65?1:0)+(sy.v>=0.62?1:0)+(exploit?1:0)+(coh!=null&&coh>=0.65?1:0));
   // Barème recalé (02/12) sur les tops réels de nos drafts : neutre (0,5) = 55, meilleur pick habituel ≈ 85-90, pick à 3 vrais arguments ≈ 95
   // Début de draft (nos 2 premiers picks, pas de laner adverse connu au rôle) : peu d'infos → toutes les parts restent proches du neutre ; on étire l'échelle pour que les bons picks ressortent à 80-90
   const earlyP=(ctx.allies||[]).length<=1&&!(ctx.enemies||[]).some(e=>e.roles&&e.roles.length===1&&e.roles[0]===role);
-  let score=strong?(breaker?Math.round(98+2*q):Math.round(96+2*q)):(v=>Math.max(1,Math.min(97,Math.round(v>88?88+(v-88)*0.45:v))))(55+(raw-0.5)*(SIMW?170:earlyP?195:160)+nArg); // au-delà de 88, compression douce : pas d'ex æquo à 96
-  const genius=!!breaker;
+  // v3.8 : échelle commune à tous les rôles — ≤ 92 pick normal ; 93-95 vrai counter + synergie/compo + confort ; 96-100 en plus casse leur compo ET complète la nôtre
+  const fillsUs=(coh!=null&&coh>=0.65)||!!(plan&&(plan.fill||plan.add))||(dmgB&&dmgB.v>=0.6);
+  const elite=strong&&breaker&&fillsUs&&!(resp&&resp.v<0); // jamais « génie » si le pick perd contre leur plan
+  let score=elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*(SIMW?170:earlyP?195:160)+nArg);
+  const genius=elite;
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
   why.push(ex.length?"Expérience : "+ex.join(" + "):"Peu joué"+(af.tier!=="-"?` (tier ${af.tier})`:""));
@@ -456,7 +462,7 @@ function scorePick(cfg,c,role,ctx){
   if(duoPart) why.push("Duo avéré possible avec "+duoPart+" au pick suivant");
   if(mu.mode!=="lane"&&expo>0&&side==="B"&&n>=4) why.push("⚠ Exposé au dernier pick adverse");
   if(mu.mode==="lane"&&ctx.enemyAfter===0) why.push("Dernier pick : le matchup compte double");
-  if(breaker) why.unshift("★ Pick de génie : "+breaker+" (gros counter, synergie, confiance du joueur)");
+  if(elite) why.unshift("★ Pick de génie : "+breaker+" (gros counter, synergie, confiance du joueur)");
   else if(strong) why.unshift("Les 3 critères réunis : gros counter, synergie/compo, confiance du joueur");
   if(ctx.firstPick) why.push("First pick : force et blind prioritaires");
   if(b1>=0.03) why.push(`Premier pick qui gagne en pro (${B1_PRO[c][1]}/${B1_PRO[c][0]})`); else if(b1<=-0.03) why.push(`⚠ Premier pick qui perd souvent en pro (${B1_PRO[c][1]}/${B1_PRO[c][0]})`);
