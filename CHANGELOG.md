@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.3 (15/12)
+- Picks simultanés (règle de Bastien) : B2-B3, B4-B5 et R1-R2 ont exactement les mêmes bonus/malus de timing (avant, B2 et B3 n'avaient pas la même échelle de note). Le malus « top à garder pour le dernier pick » ne s'applique plus en B4-B5 (plus aucun pick après), ni quand le top adverse est connu. Même règle pour l'adversaire auto.
+- Méta plus solo Q : force = 50 % pro / 50 % solo Q (avant 65/35), critère « 1er pick pro » = 60 % pro / 40 % solo Q, échelle des notes resserrée (×170 partout au lieu de ×230 aux premiers picks). Ex. 1er pick ADC : Ezreal 93 → 76, Jinx 45 → 49, Zeri 47 → 57, Xayah 46 → 61. À revoir : Aphelios reste bas (39 : WR solo Q 49,3 %, plusieurs counters).
+
 ## v3.2 (15/12)
 - Adversaire auto : la jungle ne compte plus comme split (Bel'Veth ne splitte qu'après le Nashor) ; split = top, 2e side-laner mid à moitié.
 - Famille cochée : le moteur ne pénalise plus la compo adverse « mono-plan » sur ce plan (comme dive et poke depuis la v2.7).

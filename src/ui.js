@@ -896,8 +896,8 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
     cands.forEach(c=>{ if(un.has(c)||!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return; let x; try{ x=scorePick(cfg,c,role,ctx); }catch(e){ return; }
       const pr=PRO[c], pp=pr?Math.min(1,pr.p/250):0, opp=ourLane[role], ru=simRule(c,role,opp,plan); let s0=x.score+(pool[c]!=null?30*pool[c]:6*pp)+3*(prio[role]||0)+simStyleBonus(c,role,theirP,plan,blueFirst)+ru.s;
       // Pas encore leur dernier pick : un pick exposé au counter se garde pour plus tard (top surtout, pické en 4-5 en pro)
-      if(ctx.open.length>=2&&!opp){ const bi=blindInfo(cfg,c,role); /* notre pick de la lane déjà connu : plus d'exposition au counter */ s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
-        const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickNo||1)-0.5);
+      if(ctx.after>0&&!opp){ const bi=blindInfo(cfg,c,role); /* notre pick de la lane déjà connu : plus d'exposition au counter */ s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
+        const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickGrp||ctx.pickNo||1)-0.5);
         // notre rôle encore ouvert : nos picks visibles (solo Q / matchs) qui le contrent
         if(!teamPicks(d,d.side).some(o=>o.role===role)){ const I=ctrIndex(cfg); let worst=0, by=null; Object.entries(use).forEach(([k,u])=>{ const [oc,or]=k.split("|"); if(or!==role||u<0.3||un.has(oc)) return; const w=laneWR(I,oc,c,role); if(w!=null&&w-50>worst){ worst=w-50; by=oc; } }); if(worst>=2) s0-=worst*2.5; } }
       L.push({name:c, role, s:s0, why:ru.t+(ru.w!=null?" "+ru.w.toFixed(1):"")}); }); });
