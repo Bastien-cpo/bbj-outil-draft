@@ -1,7 +1,6 @@
 // Collecte lolalytics (Diamant+, solo Q) — à lancer via javascript_tool sur un onglet https://lolalytics.com/...
-// 1er appel : remplacer PATCH/OLD ci-dessous puis exécuter tout le fichier (≈ 700 requêtes, 1-3 min) → résumé.
-// Appels suivants : `window.LL_OUT.slice(i, i+40000)` pour récupérer le texte par morceaux de 40 000 caractères,
-// à coller bout à bout dans /tmp/lola.txt, puis `python3 tools/maj_patch.py /tmp/lola.txt`.
+// Mettre à jour PATCH (et SLUG si nouveau champion), puis exécuter le fichier sans les commentaires (≈ 580 requêtes, 1-3 min) → résumé.
+// Sans échec, le fichier lola-<patch>-30j.txt est téléchargé (Bastien clique sur Enregistrer) → device_stage_files → tools/maj_patch.py.
 // Format de sortie (une ligne par bloc) :
 //   AVG|lane|patch|avgWr|analysed
 //   LIST|lane|patch|cid:wr:pr:br:games,...
@@ -34,4 +33,5 @@ for (const p of [PATCH, OLD]) for (const lane of LANES) {
 }
 let k = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (k < jobs.length) await jobs[k++](); }));
 window.LL_OUT = out.join("\n");
+if (!fails.length) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([window.LL_OUT], { type: "text/plain" })); a.download = `lola-${PATCH}-${WIN}j.txt`; document.body.appendChild(a); a.click(); }
 ({ requetes: jobs.length, echecs: fails.length, detail: fails.slice(0, 15), caracteres: window.LL_OUT.length, morceaux: Math.ceil(window.LL_OUT.length / 40000) });
