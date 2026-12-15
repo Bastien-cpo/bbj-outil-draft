@@ -33,6 +33,7 @@ Le relais de séance (état, feuille de route) est dans le projet claude.ai « O
 - Le top a un pool peu adapté au counterpick ; le pick 5 rouge n'est pas toujours le top ; à notre niveau les matchups de lane comptent plus que chez les pros. Flex à signaler discrètement (Viktor/Syndra entre Bastien et JH, Ambessa, Mundo…).
 
 ## Philosophie de draft (validée par Bastien)
+- Vision : automatiser la draft (conseiller branché sur Drafter) et surtout mesurer/améliorer la qualité de nos drafts dans le temps (revue). Outil léger, rapide, sans lag ; raccourcis clavier pas prioritaires. v1.0 = première version partagée à l'équipe (21/11/2026).
 - Bans 1-3 : confort adverse (selon nos counters et leurs bans) ; bans 4-5 adaptés aux picks, counters, blindables ; bans d'enchanteurs peu rentables. Idée clé : enfermer l'adversaire (ex. triple AP via les bans 4-5) puis pick anti-AP ; ne pas bannir ce qu'un joueur ne joue pas en solo Q.
 - Données : jusqu'à la reprise pro (janvier 2027), patch notes = source principale ; pro = référence (blindabilité, counters, synergies), corrigée par l'effet réel des patchs (WR solo Q avant/après). Utiliser notre historique pour ne pas répéter les drafts/matchups perdus (top et mid surtout).
 - Sur 80 games, la note de draft ne prédit pas nos victoires (corrélation 0,00) : confort et cohérence de compo comptent (voir `docs/analyses/`).
