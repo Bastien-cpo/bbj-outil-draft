@@ -367,7 +367,7 @@ function scorePick(cfg,c,role,ctx){
   // → bonus au pick qui apporte un plan absent, malus s'il rend la compo mono-plan ; outil manquant au plan principal : petit bonus (1 manque = 47,6 % en pro).
   let plan=null; if(ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), R=planRead(names), R2=planRead(names.concat([c])), g=gapFill(c,familyGaps(names));
     // v2.7 (avis de Bastien, games pro) : dive et poke s'assument en famille (poke+poke ×1,12 en pro, ex. Ambessa/Vi/Ahri/Kai'Sa) → pas de malus mono-plan, petit bonus de cohérence, si la compo a ses outils
-    const nm2=names.concat([c]), commit=COMMIT_PLANS.includes(R2.main)&&!familyGaps(nm2).length, rein=commit&&R.main===R2.main&&famW(c,R2.main)>=2?R2.main:null;
+    const nm2=names.concat([c]), commit=(COMMIT_PLANS.includes(R2.main)||R2.main===ctx.commitPlan)&&!familyGaps(nm2).length, rein=commit&&R.main===R2.main&&famW(c,R2.main)>=2?R2.main:null;
     const add=R2.nf>R.nf?familiesOf(c).find(k=>!names.some(n=>famW(n,k)>=2)):null, mono=!commit&&R2.share>=50&&R2.share>R.share+2;
     plan={main:R.main,fill:g,add,mono,rein,v:clamp01(0.5+(add?0.25:0)+(g?0.12:0)+(rein?0.2:0)-(mono?0.3:0)-(commit?0:(R2.share-R.share)/100))};
     if(add||g||mono||rein) parts.push(["Plan",plan.v,W.synergie*0.5]); }

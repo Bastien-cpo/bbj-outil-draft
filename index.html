@@ -265,7 +265,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.1 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v3.2 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -970,7 +970,7 @@ function scorePick(cfg,c,role,ctx){
   // → bonus au pick qui apporte un plan absent, malus s'il rend la compo mono-plan ; outil manquant au plan principal : petit bonus (1 manque = 47,6 % en pro).
   let plan=null; if(ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), R=planRead(names), R2=planRead(names.concat([c])), g=gapFill(c,familyGaps(names));
     // v2.7 (avis de Bastien, games pro) : dive et poke s'assument en famille (poke+poke ×1,12 en pro, ex. Ambessa/Vi/Ahri/Kai'Sa) → pas de malus mono-plan, petit bonus de cohérence, si la compo a ses outils
-    const nm2=names.concat([c]), commit=COMMIT_PLANS.includes(R2.main)&&!familyGaps(nm2).length, rein=commit&&R.main===R2.main&&famW(c,R2.main)>=2?R2.main:null;
+    const nm2=names.concat([c]), commit=(COMMIT_PLANS.includes(R2.main)||R2.main===ctx.commitPlan)&&!familyGaps(nm2).length, rein=commit&&R.main===R2.main&&famW(c,R2.main)>=2?R2.main:null;
     const add=R2.nf>R.nf?familiesOf(c).find(k=>!names.some(n=>famW(n,k)>=2)):null, mono=!commit&&R2.share>=50&&R2.share>R.share+2;
     plan={main:R.main,fill:g,add,mono,rein,v:clamp01(0.5+(add?0.25:0)+(g?0.12:0)+(rein?0.2:0)-(mono?0.3:0)-(commit?0:(R2.share-R.share)/100))};
     if(add||g||mono||rein) parts.push(["Plan",plan.v,W.synergie*0.5]); }
@@ -2893,8 +2893,8 @@ function simPlan(theirN){ const sc=simCfg(); if(sc.fam&&FAMS[sc.plan]) return {k
   const pp=ui.simPP; return pp?{k:pp.plan,f:0.4}:null; }
 const simCarry=c=>dmgOf(c,null).w>=0.9; // carry = gros dégâts (Shen, tank : non)
 // Bonus de plan : il s'engage vraiment (2-3 champions du plan dont un carry), au 1er pick en blue seulement avec un pick fort en blind
-// Split = un top qui split (carry) ; un 2e side-laner (jungle/mid) compte à moitié, support/ADC pas du tout
-const simFW=(c,k,role)=>{ const w=famW(c,k); if(k!=="S"||!role) return w; return role==="T"?w:["J","M"].includes(role)?w*0.6:0; };
+// Split = un top qui split (carry) ; un 2e side-laner mid compte à moitié ; jungle, support, ADC : non
+const simFW=(c,k,role)=>{ const w=famW(c,k); if(k!=="S"||!role) return w; return role==="T"?w:role==="M"?w*0.6:0; }; // jungle : pas un split (Bel'Veth seulement après le Nashor)
 // Bonus de plan (v3.1) : simple coup de pouce, le moteur reste le régulateur (max ≈ +9 points sur une note sur 100)
 function simStyleBonus(c,role,mine,plan,blueFirst){ if(!plan) return 0; const w=simFW(c,plan.k,role), names=mine.map(x=>x.name);
   const P=mine.filter(x=>simFW(x.name,plan.k,x.role)>=2), n=P.length, need=plan.k==="S"?1:plan.f>=1?3:2;
@@ -2930,7 +2930,7 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
   }
   // Picks : on fait drafter l'adversaire avec le même moteur que nous (matchups contre nos picks, synergies, compo, blind, méta, ordre pro),
   // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
-  const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
+  const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg; { const sc=simCfg(); if(sc.fam&&FAMS[sc.plan]) ctx.commitPlan=sc.plan; } // famille imposée : le moteur ne pénalise plus la compo mono-plan
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
   const use=ourUsage(), theirN=teamPicks(d,them).map(p=>p.name); ui.simPP=simPoolPlan(); const L=[], plan=simPlan(theirN), blueFirst=them==="B"&&!theirN.length;
   const theirP=teamPicks(d,them), ourLane={}; teamPicks(d,d.side).forEach(o=>{ if(o.role&&!o.flex) ourLane[o.role]=o.name; }); ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus

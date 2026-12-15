@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.2 (15/12)
+- Adversaire auto : la jungle ne compte plus comme split (Bel'Veth ne splitte qu'après le Nashor) ; split = top, 2e side-laner mid à moitié.
+- Famille cochée : le moteur ne pénalise plus la compo adverse « mono-plan » sur ce plan (comme dive et poke depuis la v2.7).
+
 ## v3.1 (15/12)
 - Adversaire auto : le moteur redevient le juge. Le bonus de plan est plafonné à ≈ +9 points (il atteignait +29 et imposait Jax devant des picks notés 15-20 points plus haut) et s'arrête une fois le plan assumé. La règle counter / plan à 50-50 devient un simple bonus ou malus (counter jusqu'à +6, pick moyen −4, perdant −6 à −15), plus une règle obligatoire.
 - Split = un top qui split (carry) ; un 2e side-laner jungle/mid compte à moitié. Fini les compos split à 3 qui finissent full AD.

@@ -847,8 +847,8 @@ function simPlan(theirN){ const sc=simCfg(); if(sc.fam&&FAMS[sc.plan]) return {k
   const pp=ui.simPP; return pp?{k:pp.plan,f:0.4}:null; }
 const simCarry=c=>dmgOf(c,null).w>=0.9; // carry = gros dégâts (Shen, tank : non)
 // Bonus de plan : il s'engage vraiment (2-3 champions du plan dont un carry), au 1er pick en blue seulement avec un pick fort en blind
-// Split = un top qui split (carry) ; un 2e side-laner (jungle/mid) compte à moitié, support/ADC pas du tout
-const simFW=(c,k,role)=>{ const w=famW(c,k); if(k!=="S"||!role) return w; return role==="T"?w:["J","M"].includes(role)?w*0.6:0; };
+// Split = un top qui split (carry) ; un 2e side-laner mid compte à moitié ; jungle, support, ADC : non
+const simFW=(c,k,role)=>{ const w=famW(c,k); if(k!=="S"||!role) return w; return role==="T"?w:role==="M"?w*0.6:0; }; // jungle : pas un split (Bel'Veth seulement après le Nashor)
 // Bonus de plan (v3.1) : simple coup de pouce, le moteur reste le régulateur (max ≈ +9 points sur une note sur 100)
 function simStyleBonus(c,role,mine,plan,blueFirst){ if(!plan) return 0; const w=simFW(c,plan.k,role), names=mine.map(x=>x.name);
   const P=mine.filter(x=>simFW(x.name,plan.k,x.role)>=2), n=P.length, need=plan.k==="S"?1:plan.f>=1?3:2;
@@ -884,7 +884,7 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
   }
   // Picks : on fait drafter l'adversaire avec le même moteur que nous (matchups contre nos picks, synergies, compo, blind, méta, ordre pro),
   // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
-  const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
+  const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg; { const sc=simCfg(); if(sc.fam&&FAMS[sc.plan]) ctx.commitPlan=sc.plan; } // famille imposée : le moteur ne pénalise plus la compo mono-plan
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
   const use=ourUsage(), theirN=teamPicks(d,them).map(p=>p.name); ui.simPP=simPoolPlan(); const L=[], plan=simPlan(theirN), blueFirst=them==="B"&&!theirN.length;
   const theirP=teamPicks(d,them), ourLane={}; teamPicks(d,d.side).forEach(o=>{ if(o.role&&!o.flex) ourLane[o.role]=o.name; }); ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus
