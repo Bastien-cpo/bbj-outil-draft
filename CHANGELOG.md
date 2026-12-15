@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.7 (15/12)
+- Dive et poke « assumés » : une compo dive ou poke qui a ses outils n'a plus de malus mono-plan (ni au pick, ni en fin de draft) ; un pick qui renforce ce plan a un petit bonus (tag « Renforce : dive »). Ex. Ambessa/Vi/Ahri → Kai'Sa 65 (avant 58), Jinx 57 (avant 59). Base : avis de Bastien sur les games pro + poke+poke ×1,12 en pro. Le malus mono-plan reste pour les autres familles.
+- À revoir : vérifier le winrate des compos concentrées famille par famille à la prochaine collecte pro.
+
 ## v2.6 (15/12)
 - Familles calibrées sur 2 678 games pro 2026 (Leaguepedia, ligues majeures + internationaux) : les compos qui MÉLANGENT les plans gagnent plus (plan principal < 30 % : 53 % ; ≥ 50 % : 47 % ; moins concentrée que l'adversaire : 53 % contre 47 %). Analyse : docs/analyses/familles-pro-2026.md.
 - Critère « Plan » : bonus au pick qui ajoute un plan absent (tag « Apporte : pick »), malus « Mono-plan » ; outil manquant au plan principal = petit bonus.

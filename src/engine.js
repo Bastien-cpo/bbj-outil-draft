@@ -366,9 +366,11 @@ function scorePick(cfg,c,role,ctx){
   // Calibrage pro 2026 : les compos qui mélangent les plans gagnent plus (plan principal < 30 % de la compo : 53 % ; ≥ 50 % : 47 %).
   // → bonus au pick qui apporte un plan absent, malus s'il rend la compo mono-plan ; outil manquant au plan principal : petit bonus (1 manque = 47,6 % en pro).
   let plan=null; if(ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), R=planRead(names), R2=planRead(names.concat([c])), g=gapFill(c,familyGaps(names));
-    const add=R2.nf>R.nf?familiesOf(c).find(k=>!names.some(n=>famW(n,k)>=2)):null, mono=R2.share>=50&&R2.share>R.share+2;
-    plan={main:R.main,fill:g,add,mono,v:clamp01(0.5+(add?0.25:0)+(g?0.12:0)-(mono?0.3:0)-(R2.share-R.share)/100)};
-    if(add||g||mono) parts.push(["Plan",plan.v,W.synergie*0.5]); }
+    // v2.7 (avis de Bastien, games pro) : dive et poke s'assument en famille (poke+poke ×1,12 en pro, ex. Ambessa/Vi/Ahri/Kai'Sa) → pas de malus mono-plan, petit bonus de cohérence, si la compo a ses outils
+    const nm2=names.concat([c]), commit=COMMIT_PLANS.includes(R2.main)&&!familyGaps(nm2).length, rein=commit&&R.main===R2.main&&famW(c,R2.main)>=2?R2.main:null;
+    const add=R2.nf>R.nf?familiesOf(c).find(k=>!names.some(n=>famW(n,k)>=2)):null, mono=!commit&&R2.share>=50&&R2.share>R.share+2;
+    plan={main:R.main,fill:g,add,mono,rein,v:clamp01(0.5+(add?0.25:0)+(g?0.12:0)+(rein?0.2:0)-(mono?0.3:0)-(commit?0:(R2.share-R.share)/100))};
+    if(add||g||mono||rein) parts.push(["Plan",plan.v,W.synergie*0.5]); }
   // Dégâts de la compo (quartile bas de nos games ≈ 4,1) : à nos picks 4-5, malus si la compo finit trop faible en dégâts
   const lowDmg=null; // malus « low dmg » retiré le 15/12 : sans effet sur 2 678 games pro (cf. docs/analyses/familles-pro-2026.md)
   // Équilibre des dégâts (profils mesurés lolalytics D+) : à partir de notre 4e pick, une équipe sans vraie source physique ou magique se contre avec un seul type de résistance
@@ -452,6 +454,7 @@ function scorePick(cfg,c,role,ctx){
   if(plan&&plan.add) why.push(`Ajoute un plan à la compo (${FAMS[plan.add].s}) : les compos mixtes gagnent plus en pro`);
   if(plan&&plan.fill) why.push(`Apporte ${FAMS[plan.fill].fr.toLowerCase()} à notre ${FAMS[plan.main].s}`);
   if(plan&&plan.mono) why.push("⚠ Rend la compo mono-plan (47 % en pro)");
+  if(plan&&plan.rein) why.push(`Renforce notre ${FAMS[plan.rein].s} assumé (famille que les pros empilent)`);
   if(lowDmg!=null) why.push(`⚠ Compo faible en dégâts (${String(lowDmg).replace(".",",")} pour ${DMG_LOW.toString().replace(".",",")} au quartile bas)`);
   // Leur compo est mono-dégâts (≥ 3 picks connus) : petit bonus aux champions qui la contrent naturellement (Galio/Kassadin contre l'AP, Malphite/Rammus/Jax contre l'AD)
   let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
@@ -470,7 +473,7 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Compo"&&ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), bw=compTags(names).weak, aw=compTags(names.concat([c])).weak, fixd=bw.filter(x=>!aw.includes(x));
       if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length&&ctx.allies.length>=3) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
     else if(lab==="Réponse"){ if(im>0) key.push([im*1.3,resp.why[0].toUpperCase()+resp.why.slice(1)]); else warn.push([im,resp.why[0].toUpperCase()+resp.why.slice(1)]); }
-    else if(lab==="Plan"){ if(plan.mono) warn.push([Math.min(im,-0.02),"Mono-plan"]); else if(plan.add) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.add].s]); else if(plan.fill) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.fill].s]); }
+    else if(lab==="Plan"){ if(plan.mono) warn.push([Math.min(im,-0.02),"Mono-plan"]); else if(plan.add) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.add].s]); else if(plan.fill) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.fill].s]); else if(plan.rein) key.push([Math.max(im,0.02),"Renforce : "+FAMS[plan.rein].s]); }
     else if(lab==="Dégâts compo") warn.push([Math.min(im,-0.02),"⚠ Low dmg ("+String(lowDmg).replace(".",",")+")"]);
     else if(lab==="Méta"){ if(v>=0.72) key.push([im*0.7,"Très fort en ce moment"+(p&&p.p+p.b>=80?` (${p.p+p.b} drafts pro)`:"")]); else if(v<=0.3) warn.push([im,"Faible dans la méta actuelle"]); }
     else if(lab==="1er pick pro"&&v>=0.6){ const bi=blindInfo(cfg,c,role); if(bi.badge!=="C") key.push([im+0.02,"1er pick prouvé en pro"]); }
@@ -1015,6 +1018,8 @@ function planRead(names){ const p={}, tools={t:0,r:0,i:0}; PLAN_KEYS.forEach(k=>
 // Relations entre plans MESURÉES en pro (2 678 games 2026, plans nets des deux côtés, cf. docs/analyses/familles-pro-2026.md) :
 // le triangle théorique des guides ne prédit rien (49 % quand il donne l'avantage). Seuls écarts nets : engage > poke (72 %, 36 g.),
 // pick > front-to-back (61 %, 56 g.), engage > front-to-back (54 %, 117 g.). Le reste ≈ 50 % → neutre.
+// Familles qui s'assument quand elles sont empilées (avis de Bastien 15/12 + poke+poke ×1,12 en pro) ; à vérifier famille par famille à la prochaine collecte pro
+const COMMIT_PLANS=["D","K"];
 const PLAN_EDGE={EK:1,PF:0.6,EF:0.3};
 function planEdge(a,b){ if(!a||!b||a===b) return 0; return PLAN_EDGE[a+b]||-(PLAN_EDGE[b+a]||0); }
 // Outils qui manquent au plan principal de la compo (affichés seulement s'ils manquent à CE plan)
@@ -1176,10 +1181,13 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const on=ours.map(p=>p.name), tn=theirs.map(p=>p.name), RU=planRead(on), RT=planRead(tn);
   let plans=null; if(on.length>=4&&tn.length>=4){ const c=Math.min(RU.conf,RT.conf), e=planEdge(RU.main,RT.main)+(RU.second?0.4*planEdge(RU.second,RT.main):0)-(RT.second?0.4*planEdge(RT.second,RU.main):0);
     // Calibrage pro : moins concentrée que l'adversaire (écart de part ≥ 8 pts) = 53 % contre 47 % → l'écart de concentration pèse le plus
-    const gU=familyGaps(on).length, gT=familyGaps(tn).length, pts=Math.max(-6,Math.min(6,(RT.share-RU.share)*0.45+e*2.5*Math.max(0.4,c)+(gT-gU)*0.8));
+    const gU=familyGaps(on).length, gT=familyGaps(tn).length, cU=COMMIT_PLANS.includes(RU.main)&&!gU, cT=COMMIT_PLANS.includes(RT.main)&&!gT;
+    // v2.7 : un dive/poke équipé n'est pas pénalisé pour sa concentration (et ne nous rapporte rien chez l'adversaire)
+    let dc=RT.share-RU.share; if(cU&&dc<0) dc=0; if(cT&&dc>0) dc=0;
+    const pts=Math.max(-6,Math.min(6,dc*0.45+e*2.5*Math.max(0.4,c)+(gT-gU)*0.8));
     const hint={E:"grouper et engager dès qu'un objectif apparaît",P:"contrôler la vision et attraper les joueurs isolés",D:"plonger sur leur backline dès que l'engage part",K:"poke avant chaque objectif, ne pas prendre le combat de face",F:"jouer autour du carry : tuer leur frontline d'abord, protéger le carry",S:"pression en side lane, éviter le 5c5"};
     plans={us:RU.main,them:RT.main,edge:e,how:hint[RU.main]};
-    add("Plans de jeu",pts,`${FAMS[RU.main].s}${RU.second?" + "+FAMS[RU.second].s:""} vs ${FAMS[RT.main].s}${RT.second?" + "+FAMS[RT.second].s:""}${RU.share<=RT.share-8?" · compo plus mixte":RU.share>=RT.share+8?" · compo plus mono-plan":""}${e>0.2?" · plan favorable":e<-0.2?" · plan défavorable":""}${gU?` · manque ${familyGaps(on).map(g=>FAMS[g].s).join("+")}`:""} → ${hint[RU.main]}`); }
+    add("Plans de jeu",pts,`${FAMS[RU.main].s}${RU.second?" + "+FAMS[RU.second].s:""} vs ${FAMS[RT.main].s}${RT.second?" + "+FAMS[RT.second].s:""}${cU?` · ${FAMS[RU.main].s} assumé`:RU.share<=RT.share-8?" · compo plus mixte":RU.share>=RT.share+8?" · compo plus mono-plan":""}${e>0.2?" · plan favorable":e<-0.2?" · plan défavorable":""}${gU?` · manque ${familyGaps(on).map(g=>FAMS[g].s).join("+")}`:""} → ${hint[RU.main]}`); }
   // Dégâts (indice DMG_RAW, quartile bas ≈ 4,1) + leurs 2 menaces principales
   const dU=dmgIndex(ours), dT=dmgIndex(theirs);
   const threats=theirs.map(p=>({name:p.name,d:dmgOf(p.name,p.role)})).sort((a,b)=>b.d.w-a.d.w).slice(0,2).map(x=>`${x.name} ${x.d.m>=0.6?"AP":x.d.m+x.d.t<=0.35?"AD":"mixte"}`);
