@@ -265,7 +265,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.6 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v3.7 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -883,7 +883,11 @@ function matchup(cfg,c,role,enemies){
   if(laner&&laner.swap){ const alt=enemies.find(e=>e!==laner&&e.swap&&e.swap.includes(role)&&laner.swap.includes(e.roles[0]));
     if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), pM=laner.swapP||0.5, v=0.3*Math.min(a,b2)+0.7*(pM*a+(1-pM)*b2); // probabilité de l'attribution (games des deux joueurs) + un peu de pire cas
       return {v:clamp01(0.5+(v-50)/12), good:a>=51&&b2>=51?[laner.name+" "+a+"%",alt.name+" "+b2+"%"]:[], bad:Math.min(a,b2)<49?[(a<b2?laner.name:alt.name)+" "+Math.min(a,b2)+"%"]:[], mode:"lane", laner:laner.name, swap:{a:[laner.name,a],b:[alt.name,b2]}}; } }
-  if(laner) return {v:clamp01(0.5+s), good, bad, mode:"lane", laner:laner.name};
+  // v3.7 : bot lane complète — notre support contre leur ADC, notre ADC contre leur support (matchups croisés lolalytics, les deux sens)
+  let cross=null; if(role==="S"||role==="A"){ const xr=role==="S"?"A":"S", xe=enemies.find(e=>e.roles.length===1&&e.roles[0]===xr);
+    if(xe){ const w=role==="S"?botCross(xe.name,c):botCross(c,xe.name); if(w!=null){ const my=role==="S"?100-w:w; s+=0.7*(my-50)/12; cross=xe.name;
+      if(my>=51) good.push(xe.name+" "+(Math.round(my*10)/10)+"%"); else if(my<=49) bad.push(xe.name+" "+(Math.round(my*10)/10)+"%"); } } }
+  if(laner||cross) return {v:clamp01(0.5+s), good, bad, mode:"lane", laner:laner?laner.name:cross};
   const bl=blindability(cfg,c,role);
   return {v:bl, good, bad, mode:"blind", blind:bl};
 }
@@ -960,7 +964,7 @@ function scorePick(cfg,c,role,ctx){
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
   // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
   const parts=ctx.noAff?[["Méta",fo,W.force*mMeta]]:[["Affinité",af.v,W.affinite*(isSub?1.6:1)],["Méta",fo,W.force*mMeta]];
-  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.6:1)*(n<=3?1.2:1)]);
+  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.2:1)*(n<=3?1.2:1)]);
   const tW=[1,0.7,0.4,0.15,0][Math.min(4,n-1)]*(ctx.firstPick?1.2:1);
   let tim=null; if(tW>0){ tim=timingScore(cfg,c,role,ctx); /* un confort S/A du joueur peut sortir tôt : le timing pro ne doit pas l'enterrer */ const tt=af.tier; if(tt==="S") tim=Math.max(tim,0.75); else if(tt==="A") tim=Math.max(tim,0.5); parts.push(["Timing",tim,W.force*tW]); }
   let duoPart=null;
@@ -1008,7 +1012,7 @@ function scorePick(cfg,c,role,ctx){
     else fpv=0.15;
     { const mv=metaInfo(c,role).v, ng=ps?ps.n:0, wP=Math.min(1,ng/25); fpv=wP*fpv+(1-wP)*Math.max(fpv,0.2+0.6*mv); } // v3.5 : peu de games pro au rôle = donnée absente, pas preuve de faiblesse → on complète avec la solo Q (poids du pro : games/25)
     parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?0.85:0.65)*ansK]); }
-  let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
+  let expo=0; const topK={T:1.35,M:1.35,S:1.35,A:1.2,J:1.2}[role]||1; // v3.7 (Bastien) : à notre niveau on pick au ressenti du matchup → top/mid/support ×1,35, ADC/jungle ×1,2
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
   if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
   else {

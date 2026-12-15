@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.7 (15/12)
+- Matchups plus lourds (moteur d'équipe + adversaire auto), à la demande de Bastien (on pick au ressenti du matchup) : top/mid/support ×1,35, ADC/jungle ×1,2 (avant : top seul ×1,35).
+- Bot lane complète : le support est jugé aussi contre l'ADC adverse et l'ADC contre le support adverse (matchups croisés lolalytics déjà en base, coeff. 0,7) ; mode « lane » dès qu'un des deux adversaires bot est connu.
+- Bonus duo bot ×1,6 → ×1,2 (1 pt de synergie pesait 2,3× 1 pt de matchup).
+- Ex. Ezreal vs Jhin+Leona : Nautilus 92→91 (bat Jhin 52 %, perd Leona 47,6 %), Galio 84→88, Taric 71→83, Karma 91→87.
+
 ## v3.6 (15/12)
 - 1er pick, « il gagne avec nous » : le bonus « main qui gagne chez nous » passe de +4 à +9 points max et s'applique aussi aux champions de tier A (il ne comptait que les S ; Jinx de Bastien : 7 V / 9 games, tier A, n'avait aucun bonus). Avec le profil de Bastien : Ezreal 97, Lucian 92, Jinx 91 (avant : Jinx 77).
 - Pro moins lourd (plus de games pro depuis 4 patchs) : poids du pro dans la force 65 % → 58 % si le champion n'a pas changé, 45 % s'il a changé depuis (buff/nerf, ou winrate solo Q qui a bougé de ≥ 1,5 pt). Critère « 1er pick pro » : poids 1,1 → 0,85.
