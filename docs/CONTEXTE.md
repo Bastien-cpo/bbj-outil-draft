@@ -1,45 +1,9 @@
-# BBJ Outil Draft — contexte de reprise (v2.2, 10/12/2026)
+# BBJ Outil Draft — détail du moteur (v2.2, mis à jour le 15/12/2026)
 
-À lire en premier dans toute nouvelle conversation : ce fichier remplace la relecture des anciennes conversations.
-Le détail version par version est dans CHANGELOG.md (v11 → v2.2). Copie identique dans le projet claude.ai « Projets perso » : `claude/bbj-outil-draft-contexte.md`.
+Référence technique : fonctionnement de l'outil et des calculs. À ouvrir seulement quand la tâche touche au moteur ou à l'interface.
+Accès, règles et carte du code : `CLAUDE.md`. Procédures : `.claude/skills/`. Analyses chiffrées : `docs/analyses/`. Historique des versions : `CHANGELOG.md`.
 
 ---
-
-## 1. Accès et fichiers
-
-- **Dépôt** : GitHub `Bastien-cpo/bbj-outil-draft`, branche `main`. Cloner dans `/home/claude/bbj-outil-draft`.
-- **Site public** : https://bastien-cpo.github.io/bbj-outil-draft/. C'est la fenêtre ouverte par le favori Drafter ; elle lit `team.json`.
-- **Artifact claude.ai** : slug `815ef5ae-5a01-492f-b169-424df25e1aea` (https://claude.ai/artifact/GyZpopvPMFSgBS3Bc7nPgu).
-  - Fichiers publiés : `index.html` et `team.json`.
-  - Toujours prendre la version live (`get_artifact`) avant `publish_files`.
-  - Base de l'artifact : docs `team/config` (tiers, poids), `team/history`, `team/live`, `team/prep`, tous au format `{at, v}`.
-  - L'artifact adopte l'historique et la préparation de `team.json` quand ils sont plus récents que ceux de la base.
-- **Sources** : `src/` contient `data.js`, `meta.js`, `gen*.js`, `engine.js` (moteur), `ui.js` (interface), `template.html` (CSS et version), `builds.js`.
-  - Build : `python3 build.py` produit `dist/index.html`. Le copier ensuite vers `index.html` et vers `/home/claude/pub/index.html` (dossier de publication de l'artifact).
-- **Tests** : `tests/run.sh`, qui demande d'avoir lancé `python3 -m http.server 8765` dans le dépôt. Il doit afficher « Moteur : OK (300 drafts) » et « UI : OK ».
-- **Outils** :
-  - `tools/opgg-extract.js` et `tools/prep_build.py` : préparation adverse (section 6).
-  - `scripts/` : scripts du PC de Bastien (export et import des séries).
-  - `scripts/build_archive.py` : archive Parthénon.
-- **Données brutes** : `db/` (voir `db/README.md`) :
-  - `db/raw/` : parties brutes du client LoL ;
-  - `db/archive-parthenon.json` : 72 games, du 11/06 au 17/11.
-- **PC de Bastien** (Windows, accessible par le pont remote-devices) : `C:\Users\basti\Desktop\Perso\BBJ`.
-  - On y trouve « Importer les series.bat », `bbj-importer.ps1`, `bbj-export.ps1` et `log.txt`.
-  - Le bouton « Fin de série » dépose `bbj-serie-*.json` dans Téléchargements.
-  - **Ne jamais lire ni partager `github-token.txt`.**
-
-## 2. Règles de travail (demandées par Bastien)
-
-- Réponses en **français**, concises. Utiliser les prénoms : Romain (top), Fabien (jungle), JH (mid), Bastien (ADC), Léo (support). Remplaçants : Bounty (coach, support) et Yeyozz (top) ; l'affinité d'un remplaçant compte ×1,6.
-- **Phase de développement** : publier sur l'artifact (`index.html`) et commiter en local. **Ni tests ni push**, sauf demande.
-- **Avant un match** (quand Bastien envoie les op.gg adverses) : préparation, tests complets, puis push GitHub.
-- **Commits** : `git -c user.name=Claude -c user.email=noreply@anthropic.com commit`, avec les trailers `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` et `Claude-Session: …`.
-- **Push** : `git -c push.negotiate=true push`. Toujours faire un `git fetch` avant, car le script du PC pousse `team.json` et `db/raw` directement sur GitHub.
-- **Versions** : la version s'affiche dans `src/template.html` (« vX.Y · patch »). Chaque version a son entrée dans `CHANGELOG.md`, insérée en ligne 5 (la plus récente en haut).
-- **Sécurité** : jamais de mot de passe ni de token, pas de CAPTCHA. Refuser les bannières de cookies. Demander avant d'envoyer, publier, acheter ou supprimer.
-- **Stats** : échantillon Diamant+ (le niveau de l'équipe est Maître). Ne jamais supprimer ni affaiblir les matchups solo Q/pro à cause de nos ~80 scrims, trop peu nombreux pour conclure.
-- Bastien veut qu'on lui signale de nous-mêmes les barèmes bancals.
 
 ## 3. L'outil aujourd'hui (v2.2)
 
@@ -70,7 +34,7 @@ Le détail version par version est dans CHANGELOG.md (v11 → v2.2). Copie ident
 2. Bastien lance « Importer les series.bat » à la main, client LoL ouvert ; rien ne tourne en arrière-plan.
 3. Le script relie chaque draft à la partie perso dont les **10 champions** sont identiques, sur les 7 derniers jours. Il charge le détail `/lol-match-history/v1/games/<id>`, car la liste ne contient que notre joueur.
 4. Il publie la série et ses stats (bloc `x`, timeline v2) dans `team.json` sur GitHub, plus les fichiers bruts dans `db/raw`. Le marqueur `"history":{"series":[` est cherché en tolérant les espaces.
-5. Il faut ensuite resynchroniser le dépôt local (`git fetch`) et republier `team.json` sur l'artifact pour que l'historique y apparaisse.
+5. Resynchroniser le dépôt local (`git pull --rebase`) avant toute modification. Vérification et dépannage : skill `import-serie`.
 
 ## 4. Moteur : picks (scorePick, recommendPicks)
 
@@ -155,14 +119,7 @@ Le détail version par version est dans CHANGELOG.md (v11 → v2.2). Copie ident
   - rien n'est exclu pour de mauvaises stats (ex. une Kai'Sa à 41 % a été MVP) ;
   - menaces sur nos S puis A, nos réponses (counters joués chez nous, nos S/A, solo Q) ;
   - une fois notre laner pické : WR de notre pick contre chaque champion de son pool, et ce qu'il joue d'habitude contre lui.
-- **Procédure de préparation (économe)**, pour chaque joueur du multi op.gg :
-  1. Ouvrir dans le navigateur intégré `https://op.gg/fr/lol/summoners/euw/<Pseudo>-<TAG>/champions`.
-  2. Exécuter `tools/opgg-extract.js` avec `javascript_tool`, `K=1` et `FW` = largeur du « coordinate frame » des captures (800 en général). Le script refuse les cookies et renvoie [x, y] : faire un **clic réel** dessus.
-  3. Recommencer pour K=2 à 5, puis lancer K=0, qui renvoie 25 champions et les « vs » des 5 premiers (environ 11 appels par joueur, sans capture d'écran).
-  4. Lire le rang et le pic sur la page profil, en une seule lecture de texte.
-  5. Écrire `/tmp/prep.txt` (format décrit en tête de `tools/prep_build.py`), puis lancer `python3 tools/prep_build.py /tmp/prep.txt`. Le script met à jour `team.json` et produit `/tmp/prep_db.json`, et signale les noms inconnus du moteur.
-  6. Faire `db_write team/prep` (lire la version d'abord), puis build, publication de `index.html` et `team.json`, tests et push.
-  7. Notes : une phrase par joueur (style, main, faiblesse chiffrée), sans pseudo des nôtres. Format des flex : « Karma (mid) ».
+- Procédure de préparation : skill `.claude/skills/prepa-adverse/`.
 - Règle : un compte avec moins de 80 games environ sur la saison → aller chercher ses saisons précédentes et ses comptes secondaires.
 
 ## 7. Données et sources
@@ -170,13 +127,20 @@ Le détail version par version est dans CHANGELOG.md (v11 → v2.2). Copie ident
 - Méta, matchups (Δ2) et synergies : lolalytics Diamant+, 30 jours. Profils de dégâts : lolalytics D+ du 03/12 (`data/lola-degats-dplus-2026-12-03.txt`).
 - Pro : 12 746 games pro 2025-2026 (ordre de pick, duos). Calibrage pro à refaire à la reprise de janvier 2027.
 - Nos games : Parthénon (72 games jusqu'au 17/11), puis l'historique de l'outil. Dans l'historique, 5 séries au 10/12 : 17/11 PickUp, 19/11 Funky, 26/11 EQX (compétition), 30/11 PouetPouet, 03/12 « Adversaire 03/12 ».
-- Pools : tiers dans `team/config` (base de l'artifact) et `team.json.config`, à garder identiques.
+- Pools : tiers dans `team.json` → `config.tiers` (et `TIERS_RAW` dans `data.js` pour les valeurs par défaut).
   - Exemple : Fabien a Wukong en S et Shaco en A.
 
-## 8. Pistes ouvertes (backlog)
+## 8. Pistes ouvertes (la feuille de route à jour est dans le relais du projet)
 
 1. **Calibrage de l'outil** : enregistrer à chaque pick le n°1 de l'outil et son score, puis comparer avec l'or à 15 min contre le vis-à-vis, la part de dégâts, le rôle tenu et le résultat. Premier essai sur 70 picks : pas de signal net.
-2. **Leçons de nos scrims** : malus plafonné quand l'adversaire a déjà pické un champion contre lequel on a perdu nettement (top et mid d'abord). Doublon des 3 games du 17/11 (archive Parthénon et historique) à dédoublonner.
-3. **Builds adaptés** (v1.21-1.24) : travail en cours, règles écrites à la main, builds de base à relever à chaque patch.
+2. **Leçons de nos scrims** (principe validé le 30/11) : garder les matchups solo Q/pro, ajouter une mémoire de nos erreurs.
+   - Périmètre : top et mid d'abord ; jungle à moitié ; bot seulement par paire exacte, poids faible.
+   - Adversaire pické avant nous : malus sur nos candidats déjà battus par ce champion, raison affichée (ex. « Ornn contre Olaf : 2 défaites, −1,7k et −2,3k à 15 min ») ; les matchups gagnés aussi.
+   - En blind : alerte si un champion qui nous bat souvent reste disponible (Aatrox, Olaf, Gwen top, Viktor mid) + proposition de le garder pour les bans 4-5.
+   - Garde-fou : malus plafonné (ne remplace jamais le matchup), pondéré par le nombre de games (2 = faible, 4+ = plein) et l'ampleur (lane −1,5k à 15 min), chiffres visibles, titulaires seulement ; mise à jour à chaque « Fin de série ».
+   - Doublon : les 3 games du 17/11 sont dans l'archive Parthénon et dans l'historique → dédoublonner (signature durée + or des 5 joueurs) ; le bonus de bans « menaces scrim » (1,25) est donc un peu gonflé.
+   - Constats chiffrés : `docs/analyses/scrims-parthenon-2026.md`.
+3. **Builds adaptés** (v1.21-1.24 : clic sur nos champions en fin de draft, items exclusifs, anti-soin limité à 1-2 porteurs, ADC 3 premiers items offensifs) : brouillon. À reprendre : règles écrites à la main, listes de champions (soins, boucliers, mêlée…), builds de base OP.GG à relever à chaque patch, certains builds à moins de 6 items.
+   - Retours coach (26/11) : habitudes adverses contre nos picks, fiches qui suivent la draft, familles de jeu (visuel des icônes à affiner).
 4. **Lookahead** (réponses adverses) pour les picks 4-5.
 5. Calibrage sur les games pro dès la reprise de janvier 2027.

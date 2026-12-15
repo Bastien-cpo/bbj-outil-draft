@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.3 (15/12)
+- Réorganisation pour des séances plus rapides et moins coûteuses : CLAUDE.md (accès, règles, carte du code), procédures en skills (.claude/skills : prépa adverse, import de série, sortie de version, maj patch), tools/release.sh (build + tests 50 + commit + push en une commande).
+- Site allégé de 852 à 770 Ko : anciennes données lolstats CTR_DATA (78 Ko, plus utilisées) et PRO3_GAMES retirés ; build direct vers index.html (dist/ supprimé).
+- Sources brutes déjà converties et ancien relay/ déplacés dans archive/ ; analyses (calibrage pro, scrims Parthénon, duos pro) dans docs/analyses/ ; versions 1.39 → 1.95 résumées (détail : docs/archive/CHANGELOG-complet.md).
+- Prépa adverse : « vs » des 5 champions principaux de chaque joueur, toujours (~11 appels par joueur). Ancienne page artifact Claude abandonnée.
+
 ## v2.2 (10/12)
 - docs/CONTEXTE.md : synthèse complète (règles, calculs, préparation, backlog) pour reprendre dans une nouvelle conversation ; guides mis à jour (3 onglets, favori dans le Tuto).
 - Outils de préparation économes : tools/opgg-extract.js (25 champions + vs des 5 premiers en ~11 appels par joueur) et tools/prep_build.py (texte compact → team.json + base).
@@ -25,205 +31,20 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 ## 2.0 — 03/12/2026
 - Bandeau double flex synthétique : « Akali : mid 36 games, top 22 games », % de chances d'après leurs games. Version 2.0 : tout le travail du 02-03/12 (stats Diamant+, profils de dégâts mesurés, réponses habituelles, bans hiérarchisés et croisés, flex, adversaire auto, fiches, petits écrans).
 
-## 1.95 — 03/12/2026
-- Double flex : bandeau « Rôles probables » avec les games et winrates des deux joueurs sur les deux champions et la probabilité de l'attribution ; attribution certaine (plus d'échange) quand un joueur a une écrasante majorité de games (≥ 80 %) ; matchup pondéré par cette probabilité (70 %) + pire cas (30 %).
-
-## 1.94 — 03/12/2026
-- Double flex attribué par les games (Akali mid / Yone top) : ils peuvent encore échanger. Le matchup de notre pick est évalué contre les deux (65 % pire cas, 35 % moyenne). Arguments « Bat les deux : Yone 51,6 % · Akali 51,8 % » (mot-clé Counter ×2) ou alerte « Échange possible : … ».
-
-## 1.93 — 03/12/2026
-- Flex : seuil à 5 games pour les petits comptes (< 300 games) ; deux flex qui se partagent les mêmes rôles (Akali + Yone mid/top) sont attribués au joueur qui joue le plus chacun, bandeaux retirés.
-
-## 1.92 — 03/12/2026
-- Flex : le 2e joueur doit avoir ≥ 10 games du champion ET le champion doit être réellement joué à son rôle (rôle officiel ou ≥ 3 % de présence Diamant+) — jamais Thresh « ADC ».
-
-## 1.91 — 03/12/2026
-- Flex adverse : se résout tout seul quand ses autres rôles sont pris (Akali mid/top puis Olaf top → Akali mid, bandeau retiré) ; prédiction des rôles restants en tenant compte du rôle présélectionné ; flex seulement si le 2e joueur le joue vraiment à son rôle (≥ 10 games au rôle du champion, ou ≥ 25 games).
-
-## 1.90 — 03/12/2026
-- Bans 4-5 alignés sur la prédiction affichée sous leurs joueurs : 1er pick probable à un rôle +0,3, 2e +0,15 (« Son pick le plus probable à ce rôle »).
-
-## 1.89 — 03/12/2026
-- Bans 4-5 : un pick qui rendrait leur compo à plus de 75 % physique ou magique (projection : leurs picks + lui + conforts encore dispos des autres rôles ouverts) est jugé peu probable (×0,45), argument « Peu probable : compo presque toute physique ».
-
-## 1.88 — 03/12/2026
-- Bans 4-5 avec profils : son pool est recalculé sur ce qui reste disponible à son rôle (s'ils ont banni son main, le suivant devient son pick probable), winrate pris en compte ; un champion de son pool qui contre notre laner déjà pické passe devant (« Son pick probable contre votre X ») ; synergie jungle-top ne compte plus comme duo de lane.
-
-## 1.87 — 03/12/2026
-- Bilan sous les picks allégé : plus de ligne Profils ; Dégâts seulement si déséquilibrés (moins de 30 % d'un type).
-
-## 1.86 — 03/12/2026
-- Bilan sous les picks en texte (remplace les icônes) : Forces, Profils, manques, répartition des dégâts (avec la réponse en items côté adverse).
-
-## 1.85 — 03/12/2026
-- Fiche adverse : une fois notre laner pické, chaque champion de son pool affiche le winrate de notre pick contre lui (vert / rouge).
-
-## 1.84 — 03/12/2026
-- Adversaire auto avec profils : pick limité à ses 8 champions les plus joués au rôle, pondéré par volume et winrate (poids du pool ×1,7).
-
-## 1.83 — 03/12/2026
-- Idées de paires R1-R2 : toujours 5 au maximum (plus de 6e paire qui déborde pendant la sélection d'un ban).
-
-## 1.82 — 03/12/2026
-- Paires R1-R2 : échelle ramenée à 100 au maximum (meilleure paire = 100 au plus), ordre conservé.
-
-## 1.81 — 03/12/2026
-- Paires R1-R2 : score calculé sur les scores bruts des deux champions (plus de plafond à 97) + synergie, duo pro, déjà joué ensemble ; sans plafond à 100, vrai ordre.
-
-## 1.80 — 03/12/2026
-- Fiches : matchups classés en suivant son pool par popularité, 1 à 3 par champion adverse ; « contrent nos meilleurs » sur nos S d'abord, puis A.
-- Bans : « Contrable par nous : X, Y » (nos S en priorité) ; libellé « Bans » agrandi en doré ; logo BBJ dans le bandeau quand c'est à nous.
-
-## 1.79 — 03/12/2026
-- Survol des bans de préparation : titre doré « Ban n°X : rôle », plus de ligne pseudo, plus d'argument en double.
-
-## 1.78 — 03/12/2026
-- Bans de préparation : « Confort de deux joueurs » (champion dans le top 3 de deux adversaires) pèse beaucoup plus ; « Bat nos conforts » seulement à 15 games et 58 % ; arguments raccourcis.
-- Fiches : nos réponses incluent tout champion déjà joué chez nous (scrim/compétition), nos S/A et nos counters solo Q ; classées par popularité puis écart.
-
-## 1.77 — 03/12/2026
-- Bans de préparation : score sans plafond (vrai ordre), « Bat nos conforts » (ses résultats contre nos S/A), flex « top + mid ».
-- Fiches : ligne Flex séparée « Champion (rôle) », winrates centrés, 3 colonnes sur téléphone.
-- Petits écrans : rappel compact de la draft (picks et bans des deux équipes) collé en haut des suggestions.
-
-## 1.76 — 03/12/2026
-- Fiches adverses : images sans noms, jusqu'à 10 matchups, une ligne de stats (rang, pic solo Q, games, WR), notes synthétiques avec flex « Champion rôle ».
-- Bans de préparation : croisement des profils, un champion joué par deux de leurs joueurs (ex. Vladimir top + mid) monte, argument « Flex ».
-
-## 1.75 — 03/12/2026
-- Drafter : une game 6 ouverte sur Drafter après la game 5 est ignorée.
-
-## 1.74 — 03/12/2026
-- Série limitée à 5 games : plus de bouton « Partie suivante » après la game 5 (Fin de série seulement).
-
-## 1.73 — 03/12/2026
-- Bans 4-5 : la phrase de stratégie (cadre bleu) n'apparaît que si au moins un ban proposé porte l'anneau bleu ; l'anneau est mis sur tous les bans affichés qui servent la stratégie.
-
-## 1.72 — 03/12/2026
-- Mention « Duo » sous les bulles : seulement les duos pro avérés avec un partenaire S/A/B encore disponible (plus de duos solo Q improbables) — cohérent avec la ligne Duos.
-
-## 1.71 — 03/12/2026
-- Nos réponses habituelles : pour chaque laner adverse connu, bonus (jusqu'à +7) aux champions qu'on a déjà joués contre lui en scrim/compétition, selon le nombre de games et le winrate lissé. Mot-clé « Habitude ».
-- « 1er pick pro » réduit à 20 % (au lieu de supprimé) quand le laner adverse est connu.
-
-## 1.70 — 03/12/2026
-- « 1er pick pro » ne compte plus quand le laner adverse est déjà connu (réponse, pas premier pick) : ex. R2 support contre une Lulu B1.
-
-## 1.69 — 03/12/2026
-- Part « Dégâts » : projection de la compo complète (rôles restants = profil moyen des conforts S/A du joueur) ; récompense tout pick qui rapproche de l'équilibre, neutre (et sans effet) si la compo reste équilibrée.
-
-## 1.68 — 03/12/2026
-- Nouvelle part « Dégâts » dans le score à partir de notre 4e pick (poids 0,7, puis 1,1 au 5e) : récompense le pick qui rééquilibre physique/magique (profils mesurés), pénalise celui qui déséquilibre. Mot-clé « Dégâts ».
-
-## 1.67 — 03/12/2026
-- Profils de dégâts mesurés : lolalytics Diamant+ (287 champion/rôle), dégâts moyens infligés aux champions par type (physique/magique/brut), toutes builds confondues. Poids = dégâts totaux / médiane (~23 300). Remplace la table manuelle (enfermement, bilan de compo). Données brutes dans data/.
-
-## 1.66 — 03/12/2026
-- Profil de dégâts de compo : table de dégâts réels pondérée (tanks et enchanteurs comptent peu) au lieu du type du champion ; alerte « presque tous magiques/physiques » seulement sur une compo complète. Corki surtout physique/brut, Nunu jungle tank.
-
-## 1.65 — 03/12/2026
-- Affinité : plancher selon la tier list (S 0,90 · A 0,78 · B 0,55) — un confort S/A n'est plus traité comme peu joué.
-
-## 1.64 — 03/12/2026
-- Top avant notre dernier pick (pick 3-4) : −8 et alerte « à garder pour le dernier pick », sauf top sûr en blind.
-
-## 1.63 — 03/12/2026
-- Duos : affichés tant qu'il nous reste un autre pick avant la prochaine phase de bans (B1, B2, R1, R2…), pas sur notre dernier pick de la phase ; tiers S/A/B.
-
-## 1.62 — 03/12/2026
-- Score inchangé (retour au calcul 1.60) ; seul l'affichage met le counter avant la synergie.
-- Duos affichés seulement quand on a 2 picks à la suite (R1-R2, B2-B3, B4-B5) et avec nos champions S/A.
-
-## 1.61 — 03/12/2026
-- Laner adverse connu : counter ≈ 70 %, synergie ≈ 30 % (score) ; le counter passe en premier argument et en mot-clé. Sans laner connu, la synergie reste mise en avant.
-
-## 1.60 — 03/12/2026
-- Adversaire auto : avant son dernier pick, évite les picks contrables (blind risqué, picks tardifs en pro), garde le top pour la fin, et évite ce que nos picks visibles contrent (ex. Jax face au Garen de Romain).
-
-## 1.59 — 03/12/2026
-- Pick de confiance : « souvent banni contre nous » ne compte que si on le prend ≥ 30 % des games où il est ouvert, sans perdre. Mot-clé « Confiance » (valable bleu et rouge) au lieu de « Notre B1 ».
-
-## 1.58 — 03/12/2026
-- Scores des 2 premiers picks (sans laner adverse connu) : échelle étirée, les bons picks ressortent à 80-90 au lieu de 65-75.
-
-## 1.57 — 03/12/2026
-- Bans 4-5 : pondérés par la popularité du champion à ce rôle (pro + Diamant+) ; duo très fort (Xayah-Rakan) prioritaire même si c'est un de nos conforts ; ADC AP moins probable quand ils ont déjà un carry AP (double AP enfermant).
-
-## 1.56 — 03/12/2026
-- Botlane : 796 duos ADC+support Diamant+ (≥ 1000 games, y compris les petits écarts) en complément des synergies ; survol avec les games pro du duo et leur winrate.
-
-## 1.55 — 03/12/2026
-- Synergies pondérées par rôles : ADC+support ×1,5 ; jungle+mid/support ×1 ; jungle+ADC, mid+support ×0,8 ; jungle+top ×0,6 ; autres paires (ADC+top…) ×0,2 et plus affichées. Poids des synergies dans les chances de victoire réduit.
-
-## 1.54 — 03/12/2026
-- Survol ADC/support : synergie avec notre partenaire de botlane (ou « neutre ») et duel face à leur laner, toujours affichés.
-
-## 1.53 — 03/12/2026
-- Bandeau fearless (champions grisés sous les bans) retiré.
-- Duos dépendants (Kalista ↔ Yuumi/Renata, Yunara ↔ Braum/Nautilus, Xayah ↔ Rakan) : −8 au score si le partenaire est indisponible, ban peu utile chez eux.
-
-## 1.52 — 03/12/2026
-- Bans 4-5 en bleu : plus de « Blindable » (le rouge contre-pick en dernier) ; à la place, ce qui contre le pool de notre joueur au rôle.
-- Adversaire auto : attend le choix du côté avant de bannir.
-
-## 1.51 — 02/12/2026
-- Bans 4-5 : un confort de notre ADC/support qui colle mal avec notre partenaire déjà pické (ex. Ashe + Nautilus, −3,8 %) n'est plus protégé ; un duo fort chez eux réduit aussi cette protection.
-
-## 1.50 — 02/12/2026
-- Bans 4-5 sans adversaire scouté : présence pro au rôle prise en compte (plus de Yasuo ADC) ; duos de lane avec leurs picks (ADC + support, jungle + lane) dès +1,5 % ; « synergie à casser » pondérée par la présence pro.
-
-## 1.49 — 02/12/2026
-- Pick 3 : plus d'alerte ni de pénalité de compo (réception, scaling…) ; seulement ce que le pick comble. Les manques comptent à partir du pick 4.
-
-## 1.48 — 02/12/2026
-- **Nos premiers picks de confiance** (B1, R1-R2) : léger bonus (+4 au plus, sans passer devant un pick réellement meilleur) et mot-clé « Notre B1 » pour :
-  - les mains S de nos joueurs qui gagnent chez nous (≥ 6 games en scrim/compétition, ≥ 55 % de victoires) — ex. Viktor 8 V / 10, Tristana 11 V / 13, Jarvan IV 7 V / 8 ;
-  - les champions S presque toujours bannis contre nous (ex. Nocturne, banni 11 fois) : à prendre s'il est ouvert.
-
-## 1.47 — 02/12/2026
-- Premiers picks : la force solo Q (winrate Diamant+) retrouve un poids renforcé, plus modéré qu'avant (×1,25 en B1, ×1,1 en R1-R2, au lieu de ×1,5 / ×1,25 avant la 1.46) : un champion faible en solo Q (ex. Orianna mid) est un peu moins poussé.
-
-## 1.46 — 02/12/2026
-- **Premiers picks repensés « prouvé en pro »** (B1 côté bleu ; R1-R2 côté rouge avec un poids réduit, puisqu'on répond déjà à leur B1) : nouvelle composante qui mesure si les pros sortent ce champion tôt à ce rôle (position de pick moyenne), s'il est très présent (picks + bans), s'il gagne (winrate pro, et en B1 quand l'échantillon suffit), pondérée par le nombre de games.
-  - La force solo Q (méta) n'a plus de poids renforcé sur les premiers picks (×1,5 → ×1).
-  - Mot-clé « 1er pick » réservé aux champions prouvés en pro ET non risqués en blind. Ex. B1 : Orianna 95, Jarvan IV, Vi, Ezreal 93, Cassiopeia 91.
-- **Paires R1-R2 de confiance** : seulement deux champions où nos joueurs sont à l'aise (tiers S/A/B), sauf paire vraiment exceptionnelle (≥ 92). Ex. Jarvan IV + Orianna 100.
-- Scores au-dessus de 88 compressés en douceur (plus d'ex æquo à 96).
-
-## 1.45 — 02/12/2026
-- Survol d'un pick adverse : un matchup sans écart net affiche « ≈ 50 %, matchup équilibré » (plus de « pas assez de données ») ; la ligne synergie est retirée.
-
-## 1.44 — 02/12/2026
-- **Victoire / Défaite obligatoire** avant « Partie suivante ».
-- **Meilleure suggestion du moment mise en valeur** : son score passe en vert lumineux, quel que soit le rôle.
-- **Plus de « Méta » dans les mots-clés et le survol** (la force du champion compte toujours dans le score, mais n'est plus un argument affiché) : le mot-clé suivant (Blind, 1er pick, Counter…) prend sa place.
-- **Survol d'un pick adverse** : son matchup contre notre laner (« vs Viktor : 51,2 % pour Galio (bon/mauvais pick) »), ou s'il est pické avant notre laner, s'il est sûr ou risqué en blind ; sa meilleure synergie chez eux.
-- **Bans sans adversaire scouté : raisonnement « équipe pro »** : un champion n'est envisagé à un rôle que s'il y a déjà été joué en pro (≥ 2 games) ou s'il y est très présent en Diamant+ (≥ 10 %). Fini Hecarim ou Karthus contre Vi.
-- **Fearless : on ne se banne plus nos conforts** : un champion de nos tiers S/A pour un de nos rôles encore ouverts est fortement déclassé des bans 4-5 (« Confort de notre top : on préfère le garder »).
-- Le bandeau « notre compo manque de … » ne s'affiche que si au moins un pick proposé le comble.
-- Adversaire auto : un champion réaliste à plusieurs de ses rôles ouverts (Sylas, Poppy, Seraphine…) est posé sans rôle fixé, comme un vrai flex.
-
-## 1.43 — 02/12/2026
-- **Adversaire auto réaliste** : sans pool scouté, il ne pick que des champions vraiment joués à ce rôle (présence Diamant+ ≥ 3 % à ce rôle) ET déjà vus en pro à ce rôle (ou très joués, ≥ 8 %). Ex. Wukong reste possible en jungle, plus au top ; Zac top exclu. Avec un pool scouté, ses picks atypiques restent possibles.
-- Bans : un champion du pool adverse joué à un rôle inhabituel est signalé « pick atypique en … » dans le survol.
-
-## 1.42 — 02/12/2026
-- **Barème des scores recalé** sur les vraies suggestions de nos drafts (le passage aux stats Δ2 avait tassé les scores) : neutre = 55, meilleur pick habituel ≈ 89 (90+ dans environ la moitié des situations), 5e suggestion ≈ 69.
-  - Bonus d'arguments : +3 par vrai argument de draft cumulé (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque), jusqu'à +9.
-  - Seuil « gros counter » des scores 96-100 recalé sur le Δ2 (≈ +2,5 pts au lieu de 54 % brut).
-- **Hors pool** : jugé sur la draft uniquement, sans affinité, pour qu'un vrai pick exceptionnel ressorte avec un score qui le montre.
-
-## 1.41 — 02/12/2026
-- **Rôles réalistes dans les prédictions adverses** (bans 4-5, picks prédits, adversaire auto) : un champion n'est envisagé à un rôle que s'il est dans le pool du joueur à ce rôle, ou vraiment joué à ce rôle en Diamant+ (rôle principal, ou présence nette ≥ 5 %). Plus de Zac top/support proposé quand leur jungle est déjà pickée.
-
-## 1.40 — 02/12/2026
-- **Lecture des bans adverses corrigée (« Préparé »).** Un seul ban atypique (ex. Mordekaiser) faisait passer tous les champions qu'il contre en « pick préparé » et remplissait les bans 4-5.
-  - Un ban sur un champion que nous jouons (tiers S/A/B, ou ≥ 10 games en solo Q chez un de nos joueurs à ce rôle) nous vise : il n'est plus lu comme une préparation.
-  - Il faut un vrai counter (≥ 54 % au lieu de 52 %), un champion de leur pool ou vraiment joué en méta, et le bonus est plafonné.
-  - Les bans 4-5 remontent à nouveau les counters de nos picks (ex. supports contre notre Nautilus) et ce qui complète ou renforce leur compo.
-
-## 1.39 — 02/12/2026
-- **Picks de l'adversaire auto réécrits** : l'adversaire drafte avec le même moteur que nous, vu de son côté (matchups contre nos picks, synergies avec ses picks, équilibre de compo, blind, méta Diamant+, ordre de pick pro), sur son pool scouté s'il existe, sinon sur les champions réellement joués (méta ou pro). Fini les compos Shaco + Yasuo ADC + Katarina.
+## 1.39 → 1.95 — 02-03/12/2026 (résumé de ~60 micro-versions ; détail dans docs/archive/CHANGELOG-complet.md)
+- **Barème recalé** : 55 = neutre, meilleur pick ≈ 89, 5e ≈ 69 ; +3 par vrai argument (jusqu'à +9) ; compression douce au-dessus de 88 ; hors pool jugé sur la draft seule.
+- **Premiers picks** : composante « prouvé en pro » (B1, R1-R2 en poids réduit), force solo Q ×1,25 en B1 / ×1,1 en R1-R2, « 1er pick pro » réduit à 20 % quand le laner adverse est connu, mot-clé « Confiance » (main S gagnant chez nous, ou souvent banni contre nous et pris ≥ 30 % quand ouvert), échelle étirée.
+- **Paires R1-R2** : seulement nos tiers S/A/B (sauf paire ≥ 92), 5 au maximum, ramenées à 100.
+- **Dégâts** : profils mesurés lolalytics Diamant+ (287 champion/rôle) ; part « Dégâts » à partir de notre 4e pick (0,7 puis 1,1), compo complète projetée.
+- **Compo** : plus d'alerte au pick 3 ; manques comptés à partir du pick 4 ; top pické avant notre dernier pick −8 sauf sûr en blind ; affinité plancher S 0,90 · A 0,78 · B 0,55.
+- **Synergies** : pondérées par paire de rôles (AS ×1,5 … autres ×0,2) ; 796 duos bot Diamant+ ; duos dépendants −8 si partenaire indisponible ; duos affichés tant qu'il reste un pick avant la phase de bans suivante ; mention « Duo » seulement pour les duos pro avérés.
+- **Habitude** : jusqu'à +7 aux champions déjà joués chez nous contre le laner adverse connu.
+- **Flex adverse** : attribution par les games, matchup évalué contre les deux possibilités, résolution automatique quand ses autres rôles sont pris, seuils 10 games (5 pour les comptes < 300 games), rôle réellement joué (≥ 3 %).
+- **Bans 4-5** : alignés sur la prédiction (1er pick probable +0,3, 2e +0,15), compo > 75 % d'un type → ×0,45, pool recalculé sur ce qui reste, pas de « Blindable » en bleu, on ne se banne pas nos conforts S/A (sauf duo très fort), ADC AP moins probable avec un carry AP, raisonnement « équipe pro » sans scouting, lecture « Préparé » des bans adverses corrigée.
+- **Bans de préparation** : score sans plafond, « Confort de deux joueurs », « Bat nos conforts » (15 games, 58 %), « Contrable par nous », flex top + mid.
+- **Fiches adverses** : WR de notre pick contre son pool, nos réponses (déjà joués chez nous, S/A, counters solo Q), flex « Champion (rôle) », vue téléphone.
+- **Adversaire auto** : même moteur vu de son côté, limité à ses 8 champions les plus joués au rôle, rôles réalistes, attend le choix du côté, garde le top pour la fin, évite les picks contrables.
+- **Série et affichage** : Victoire/Défaite obligatoire avant la partie suivante, 5 games maximum (game 6 Drafter ignorée), meilleure suggestion en vert, plus de « Méta » en mot-clé, bilan des compos en texte (dégâts seulement si un type < 30 %), rappel compact de la draft sur petit écran.
 
 ## 1.38 — 02/12/2026
 - **Adversaire auto = une équipe extérieure qui sait drafter** : il ne voit que nos comptes solo Q (plus nos scrims, le Parthénon ni nos tiers internes), plus la méta Diamant+, les drafts pro, les counters et les synergies.

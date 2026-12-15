@@ -8,7 +8,7 @@ Tout l'historique de l'équipe, rangé au même format, pour ne rien perdre et p
 | Parthénon (export CSV de Pascal) | 11/06 → 17/11/2026, 72 games | `db/archive-parthenon.json` | compos, stats des 10 joueurs, or/CS minute par minute, kills, objectifs, tours. **Pas** d'ordre de draft ni de bans. |
 | Outil (draft en direct + « Fin de série ») | depuis le 17/11/2026 | `team.json` → `history.series` (+ navigateur) | draft complète (20 actions dans l'ordre, rôles, flex), résultat, notes, puis les stats du client ajoutées par « Fin de série ». |
 | Fichiers bruts du client | à chaque « Fin de série » | PC de Bastien (`Desktop\Perso\BBJ\parties`) + copie compressée dans `db/raw/<gameId>.json.gz` (depuis 1.27) | réponse complète du client LoL (match + timeline), la source la plus riche. |
-| Brut Parthénon | 11/06 → 26/11 | `assets/bbj-parthenon-export-2026-11-30.json` | version lisible de l'export (référence). |
+| Brut Parthénon | 11/06 → 26/11 | `archive/sources/bbj-parthenon-export-2026-11-30.json` | version lisible de l'export (référence). |
 
 ## Format d'une série (identique partout)
 ```

@@ -940,7 +940,7 @@ document.addEventListener("click",e=>{
   else if(act==="clearprep"){ prep={...prep,opponent:"",link:"",players:[],updatedAt:null}; persist("prep"); render(); }
   else if(act==="addsyn"){ const x=findChamp($("#syn-a").value), y=findChamp($("#syn-b").value); if(!x||!y) return flash("Champion inconnu"); cfg.synManual.push([x,y,+$("#syn-v").value||3]); persist("config"); render(); }
   else if(act==="addctr"){ const x=findChamp($("#ctr-a").value), y=findChamp($("#ctr-b").value); if(!x||!y) return flash("Champion inconnu"); cfg.ctrManual.push([x,y,+$("#ctr-v").value||55,0]); persist("config"); render(); }
-  else if(act==="ctroff"){ const k=b.dataset.a+">"+b.dataset.b+"|"+(b.dataset.r||"*"); cfg.ctrManual=cfg.ctrManual.filter(x=>x[0]+">"+x[1]+"|*"!==k); if(CTR_DATA.some(x=>ctrKey(x)===k)) cfg.ctrOff.push(k); persist("config"); render(); }
+  else if(act==="ctroff"){ const k=b.dataset.a+">"+b.dataset.b+"|"+(b.dataset.r||"*"); cfg.ctrManual=cfg.ctrManual.filter(x=>x[0]+">"+x[1]+"|*"!==k); if(CTR_ALL.some(x=>ctrKey(x)===k)) cfg.ctrOff.push(k); persist("config"); render(); }
   else if(act==="ctrrestore"){ cfg.ctrOff=[]; persist("config"); render(); }
   else if(act==="gopools"){ ui.tab="pools"; render(); }
   else if(act==="goprep"){ ui.tab="prep"; render(); }
