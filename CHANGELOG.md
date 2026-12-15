@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.9 (15/12)
+- Adversaire auto : plan probable tiré des pools. Avec un adversaire préparé et sans famille cochée, l'outil compare le profil de familles des pools de ses joueurs (8 champions max par joueur, pondérés par les games) à la moyenne des champions réalistes du rôle ; si un plan ressort (≥ 1,15 × la moyenne), l'adversaire y penche légèrement (bonus moitié de la famille assumée, sans malus hors plan). Affiché dans le menu ▾. Ex. adversaire du 11/12 : engage ×1,33.
+
 ## v2.8 (15/12)
 - Adversaire auto : menu de réglages (▾). « Famille assumée » (case + plan) : l'adversaire construit autour du plan comme une vraie compo (bonus fort sur ses 2 premiers champions du plan, faible au 3e, nul ensuite ; malus aux picks hors plan qui feraient basculer la compo sur un autre plan). Avec un adversaire préparé, il reste dans le pool de ses joueurs.
 - Niveaux : Réaliste (hasard seulement entre choix à ≤ 6 points du meilleur, au lieu du top 3 quel que soit l'écart), Fort (≤ 3 points, bans 4-5 qui lisent notre plan : outil manquant ou renfort du plan principal), Extrême (toujours le meilleur choix, limité au pool de ses joueurs).

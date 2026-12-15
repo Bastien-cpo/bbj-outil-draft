@@ -831,7 +831,19 @@ function pickW(L,ban){ const lv=SIM_LVL[simCfg().lvl], gap=ban?lv.bn:lv.pk; if(!
   const T=L.slice(0,4).filter(x=>x.s>=L[0].s-gap), W=T.map(x=>Math.exp(-(L[0].s-x.s)/(gap/2.5)));
   let r=simRand()*W.reduce((a,b)=>a+b,0); for(let k=0;k<T.length;k++){ r-=W[k]; if(r<=0) return T[k]; } return T[0]; }
 // Famille assumée : l'adversaire construit autour d'un plan, mais comme une vraie compo : 2-3 champions du plan (dont ses carries), le reste comble les manques
-function simStyleBonus(c,names){ const sc=simCfg(); if(!sc.fam||!FAMS[sc.plan]) return 0; const w=famW(c,sc.plan);
+// Plan probable tiré des pools (v2.9) : adversaire préparé, sans famille imposée → ses joueurs penchent vers les plans de leurs champions habituels.
+// Profil de chaque pool (8 champions max par joueur, pondérés par les games) comparé à la moyenne des champions réalistes du rôle ; plan retenu si ≥ 1,15 × la moyenne.
+let _simBase=null;
+function simBase(){ if(_simBase) return _simBase; const B={}; ROLES.forEach(r=>{ const o={}; PLAN_KEYS.forEach(k=>o[k]=0); let n=0;
+  CHAMP_NAMES.forEach(c=>{ if(!simRealistic(c,r)) return; n++; PLAN_KEYS.forEach(k=>{ const w=famW(c,k); if(w>=2) o[k]+=w; }); }); PLAN_KEYS.forEach(k=>o[k]/=Math.max(1,n)); B[r]=o; }); return _simBase=B; }
+function simPoolPlan(){ const P=prepPlayers(prep); if(!P.length) return null; const B=simBase(), S={}, R={}; PLAN_KEYS.forEach(k=>{ S[k]=0; R[k]=0; }); let np=0;
+  P.forEach(pl=>{ if(!pl.role||!B[pl.role]) return; const L=pl.list.filter(x=>x.g>=5&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(pl.role)).slice(0,8), tot=L.reduce((a,x)=>a+x.g,0); if(!tot) return; np++;
+    PLAN_KEYS.forEach(k=>{ L.forEach(x=>{ const w=famW(x.c,k); if(w>=2) S[k]+=w*x.g/tot; }); R[k]+=B[pl.role][k]; }); });
+  if(np<3) return null; const lift=PLAN_KEYS.map(k=>[k,R[k]>0?S[k]/R[k]:0]).sort((a,b)=>b[1]-a[1]);
+  return lift[0][1]>=1.15?{plan:lift[0][0],lift:Math.round(lift[0][1]*100)/100}:null; }
+function simStyleBonus(c,names){ const sc=simCfg(); if(!sc.fam||!FAMS[sc.plan]){ const pp=ui.simPP; if(!pp) return 0; // penchant léger, sans malus hors plan
+    const w=famW(c,pp.plan); if(w<2) return 0; const n=names.filter(x=>famW(x,pp.plan)>=2).length; return n>=3?0:n===2?w:2*w; }
+  const w=famW(c,sc.plan);
   // pick hors plan : permis (il comble les manques), sauf s'il fait basculer la compo sur un autre plan
   if(w<2){ const R2=planRead(names.concat([c])); return R2.main&&R2.main!==sc.plan?(names.length?-6:-3):0; }
   const n=names.filter(x=>famW(x,sc.plan)>=2).length; return n>=3?0:n===2?2*w:n===1?5*w:6*w; }
@@ -855,7 +867,7 @@ function simEnemyChoice(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i]
   // sur leur pool scouté s'il existe, sinon sur les champions vraiment joués (méta Diamant+ ou présence pro). Pas d'affinité interne.
   const them=d.side==="B"?"R":"B", d2={...d,side:them}, lu={T:"",J:"",M:"",A:"",S:""}, ctx=pickContext(d2,lu,live.series); ctx.cfg=cfg;
   const P=prepPlayers(prep), prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
-  const use=ourUsage(), theirN=teamPicks(d,them).map(p=>p.name); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus
+  const use=ourUsage(), theirN=teamPicks(d,them).map(p=>p.name); ui.simPP=simPoolPlan(); const L=[]; ctx.open.forEach(role=>{ const pl=P.find(q=>q.role===role), pool={}; if(pl){ // son vrai pool à ce rôle : ses 8 champions les plus joués au rôle, pondérés par le volume (part de ses games) et son winrate dessus
       const R=pl.list.filter(x=>x.g>=5&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(role)).slice(0,8), mx=Math.max(1,...R.map(x=>x.g));
       R.forEach(x=>{ const vol=Math.log(1+x.g)/Math.log(1+mx), wr=x.wr==null?0.5:((x.wr/100)*x.g+0.5*15)/(x.g+15); pool[x.c]=Math.pow(vol,1.5)*(0.6+2*(wr-0.5)+0.4); }); }
     // Sans pool scouté : seulement des picks réalistes à ce rôle = vraiment joués en solo Q Diamant+ à ce rôle ET déjà vus en pro à ce rôle
@@ -874,6 +886,7 @@ function simMenuHtml(){ const sc=simCfg();
   return `<div class="simset"><b>Réglages de l'adversaire auto</b>
   <label class="simrow"><input type="checkbox" data-act="simfam"${sc.fam?" checked":""}> Famille assumée <select data-act="simplan"${sc.fam?"":" disabled"}>${PLAN_KEYS.map(k=>`<option value="${k}"${sc.plan===k?" selected":""}>${FAMS[k].ic} ${FAMS[k].fr}</option>`).join("")}</select></label>
   <p class="muted sm">L'adversaire construit autour de ce plan comme une vraie compo : 2-3 champions du plan, le reste comble les manques. Avec un adversaire préparé, il reste dans le pool de ses joueurs.</p>
+  ${(()=>{ const pp=simPoolPlan(); return sc.fam?"":`<p class="muted sm">${pp?`Sans famille cochée : leurs pools penchent vers ${FAMS[pp.plan].ic} ${FAMS[pp.plan].fr} (×${String(pp.lift).replace(".",",")} par rapport à la moyenne), l'adversaire y penche légèrement.`:"Sans famille cochée : pas de plan net dans les pools adverses (ou pas d'adversaire préparé), l'adversaire suit la draft."}</p>`; })()}
   <div class="simrow">Niveau <span class="seg">${Object.entries(SIM_LVL).map(([k,v])=>`<button data-act="simlvl" data-v="${k}" class="${sc.lvl===k?"on":""}">${v.t}</button>`).join("")}</span></div>
   <p class="muted sm">${sc.lvl==="n"?"Réaliste : bon ordre de pick, hésite seulement entre des choix proches (écart ≤ 6 points), bans sur nos conforts.":sc.lvl==="f"?"Fort : hésite moins (≤ 3 points) et, aux bans 4-5, lit notre plan pour bannir ce qui nous manque.":"Extrême : toujours son meilleur choix selon l'outil, bans qui lisent notre plan. Il reste limité au pool de ses joueurs : pas de draft « parfaite »."}</p>
   <div class="simrow"><button class="btn sm" data-act="simreplay" title="Vide la game en cours et garde le même tirage : si tu refais les mêmes choix, l'adversaire refait les mêmes">↺ Rejouer la game</button><button class="btn sm" data-act="simseed" title="Change le tirage de l'adversaire">🎲 Nouveau tirage</button><span class="muted sm">tirage n° ${sc.seed}</span></div></div>`; }
