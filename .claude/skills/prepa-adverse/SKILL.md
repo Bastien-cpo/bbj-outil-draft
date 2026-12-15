@@ -5,7 +5,7 @@ description: Préparer un adversaire BBJ quand Bastien envoie un multi op.gg (ou
 
 # Préparation adverse (multi op.gg)
 
-Coût cible : ~13 appels navigateur par joueur, **aucune capture d'écran** sauf blocage. Navigateur intégré du PC de Bastien (`Claude_Browser`), refuser les cookies, jamais de CAPTCHA.
+Le lien multi = scrim ou match confirmé, parfois 30 min avant : aller vite, **publier sans demander**. Coût cible : ~11 appels navigateur par joueur, **aucune capture d'écran** sauf blocage. Navigateur intégré du PC de Bastien (`Claude_Browser`), refuser les cookies, jamais de CAPTCHA.
 
 ## 1. Profils (1 lecture)
 Ouvrir le lien multisearch, **une** lecture de texte (`get_page_text`) → pour chaque joueur : rôle, rang actuel, pic (saisons passées), victoires/défaites.
@@ -37,5 +37,5 @@ Main, style, faiblesse chiffrée ; jamais le pseudo d'un des nôtres. Flex au fo
 ## 5. Publier
 `tools/release.sh "Préparation : <adversaire>"` (tests 50 ; `N=300` avant un match officiel). Le site est à jour en 1-2 min.
 
-## 6. Rendre compte à Bastien
-3-5 lignes : le plan de bans 1-3 tel que l'outil le sort et pourquoi, le joueur le plus dangereux, les flex à surveiller, toute donnée douteuse (compte trop petit, rôle incertain).
+## 6. Réponse à Bastien
+« C'est en ligne. » — rien d'autre, sauf une alerte bloquante en une ligne (compte introuvable, rôle incertain, 6e joueur). Bastien analyse lui-même les fiches.

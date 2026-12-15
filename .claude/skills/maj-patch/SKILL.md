@@ -3,28 +3,22 @@ name: maj-patch
 description: Mettre à jour les données de l'outil de draft BBJ après un patch LoL (méta solo Q, matchups, synergies, effet du patch, builds, titre).
 ---
 
-# Mise à jour après un patch
+# Mise à jour après un patch (« Relais BBJ maj patch »)
 
-À faire 4-5 jours après la sortie d'un patch (assez de games). Étape 2 de la feuille de route : à automatiser dans `tools/maj_patch.py` + tâche planifiée ; en attendant, procédure manuelle ci-dessous. **Ne jamais lire un fichier `gen*.js` en entier** : remplacer les blocs par script.
+À faire 4-5 jours après la sortie d'un patch. Coût cible : ~6 appels navigateur, aucune capture d'écran, aucune donnée brute dans la conversation. **Ne jamais lire un fichier `gen*.js` en entier.**
 
-## Où vivent les données (et leur source)
-| Donnée | Fichier / constante | Source |
-|---|---|---|
-| Titre du patch affiché | `src/template.html` (« · patch 26.xx ») | — |
-| Patch en cours, buffs/nerfs | `src/data.js` `PATCH_NEXT` | patch notes |
-| Effet réel des patchs depuis le pro | `src/data.js` `PATCHES_SINCE_PRO`, `SINCE_PRO_WR_RAW` | WR solo Q avant/après (lolalytics D+) |
-| Méta solo Q (WR, pick, ban par rôle) | `src/meta.js` `OPGG_META_RAW` | lolalytics Diamant+, 30 jours |
-| Matchups Δ2 | `src/gen4.js` `LOLA_RAW` | lolalytics Diamant+ |
-| Synergies | `src/gen3.js` `SYN_DP_RAW` ; duos bot `src/genbot.js` | lolalytics D+ (Normalised Synergy Delta) |
-| Profils de dégâts | `src/gen3.js` `DMG_RAW` | lolalytics D+ (dernier relevé 03/12) |
-| Builds de base | `src/builds.js` `BUILD_BASE`, `BUILD_PATCH` | OP.GG |
-| Solo Q de nos joueurs | `src/meta.js` `OUR_SOLOQ` | op.gg (tous leurs comptes) |
-
-État au 15/12 : gen4/gen2 26.22, gen.js 26.21, méta/builds 26.23, titre « 26.23 » ; patch 26.24 appliqué via `PATCH_NEXT` depuis le 09/12.
+## Choix validés (15/12)
+- Méta (WR recentré, pick, ban) et évolution depuis les Worlds : **patch en cours seul** (le nouveau patch est la référence).
+- Matchups (Δ2) et synergies : **30 derniers jours** (dont le patch en cours). Le Δ2 retire la force générale du champion, donc l'effet du patch ; le patch seul diviserait le volume par 2 (règle : ne jamais affaiblir les matchups).
+- Seuils : méta pick ≥ 0,3 % ; matchups ≥ 100 games et ≥ 0,75 pt, non lissés ; synergies × n/(n+300), ≥ 300 games et ≥ 1 pt ; duos bot ≥ 1 000 games. Tous en tête de `tools/maj_patch.py`.
 
 ## Procédure
-1. Patch notes : remplir `PATCH_NEXT` (v, date, buff, nerf).
-2. Relever les sources (navigateur intégré, lecture de texte), écrire un manifeste en tête de chaque bloc remplacé : source, rang, patch, date.
-3. Remplacer les blocs par script Python (format identique à l'existant, vérifier avec `head -c 300`).
-4. Ne jamais affaiblir les matchups ; signaler à Bastien les écarts suspects (champion qui bouge de plus de 3 pts, échantillon faible).
-5. Mettre à jour le titre du patch, entrée de changelog, `tools/release.sh "Patch 26.xx : données"`.
+1. `git pull --rebase`. Patch notes : noter les buffs/nerfs (sert seulement à `PATCHES_SINCE_PRO`).
+2. Navigateur intégré du PC (`Claude_Browser`) : `preview_start` sur `https://lolalytics.com/lol/aatrox/build/?tier=diamond_plus`.
+3. Dans `tools/lola-collect.js`, mettre à jour `PATCH` (numérotation lolalytics : 16.xx en 2026, vérifier le titre de la page) et, si nouveaux champions, `SLUG` (numéro Riot → nom lolalytics). Exécuter le fichier **sans les lignes de commentaire** via `javascript_tool` (≈ 580 requêtes, 1-3 min). Il renvoie le nombre d'échecs (doit être 0) et déclenche le téléchargement de `lola-<patch>-30j.txt` (~1,2 Mo).
+4. Demander à Bastien de cliquer sur Enregistrer (Téléchargements), puis `device_stage_files` → `/mnt/user-data/uploads/Downloads/…`. Ne jamais faire passer le fichier par la conversation.
+5. `gzip -c <fichier> > archive/sources/lola-<patch>-30j.txt.gz` puis `python3 tools/maj_patch.py <fichier> 26.xx AAAA-MM-JJ` → remplace méta, matchups, synergies, duos bot, évolution depuis les Worlds (manifeste en tête de chaque bloc) et affiche les volumes avant/après. Volumes attendus : ~10 000 matchups, ~9 500 synergies, ~900 duos bot ; signaler toute chute de plus de 20 % et les écarts de méta > 3 pts.
+6. `src/data.js` : ajouter le patch à `PATCHES_SINCE_PRO`, vider `PATCH_NEXT` (buff/nerf "") — sinon le patch est compté deux fois. `src/ui.js` (carte Sources, `grep -n "Sources</h3>"`) : patch et date. `src/template.html` : « vX.Y · patch 26.xx ».
+7. Non relevés automatiquement : profils de dégâts `DMG_RAW` (relevé du 03/12, stables) et builds `BUILD_BASE` (OP.GG 26.23, refonte = étape 7). Les refaire seulement si Bastien le demande.
+8. Entrée de changelog, `tools/release.sh "Patch 26.xx : données"`.
+9. Rappel : créer une tâche planifiée ponctuelle (create_trigger, notification push, sans ordinateur) 5 jours après la date prévue du patch suivant (calendrier Riot), qui vérifie la date réelle et dit à Bastien d'écrire « Relais BBJ maj patch ».

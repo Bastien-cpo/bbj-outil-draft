@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.4 (15/12)
+- Données du patch 26.24 (lolalytics Diamant+, relevé du 15/12) : méta solo Q (WR recentré, pick, ban) sur le 26.24 seul ; évolution depuis les Worlds recalculée 26.20 → 26.24 (Diamant+) ; matchups Δ2 (10 371) et synergies (9 501, dont 897 duos bot) sur 30 jours, dont le 26.24. Manifeste (source, rang, fenêtre, date) en tête de chaque bloc.
+- `PATCH_NEXT` vidé : le 26.24 est dans les stats, il n'est plus simulé par les bonus/malus de buff/nerf (ajouté à `PATCHES_SINCE_PRO`).
+- Mise à jour automatisée : tools/lola-collect.js (relevé lolalytics en un appel navigateur) + tools/maj_patch.py (conversion et remplacement des blocs) ; skill maj-patch réécrite. Inchangés : profils de dégâts (03/12) et builds de base (26.23).
+- Prépa adverse : publication directe, réponse « C'est en ligne ».
+
 ## v2.3 (15/12)
 - Réorganisation pour des séances plus rapides et moins coûteuses : CLAUDE.md (accès, règles, carte du code), procédures en skills (.claude/skills : prépa adverse, import de série, sortie de version, maj patch), tools/release.sh (build + tests 50 + commit + push en une commande).
 - Site allégé de 852 à 770 Ko : anciennes données lolstats CTR_DATA (78 Ko, plus utilisées) et PRO3_GAMES retirés ; build direct vers index.html (dist/ supprimé).
