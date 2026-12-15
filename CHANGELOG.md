@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.6 (15/12)
+- Familles calibrées sur 2 678 games pro 2026 (Leaguepedia, ligues majeures + internationaux) : les compos qui MÉLANGENT les plans gagnent plus (plan principal < 30 % : 53 % ; ≥ 50 % : 47 % ; moins concentrée que l'adversaire : 53 % contre 47 %). Analyse : docs/analyses/familles-pro-2026.md.
+- Critère « Plan » : bonus au pick qui ajoute un plan absent (tag « Apporte : pick »), malus « Mono-plan » ; outil manquant au plan principal = petit bonus.
+- Critère « Réponse » : triangle théorique remplacé par les relations mesurées (engage > poke 72 %, pick > F2B 61 %, engage > F2B 54 %), poids réduit.
+- Fin de draft « Plans de jeu » ±6 (concentration vs adversaire d'abord). Dégâts : malus « low dmg » et points retirés (aucun effet en pro), menaces adverses conservées.
+- Sett : plus de front-to-back (E2F1). À revoir à la reprise pro de janvier.
+
 ## v2.5 (15/12)
 - Familles v2 branchées : 6 plans (engage/teamfight, pick, dive, poke/siège, front-to-back, split) + 3 outils (frontline, réception, initiation) pour 173 champions, avec les corrections de Bastien du 15/12 (pick : Nocturne, Pantheon, Camille, Lee Sin à 3, Zed à 2 ; dive : Camille, Jarvan, Kassadin à 3, Katarina et Kayn à 2 ; F2B retiré à Ashe, Twitch, Veigar, Zaahen, Locke ; Renata, Aatrox, Alistar baissés ; split : Trundle, Garen, Gwen, Illaoi à 3 ; poke : Jhin, Karma, Zoé à 3). Brand K2 et Udyr D2 provisoires (à revoir).
 - Icônes : jusqu'à 2 plans par champion. Bilan de compo : « Notre plan / Leur plan · X % » et ce qui manque au plan, seulement si le plan se dessine (confiance ≥ 45 %, dès leur 2e pick).

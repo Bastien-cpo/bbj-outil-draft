@@ -2,7 +2,7 @@
 
 Profils dans `src/fams.js` (inclus dans le build, utilisés par `engine.js` : `planRead`, `planEdge`, `familyGaps`, `exploitOf`, `dmgIndex`). Poids 0-3 : 6 plans de jeu (E engage/teamfight, P pick, D dive, K poke/siège, F front-to-back/protect/désengage, S split) + 3 outils (t frontline, r réception/désengage, i initiation). Dégâts = données `DMG_RAW` (indice par champion et rôle, AP %). Les 173 champions sont couverts ; Locke et Zaahen classés par Bastien ; Blitzcrank sans frontline (volontaire).
 
-## Relations entre plans (guides Dignitas, EarlyGame, GuildOrder, GameWitted)
+## Relations entre plans (guides Dignitas, EarlyGame, GuildOrder, GameWitted) — REMPLACÉES en v2.6 par la matrice mesurée en pro (`docs/analyses/familles-pro-2026.md`)
 - Engage bat Poke, Split, Pick · perd contre Front-to-back/désengage
 - Front-to-back/désengage bat Engage, Pick · perd contre Poke, Split
 - Poke bat Front-to-back/désengage · perd contre Engage, Dive
@@ -56,7 +56,7 @@ Dégâts : quartile de compo la plus faible en dégâts 11-11 (50 %), la plus fo
 - Poke : Jhin, Karma, Zoé montés à 3 (« un poil au-dessus » ; pas de demi-points).
 - Provisoire (à confirmer) : Brand K2 (seul plan à 2), Udyr D2.
 
-## Ce qui est branché (v2.5)
+## Ce qui était branché en v2.5 (recalé en v2.6 sur les games pro : mélange des plans, relations mesurées, malus dégâts retiré)
 - Icônes : jusqu'à 2 plans par pick (notes 2-3).
 - Score « Plan » (méthode 1) : suit notre plan principal ou apporte l'outil qui lui manque (F2B : frontline + réception ; engage : initiation 3 ; poke : réception ; dive : 2 plongeurs ; pick : initiation).
 - Score « Réponse » (méthode 2) : dès leur 2e pick, bonus/malus continu selon les relations, pondéré par la confiance de la lecture. Affiché seulement si confiance ≥ 45 %.
