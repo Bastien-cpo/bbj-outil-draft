@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.6 (15/12)
+- 1er pick, « il gagne avec nous » : le bonus « main qui gagne chez nous » passe de +4 à +9 points max et s'applique aussi aux champions de tier A (il ne comptait que les S ; Jinx de Bastien : 7 V / 9 games, tier A, n'avait aucun bonus). Avec le profil de Bastien : Ezreal 97, Lucian 92, Jinx 91 (avant : Jinx 77).
+- Pro moins lourd (plus de games pro depuis 4 patchs) : poids du pro dans la force 65 % → 58 % si le champion n'a pas changé, 45 % s'il a changé depuis (buff/nerf, ou winrate solo Q qui a bougé de ≥ 1,5 pt). Critère « 1er pick pro » : poids 1,1 → 0,85.
+- Duos fixes pro (ADC + support pickés ensemble : px ≥ 0,6 et co ≥ 4, ex. Renata Glasc-Kalista, Rakan-Xayah, Lulu-Yunara, Lucian-Milio, Ashe-Seraphine, Bard-Caitlyn, Zeri-Yuumi, Aphelios-Thresh ; px ≥ 0,45 plus léger : Karma-Ezreal) : malus −7 (−3 pour les plus légers) si le partenaire en place n'est pas un partenaire habituel ; −8 si tous ses partenaires sont indisponibles ; −2 tant que le partenaire n'est pas encore à nous. S'applique à nous et à l'adversaire auto. Avant, seuls 3 duos étaient détectés (solo Q).
+- À revoir : seuils px/co choisis par moi (données `PRO_DUO_RAW`), Karma-Caitlyn reste hors liste.
+
 ## v3.5 (15/12)
 - Nos conseils (demande de Bastien) : écart Ezreal/Jinx au 1er pick ADC trop grand (91 contre 37 : c'était bien le score final). Critère « 1er pick pro » : un champion avec peu de games pro à ce rôle n'est plus jugé comme faible (donnée absente), on complète avec la solo Q (poids du pro = games/25) ; échelle des notes des 1ers picks 230 → 195. Maintenant : Ezreal 88, Lucian 80, Xayah 59, Zeri 51, Jinx 47, Aphelios 37. À revoir : la méta pro (proScore) pèse encore lourd (Jinx 35 contre Ezreal 67 sur ce critère).
 - Adversaire auto : chaque tirage a ses goûts (±7 points par champion en Réaliste, ±4 Fort, ±3 Extrême, fixes pendant la game, changent à « Nouveau tirage ») ; choix plus souple entre picks proches, et au 1er pick l'hésitation est plus large. Test : sur 16 tirages, l'ouverture n'est plus toujours Ezreal-Karma (Leona, Lucian, Sylas, Camille apparaissent).

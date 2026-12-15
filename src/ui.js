@@ -311,7 +311,7 @@ function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k
   (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return;
     if(STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side) ban[a.name]=(ban[a.name]||0)+1;
     else if(STEPS[k][0]==="pick"&&STEPS[k][1]===g.side&&a.role&&!se.arch){ const x=play[a.name+"|"+a.role]=play[a.name+"|"+a.role]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; } })));
-  ROLES.forEach(r=>{ const pid=prep.lineup[r]; CHAMP_NAMES.forEach(c=>{ if(!CHAMPS[c].roles.includes(r)||tierFor(cfg,pid,r,c)!=="S") return;
+  ROLES.forEach(r=>{ const pid=prep.lineup[r]; CHAMP_NAMES.forEach(c=>{ const tr=tierFor(cfg,pid,r,c); if(!CHAMPS[c].roles.includes(r)||(tr!=="S"&&tr!=="A")) return;
     const tp=((TEAM_P[pid]||{})[r]||{})[c]||{g:0,w:0}, h=play[c+"|"+r]||{g:0,w:0}, g=tp.g+h.g, w=tp.w+h.w, b=ban[c]||0; let v=0, why=null;
     if(g>=6&&w/g>=0.55){ v=Math.min(1,0.5+(w/g-0.55)*3); why=`Main qui gagne chez nous : ${w} V / ${g} games`; }
     // Souvent banni contre nous : ne compte que si on le prend vraiment quand il est ouvert (≥ 30 % des games) et qu'il ne perd pas (≥ 50 % sur 3 games ou plus)

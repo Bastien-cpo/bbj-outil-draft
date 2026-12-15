@@ -123,7 +123,9 @@ function sinceDelta(c,role){ let x=role?SINCE_WR[c+"|"+role]:null; if(!x){ let b
   if(x){ const w=x.g/(x.g+4000); return {d:x.d*w, pts:x.d, measured:true}; } const n=SINCE_PRO[c]||0; return {d:0.8*Math.max(-2,Math.min(2,n)), pts:null, measured:false}; }
 const proAdj=(c,role)=>clamp01(proScore(c)+Math.max(-0.12,Math.min(0.12,0.035*sinceDelta(c,role).d)));
 let SIMW=false; // v3.4 : vrai seulement pendant les calculs de l'adversaire auto (ui.js) → ces réglages ne touchent pas nos conseils
-function force(cfg,c,role){ return SIMW?clamp01(0.5*proAdj(c,role)+0.5*metaInfo(c,role).v):clamp01(0.65*proAdj(c,role)+0.35*metaInfo(c,role).v); } // adversaire auto : 50/50 pro / solo Q ; nos conseils : 65/35 comme avant
+// v3.6 : plus de games pro depuis ~2 mois (4 patchs) → le pro pèse moins ; encore moins si le champion a changé depuis (buff/nerf ou winrate solo Q qui a bougé)
+function proWeight(c,role){ const sd=sinceDelta(c,role), changed=(SINCE_PRO[c]||0)>0||(sd.measured&&Math.abs(sd.pts)>=1.5); return SIMW?(changed?0.4:0.5):(changed?0.45:0.58); }
+function force(cfg,c,role){ const w=proWeight(c,role); return clamp01(w*proAdj(c,role)+(1-w)*metaInfo(c,role).v); } // adversaire auto : 50/50 pro / solo Q ; nos conseils : 65/35 comme avant
 // Premier pick bleu en pro 2026 (games, victoires) : léger bonus/malus, ramené vers 50 % selon l'échantillon
 const B1_PRO={"Lee Sin":[58,30],"Camille":[18,7],"Bard":[25,8],"Varus":[41,22],"Jarvan IV":[131,57],"Ryze":[105,50],"Vi":[127,71],"Karma":[56,24],"Jayce":[46,18],"Rumble":[76,41],"Orianna":[127,69],"Nocturne":[83,38],"Ezreal":[95,55],"Naafiri":[22,11],"Viktor":[24,14],"Seraphine":[34,20],"Cassiopeia":[100,63],"Lulu":[18,11],"Lucian":[40,19],"Pantheon":[37,16],"Olaf":[23,13],"Syndra":[25,7],"Annie":[34,16],"Ashe":[21,13]};
 // Nos premiers picks de confiance (rempli par l'interface) : champion → {why, v} — mains S qui gagnent chez nous, ou toujours bannis contre nous
@@ -337,6 +339,13 @@ function depPartners(cfg,c,role){ const pr={A:"S",S:"A"}[role]; if(!pr) return n
   let r=null; if(L.length>=8){ const v=L.map(x=>x[1]).sort((a,b)=>a-b), med=v[v.length>>1], good=L.filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]);
     if(good.length&&good.length<=2&&good[0][1]>=3.4&&good[0][1]-med>=4.8&&(L.filter(x=>x[1]>=1).length<=4||good[0][1]>=6)) r={role:pr, list:good.map(x=>x[0]), best:good[0][1], med}; }
   return _dep[k]=r; }
+// Duos fixes en pro (v3.6) : ADC + support presque toujours pickés ensemble (part des picks px, concentration co) : Renata Glasc-Kalista, Rakan-Xayah, Lulu-Yunara, Karma-Ezreal...
+// strong : px ≥ 0,6 et co ≥ 4 ; weak : px ≥ 0,45 et co ≥ 3 (champions assez vus : ≥ 20 picks pro chacun)
+const _fix={};
+function fixedDuos(c,role){ if(role!=="A"&&role!=="S") return null; const k=c+"|"+role; if(k in _fix) return _fix[k]; const strong=[],weak=[];
+  Object.values(PRO_DUOS).forEach(d=>{ if(d.n<20||[d.ra,d.rb].sort().join("")!=="AS") return; const mine=d.a===c&&d.ra===role?d.b:d.b===c&&d.rb===role?d.a:null; if(!mine||(PRO[c]||{p:0}).p<20||(PRO[mine]||{p:0}).p<20) return;
+    if(d.px>=0.6&&d.co>=4) strong.push(mine); else if(d.px>=0.45&&d.co>=3) weak.push(mine); });
+  return _fix[k]=(strong.length||weak.length)?{role:role==="A"?"S":"A",strong,weak}:null; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
@@ -395,7 +404,7 @@ function scorePick(cfg,c,role,ctx){
       fpv=clamp01((0.45*early+0.3*pres+0.25*clamp01(0.5+(wr-0.5)*4))*ps.n/(ps.n+25)+0.1); }
     else fpv=0.15;
     { const mv=metaInfo(c,role).v, ng=ps?ps.n:0, wP=Math.min(1,ng/25); fpv=wP*fpv+(1-wP)*Math.max(fpv,0.2+0.6*mv); } // v3.5 : peu de games pro au rôle = donnée absente, pas preuve de faiblesse → on complète avec la solo Q (poids du pro : games/25)
-    parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?1.1:0.65)*ansK]); }
+    parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?0.85:0.65)*ansK]); }
   let expo=0; const topK=role==="T"?1.35:1; // le matchup top compte plus (calibrage pro + habitudes de l'équipe)
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
   if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
@@ -462,7 +471,7 @@ function scorePick(cfg,c,role,ctx){
   let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
   if(antiDmg) score=Math.min(100,score+4);
   // Premier pick : léger bonus pour nos premiers picks de confiance (sans dépasser un pick réellement meilleur : +4 au plus)
-  const tfp=(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score=Math.min(97,score+Math.round(4*tfp.v));
+  const tfp=(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score=Math.min(97,score+Math.round(9*tfp.v)); // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
@@ -492,6 +501,10 @@ function scorePick(cfg,c,role,ctx){
   let habit=null; if(mu.mode==="lane"){ const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
     if(h&&h.g>=2){ const pop=Math.min(1,h.g/5), wr=(h.w+1)/(h.g+2), v=clamp01(pop*(0.5+(wr-0.5)*1.6)); if(v>0.1){ const add=Math.round(7*v); score=Math.min(97,score+add); habit={opp:opp.name,...h,add}; } } }
   // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
+  { const fd=fixedDuos(c,role); if(fd){ const L=fd.strong.concat(fd.weak), pen=fd.strong.length?7:3, ally=(ctx.allies||[]).length&&(ctx.alliesObj||[]).find(a=>a.role===fd.role);
+      if(ally&&!L.includes(ally.name)){ score=Math.max(1,score-pen); warn.unshift([-98,`Duo inhabituel : ${c} se joue surtout avec ${L.slice(0,2).join(" / ")}`]); }
+      else if(!ally&&fd.strong.length&&(ctx.open||[]).includes(fd.role)&&!(ctx.alliesRoles||[]).includes(fd.role)&&fd.strong.every(x=>ctx.un&&ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-98,`Sans ${fd.strong.slice(0,2).join(" / ")} (indisponible) : duo habituel impossible`]); }
+      else if(!ally&&fd.strong.length&&!(ctx.alliesRoles||[]).includes(fd.role)&&(ctx.after||0)>0) { score=Math.max(1,score-2); } /* le partenaire n'est pas encore à nous : léger risque */ } }
   { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   if(habit) key.push([0.05+0.01*habit.add,`Notre réponse à ${habit.opp} : ${habit.w} V / ${habit.g} games`]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
