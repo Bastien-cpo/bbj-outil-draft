@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.1 (15/12)
+- Adversaire auto : le moteur redevient le juge. Le bonus de plan est plafonné à ≈ +9 points (il atteignait +29 et imposait Jax devant des picks notés 15-20 points plus haut) et s'arrête une fois le plan assumé. La règle counter / plan à 50-50 devient un simple bonus ou malus (counter jusqu'à +6, pick moyen −4, perdant −6 à −15), plus une règle obligatoire.
+- Split = un top qui split (carry) ; un 2e side-laner jungle/mid compte à moitié. Fini les compos split à 3 qui finissent full AD.
+- Un flex est joué au rôle pour lequel il a été choisi (Jax évalué jungle contre J4 se retrouvait top).
+- Plus de malus « top à garder pour le dernier pick » quand le top adverse est déjà connu, ni de malus d'exposition au counter pour l'adversaire quand notre pick de la lane est connu.
+
 ## v3.0 (15/12)
 - Adversaire auto, règle des picks : chaque pick est soit un counter (≥ 51 % contre notre pick de la lane, mesuré ou estimé), soit un pick du plan à 50-50 minimum (≥ 49 %). Pick moyen hors plan −18, pick perdant −30 et plus. Test sur 60 drafts sans préparation : 170 counters, 2 picks moyens, 0 perdant.
 - Famille assumée : il s'engage vraiment (3 champions du plan, 2 side-laners pour le split, dont un carry ; Shen ou un tank ne suffit pas). Pick hors plan −20 s'il ne reste plus assez de places. Le split ne compte qu'en top, jungle et mid (Camille support ≠ split).
