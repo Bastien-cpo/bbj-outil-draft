@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v2.5 (15/12)
+- Familles v2 branchées : 6 plans (engage/teamfight, pick, dive, poke/siège, front-to-back, split) + 3 outils (frontline, réception, initiation) pour 173 champions, avec les corrections de Bastien du 15/12 (pick : Nocturne, Pantheon, Camille, Lee Sin à 3, Zed à 2 ; dive : Camille, Jarvan, Kassadin à 3, Katarina et Kayn à 2 ; F2B retiré à Ashe, Twitch, Veigar, Zaahen, Locke ; Renata, Aatrox, Alistar baissés ; split : Trundle, Garen, Gwen, Illaoi à 3 ; poke : Jhin, Karma, Zoé à 3). Brand K2 et Udyr D2 provisoires (à revoir).
+- Icônes : jusqu'à 2 plans par champion. Bilan de compo : « Notre plan / Leur plan · X % » et ce qui manque au plan, seulement si le plan se dessine (confiance ≥ 45 %, dès leur 2e pick).
+- Score : critère « Plan » (suit notre plan ou comble son outil manquant) et critère « Réponse » (bat/perd contre leur plan, pondéré par la confiance) à la place de l'ancien bonus « Exploite leur compo ».
+- Dégâts : à nos picks 4-5, malus + tag « ⚠ Low dmg » si la compo projetée passe sous 4,1 (quartile bas de nos games). Tags raccourcis (« Counter Akali », « Bat leur poke »).
+- Fin de draft : facteur « Plans de jeu » ±8 (au niveau des lanes) avec conseil de jeu, et facteur « Dégâts » ±3 avec leurs 2 menaces (AD/AP). À revoir après quelques séries.
+
 ## v2.4 (15/12)
 - Données du patch 26.24 (lolalytics Diamant+, relevé du 15/12) : méta solo Q (WR recentré, pick, ban) sur le 26.24 seul ; évolution depuis les Worlds recalculée 26.20 → 26.24 (Diamant+) ; matchups Δ2 (10 371) et synergies (9 501, dont 897 duos bot) sur 30 jours, dont le 26.24. Manifeste (source, rang, fenêtre, date) en tête de chaque bloc.
 - `PATCH_NEXT` vidé : le 26.24 est dans les stats, il n'est plus simulé par les bonus/malus de buff/nerf (ajouté à `PATCHES_SINCE_PRO`).

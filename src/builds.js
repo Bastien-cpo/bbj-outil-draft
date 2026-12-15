@@ -46,7 +46,7 @@ function enemyProfile(names){
     if(B_MELEE.has(c)) p.melee.push(c); if(C.dmg==="TK") p.tanks.push(c); if(B_CRIT.has(c)) p.crit.push(c); if(B_CRIT.has(c)||B_ONHIT.has(c)) p.aa.push(c);
     if(B_HEAL2.has(c)) p.heal2.push(c); else if(B_HEAL1.has(c)) p.heal1.push(c); if(B_SHIELD.has(c)) p.shield.push(c); if(B_SUPP.has(c)) p.supp.push(c);
     if(B_ASSA_AD.has(c)) p.assaAD.push(c); if(B_ASSA_AP.has(c)) p.assaAP.push(c);
-    const f=familiesOf(c); if(f.includes("engage")||f.includes("dive")) p.engage.push(c); if(f.includes("engage")) p.cc.push(c); if(f.includes("poke")) p.poke.push(c);
+    if(famW(c,"E")>=2||famW(c,"D")>=2) p.engage.push(c); if(famW(c,"E")>=2) p.cc.push(c); if(famW(c,"K")>=2) p.poke.push(c);
     p.ad+=C.dmg==="AD"?1:C.dmg==="MIX"?0.5:C.dmg==="TK"?0.3:0; p.ap+=C.dmg==="AP"?1:C.dmg==="MIX"?0.5:C.dmg==="TK"?0.3:0; });
   p.heal=p.heal2.length*2+p.heal1.length; p.healMust=p.heal2.length>=1&&p.heal>=3||p.heal2.length>=2; p.healUseful=p.heal>=3||p.heal2.length>=1;
   return p; }

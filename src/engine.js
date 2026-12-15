@@ -362,6 +362,13 @@ function scorePick(cfg,c,role,ctx){
     coh=late?clamp01(0.55-0.2*after.weak.length+0.05*after.strong.length-(after.weak.length>before.weak.length?0.1:0))
             :clamp01(0.55+0.05*after.strong.length+0.08*before.weak.filter(x=>!after.weak.includes(x)).length);
     parts.push(["Compo",coh,W.synergie*(ctx.allies.length>=3?1:0.7)]); }
+  // Plan de jeu (familles v2) : le pick suit notre plan principal et/ou apporte l'outil qui manque à CE plan
+  let plan=null; if(ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), R=planRead(names);
+    if(R.conf>=0.35){ const fit=Math.max(famW(c,R.main),R.second?famW(c,R.second)*0.7:0)/3, g=gapFill(c,familyGaps(names));
+      plan={main:R.main,fill:g,v:clamp01(0.3+0.45*fit+(g?0.3:0))}; parts.push(["Plan",plan.v,W.synergie*0.6*R.conf]); } }
+  // Dégâts de la compo (quartile bas de nos games ≈ 4,1) : à nos picks 4-5, malus si la compo finit trop faible en dégâts
+  let lowDmg=null; if((ctx.alliesObj||[]).length>=3){ const left=4-ctx.alliesObj.length, tot=dmgIndex(ctx.alliesObj)+dmgOf(c,role).w+0.9*left;
+    if(tot<DMG_LOW){ lowDmg=Math.round(tot*10)/10; parts.push(["Dégâts compo",clamp01(0.5-(DMG_LOW-tot)*0.6),W.synergie*(left?0.4:0.7)]); } }
   // Équilibre des dégâts (profils mesurés lolalytics D+) : à partir de notre 4e pick, une équipe sans vraie source physique ou magique se contre avec un seul type de résistance
   let dmgB=null; if((ctx.alliesObj||[]).length>=3){
     // projection de la compo complète : nos picks + ce champion + pour chaque rôle encore libre, le profil moyen des conforts S/A du joueur
@@ -390,9 +397,9 @@ function scorePick(cfg,c,role,ctx){
     const open=ctx.theirOpen||ROLES; expo=open.includes(role)?Math.min(1,(ctx.enemyAfter||0)/Math.max(1,open.length)):0;
     if(expo>0) parts.push(["Blind",mu.v,W.matchup*topK]);
   }
-  // Nos picks : bonus si le champion punit la compo adverse (dès 3 picks en face)
-  const exploit=(ctx.enemies||[]).length>=3?exploitOf(c,ctx.enemies.map(x=>x.name)):null;
-  if(exploit) parts.push(["Exploite leur compo",1,W.synergie*0.45]);
+  // Réponse à leur plan (familles v2, dès leur 2e pick, pondérée par la confiance de la lecture) : bonus si ce pick bat leur plan, malus s'il perd
+  const resp=(ctx.enemies||[]).length>=2?exploitOf(c,ctx.enemies.map(x=>x.name)):null, exploit=resp&&resp.v>=0.4?resp:null;
+  if(resp) parts.push(["Réponse",clamp01(0.5+0.5*resp.v),W.synergie*0.55*resp.conf]);
   const tw=parts.reduce((s,p)=>s+p[2],0)||1;
   const raw=parts.reduce((s,p)=>s+p[1]*p[2],0)/tw;
   // Échelle d'affichage : 90+ = pick excellent, 75-90 = très bon, 60-75 = correct, < 60 = à éviter
@@ -439,7 +446,9 @@ function scorePick(cfg,c,role,ctx){
   { const se=SCRIM_EARLY[c+"|"+role]; if(se) why.push(`En scrim : or d'équipe ${se.gd>=0?"+":""}${se.gd} à 15 min (${se.g} games)`); }
   if(NEXT_DELTA[c]) why.push((NEXT_DELTA[c]>0?"buff ":"nerf ")+PATCH_NEXT.v);
   { const sd=sinceDelta(c,role); if(sd.measured&&Math.abs(sd.pts)>=0.8) why.push(`${sd.pts>0?"plus fort":"plus faible"} qu'aux Worlds (${sd.pts>0?"+":""}${sd.pts} pts de winrate en solo Q)`); else if(!sd.measured&&SINCE_PRO[c]) why.push((SINCE_PRO[c]>0?"buffé":"nerfé")+" depuis les Worlds"); }
-  if(exploit) why.unshift(`Exploite ${exploit.why} (${FAMS[exploit.fam].fr})`);
+  if(resp) why.unshift(`${resp.v>0?"":"⚠ "}${resp.why[0].toUpperCase()+resp.why.slice(1)} (${FAMS[resp.fam].fr})`);
+  if(plan&&plan.fill) why.push(`Apporte ${FAMS[plan.fill].fr.toLowerCase()} à notre ${FAMS[plan.main].s}`);
+  if(lowDmg!=null) why.push(`⚠ Compo faible en dégâts (${String(lowDmg).replace(".",",")} pour ${DMG_LOW.toString().replace(".",",")} au quartile bas)`);
   // Leur compo est mono-dégâts (≥ 3 picks connus) : petit bonus aux champions qui la contrent naturellement (Galio/Kassadin contre l'AP, Malphite/Rammus/Jax contre l'AD)
   let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
   if(antiDmg) score=Math.min(100,score+4);
@@ -450,13 +459,15 @@ function scorePick(cfg,c,role,ctx){
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
   parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
     if(lab==="Matchup"&&mu.swap){ const [A,a]=mu.swap.a,[B,b]=mu.swap.b; const t=`Échange possible : ${A} ${a} % · ${B} ${b} %`; if(Math.min(a,b)>=51) key.push([im+0.01,"Bat les deux : "+t.replace("Échange possible : ","")]); else if(Math.min(a,b)<49) warn.push([Math.min(im,-0.01),t]); else if(a>=51||b>=51) key.push([im,t]); }
-    else if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
+    else if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
     else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role); if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
     else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
     else if(lab==="Dégâts"&&dmgB){ const t=dmgB.b0>=0.5?"physiques":"magiques"; if(v>=0.62) key.push([im+0.02,`Équilibre les dégâts : apporte des dégâts ${t}`]); else if(v<=0.38) warn.push([im,`Dégâts déséquilibrés : il manque des dégâts ${t}`]); }
     else if(lab==="Compo"&&ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), bw=compTags(names).weak, aw=compTags(names.concat([c])).weak, fixd=bw.filter(x=>!aw.includes(x));
       if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length&&ctx.allies.length>=3) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
-    else if(lab==="Exploite leur compo") key.push([im*1.3,"Punit leur compo : "+exploit.why]);
+    else if(lab==="Réponse"){ if(im>0) key.push([im*1.3,resp.why[0].toUpperCase()+resp.why.slice(1)]); else warn.push([im,resp.why[0].toUpperCase()+resp.why.slice(1)]); }
+    else if(lab==="Plan"&&plan.fill) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.fill].s]);
+    else if(lab==="Dégâts compo") warn.push([Math.min(im,-0.02),"⚠ Low dmg ("+String(lowDmg).replace(".",",")+")"]);
     else if(lab==="Méta"){ if(v>=0.72) key.push([im*0.7,"Très fort en ce moment"+(p&&p.p+p.b>=80?` (${p.p+p.b} drafts pro)`:"")]); else if(v<=0.3) warn.push([im,"Faible dans la méta actuelle"]); }
     else if(lab==="1er pick pro"&&v>=0.6){ const bi=blindInfo(cfg,c,role); if(bi.badge!=="C") key.push([im+0.02,"1er pick prouvé en pro"]); }
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
@@ -533,11 +544,11 @@ function recommendPicks(cfg,series,draft,lineup,per=5){
     const list=poolOf(cfg,pid,role).filter(c=>!un.has(c)).filter(c=>!(cfg.excludeD&&tierFor(cfg,pid,role,c)==="D"))
       .map(c=>scorePick(cfg,c,role,ctx)).sort((a,b)=>b.score-a.score).slice(0,per);
     // Picks 4-5 : ce qui comblerait les faiblesses de NOTRE compo (anneau bleu), y compris 2 champions hors de son pool mais très bons dans la draft actuelle
-    const gaps=ctx.allies.length>=3?familyGaps(ctx.allies.map(a=>a.name||a)).filter(g=>g!=="catch"):[];
-    if(gaps.length){ list.forEach(x=>{ const f=familiesOf(x.name).find(k=>gaps.includes(k)); if(f) x.fill=f; });
+    const gaps=ctx.allies.length>=3?familyGaps(ctx.allies.map(a=>a.name||a)):[];
+    if(gaps.length){ list.forEach(x=>{ const f=gapFill(x.name,gaps); if(f) x.fill=f; });
       const inList=new Set(list.map(x=>x.name)), pool=new Set(poolOf(cfg,pid,role));
-      const extra=CHAMP_NAMES.filter(c=>!un.has(c)&&!inList.has(c)&&!pool.has(c)&&CHAMPS[c].roles.includes(role)&&familiesOf(c).some(k=>gaps.includes(k))&&(metaInfo(c,role).v>=0.55||metaInfo(c,role).pres>=8))
-        .map(c=>{ const x=scorePick(cfg,c,role,{...ctx,noAff:true}); x.fill=familiesOf(c).find(k=>gaps.includes(k)); x.offpool=true; x.why.unshift(`Hors de son pool, mais comble notre manque de ${FAMS[x.fill].fr.toLowerCase()}`); return x; })
+      const extra=CHAMP_NAMES.filter(c=>!un.has(c)&&!inList.has(c)&&!pool.has(c)&&CHAMPS[c].roles.includes(role)&&gapFill(c,gaps)&&(metaInfo(c,role).v>=0.55||metaInfo(c,role).pres>=8))
+        .map(c=>{ const x=scorePick(cfg,c,role,{...ctx,noAff:true}); x.fill=gapFill(c,gaps); x.offpool=true; x.why.unshift(`Hors de son pool, mais comble notre manque de ${FAMS[x.fill].fr.toLowerCase()}`); return x; })
         .sort((a,b)=>b.score-a.score).slice(0,2);
       const ref=list[4]?list[4].score:0; extra.forEach((x,k)=>{ let i=list.findIndex(y=>!y.offpool&&y.score<x.score); if(i<0) i=list.length; list.splice(x.score>=ref-8?Math.max(Math.min(i,5+k),Math.min(5+k,list.length)):Math.min(i,7+k),0,x); }); list.forEach(x=>{ if(x.fill&&!x.offpool) x.why.unshift(`Comble notre manque de ${FAMS[x.fill].fr.toLowerCase()}`); }); }
     // Nos flex (discret) : champion aussi joué par un autre de nos joueurs (tier S/A/B) à un autre rôle encore ouvert
@@ -950,7 +961,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     if(theirNames.length>=2){ const fc=familiesOf(c), gaps=familyGaps(theirNames), cnt=familyCount(theirNames), mode=strat?strat.mode:"deny";
       // Taille du pool du joueur à ce rôle : un pool large suit la logique de compo ; un pool réduit reste sur ses conforts et ses counters
       const depth=depthOf[R.role]??5, kd=0.3+0.7*clamp01((depth-3)/5);
-      const fill=fc.filter(f=>gaps.includes(f)), dom=fc.filter(f=>cnt[f]>=2);
+      const RT=planRead(theirNames), fill=gaps.filter(g=>famW(c,g)>=2), dom=fc.filter(f=>f===RT.main&&RT.conf>=0.45&&cnt[f]>=2);
       if(fill.length){ danger+=(mode==="deny"?0.4:0.15)*kd; why.unshift(`Compléterait leur compo : ${fill.map(f=>FAMS[f].fr).join(", ")} qui leur manque`); x.fam="deny"; }
       else if(dom.length){ danger+=(mode==="synergy"?0.35*proW:0.05)*kd; if(mode==="synergy"){ why.unshift(`Renforcerait leur ${FAMS[dom[0]].fr} (déjà ${cnt[dom[0]]} champions) : synergie à casser`); x.fam="synergy"; } }
       if(x.fam&&depth<=3) why.push(`Pool réduit (${depth} champions à 10 games ou plus) : il restera plutôt sur ses conforts`); }
@@ -981,46 +992,69 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   alerts.forEach((a,k)=>{ a.why.unshift("⚠ Peu probable, mais casserait votre compo"); top.splice(Math.min(top.length,3+k*3),0,a); });
   return top.slice(0,n);
 }
-// ---- Familles de jeu (philosophie de chaque champion) : 1 à 2 familles par champion ----
-const FAMS={engage:{fr:"Engage",ic:"⚔"},catch:{fr:"Pick / Catch",ic:"🎯"},peel:{fr:"Réception",ic:"🛡"},poke:{fr:"Poke",ic:"☄"},dive:{fr:"Dive",ic:"⤵"},teamfight:{fr:"Teamfight",ic:"✸"},split:{fr:"Split",ic:"↯"},scaling:{fr:"Scaling",ic:"⏳"},early:{fr:"Early game",ic:"⚡"}};
-const CATCH=new Set("Akshan,Malzahar,Nunu,Thresh,Blitzcrank,Pyke,Nautilus,Morgana,Bard,Ahri,Lux,Zoe,Elise,LeBlanc,Twisted Fate,Rengar,Kha'Zix,Nidalee,Evelynn,Lee Sin,Pantheon,Qiyana,Neeko,Ashe,Jhin,Varus,Caitlyn,Zyra,Tristana,Kalista,Shaco,Talon,Fiddlesticks,Nocturne,Draven,Ezreal,Syndra,Vex,Rek'Sai,Naafiri,Ambessa".split(","));
-const DIVE=new Set("Ekko,Nilah,Diana,Vi,Jarvan IV,Xin Zhao,Wukong,Camille,Irelia,Akali,Kai'Sa,Zed,Talon,Rek'Sai,Nocturne,Hecarim,Kayn,Viego,Yone,Yasuo,Samira,Ambessa,Naafiri,Fizz,Katarina,Sylas,Renekton,Tristana,Kha'Zix,Rengar,Lee Sin,Qiyana,Briar,Bel'Veth,Olaf,Darius,Volibear,Zac".split(","));
-const SPLIT=new Set("Illaoi,Mordekaiser,Singed,Teemo,Fiora,Jax,Camille,Tryndamere,Yorick,Gwen,Nasus,Riven,Kayle,Trundle,Shen,Garen,Aatrox,Sion,Udyr,Gangplank,Quinn,Irelia".split(","));
-function familiesOf(c){ const ch=CHAMPS[c]; if(!ch) return []; const sc={};
-  if(ch.engage>=3) sc.engage=3+ch.engage/10; if(ch.peel>=3||(ch.peel>=2&&ch.engage<2&&ch.roles.includes("S"))) sc.peel=2.9+ch.peel/10;
-  if(CATCH.has(c)) sc.catch=2.8; if(ch.poke>=2) sc.poke=ch.poke>=3?3.1:2.4; if(DIVE.has(c)) sc.dive=2.7;
-  if(ch.teamfight>=3&&!sc.engage) sc.teamfight=2.5; if(SPLIT.has(c)) sc.split=2.6; if(ch.scaling>=3&&ch.early<=1) sc.scaling=2.3; if(ch.early>=3&&ch.scaling<=1) sc.early=2.35;
-  return Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,2); }
-// Bilan d'une compo : familles présentes (nombre) et manques importants (engage, réception)
-function familyCount(names){ const n={}; Object.keys(FAMS).forEach(f=>n[f]=0); names.forEach(c=>familiesOf(c).forEach(f=>n[f]++)); return n; }
-function familyGaps(names){ if(names.length<2) return []; const n=familyCount(names), g=[];
-  if(!n.engage) g.push("engage"); if(!n.peel) g.push("peel"); if(!n.engage&&!n.catch&&!n.dive) g.push("catch"); return g; }
+// ---- Familles v2 (profils dans src/fams.js, validés par Bastien le 15/12) : 6 plans de jeu + 3 outils, poids 0-3 ----
+// Plan de compo = somme des poids (carry pondéré : le plan voulu est souvent fixé par lui). Relations entre plans : guides Dignitas, EarlyGame, GuildOrder, GameWitted.
+const FAMS={E:{fr:"Engage / teamfight",s:"engage",ic:"⚔"},P:{fr:"Pick",s:"pick",ic:"🎯"},D:{fr:"Dive",s:"dive",ic:"⤵"},K:{fr:"Poke / siège",s:"poke",ic:"☄"},F:{fr:"Front-to-back",s:"F2B",ic:"🛡"},S:{fr:"Split",s:"split",ic:"↯"},
+  t:{fr:"Frontline",s:"frontline",ic:"▣"},r:{fr:"Réception",s:"peel",ic:"✚"},i:{fr:"Initiation",s:"initiation",ic:"➹"}};
+const PLAN_KEYS=["E","P","D","K","F","S"];
+function famW(c,k){ const f=typeof FAM2!=="undefined"&&FAM2[c]; if(!f) return 0; return (PLAN_KEYS.includes(k)?f.plan[k]:f.tool[k])||0; }
+// Icônes : les plans notés 2 ou 3 (au plus 2, le plus fort d'abord)
+function familiesOf(c){ const f=typeof FAM2!=="undefined"&&FAM2[c]; if(!f) return []; return PLAN_KEYS.filter(k=>(f.plan[k]||0)>=2).sort((a,b)=>f.plan[b]-f.plan[a]).slice(0,2); }
+function familyCount(names){ const n={}; PLAN_KEYS.forEach(f=>n[f]=0); names.forEach(c=>familiesOf(c).forEach(f=>n[f]++)); return n; }
+// Lecture du plan d'une compo : main/second, confiance (0-1) selon la netteté du plan et le nombre de picks (rien avant 2 picks)
+function planRead(names){ const p={}, tools={t:0,r:0,i:0}; PLAN_KEYS.forEach(k=>p[k]=0); let nD=0;
+  names.forEach(c=>{ const f=typeof FAM2!=="undefined"&&FAM2[c]; if(!f) return; const cw=0.75+0.45*Math.min(1.1,dmgOf(c,null).w);
+    PLAN_KEYS.forEach(k=>{ const w=f.plan[k]||0; p[k]+=w*w/3*cw; }); Object.keys(tools).forEach(k=>tools[k]+=f.tool[k]||0); if((f.plan.D||0)>=2) nD++; });
+  const ord=PLAN_KEYS.slice().sort((a,b)=>p[b]-p[a]), tot=PLAN_KEYS.reduce((s,k)=>s+p[k],0)||1, share=p[ord[0]]/tot, margin=(p[ord[0]]-p[ord[1]])/tot;
+  const conf=names.length<2?0:Math.min(1,Math.min(1,1.1*share+0.5*margin)*Math.min(1,(names.length+1)/6));
+  return {p,tools,nD,main:ord[0],second:p[ord[1]]>=0.65*p[ord[0]]?ord[1]:null,share:Math.round(share*100),conf,n:names.length}; }
+const PLAN_BEATS={E:"KSP",F:"EP",K:"F",P:"SK",D:"K",S:"FK"};
+// a contre b (+1 gagne, -1 perd) ; Dive contre Front-to-back dépend de la réception du camp F2B (≥ 3 → F2B gagne)
+function planEdge(a,b,rA,rB){ if(!a||!b||a===b) return 0;
+  if(a==="D"&&b==="F") return (rB||0)>=3?-1:1; if(a==="F"&&b==="D") return (rA||0)>=3?1:-1;
+  return PLAN_BEATS[a].includes(b)?1:PLAN_BEATS[b].includes(a)?-1:0; }
+// Outils qui manquent au plan principal de la compo (affichés seulement s'ils manquent à CE plan)
+function familyGaps(names){ if(names.length<2) return []; const R=planRead(names), T=R.tools, g=[];
+  if(R.main==="F"){ if(T.t<2) g.push("t"); if(T.r<2) g.push("r"); }
+  else if(R.main==="E"){ if(T.i<3) g.push("i"); }
+  else if(R.main==="K"){ if(T.r<2) g.push("r"); }
+  else if(R.main==="D"){ if(R.nD<2) g.push("D"); }
+  else if(R.main==="P"){ if(T.i<2) g.push("i"); }
+  return g; }
+function gapFill(c,gaps){ return (gaps||[]).find(g=>famW(c,g)>=2)||null; }
 // Tempo d'une compo : "early" = tout sur l'early sans scaling, "late" = scaling sans early
-function compTempo(names){ if(names.length<3) return null; const n=familyCount(names), ch=names.map(c=>CHAMPS[c]).filter(Boolean); if(!ch.length) return null;
+function compTempo(names){ if(names.length<3) return null; const ch=names.map(c=>CHAMPS[c]).filter(Boolean); if(!ch.length) return null;
   const aE=ch.reduce((s,x)=>s+x.early,0)/ch.length, aS=ch.reduce((s,x)=>s+x.scaling,0)/ch.length;
-  if(n.early>=2&&!n.scaling&&aS<=1.6&&aE-aS>=0.8) return "early";
-  if(n.scaling>=2&&!n.early&&aE<=1.4&&aS-aE>=0.8) return "late"; return null; }
-// Ce qui punit la compo adverse : leurs trous (pas de réception, pas d'engage) et leur famille dominante
-function punishers(names){ const out={}; if(names.length<3) return out; const n=familyCount(names), gaps=familyGaps(names);
-  if(gaps.includes("peel")) ["dive","catch","engage"].forEach(f=>out[f]=out[f]||"leur manque de réception");
-  if(gaps.includes("engage")) ["poke","scaling"].forEach(f=>out[f]=out[f]||"leur manque d'engage");
-  if(n.engage+n.dive>=3) out.peel=out.peel||"leur compo tout-engage (réception/désengage)";
-  if(n.poke>=2) ["engage","dive"].forEach(f=>out[f]=out[f]||"leur compo poke");
-  const tp=compTempo(names); if(tp==="early") out.scaling=out.scaling||"leur compo sans scaling"; if(tp==="late") out.early=out.early||"leur compo lente en early";
-  return out; }
-function exploitOf(c,names){ const P=punishers(names); const f=familiesOf(c).find(x=>P[x]); return f?{fam:f,why:P[f]}:null; }
+  if(aS<=1.6&&aE-aS>=0.8) return "early"; if(aE<=1.4&&aS-aE>=0.8) return "late"; return null; }
+// Plans qui battent celui de la compo adverse
+function punishers(names){ const out={}; if(names.length<2) return out; const R=planRead(names); if(R.conf<0.45) return out;
+  PLAN_KEYS.forEach(k=>{ if(planEdge(k,R.main,0,R.tools.r)>0) out[k]="leur "+FAMS[R.main].s; }); return out; }
+// Réponse d'un pick au plan adverse (dès leur 2e pick) : -1 (le plan de ce pick perd) … +1 (il le bat), avec la confiance de la lecture
+function exploitOf(c,names){ if(!names||names.length<2) return null; const R=planRead(names); if(R.conf<0.45) return null;
+  const f=typeof FAM2!=="undefined"&&FAM2[c]; if(!f) return null; let best=null;
+  PLAN_KEYS.forEach(k=>{ const w=f.plan[k]||0; if(w<2) return; const e=planEdge(k,R.main,famW(c,"r"),R.tools.r)+(R.second?0.4*planEdge(k,R.second,famW(c,"r"),R.tools.r):0);
+    const v=w/3*e; if(!best||Math.abs(v)>Math.abs(best.v)||(v>best.v&&Math.abs(v)===Math.abs(best.v))) best={fam:k,v}; });
+  let v=best?best.v:0, fam=best?best.fam:null;
+  // Outils : la réception répond à l'engage et au dive, l'initiation au poke
+  const r=famW(c,"r"), i=famW(c,"i"); if((R.main==="E"||R.main==="D")&&r>=2&&v<0.6){ v=Math.max(v,0.35*r/3+Math.max(0,v)); fam=fam&&v===best.v?fam:"r"; }
+  if(R.main==="K"&&i>=2&&v<0.6){ v=Math.max(v,0.35*i/3+Math.max(0,v)); fam="i"; }
+  v=Math.max(-1,Math.min(1,v)); if(Math.abs(v)<0.15) return null;
+  return {fam,v,conf:R.conf,their:R.main,why:(v>0?"bat leur ":"perd contre leur ")+FAMS[R.main].s}; }
+// Indice de dégâts d'une compo (somme des poids de dégâts DMG_RAW) : quartile bas de nos games ≈ 4,1
+const DMG_LOW=4.1;
+function dmgIndex(list){ return list.reduce((s,x)=>s+dmgOf(x.name||x,x.role||null).w,0); }
 // Stratégie des bans 4-5 : si on a encore de quoi punir leur compo → les priver de la pièce manquante ; sinon → casser leur synergie
 function banStrategy(cfg,series,draft,lineup,prep){ const us=draft.side, them=us==="B"?"R":"B";
   const theirN=teamPicks(draft,them).map(p=>p.name); if(theirN.length<3) return null;
   const un=unavailable(series,draft), open=openRoles(teamPicks(draft,us)), tools=[];
-  open.forEach(r=>CHAMP_NAMES.forEach(c=>{ if(un.has(c)||!CHAMPS[c].roles.includes(r)) return; const t=tierFor(cfg,lineup[r],r,c); if(t!=="S"&&t!=="A") return; const x=exploitOf(c,theirN); if(x) tools.push({c,r,...x}); }));
-  const gaps=familyGaps(theirN).filter(g=>g!=="catch"), n=familyCount(theirN), dom=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  open.forEach(r=>CHAMP_NAMES.forEach(c=>{ if(un.has(c)||!CHAMPS[c].roles.includes(r)) return; const t=tierFor(cfg,lineup[r],r,c); if(t!=="S"&&t!=="A") return; const x=exploitOf(c,theirN); if(x&&x.v>=0.4) tools.push({c,r,...x}); }));
+  const gaps=familyGaps(theirN), n=familyCount(theirN), dom=planRead(theirN).main, gtx=gaps.map(g=>FAMS[g].fr.toLowerCase()).join(" et ");
   // Peuvent-ils encore combler leur trou ? (champions de leur pool, à leurs rôles restants, encore disponibles)
   let fillers=[]; try{ const P=prepPlayers(prep||{}), tOpen=openRoles(teamPicks(draft,them));
     tOpen.forEach(r=>{ const pl=P.find(q=>q.role===r); const pool=pl?pl.list.filter(x=>x.g>=5).map(x=>x.c):CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&metaInfo(c,r).pres>=8);
-      pool.forEach(c=>{ if(!un.has(c)&&CHAMPS[c].roles.includes(r)&&familiesOf(c).some(f=>gaps.includes(f))) fillers.push(c); }); }); }catch(e){}
-  if(gaps.length&&!fillers.length) return {mode:"synergy",dom,gaps,tools,label:`Ils ne peuvent plus combler leur manque ${gaps.map(g=>g==="engage"?"d'engage":"de réception").join(" et ")} : casser leur synergie (${FAMS[dom].fr})`};
-  return tools.length>=2&&gaps.length?{mode:"deny",gaps,tools:tools.slice(0,4),label:`Les priver ${gaps.map(g=>g==="engage"?"d'engage":"de réception").join(" et ")} : vous avez de quoi punir (${tools.slice(0,3).map(t=>t.c).join(", ")})`}
+      pool.forEach(c=>{ if(!un.has(c)&&CHAMPS[c].roles.includes(r)&&gapFill(c,gaps)) fillers.push(c); }); }); }catch(e){}
+  if(gaps.length&&!fillers.length) return {mode:"synergy",dom,gaps,tools,label:`Ils ne peuvent plus combler leur manque (${gtx}) : casser leur synergie (${FAMS[dom].fr})`};
+  return tools.length>=2&&gaps.length?{mode:"deny",gaps,tools:tools.slice(0,4),label:`Les priver de ce qui manque à leur plan (${gtx}) : vous avez de quoi punir (${tools.slice(0,3).map(t=>t.c).join(", ")})`}
     :{mode:"synergy",dom,gaps,tools,label:`Casser leur synergie (${FAMS[dom].fr}) : ${tools.length?"trop peu de champions chez nous pour punir leur compo":"aucun champion disponible chez nous pour punir leur compo"}`}; }
 // ---- Mécaniques qui contrent : grappins contre bot peu mobile, anti-dash contre compo à dashs ----
 const HOOKS=new Set(["Pyke","Blitzcrank","Thresh","Nautilus"]), ANTIDASH=new Set(["Poppy","Janna"]);
@@ -1137,10 +1171,21 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const lanePts=A.lanes.reduce((s,l)=>s+(l.wr-50)*(l.role==="T"?0.9:0.6)*(l.est?0.4:1),0);
   add("Matchups de lane",Math.max(-8,Math.min(8,lanePts)), A.lanes.length?A.lanes.map(l=>`${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} ${l.est?"≈":""}${l.wr} %`).join(" · "):"Pas de donnée de matchup sur ces lanes");
   add("Cohérence de compo",(T.tags.weak.length-U.tags.weak.length)*1.5+(U.tags.strong.length-T.tags.strong.length)*0.5, `${U.tags.weak.length} faiblesse(s) chez vous · ${T.tags.weak.length} chez eux`);
+  // Plans de jeu (familles v2) : décident souvent la fin de partie (à lanes égales, la meilleure compo de fin de partie gagne) → poids au niveau des lanes (±8)
+  const on=ours.map(p=>p.name), tn=theirs.map(p=>p.name), RU=planRead(on), RT=planRead(tn);
+  let plans=null; if(on.length>=4&&tn.length>=4){ const c=Math.min(RU.conf,RT.conf), e=planEdge(RU.main,RT.main,RU.tools.r,RT.tools.r)+(RU.second?0.4*planEdge(RU.second,RT.main,RU.tools.r,RT.tools.r):0)-(RT.second?0.4*planEdge(RT.second,RU.main,RT.tools.r,RU.tools.r):0);
+    const gU=familyGaps(on).length, gT=familyGaps(tn).length, pts=Math.max(-8,Math.min(8,e*5.5*Math.max(0.4,c)+(gT-gU)*1.5));
+    const hint={E:"grouper et engager dès qu'un objectif apparaît",P:"contrôler la vision et attraper les joueurs isolés",D:"plonger sur leur backline dès que l'engage part",K:"poke avant chaque objectif, ne pas prendre le combat de face",F:"jouer autour du carry : tuer leur frontline d'abord, protéger le carry",S:"pression en side lane, éviter le 5c5"};
+    plans={us:RU.main,them:RT.main,edge:e,how:hint[RU.main]};
+    add("Plans de jeu",pts,`${FAMS[RU.main].s}${RU.second?" + "+FAMS[RU.second].s:""} vs ${FAMS[RT.main].s}${RT.second?" + "+FAMS[RT.second].s:""}${e>0.2?" : avantage nous":e<-0.2?" : avantage eux":" : neutre"}${gU?` · manque ${familyGaps(on).map(g=>FAMS[g].s).join("+")}`:""} → ${hint[RU.main]}`); }
+  // Dégâts (indice DMG_RAW, quartile bas ≈ 4,1) + leurs 2 menaces principales
+  const dU=dmgIndex(ours), dT=dmgIndex(theirs);
+  const threats=theirs.map(p=>({name:p.name,d:dmgOf(p.name,p.role)})).sort((a,b)=>b.d.w-a.d.w).slice(0,2).map(x=>`${x.name} ${x.d.m>=0.6?"AP":x.d.m+x.d.t<=0.35?"AD":"mixte"}`);
+  if(ours.length>=5&&theirs.length>=5) add("Dégâts",Math.max(-3,Math.min(3,(dU-dT)*2.5)),`Vous ${dU.toFixed(1).replace(".",",")}${dU<DMG_LOW?" ⚠ low dmg":""} · eux ${dT.toFixed(1).replace(".",",")} · menaces : ${threats.join(", ")}`);
   const total=factors.reduce((s,f)=>s+f.pts,0);
   // Calibrage pro 2026 : l'écart prédit était trop large (40 % annoncé → 46 % réel) → resserré, borné 35–65 %
   const win=Math.round(Math.max(35,Math.min(65,50+0.6*total)));
-  return {win, factors, us:U, them:T, lanes:A.lanes, plan:A.plan};
+  return {win, factors, us:U, them:T, lanes:A.lanes, plan:A.plan, plans, threats};
 }
 
 // Bans probables contre nous : ce que nos adversaires ont banni contre nous dans l'historique (même adversaire = poids double)
@@ -1233,4 +1278,4 @@ function reviewSummary(cfg,S,prepFor,rev){
     laneFav:{n:lf.length,ok:lf.filter(l=>l.gd>0).length}, laneUnf:{n:lu.length,ok:lu.filter(l=>l.gd<0).length},
     series:series.map(s=>({date:s.date,opp:s.opp,n:s.n,w:s.w,win:Math.round(s.win/s.n),t3:s.p?Math.round(100*s.t3/s.p):null})).reverse()}; }
 
-if(typeof module!=="undefined"&&module.exports) module.exports={gameAnalysis,bansAgainstUs,draftReview,reviewSummary,compTempo,banStrategy,punishers,exploitOf,familiesOf,familyCount,familyGaps,FAMS,vsHabit,vsAgainst,teamStats,champPerf,firstPickGuess,predictEnemy,botEdge,draftMoment,pickContext,scorePick,blindInfo,analyzeFinal,provenDuo,ourCounters,rankValue,pickBadge,synVal,CHAMPS,CHAMP_NAMES,STEPS,defaultConfig,recommendPicks,recommendDuos,recommendBans,banPlan,prepPlayers,stepLabel,poolOf,affinity,compProfile,identity,teamPicks,openRoles,findChamp,ICON_INDEX,force,metaInfo,matchup,ctrList,blindability,analyzeDraft,nextIsDouble};
+if(typeof module!=="undefined"&&module.exports) module.exports={planRead,planEdge,gapFill,famW,dmgIndex,gameAnalysis,bansAgainstUs,draftReview,reviewSummary,compTempo,banStrategy,punishers,exploitOf,familiesOf,familyCount,familyGaps,FAMS,vsHabit,vsAgainst,teamStats,champPerf,firstPickGuess,predictEnemy,botEdge,draftMoment,pickContext,scorePick,blindInfo,analyzeFinal,provenDuo,ourCounters,rankValue,pickBadge,synVal,CHAMPS,CHAMP_NAMES,STEPS,defaultConfig,recommendPicks,recommendDuos,recommendBans,banPlan,prepPlayers,stepLabel,poolOf,affinity,compProfile,identity,teamPicks,openRoles,findChamp,ICON_INDEX,force,metaInfo,matchup,ctrList,blindability,analyzeDraft,nextIsDouble};

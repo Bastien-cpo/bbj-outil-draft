@@ -404,12 +404,12 @@ function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
   // Anneau vert : parmi les meilleurs de la ligne, ce pick punit la compo adverse (seulement les 3 premiers concernés, pour ne pas surcharger)
   Object.values(r).forEach(R=>R.list.filter(x=>x.exploit).slice(0,3).forEach(x=>{ if(x.score>=(R.list[0]?R.list[0].score:0)-12) x.ring="exploit"; }));
   // Picks 4-5 : bandeau + anneau bleu sur ce qui comble les faiblesses de notre compo (prioritaire sur le vert)
-  const mine=teamPicksNames(live.draft,live.draft.side), gaps=mine.length>=3?familyGaps(mine).filter(g=>g!=="catch"):[];
+  const mine=teamPicksNames(live.draft,live.draft.side), gaps=mine.length>=3?familyGaps(mine):[];
   if(gaps.length) Object.values(r).forEach(R=>{ R.list.filter(x=>x.fill&&!x.offpool).slice(0,4).forEach(x=>x.ring="strat"); R.list.filter(x=>x.offpool).forEach(x=>x.ring="strat"); });
   const fxb=flexBanner();
   { let bx=null; Object.values(r).forEach(R=>R.list.forEach(x=>{ if(!x.offpool&&(!bx||x.score>bx.score)) bx=x; })); if(bx) bx.top1=true; }
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
-  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Notre compo manque ${gaps.map(g=>g==="engage"?"d'engage":"de réception").join(" et ")} : les champions en bleu la combleraient (hors pool compris)</div>`:"");
+  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
   return banner+Object.keys(r).map(role=>`<div class="rrow"><div class="rl"><b>${ROLE_NAMES[role]}</b></div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
@@ -463,7 +463,7 @@ function poolTag(name,role){ const pl=(prep.players||[]).find(q=>q.role===role);
   const tot=(pl.w&&pl.l?pl.w+pl.l:0)||(pl.champs||[]).reduce((t,c)=>t+(+c[1]||0),0)||1, g=+e[1], sh=g/tot;
   return {t:sh>=0.3&&g>=60?"OTP":sh>=0.12||g>=40?"Main":"Confort", g, wr:e[2], sh:Math.round(sh*100), who:pl.name.split("#")[0]}; }
 // Arguments raccourcis : droit au but, sans phrases
-const SHORT=[[/^Sûr en blind : pas de gros counter$/,"Blind : aucun gros counter"],[/^Risqué en blind : craint /,"Craint en blind : "],[/^Risqué en blind$/,"Craint en blind"],[/^Punit leur compo : leur compo /,"Punit leur "],[/^Punit leur compo : leur manque d'/,"Punit : pas d'"],[/^Punit leur compo : leur /,"Punit : "],[/^Synergie avec /,"Synergie "],[/^Duo avéré avec /,"Duo "],[/^Duo avéré possible avec (.+) au pick suivant$/,"Duo possible : $1"],[/^Très fort en ce moment \((\d+) drafts pro\)$/,"Méta : $1 drafts pro"],[/^Très fort en ce moment$/,"Fort en méta"],[/^Perd contre /,"Perd vs "],[/^Faible dans la méta actuelle$/,"Faible en méta"],[/^Rarement pické aussi tôt$/,"Rare si tôt"],[/^Contre leur compo (A[PD]) \((\d+) % de dégâts (magiques|physiques)\)$/,"Anti-$1 : $2 % $3 en face"],[/^Dernier pick : counter de /,"Counter de "],
+const SHORT=[[/^Sûr en blind : pas de gros counter$/,"Blind : aucun gros counter"],[/^Risqué en blind : craint /,"Craint en blind : "],[/^Risqué en blind$/,"Craint en blind"],[/^Punit leur compo : leur compo /,"Punit leur "],[/^Punit leur compo : leur manque d'/,"Punit : pas d'"],[/^Punit leur compo : leur /,"Punit : "],[/^Synergie avec /,"Synergie "],[/^Duo avéré avec /,"Duo "],[/^Duo avéré possible avec (.+) au pick suivant$/,"Duo possible : $1"],[/^Très fort en ce moment \((\d+) drafts pro\)$/,"Méta : $1 drafts pro"],[/^Très fort en ce moment$/,"Fort en méta"],[/^Perd contre /,"Perd vs "],[/^Faible dans la méta actuelle$/,"Faible en méta"],[/^Rarement pické aussi tôt$/,"Rare si tôt"],[/^Contre leur compo (A[PD]) \((\d+) % de dégâts (magiques|physiques)\)$/,"Anti-$1 : $2 % $3 en face"],[/^Dernier pick : counter de /,"Counter "],
   [/^Compléterait leur compo : (.+) qui leur manque$/,"Leur apporterait : $1"],[/^Pick préparé : ils ont banni ses counters$/,"Préparé : ses counters bannis"],[/^Counter de votre /,"Counter de notre "],[/^Renforcerait leur (.+) \(déjà (\d+) champions\) : synergie à casser$/,"Renforcerait leur $1 ($2)"],[/^Sûr en blind pour eux$/,"Blind pour eux"],[/^Nous a souvent battus en scrim /,"Nous bat en scrim "]];
 const shorten=t=>SHORT.reduce((s,[re,r])=>s.replace(re,r),String(t)).replace(/^Contre nos (.+)$/,(m,a)=>"Contre nos "+a.replace(/ \([\d.]+ % pour nous\)/g,"")).replace(/^Présent dans (\d+) drafts pro.*$/,"Pro : $1 drafts").replace(/^Fort en solo Q Master\+ \(([\d.]+) %\)$/,"Solo Q : $1 %");
 function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/^⚠\s*/,"")), out=[]; let kw=null, who=null;
@@ -476,7 +476,7 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   const A=out.map(shorten), key=t=>t.toLowerCase().replace(/\(.*$/,"").replace(/[^a-zà-ÿ' ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
   const ded=[]; A.forEach(t=>{ const k=key(t), j=ded.findIndex(u=>key(u)===k||key(u).startsWith(k)||k.startsWith(key(u))); if(j<0) ded.push(t); else if(t.length>ded[j].length) ded[j]=t; });
   return {...x, args:ded, kw, who:x.prep?null:who}; }
-const PICK_KW=[[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter de|^Dernier pick : counter/,"Counter"],[/^Punit leur compo/,"Punit"],[/^Comble/,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
+const PICK_KW=[[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter |^Dernier pick : counter/,"Counter"],[/^Bat leur/,"Bat leur plan"],[/^Comble|^Apporte : /,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 const noMeta=A=>(A||[]).filter(a=>!/^Très fort en ce moment/.test(a));
@@ -575,11 +575,12 @@ function famSummary(names,us){ if(!names.length) return ""; const n=familyCount(
   const tl=tp?`<div class="tempo ${tp}">${tp==="early"?(us?"⚡ Notre compo mise sur l'early sans scaling : il faut prendre l'avantage tôt et finir vite":"⚡ Leur compo mise tout sur l'early, sans scaling : même menés, chaque minute joue pour nous"):(us?"⏳ Notre compo est faite pour scaler : jouer safe et tenir l'early":"⏳ Leur compo mise sur le scaling, sans early : c'est à nous de les punir tôt")}</div>`:"";
   // Bilan en texte (plus lisible que les icônes) : forces, manques, répartition des dégâts
   const T=compTags(names), cp=compProfile(names), tot=cp.ad+cp.ap, apS=tot?Math.round(100*cp.ap/tot):50;
-  const fams=Object.keys(FAMS).filter(f=>n[f]).map(f=>FAMS[f].fr+(n[f]>1?` ×${n[f]}`:""));
-  const miss=names.length>=3?gaps.filter(g=>g!=="catch").map(g=>`Pas de ${FAMS[g].fr.toLowerCase()}`):[];
+  // Plan de jeu (familles v2) : affiché seulement si le plan se dessine nettement (confiance ≥ 0,45, dès 2 picks)
+  const R=planRead(names), pl=R.conf>=0.45?`${FAMS[R.main].ic} ${FAMS[R.main].s}${R.second?" + "+FAMS[R.second].s:""}${us?"":` · ${Math.round(R.conf*100)} %`}`:"";
+  const miss=names.length>=3&&pl?gaps.map(g=>`Manque ${FAMS[g].s}`):[];
   const weak=[...new Set([...T.weak,...miss])];
   let dmg=""; if(names.length>=3&&tot>=1.5){ dmg=apS>=70?`Dégâts surtout magiques (${apS} %)${us?"":" : la résistance magique les punit"}`:apS<=30?`Dégâts surtout physiques (${100-apS} %)${us?"":" : l'armure les punit"}`:""; }
-  return `<div class="famtxt">${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
+  return `<div class="famtxt">${pl?`<div class="ft"><b>${us?"Notre plan":"Leur plan"}</b> ${esc(pl)}</div>`:""}${T.strong.length?`<div class="ft ok"><b>Forces</b> ${T.strong.map(esc).join(" · ")}</div>`:""}${weak.length?`<div class="ft ko"><b>${us?"Il nous manque":"Leurs manques"}</b> ${weak.map(esc).join(" · ")}</div>`:""}${dmg?`<div class="ft ${/surtout/.test(dmg)?"ko":""}"><b>Dégâts</b> ${esc(dmg.replace(/^Dégâts /,""))}</div>`:""}</div>${tl}`; }
 
 // ---------- Fiches des joueurs adverses (icônes sous les bans adverses) ----------
 const ROLE_SVG={

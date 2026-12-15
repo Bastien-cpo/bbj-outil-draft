@@ -1,5 +1,5 @@
 const fs=require('fs');const vm=require('vm');const ctx={console,module:{exports:{}}};vm.createContext(ctx);
-for(const f of ['data','meta','gen','gen2','gen3','gen4','engine','builds']) vm.runInContext(fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),ctx,{filename:f});
+for(const f of ['data','meta','gen','gen2','gen3','gen4','fams','engine','builds']) vm.runInContext(fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),ctx,{filename:f});
 const E=ctx.module.exports, STEPS=vm.runInContext('STEPS',ctx), ROLES=['T','J','M','A','S'];
 const team=JSON.parse(fs.readFileSync(__dirname+'/../team.json'));const cfg=E.defaultConfig();cfg.tiers=Object.assign(cfg.tiers,team.config.tiers);
 const prep=team.prep, L={T:"Romain",J:"Fabien",M:"JH",A:"Bastien",S:"Bounty"};
