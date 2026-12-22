@@ -43,5 +43,21 @@ Source : Leaguepedia, toutes ligues, du 01/01 au 20/12/2026, dont 2 768 games de
 - Dégâts très déséquilibrés : −1,0 ±0,9 par écart type. Petit effet réel.
 - Champion à un rôle inhabituel : pris tard +1,4 ±2,8, tôt +0,3 ±2,1. Le flex n'a pas de valeur en soi, il vaut ce que valent les lanes obtenues.
 
+## 6. Avec le niveau des équipes (ajout du 22/12)
+Niveau calculé game après game (Elo réglé sur janvier-juin, 749 équipes, toutes ligues), sans jamais utiliser la suite. Il trouve le vainqueur 62 fois sur 100 de juillet à décembre. Équipes : `archive/sources/pro-games-2026-equipes.txt.gz`.
+Points de victoire pour 1 point du critère affiché par la v3.17, force des champions retirée. L'outil applique 0,6 à tous.
+
+| Critère | Sans le niveau | Avec le niveau | Juillet-décembre, avec | Équipes proches (5 158 games) |
+|---|---|---|---|---|
+| Lanes | 0,72 ±0,22 | **0,60 ±0,21** | 0,71 ±0,31 | 0,75 ±0,34 |
+| Counters entre rôles | 0,88 ±0,33 | **0,81 ±0,32** | 0,87 ±0,46 | 0,76 ±0,51 |
+| Synergies | 0,47 ±0,65 | 0,36 ±0,63 | 0,53 ±0,98 | 0,94 ±0,99 |
+| Cohérence | 0,66 ±0,74 | 0,64 ±0,70 | 0,45 ±0,97 | 0,47 ±1,08 |
+| Plans de jeu | 0,16 ±0,71 | 0,15 ±0,68 | 0,75 ±1,03 | 0,52 ±1,07 |
+
+- Les poids de la v3.17 sont confirmés, aucun changement. Une petite partie de l'effet des lanes venait des bonnes équipes, qui draftent un peu mieux.
+- Équipes proches : draft annoncée à 54-58 % → 55 % de victoires (744 games) ; 58 % ou plus → 57 % (97) ; 46 % ou moins → 46 % (626).
+- « Méta » n'est pas jugé ici : ses stats viennent en partie des mêmes games.
+
 ## Limites
-Matchups de solo Q de décembre appliqués à toute l'année. Niveau des équipes non compris. Poids choisis et vérifiés sur les mêmes games : à refaire sur celles de 2027.
+Matchups de solo Q de décembre appliqués à toute l'année. Niveau des équipes compris seulement en partie 6. Poids choisis et vérifiés sur les mêmes games : à refaire sur celles de 2027.
