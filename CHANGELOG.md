@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.18 (22/12)
+Corrections après un audit extérieur. Nos conseils seulement, l'adversaire auto ne change pas.
+- Fin de draft : les counters entre rôles donnent les mêmes points vus des deux camps.
+- Flex surprise : plus jamais proposé quand il fait baisser la fin de draft.
+- Risque de réponse : comparé à la moyenne des seuls rôles adverses encore ouverts.
+- Bonus « 3 critères réunis » retiré de nos notes : il servait 1 fois sur 1 920.
+- Textes : « le matchup compte double » était faux, « Pick idéal » ne concurrence plus « Exceptionnel ».
+
 ## v3.17 (22/12)
 Réglages d'après 12 781 games pro 2026 (`docs/analyses/pro-2026-criteres.md`). Nos conseils seulement, l'adversaire auto ne change pas.
 - Fin de draft : les lanes et les duels entre rôles pèsent plus, le plan de jeu beaucoup moins (±1,5 % au lieu de ±3,6 %). Le pourcentage correspond maintenant à ce qu'on observe chez les pros.

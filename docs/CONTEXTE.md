@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.17)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.18)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -41,7 +41,7 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 
 | Critère | Poids | Quand | Calcul |
 |---|---|---|---|
-| Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : pente continue. Zone du tier (S 0,80-1 · A 0,64-0,90 · B 0,42-0,74 · C 0,22-0,52 · D 0,05-0,30), position selon l'expérience (games en équipe ×4 + solo Q) et les résultats |
+| Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : pente continue. Zone du tier (S 0,80-1 · A 0,64-0,90 · B 0,42-0,74 · C 0,22-0,52 · D 0,05-0,30), zones indicatives (elles se chevauchent, et bonus et malus peuvent en faire sortir), position selon l'expérience (games en équipe ×4 + solo Q) et les résultats |
 | Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · puis ×0,9, ×0,7, ×0,6) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
 | Synergie | 25 (picks 1-3 ×1,2 · duo bot ×1,2) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
 | Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
@@ -62,9 +62,9 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 - La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + 3 par vrai argument (9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
 - `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
 - **95 et plus** (`markExceptional`) : `x` ≥ 90, au moins 8 points de plus que le 2e choix du rôle, vrai counter (lane ≥ 51,8 %, ou 2 points sur les autres rôles, ou anti-dash) sans perdre sa lane, et bon dans notre compo. Sur nos 16 dernières drafts : 6 fois sur 240 conseils.
-- **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle. 6 points par point de winrate, × part des picks adverses à venir.
+- **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts. 6 points par point de winrate, × part des picks adverses à venir.
 - **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
-- **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, pas mesurée.
+- **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, sens confirmé en solo Q Diamant+ (30 jours, 16.24) : contre un champion à dash, Poppy fait +1,2 ±0,5 point de mieux en support et +1,0 ±0,6 en top que contre les autres ; Janna +0,4 ±0,3. Le montant du bonus reste un choix.
 - La méta pèse moins au fil de la draft : × 0,9 au 3e pick, × 0,7 au 4e, × 0,6 au 5e.
 - **Adversaire auto** : échelle d'avant (v3.8), × 170, plafond de 92, 93-100 si 3 critères réunis. Ni risque de réponse, ni anti-dash.
 
@@ -74,7 +74,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 | Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +16, progressif selon le winrate lissé et le nombre de games | |
 | Notre réponse habituelle à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7 | |
 | Anti-AP / anti-AD contre une compo mono-dégâts | +4 | |
-| Top pris avant notre dernier pick, sauf sûr en blind, top adverse connu ou 3 critères réunis | −8 | |
+| Top pris avant notre dernier pick, sauf sûr en blind, top adverse connu | −8 | |
 | Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
 | Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
@@ -86,7 +86,7 @@ Une game présente dans l'archive et dans l'historique (17/11) ne compte qu'une 
 Mots affichés : ≥ 95 « Exceptionnel », ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
 
 ### Autour de la note
-- `flexIdeas` (v3.17) : aux picks 4-5, déplace un champion déjà pris vers un rôle ouvert et cherche le meilleur pick pour sa lane. Proposé si la somme des deux `x` gagne au moins 6 points (`FLEX_MIN`). Aucun bonus de « surprise » : jouer un rôle inhabituel ne gagne pas plus chez les pros.
+- `flexIdeas` (v3.17) : aux picks 4-5, déplace un champion déjà pris vers un rôle ouvert et cherche le meilleur pick pour sa lane. Proposé si la somme des deux `x` gagne au moins 6 points (`FLEX_MIN`) et si la fin de draft (`analyzeFinal`, compos du moment) ne baisse pas (v3.18). Aucun bonus de « surprise » : jouer un rôle inhabituel ne gagne pas plus chez les pros.
 - `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque.
 - Picks simultanés (`pickGroup`) : B2-B3, B4-B5, R1-R2 ont les mêmes bonus de timing.
 - `recommendDuos` : duos pro avérés seulement. `pickIdeas` : idées pendant les bans 1-3 (first pick en bleu, paires en rouge).
@@ -131,7 +131,7 @@ Règles de classement de Bastien :
 
 **Attributs** (`attrsOf`) : carries sans dash, longue portée, globaux, zones au sol, vision. Affichés en fin de draft, sans effet sur la note.
 
-**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9, cohérence, plans ±2,4. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
+**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9 (vus des deux camps puis moyennés), cohérence, plans ±2,4. Ces points passent ensuite par le × 0,6 : un counter entre rôles d'un point vaut 0,9 × 0,6 = 0,54 % de victoire. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
 
 ## 7. Fiches adverses et préparation
 

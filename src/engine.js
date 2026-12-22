@@ -314,14 +314,14 @@ function fixedDuos(c,role){ if(role!=="A"&&role!=="S") return null; const k=c+"|
 // Note affichée : exacte jusqu'à 80, puis de plus en plus serrée vers 94. 95 et plus = pick exceptionnel (markExceptional) : vrai counter sans perdre sa lane, bon dans notre compo, et loin devant le 2e choix du rôle
 const noteOf=x=>Math.max(1,Math.round(x<=80?x:80+14*(1-Math.exp((80-x)/28))));
 function markExceptional(list){ const L=list.filter(y=>!y.offpool); if(SIMW||L.length<2) return; const a=L[0], gap=a.x-L[1].x; if(a.x>=90&&gap>=8&&a.counter&&a.fits){ a.score=Math.min(100,95+Math.floor((gap-8)/3)); a.exc=true; a.verdict="Exceptionnel"; a.args=[a.few?"★ Exceptionnel, à entraîner : peu joué":"★ Exceptionnel : loin devant le 2e choix",...a.args].slice(0,3); } }
-// Risque de réponse (v3.15, idée de Bastien) : champions courants des autres rôles, encore disponibles, qui le gênent. Comparé à la moyenne du rôle, × part des picks adverses à venir
+// Risque de réponse (v3.15, idée de Bastien) : champions courants des autres rôles, encore disponibles, qui le gênent. Comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts, × part des picks adverses à venir
 const _crk={}, _crAvg={};
 function crossRiskList(c,role){ const k=c+"|"+role; if(_crk[k]) return _crk[k]; const L=[]; ROLES.forEach(q=>{ if(q===role) return; const P=CHAMP_NAMES.filter(e=>CHAMPS[e].roles.includes(q)).map(e=>[e,metaInfo(e,q).pres||0]).filter(x=>x[1]>=3), s=P.reduce((t,x)=>t+x[1],0)||1;
     P.forEach(([e,p])=>{ const v=crossVal(c,role,e,q); if(v<0) L.push([e,q,v*p/s]); }); }); return _crk[k]=L.sort((a,b)=>a[2]-b[2]); }
 function crossRisk(c,role,ctx){ const after=ctx.enemyAfter||0; if(!after) return {v:0};
-  if(_crAvg[role]==null){ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(role)&&(metaInfo(n,role).pres||0)>=5); _crAvg[role]=cs.reduce((t,n)=>t+crossRiskList(n,role).reduce((a,x)=>a+x[2],0),0)/Math.max(1,cs.length); }
+  if(!_crAvg[role]){ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(role)&&(metaInfo(n,role).pres||0)>=5), A=_crAvg[role]={}; cs.forEach(n=>crossRiskList(n,role).forEach(x=>A[x[1]]=(A[x[1]]||0)+x[2]/cs.length)); }
   const open=ctx.theirOpen||ROLES, L=crossRiskList(c,role).filter(x=>open.includes(x[1])&&!(ctx.un&&ctx.un.has(x[0])));
-  return {v:(L.reduce((a,x)=>a+x[2],0)-_crAvg[role]*open.filter(q=>q!==role).length/4)*Math.min(1,after/5)}; }
+  return {v:(L.reduce((a,x)=>a+x[2],0)-open.reduce((a,q)=>a+(_crAvg[role][q]||0),0))*Math.min(1,after/5)}; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
@@ -391,7 +391,7 @@ function scorePick(cfg,c,role,ctx){
   const tw=parts.reduce((s,p)=>s+p[2],0)||1;
   const raw=parts.reduce((s,p)=>s+p[1]*p[2],0)/tw;
   const synBest=!ctx.allies.length?0:(coh==null?sy.v:(sy.v+coh)/2);
-  const strong=af.v>=0.75&&mu.mode==="lane"&&mu.v>=0.77&&synBest>=0.65; // mu.v ≥ 0,77 = counter à ≈ 53 % ou plus
+  const strong=SIMW&&af.v>=0.75&&mu.mode==="lane"&&mu.v>=0.77&&synBest>=0.65; // mu.v ≥ 0,77 = counter à ≈ 53 % ou plus
   let breaker=null;
   if(strong&&(ctx.enemies||[]).length>=3){ const C=CHAMPS[c]||{}, ew=compTags(ctx.enemies.map(x=>x.name)).weak;
     if(ew.includes("Peu de réception")&&(C.engage||0)>=3) breaker="punit leur manque de réception";
@@ -412,7 +412,7 @@ function scorePick(cfg,c,role,ctx){
   // v3.15 (nos conseils) : la note reste une échelle libre (x) jusqu'à la fin, bonus et malus compris, puis `noteOf` la ramène sur 100. L'adversaire auto garde l'échelle v3.8
   const xf=SIMW?0:crossRisk(c,role,ctx);
   const dashN=!SIMW&&ANTIDASH.has(c)?(ctx.enemies||[]).filter(e=>DASHERS.has(e.name)).length:0;
-  let score=!SIMW?55+(raw-0.5)*170+Math.min(9,nArg+(cx.v>=1.5?3:0))+2.5*cx.v+6*xf.v+(elite?6:strong?3:0)+(dashN>=3?2*dashN-3:0):elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*170+nArg+2.5*cx.v);
+  let score=!SIMW?55+(raw-0.5)*170+Math.min(9,nArg+(cx.v>=1.5?3:0))+2.5*cx.v+6*xf.v+(dashN>=3?2*dashN-3:0):elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*170+nArg+2.5*cx.v);
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
   why.push(ex.length?"Expérience : "+ex.join(" + "):"Peu joué"+(af.tier!=="-"?` (tier ${af.tier})`:""));
@@ -427,7 +427,7 @@ function scorePick(cfg,c,role,ctx){
     if(bi.hard.length&&bi.badge!=="B") why.push("Craint "+bi.hard.join(", ")); }
   if(duoPart) why.push("Duo avéré possible avec "+duoPart+" au pick suivant");
   if(mu.mode!=="lane"&&expo>0&&side==="B"&&n>=4) why.push("⚠ Exposé au dernier pick adverse");
-  if(mu.mode==="lane"&&ctx.enemyAfter===0) why.push("Dernier pick : le matchup compte double");
+  if(mu.mode==="lane"&&ctx.enemyAfter===0) why.push("Dernier pick : ils ne peuvent plus répondre");
   if(elite) why.unshift("★ Pick de génie : "+breaker+" (gros counter, synergie, confiance du joueur)");
   else if(strong) why.unshift("Les 3 critères réunis : gros counter, synergie/compo, confiance du joueur");
   if(ctx.firstPick) why.push("First pick : force et blind prioritaires");
@@ -489,7 +489,7 @@ function scorePick(cfg,c,role,ctx){
     // Alertes (v3.15, Bastien) : seulement ce qui vient des champions déjà pickés ou bannis. Jamais une faiblesse générale sur nos 3 premiers picks (on la connaît) ; jusqu'à 2 alertes aux picks 4-5, où il reste peu de place pour corriger
     GEN=/^(Risqué en blind|Rarement pické|Faible dans la méta|Top : à garder)/, AW=warn.filter(k=>k[0]<-0.006&&(SIMW||n>=4||!GEN.test(k[1]))), alert=AW.length?AW.slice(0,!SIMW&&n>=4?2:1).map(k=>k[1]).join(" · "):null;
   const x=score; if(!SIMW) score=noteOf(x);
-  const verdict=score>=93?"Pick idéal":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
+  const verdict=score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
   // Botlane : synergie avec notre partenaire de lane déjà pické + duel face à leur laner (ADC ↔ support), toujours affichés
   const botl=[]; if(role==="A"||role==="S"){ const pr=role==="A"?"S":"A", mate=(ctx.alliesObj||[]).find(a=>a.role===pr);
     if(mate){ const q=synVal(cfg,c,role,mate.name||mate,pr); const pd=proDuoInfo(c,role,mate.name||mate,pr), pt=pd&&pd.raw>=20?` · pro ${pd.raw} g. ${Math.round(pd.w/pd.n*100)} %`:"";
@@ -562,13 +562,16 @@ function flexIdeas(cfg,series,draft,lineup){
   const us=draft.side, P=teamPicks(draft,us); if(P.length<3) return [];
   const seat=(d,name,role)=>{ const c=pickContext(d,lineup,series); c.cfg=cfg; ["allies","alliesObj"].forEach(k=>c[k]=c[k].filter(a=>(a.name||a)!==name)); c.alliesRoles=c.alliesRoles.filter(r=>r!==role); return scorePick(cfg,name,role,c); };
   const base=recommendPicks(cfg,series,draft,lineup,3), out=[];
+  // v3.18 : le flex doit aussi tenir en fin de draft (lanes et counters des compos entières), sinon il n'est pas proposé
+  const slot=STEPS.findIndex((st,i)=>st[0]==="pick"&&st[1]===us&&!draft.actions[i]), fin=(d,name,role)=>analyzeFinal(cfg,{...d,actions:d.actions.map((x,i)=>i===slot?{name,role}:x)},prep,lineup).factors.reduce((t,f)=>t+f.pts,0);
+  if(slot<0) return [];
   P.filter(a=>a.role&&!a.flex).forEach(a=>{ const k=draft.actions.indexOf(a), q=a.role, now=seat(draft,a.name,q);
     Object.keys(base).forEach(z=>{ const Z=base[z].list.find(y=>!y.offpool), m=metaInfo(a.name,z), ps=PRO_SLOT[a.name+"|"+z];
       if(!Z||!lineup[z]||!CHAMPS[a.name].roles.includes(z)) return;
       const tz=tierFor(cfg,lineup[z],z,a.name); if(!["S","A","B"].includes(tz)&&!((m.pres||0)>=3&&!m.off)&&!(ps&&ps.n>=10)) return; // rôle joué par notre joueur, ou vraiment joué à ce rôle
       const d={...draft,actions:draft.actions.map((x,i)=>i===k?{...x,role:z}:x)}, moved=seat(d,a.name,z);
       recommendPicks(cfg,series,d,lineup,2)[q].list.filter(y=>!y.offpool).forEach(y=>{ const gain=(moved.x+y.x)-(now.x+Z.x);
-        if(gain>=FLEX_MIN&&!out.some(o=>o.move===a.name&&o.pick===y.name)) out.push({k,move:a.name,from:q,to:z,pick:y.name,gain:Math.round(gain),instead:Z.name,few:!["S","A","B"].includes(tz),
+        if(gain>=FLEX_MIN&&!out.some(o=>o.move===a.name&&o.pick===y.name)&&fin(d,y.name,q)>=fin(draft,Z.name,z)) out.push({k,move:a.name,from:q,to:z,pick:y.name,gain:Math.round(gain),instead:Z.name,few:!["S","A","B"].includes(tz),
           fooled:(draft.actions.map((x,i)=>({x,i})).find(({x,i})=>x&&i>k&&STEPS[i][0]==="pick"&&STEPS[i][1]!==us&&x.role===q&&!x.flex)||{x:{}}).x.name||null}); }); }); });
   return out.sort((a,b)=>b.gain-a.gain).slice(0,2);
 }
@@ -1151,7 +1154,8 @@ function analyzeFinal(cfg,draft,prep,lineup){
   add("Matchups de lane",Math.max(-12,Math.min(12,1.6*lanePts)), A.lanes.length?A.lanes.map(l=>`${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} ${l.est?"≈":""}${l.wr} %`).join(" · "):"Pas de donnée de matchup sur ces lanes");
   // Duels entre rôles différents (hors bot croisée, déjà dans les lanes) : jungle contre ADC, top contre mid…
   const cxA=ours.filter(p=>p.role&&!p.flex).map(p=>({p,x:crossEdge(p.name,p.role,theirs.filter(t=>t.role&&!t.flex))})), cxH=cxA.flatMap(o=>o.x.hits.map(h=>({a:o.p.name,b:h.name,v:h.v}))).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
-  add("Counters entre rôles",Math.max(-9,Math.min(9,cxA.reduce((s,o)=>s+o.x.v,0)*0.9)),cxH.length?cxH.map(h=>h.v>0?`${h.a} punit ${h.b} (+${h.v})`:`${h.b} punit ${h.a} (${h.v})`).join(" · "):"Aucun duel marquant");
+  const cxT=theirs.filter(t=>t.role&&!t.flex).reduce((s,t)=>s+crossEdge(t.name,t.role,ours.filter(p=>p.role&&!p.flex)).v,0); // vu des deux camps puis moyenné : la borne par champion ne doit pas favoriser un côté
+  add("Counters entre rôles",Math.max(-9,Math.min(9,(cxA.reduce((s,o)=>s+o.x.v,0)-cxT)/2*0.9)),cxH.length?cxH.map(h=>h.v>0?`${h.a} punit ${h.b} (+${h.v})`:`${h.b} punit ${h.a} (${h.v})`).join(" · "):"Aucun duel marquant");
   add("Cohérence de compo",(T.tags.weak.length-U.tags.weak.length)*1.5+(U.tags.strong.length-T.tags.strong.length)*0.5, `${U.tags.weak.length} faiblesse(s) chez vous · ${T.tags.weak.length} chez eux`);
   // Plans de jeu (familles v2, calibrés sur 2 678 games pro 2026) : surtout le mélange des plans (compo moins mono-plan que l adversaire), puis les relations mesurées ; ±6
   const on=ours.map(p=>p.name), tn=theirs.map(p=>p.name), RU=planRead(on), RT=planRead(tn);
