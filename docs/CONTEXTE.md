@@ -63,6 +63,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 - `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
 - **95 et plus** (`markExceptional`) : `x` ≥ 90, au moins 8 points de plus que le 2e choix du rôle, vrai counter (lane ≥ 51,8 %, ou 2 points sur les autres rôles, ou anti-dash) sans perdre sa lane, et bon dans notre compo. Sur nos 16 dernières drafts : 4 fois sur 240 conseils.
 - **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle. 6 points par point de winrate, × part des picks adverses à venir.
+- **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
 - **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, pas mesurée.
 - La méta pèse moins au fil de la draft : × 0,9 au 3e pick, × 0,7 au 4e, × 0,6 au 5e.
 - **Adversaire auto** : échelle d'avant (v3.8), × 170, plafond de 92, 93-100 si 3 critères réunis. Ni risque de réponse, ni anti-dash.

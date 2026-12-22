@@ -204,11 +204,11 @@ const TEAM_DUO_RAW = `AS|Corki+Leona|3|1;AS|Corki+Nautilus|3|2;AS|Corki+Swain|3|
 
 // Tier lists (confiance) — S > A > B > C > D
 const TIERS_RAW = { // tier lists à jour du 17/11 (confiance actuelle des joueurs)
-  T: {S:"Darius,Garen,Ornn", A:"Dr. Mundo,Malphite,Olaf,Sett,Sion,Trundle,Zaahen", B:"Aatrox,Ambessa,Cho'Gath,Gwen,Jax,K'Sante,Mordekaiser,Poppy,Renekton", C:"Nasus,Sylas,Tahm Kench,Tryndamere", D:"Gragas,Shen"},
+  T: {S:"Darius,Garen,Ornn", A:"Dr. Mundo,Malphite,Sett,Sion,Trundle,Zaahen", B:"Aatrox,Ambessa,Cho'Gath,Gwen,Jax,K'Sante,Mordekaiser,Olaf,Poppy,Renekton", C:"Nasus,Sylas,Tahm Kench,Tryndamere", D:"Gragas,Shen"},
   J: {S:"Jarvan IV,Nocturne,Pantheon,Shaco,Viego,Xin Zhao", A:"Dr. Mundo,Skarner,Volibear,Wukong", B:"Diana,Kha'Zix,Lee Sin,Nunu,Rammus,Sejuani,Sion,Sylas,Vi,Zac", C:"Aatrox,Ambessa,Kayn,Malphite,Maokai,Mordekaiser", D:"Elise,Qiyana,Rek'Sai,Shyvana,Talon,Udyr"},
   M: {S:"Ahri,Kassadin,Orianna,Ryze,Syndra,Viktor", A:"Akali,Anivia,Annie,Aurora,Galio,Sylas,Twisted Fate,Yone", B:"Azir,Cassiopeia,LeBlanc,Lissandra,Mel,Swain,Taliyah,Vladimir,Zed", C:"Ambessa,Diana,Naafiri,Renekton,Vex", D:""},
   A: {S:"Corki,Tristana", A:"Ashe,Ezreal,Jhin,Jinx,Kai'Sa,Sivir,Xayah", B:"Caitlyn,Kalista,Lucian,Miss Fortune,Smolder,Syndra,Vayne,Yunara,Zeri,Ziggs", C:"Kog'Maw,Mel,Samira,Senna,Seraphine,Twitch,Varus", D:"Aphelios,Draven,Nilah"},
-  S: {S:"Lulu,Nautilus,Zilean", A:"Blitzcrank,Braum,Milio,Morgana,Nami,Seraphine,Soraka,Xerath,Yuumi", B:"Ashe,Galio,Karma,Kog'Maw,Leona,Poppy,Sona,Swain,Taric", C:"Alistar,Pyke,Rakan,Renata Glasc,Thresh", D:""},
+  S: {S:"Lulu,Nautilus,Zilean", A:"Blitzcrank,Braum,Leona,Milio,Morgana,Nami,Seraphine,Soraka,Xerath,Yuumi", B:"Ashe,Galio,Karma,Kog'Maw,Poppy,Sona,Swain,Taric", C:"Alistar,Pyke,Rakan,Renata Glasc,Thresh", D:""},
   // Bounty (coach, remplaçant support) : tier list tirée de son op.gg (saison 2026, volume + winrate au support)
   SUB_S: {S:"Soraka,Leona,Taric,Milio", A:"Sona,Thresh,Braum,Karma,Renata Glasc,Rakan,Swain", B:"Morgana,Yuumi,Seraphine,Blitzcrank,Nami,Lulu,Vel'Koz", C:"Alistar,Zilean,Pyke,Nautilus,Senna", D:""},
   // Yeyozz (remplaçant top) : tier list tirée de son op.gg (2026 + 2025)

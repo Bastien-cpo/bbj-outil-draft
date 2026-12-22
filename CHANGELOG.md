@@ -6,11 +6,13 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 Recalage de nos notes. L'adversaire auto et les bans ne changent pas.
 - 95 et plus = exceptionnel : vrai counter sans perdre sa lane, bon dans notre compo, loin devant le 2e choix. 4 conseils sur 240 dans nos drafts.
 - Début de draft : les bons picks ne sont plus tous bloqués à 92, l'écart entre eux se voit.
-- First pick : un champion que l'adversaire peut punir depuis les autres rôles perd un peu (« Ils peuvent répondre »).
+- First pick : un champion que l'adversaire peut punir depuis les autres rôles perd un peu.
 - Poppy et Janna montent contre 3 champions à dash ou plus.
 - La méta pèse moins aux picks 3 à 5, où l'on répond à la draft.
 - « Main qui gagne chez nous » : bonus progressif, et les 3 games du 17/11 ne comptent plus deux fois.
-- Alerte « Peu joué par » pour un champion presque jamais joué par le joueur.
+- Alertes : seulement sur ce qui est déjà pické ou banni, plus de faiblesse générale sur nos 3 premiers picks ; jusqu'à 2 alertes aux picks 4 et 5.
+- Un pick exceptionnel peu joué est marqué « à entraîner ».
+- Tiers : Olaf passe en B pour le top, Leona en A pour le support.
 
 ## v3.14 (22/12)
 - Counters entre rôles : l'outil voit maintenant les duels hors de la lane, par exemple Jarvan IV ou Olaf contre une Jinx immobile. 10 153 duels mesurés en solo Q Diamant+ sur 30 jours, réduits quand il y a peu de games.

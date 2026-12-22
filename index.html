@@ -459,11 +459,11 @@ const TEAM_DUO_RAW = `AS|Corki+Leona|3|1;AS|Corki+Nautilus|3|2;AS|Corki+Swain|3|
 
 // Tier lists (confiance) — S > A > B > C > D
 const TIERS_RAW = { // tier lists à jour du 17/11 (confiance actuelle des joueurs)
-  T: {S:"Darius,Garen,Ornn", A:"Dr. Mundo,Malphite,Olaf,Sett,Sion,Trundle,Zaahen", B:"Aatrox,Ambessa,Cho'Gath,Gwen,Jax,K'Sante,Mordekaiser,Poppy,Renekton", C:"Nasus,Sylas,Tahm Kench,Tryndamere", D:"Gragas,Shen"},
+  T: {S:"Darius,Garen,Ornn", A:"Dr. Mundo,Malphite,Sett,Sion,Trundle,Zaahen", B:"Aatrox,Ambessa,Cho'Gath,Gwen,Jax,K'Sante,Mordekaiser,Olaf,Poppy,Renekton", C:"Nasus,Sylas,Tahm Kench,Tryndamere", D:"Gragas,Shen"},
   J: {S:"Jarvan IV,Nocturne,Pantheon,Shaco,Viego,Xin Zhao", A:"Dr. Mundo,Skarner,Volibear,Wukong", B:"Diana,Kha'Zix,Lee Sin,Nunu,Rammus,Sejuani,Sion,Sylas,Vi,Zac", C:"Aatrox,Ambessa,Kayn,Malphite,Maokai,Mordekaiser", D:"Elise,Qiyana,Rek'Sai,Shyvana,Talon,Udyr"},
   M: {S:"Ahri,Kassadin,Orianna,Ryze,Syndra,Viktor", A:"Akali,Anivia,Annie,Aurora,Galio,Sylas,Twisted Fate,Yone", B:"Azir,Cassiopeia,LeBlanc,Lissandra,Mel,Swain,Taliyah,Vladimir,Zed", C:"Ambessa,Diana,Naafiri,Renekton,Vex", D:""},
   A: {S:"Corki,Tristana", A:"Ashe,Ezreal,Jhin,Jinx,Kai'Sa,Sivir,Xayah", B:"Caitlyn,Kalista,Lucian,Miss Fortune,Smolder,Syndra,Vayne,Yunara,Zeri,Ziggs", C:"Kog'Maw,Mel,Samira,Senna,Seraphine,Twitch,Varus", D:"Aphelios,Draven,Nilah"},
-  S: {S:"Lulu,Nautilus,Zilean", A:"Blitzcrank,Braum,Milio,Morgana,Nami,Seraphine,Soraka,Xerath,Yuumi", B:"Ashe,Galio,Karma,Kog'Maw,Leona,Poppy,Sona,Swain,Taric", C:"Alistar,Pyke,Rakan,Renata Glasc,Thresh", D:""},
+  S: {S:"Lulu,Nautilus,Zilean", A:"Blitzcrank,Braum,Leona,Milio,Morgana,Nami,Seraphine,Soraka,Xerath,Yuumi", B:"Ashe,Galio,Karma,Kog'Maw,Poppy,Sona,Swain,Taric", C:"Alistar,Pyke,Rakan,Renata Glasc,Thresh", D:""},
   // Bounty (coach, remplaçant support) : tier list tirée de son op.gg (saison 2026, volume + winrate au support)
   SUB_S: {S:"Soraka,Leona,Taric,Milio", A:"Sona,Thresh,Braum,Karma,Renata Glasc,Rakan,Swain", B:"Morgana,Yuumi,Seraphine,Blitzcrank,Nami,Lulu,Vel'Koz", C:"Alistar,Zilean,Pyke,Nautilus,Senna", D:""},
   // Yeyozz (remplaçant top) : tier list tirée de son op.gg (2026 + 2025)
@@ -897,15 +897,15 @@ function fixedDuos(c,role){ if(role!=="A"&&role!=="S") return null; const k=c+"|
   return _fix[k]=(strong.length||weak.length)?{role:role==="A"?"S":"A",strong,weak}:null; }
 // Note affichée : exacte jusqu'à 80, puis de plus en plus serrée vers 94. 95 et plus = pick exceptionnel (markExceptional) : vrai counter sans perdre sa lane, bon dans notre compo, et loin devant le 2e choix du rôle
 const noteOf=x=>Math.max(1,Math.round(x<=80?x:80+14*(1-Math.exp((80-x)/28))));
-function markExceptional(list){ const L=list.filter(y=>!y.offpool); if(SIMW||L.length<2) return; const a=L[0], gap=a.x-L[1].x; if(a.x>=90&&gap>=8&&a.counter&&a.fits){ a.score=Math.min(100,95+Math.floor((gap-8)/3)); a.exc=true; a.verdict="Exceptionnel"; a.args=["★ Exceptionnel : loin devant le 2e choix",...a.args].slice(0,3); } }
+function markExceptional(list){ const L=list.filter(y=>!y.offpool); if(SIMW||L.length<2) return; const a=L[0], gap=a.x-L[1].x; if(a.x>=90&&gap>=8&&a.counter&&a.fits){ a.score=Math.min(100,95+Math.floor((gap-8)/3)); a.exc=true; a.verdict="Exceptionnel"; a.args=[a.few?"★ Exceptionnel, à entraîner : peu joué":"★ Exceptionnel : loin devant le 2e choix",...a.args].slice(0,3); } }
 // Risque de réponse (v3.15, idée de Bastien) : champions courants des autres rôles, encore disponibles, qui le gênent. Comparé à la moyenne du rôle, × part des picks adverses à venir
 const _crk={}, _crAvg={};
 function crossRiskList(c,role){ const k=c+"|"+role; if(_crk[k]) return _crk[k]; const L=[]; ROLES.forEach(q=>{ if(q===role) return; const P=CHAMP_NAMES.filter(e=>CHAMPS[e].roles.includes(q)).map(e=>[e,metaInfo(e,q).pres||0]).filter(x=>x[1]>=3), s=P.reduce((t,x)=>t+x[1],0)||1;
     P.forEach(([e,p])=>{ const v=crossVal(c,role,e,q); if(v<0) L.push([e,q,v*p/s]); }); }); return _crk[k]=L.sort((a,b)=>a[2]-b[2]); }
-function crossRisk(c,role,ctx){ const after=ctx.enemyAfter||0; if(!after) return {v:0,top:[]};
+function crossRisk(c,role,ctx){ const after=ctx.enemyAfter||0; if(!after) return {v:0};
   if(_crAvg[role]==null){ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(role)&&(metaInfo(n,role).pres||0)>=5); _crAvg[role]=cs.reduce((t,n)=>t+crossRiskList(n,role).reduce((a,x)=>a+x[2],0),0)/Math.max(1,cs.length); }
   const open=ctx.theirOpen||ROLES, L=crossRiskList(c,role).filter(x=>open.includes(x[1])&&!(ctx.un&&ctx.un.has(x[0])));
-  return {v:(L.reduce((a,x)=>a+x[2],0)-_crAvg[role]*open.filter(q=>q!==role).length/4)*Math.min(1,after/5),top:L.slice(0,3).map(x=>x[0])}; }
+  return {v:(L.reduce((a,x)=>a+x[2],0)-_crAvg[role]*open.filter(q=>q!==role).length/4)*Math.min(1,after/5)}; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
@@ -1047,11 +1047,10 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="1er pick pro"&&v>=0.6){ const bi=blindInfo(cfg,c,role); if(bi.badge!=="C") key.push([im+0.02,"1er pick prouvé en pro"]); }
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
-    else if(lab==="Affinité"&&(v<0.35||(!SIMW&&pid&&v<0.7&&(af.games||0)<3&&(af.sq?af.sq.g:0)<10))) warn.push([Math.min(im,-0.01),pid?`Peu joué par ${pid}`:"Peu joué"]); });
+    else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
   { const g=cx.hits.filter(h=>h.v>=1), b=cx.hits.filter(h=>h.v<=-1), f=h=>`${h.name} (${h.v>0?"+":"−"}${String(Math.abs(h.v)).replace(".",",")})`;
     if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<0) warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
   if(dashN>=3) key.push([0.2,`Bloque leurs ${dashN} champions à dash`]);
-  if(xf.v<=-0.15&&xf.top.length>=2) warn.push([0.03*xf.v,"Ils peuvent répondre "+xf.top.slice(0,3).join(", ")]);
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
@@ -1070,7 +1069,9 @@ function scorePick(cfg,c,role,ctx){
   { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   if(habit) key.push([0.05+0.01*habit.add,`Notre réponse à ${habit.opp} : ${habit.w} V / ${habit.g} games`]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
-  const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), alert=warn.length&&warn[0][0]<-0.006?warn[0][1]:null;
+  const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), 
+    // Alertes (v3.15, Bastien) : seulement ce qui vient des champions déjà pickés ou bannis. Jamais une faiblesse générale sur nos 3 premiers picks (on la connaît) ; jusqu'à 2 alertes aux picks 4-5, où il reste peu de place pour corriger
+    GEN=/^(Risqué en blind|Rarement pické|Faible dans la méta|Top : à garder)/, AW=warn.filter(k=>k[0]<-0.006&&(SIMW||n>=4||!GEN.test(k[1]))), alert=AW.length?AW.slice(0,!SIMW&&n>=4?2:1).map(k=>k[1]).join(" · "):null;
   const x=score; if(!SIMW) score=noteOf(x);
   const verdict=score>=93?"Pick idéal":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
   // Botlane : synergie avec notre partenaire de lane déjà pické + duel face à leur laner (ADC ↔ support), toujours affichés
@@ -1078,7 +1079,7 @@ function scorePick(cfg,c,role,ctx){
     if(mate){ const q=synVal(cfg,c,role,mate.name||mate,pr); const pd=proDuoInfo(c,role,mate.name||mate,pr), pt=pd&&pd.raw>=20?` · pro ${pd.raw} g. ${Math.round(pd.w/pd.n*100)} %`:"";
       botl.push(q?`Avec notre ${mate.name||mate} : ${q.v>0?"+":""}${q.v} %${q.v>=1.5?" (bon duo)":q.v<=-1.5?" (duo à éviter)":""}${pt}`:`Avec notre ${mate.name||mate} : ≈ neutre${pt}`); }
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); if(opp){ const w=laneWR(ctrIndex(cfg),c,opp.name,role); botl.push(w!=null?`Face à leur ${opp.name} : ${String(w).replace(".",",")} %`:`Face à leur ${opp.name} : ≈ 50 %`); } }
-  return {name:c, role, score, x, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
+  return {name:c, role, score, x, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
 }
 // Habitudes de l'équipe : jungle/mid/ADC en premier, top en pick 4-5, support après l'ADC
 function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5)?cfg.roleOrder:["J","A","S","M","T"]; return o; }
