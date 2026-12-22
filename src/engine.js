@@ -26,6 +26,14 @@ const CTR_ALL=(()=>{ const out=[], seen=new Set();
     const wr=Math.round((50+Math.abs(dd)/10)*10)/10; if(Math.abs(dd)<10) return; out.push(dd>0?[a,b,wr,n*100,L]:[b,a,wr,n*100,L]); seen.add([a,b].sort().join("+")+"|"+L); }); }
   // (anciennes données lolstats retirées : matchups recroisés lolalytics Maître+ et Émeraude+, petits échantillons ramenés vers 50 %)
   return out; })();
+// Counters entre rôles différents (v3.14) : écart propre au duel, en points de winrate (ex. Jarvan IV jungle contre Jinx ADC +1,7)
+const CROSS={}; (()=>{ const nm={}; RIOT_KEYS_RAW.split("|").forEach(t=>{ const [k,n]=t.split(":"); nm[k]=findChamp(n)||n; });
+  for(const p in CROSS_RAW) CROSS_RAW[p].split(";").forEach(t=>{ const [c,l]=t.split(":"); l.split(",").forEach(e=>{ const [o,v]=e.split("."); CROSS[nm[c]+"|"+p[0]+"|"+nm[o]+"|"+p[1]]=+v/10; CROSS[nm[o]+"|"+p[1]+"|"+nm[c]+"|"+p[0]]=-v/10; }); }); })();
+const crossVal=(c,r,o,ro)=>CROSS[c+"|"+r+"|"+o+"|"+ro]||0;
+// Un champion face à des adversaires des autres rôles : L = [{name, role ou roles}] ; flex = moyenne de ses rôles possibles. Somme bornée à ±4 points
+function crossEdge(c,role,L){ let v=0; const hits=[]; (L||[]).forEach(e=>{ const rs=e.roles||(e.role?[e.role]:[]); if(!rs.length) return;
+    const x=rs.reduce((s,r)=>s+(r===role?0:crossVal(c,role,e.name,r)),0)/rs.length; if(x){ v+=x; hits.push({name:e.name,v:Math.round(x*10)/10}); } });
+  hits.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)); return {v:Math.max(-4,Math.min(4,v)),hits}; }
 function botCross(adc,sup){ const x=BOTX[adc+">"+sup]; return x?x.wr:null; }
 // ---- Drafts pro 2026 : position de pick par champion et par rôle, duos ----
 const PRO_SLOT={}; PRO_SLOT_RAW.split(";").forEach(t=>{ const [cr,n,s]=t.split(":"); const [c,r]=cr.split("|"); const nm=findChamp(c); if(nm) PRO_SLOT[nm+"|"+r]={n:+n,s:+s}; });
@@ -396,7 +404,9 @@ function scorePick(cfg,c,role,ctx){
   // v3.8 : échelle commune à tous les rôles — ≤ 92 pick normal ; 93-95 vrai counter + synergie/compo + confort ; 96-100 en plus casse leur compo ET complète la nôtre
   const fillsUs=(coh!=null&&coh>=0.65)||!!(plan&&(plan.fill||plan.add))||(dmgB&&dmgB.v>=0.6);
   const elite=strong&&breaker&&fillsUs&&!(resp&&resp.v<0); // jamais « génie » si le pick perd contre leur plan
-  let score=elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*(SIMW?170:earlyP?195:160)+nArg);
+  // Counters entre rôles : 1 point de winrate = 2,5 points de note (≈ 3,2 pour un duel de lane), soit ±10 au plus, avant le plafond de 92
+  const cx=crossEdge(c,role,ctx.enemies);
+  let score=elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*(SIMW?170:earlyP?195:160)+nArg+2.5*cx.v);
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
   why.push(ex.length?"Expérience : "+ex.join(" + "):"Peu joué"+(af.tier!=="-"?` (tier ${af.tier})`:""));
@@ -448,6 +458,8 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
+  { const g=cx.hits.filter(h=>h.v>=1), b=cx.hits.filter(h=>h.v<=-1), f=h=>`${h.name} (${h.v>0?"+":"−"}${String(Math.abs(h.v)).replace(".",",")})`;
+    if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<0) warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
@@ -621,7 +633,8 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
       let syn=0, synW=null; theirs.forEach(t=>{ const q=synVal(cfg,c,role,t.name,t.flex?null:t.role); if(q&&q.v>syn){ syn=q.v; synW=t.name; } });
       if(syn>=2) why.push(`Synergie avec leur ${synW} (+${syn} %)`);
       const td=traitDanger(c,ourObjs); why.push(...td.why);
-      const reason=clamp01(0.35*ctxv+0.2*clamp01(0.5+syn/8)+0.2*m.v+0.25*td.v);
+      const cx=crossEdge(c,role,ourObjs), cxH=cx.hits.filter(h=>h.v>=1); if(cxH.length&&cx.v>0) why.push("Punit votre "+cxH.slice(0,2).map(h=>`${h.name} (+${String(h.v).replace(".",",")})`).join(", "));
+      const reason=clamp01(0.35*ctxv+0.2*clamp01(0.5+syn/8)+0.2*m.v+0.25*td.v+0.04*cx.v);
       const p=pool[c]; let poolV;
       if(p){ poolV=p.com; why.unshift(`${pl.name.split("#")[0]} : ${p.g} g.${p.wr!=null?` (${p.wr} %)`:""}`); }
       else { const pr=PRO[c], pop=Math.max(clamp01((m.pres||0)/25), pr?clamp01((pr.p+pr.b)/400):0); // populaire en solo Q ou en pro
@@ -643,7 +656,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
         const sh=ap[0]/Math.max(0.01,ap[0]+ap[1]); if(sh<0.25||sh>0.75){ lockM=0.45; why.push(`Peu probable : leur compo serait presque toute ${sh<0.25?"physique":"magique"} (${Math.round(100*(sh<0.25?1-sh:sh))} %), facile à contrer en items`); } }
       const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM*(pl?(p?(p.g>=5?1:0.6):0.25):1); // joueur scouté : 0 game → quasi jamais, 1-4 → rare
       // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
-      const danger=(cw!=null&&cw>=54)||td.v>=0.4;
+      const danger=(cw!=null&&cw>=54)||td.v>=0.4||cx.v>=2.5;
       return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, pg:p?p.g:0, scouted:!!pl, pname:pl?pl.name.split("#")[0]:"", intent:it.v, habit:hab, danger:danger||hab>=0.6};
     }).sort((a,b)=>b.s-a.s);
     return {role, player:pl?pl.name.split("#")[0]:null, list};
@@ -895,7 +908,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     if(weak.includes("peel")&&ch.engage>=3&&ch.early>=2){ danger+=0.3; why.push("Punit votre manque de réception"); }
     if(weak.includes("engage")&&ch.poke>=2){ danger+=0.2; why.push("Poke dangereux face à votre manque d'engage"); }
     if(weak.includes("early")&&ch.early>=3){ danger+=0.15; why.push("Fort en early contre vous"); }
-    { const td=traitDanger(c,ours.map(o=>({name:o.name,role:o.flex?null:o.role}))); if(td.v){ danger+=td.v; why.push(...td.why); } }
+    { const td=traitDanger(c,ours.map(o=>({name:o.name,role:o.flex?null:o.role}))); if(td.v){ danger+=td.v; why.push(...td.why); } danger+=0.08*crossEdge(c,R.role,ours.map(o=>({name:o.name,role:o.flex?null:o.role}))).v; if(danger<0) danger=0; }
     // Synergie avec leurs picks : duo de lane (bot+support, jungle+mid/top/support) dès +1,5 %, autre paire dès +2,5 % ; pondéré par la présence pro du champion
     const ps=PRO_SLOT[c+"|"+R.role], proW=ps&&ps.n>=5?1:ps&&ps.n>=2?0.7:0.35; let synB=0;
     theirs.forEach(t=>{ const tr=t.flex?null:t.role, q=synVal(cfg,c,R.role,t.name,tr); if(!q) return; const lane=tr&&[R.role,tr].sort().join("")in{"AS":1,"JM":1,"JS":1}; // jungle-top : rarement décisif aujourd'hui
@@ -1093,6 +1106,9 @@ function analyzeFinal(cfg,draft,prep,lineup){
   add("Synergies",Math.max(-5,Math.min(5,(U.syn-T.syn)*0.45)), `Vous ${U.syn>0?"+":""}${Math.round(U.syn*10)/10} % · eux ${T.syn>0?"+":""}${Math.round(T.syn*10)/10} %`);
   const lanePts=A.lanes.reduce((s,l)=>s+(l.wr-50)*(l.role==="T"?0.9:0.6)*(l.est?0.4:1),0);
   add("Matchups de lane",Math.max(-8,Math.min(8,lanePts)), A.lanes.length?A.lanes.map(l=>`${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} ${l.est?"≈":""}${l.wr} %`).join(" · "):"Pas de donnée de matchup sur ces lanes");
+  // Duels entre rôles différents (hors bot croisée, déjà dans les lanes) : jungle contre ADC, top contre mid…
+  const cxA=ours.filter(p=>p.role&&!p.flex).map(p=>({p,x:crossEdge(p.name,p.role,theirs.filter(t=>t.role&&!t.flex))})), cxH=cxA.flatMap(o=>o.x.hits.map(h=>({a:o.p.name,b:h.name,v:h.v}))).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
+  add("Counters entre rôles",Math.max(-6,Math.min(6,cxA.reduce((s,o)=>s+o.x.v,0)*0.6)),cxH.length?cxH.map(h=>h.v>0?`${h.a} punit ${h.b} (+${h.v})`:`${h.b} punit ${h.a} (${h.v})`).join(" · "):"Aucun duel marquant");
   add("Cohérence de compo",(T.tags.weak.length-U.tags.weak.length)*1.5+(U.tags.strong.length-T.tags.strong.length)*0.5, `${U.tags.weak.length} faiblesse(s) chez vous · ${T.tags.weak.length} chez eux`);
   // Plans de jeu (familles v2, calibrés sur 2 678 games pro 2026) : surtout le mélange des plans (compo moins mono-plan que l adversaire), puis les relations mesurées ; ±6
   const on=ours.map(p=>p.name), tn=theirs.map(p=>p.name), RU=planRead(on), RT=planRead(tn);

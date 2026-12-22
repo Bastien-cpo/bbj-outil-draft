@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.14 (22/12)
+- Counters entre rôles : l'outil voit maintenant les duels hors de la lane, par exemple Jarvan IV ou Olaf contre une Jinx immobile. 10 153 duels mesurés en solo Q Diamant+ sur 30 jours, réduits quand il y a peu de games.
+- Picks : 1 point de winrate = 2,5 points de note, ±10 au plus, raison affichée (« Bon contre », « Craint »). Touche nos conseils et l'adversaire auto.
+- Bans 4-5 et picks probables : un champion qui punit nos picks remonte (« Punit votre »).
+- Fin de draft : nouveau critère « Autres duels », ±6.
+
 ## v3.13 (22/12)
 - Fin de draft : le pourcentage des deux équipes s'affiche, avec un duel critère par critère (lanes, plan de jeu, synergies, force des picks, équilibre, maîtrise). C'est un avantage de draft, le gameplay n'y est pas. Calcul inchangé.
 - Historique : la série du 17/11 n'apparaît plus deux fois quand l'archive est ouverte.

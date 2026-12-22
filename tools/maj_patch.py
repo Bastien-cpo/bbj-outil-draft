@@ -156,6 +156,9 @@ replace_block("data.js", "SINCE_PRO_WR_RAW",
     '"' + ";".join(s[2] for s in since) + '"')
 rep.append(f"Évolution depuis les Worlds : {len(since)} champion/rôle")
 
+from croise import croise
+rep.append(croise(SRC, DATE))
+
 print("\n".join(rep))
 if moves: print(f"Méta : {len(moves)} écarts > 3 pts vs l'ancien relevé :", "; ".join(moves[:25]))
 if unknown: print("Numéros Riot inconnus (ajouter à RIOT_KEYS_RAW) :", sorted(unknown, key=int))

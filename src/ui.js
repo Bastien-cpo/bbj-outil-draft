@@ -476,7 +476,7 @@ function tipHtml(x){
   return `${x.prep&&x.rank&&x.role?`<b class="kban">Ban n°${x.rank} : ${esc(ROLE_NAMES[x.role])}</b>`:`<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>`}${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
 }
 // Duel critère par critère : la barre part du centre vers l'équipe avantagée, en points du pourcentage affiché au-dessus
-const DUEL={"Matchups de lane":"Lanes","Plans de jeu":"Plan de jeu","Synergies":"Synergies","Méta / force des picks":"Force des picks","Cohérence de compo":"Équilibre","Expérience des joueurs":"Maîtrise"};
+const DUEL={"Matchups de lane":"Lanes","Counters entre rôles":"Autres duels","Plans de jeu":"Plan de jeu","Synergies":"Synergies","Méta / force des picks":"Force des picks","Cohérence de compo":"Équilibre","Expérience des joueurs":"Maîtrise"};
 function duelHtml(A,us){ return `<div class="duel">${Object.keys(DUEL).map(k=>{ const f=A.factors.find(x=>x.label===k); if(!f||/^Pas de préparation/.test(f.detail)) return "";
     const v=Math.round(f.pts*0.6*10)/10, ours=v>0, left=ours===(us==="B"), eq=Math.abs(v)<0.3, w=Math.min(100,Math.abs(v)/5*100), t="+"+Math.abs(v).toFixed(1).replace(".",",");
     const side=on=>`<div class="ds${on&&!eq?(ours?" us":" th"):""}">${on&&!eq?`<b>${t}</b><i style="width:${w}%"></i>`:""}</div>`;

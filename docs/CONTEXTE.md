@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.13)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.14)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -52,6 +52,11 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Plan | 25 × 0,5 | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
 | Réponse | 25 × 0,35 × confiance | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
+
+### Counters entre rôles (v3.14)
+`crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme, avant le plafond de 92. Un adversaire flex compte pour la moyenne de ses rôles. ADC contre support n'y est pas : `botCross` s'en charge déjà.
+Même donnée dans les picks probables (0,04 par point), les bans 4-5 (danger 0,08 par point) et la fin de draft.
+Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immobiles, le duel mesuré le sait.
 
 ### Échelle (v3.8)
 - Neutre = 55. Écart × 195 à nos 2 premiers picks sans laner connu, × 160 ensuite, × 170 pour l'adversaire auto.
@@ -119,7 +124,7 @@ Règles de classement de Bastien :
 - Niveaux (`SIM_LVL`) : Réaliste, Fort (lit notre plan aux bans 4-5), Extrême. Goûts par tirage (`simTaste`) : ±7, ±4, ±3.
 - Ses bans ont leur propre formule : il ne voit que notre solo Q.
 
-**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, cohérence, plans ±6. Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). C'est un avantage de draft, pas une chance de victoire : sur nos 85 games, elle ne prédit pas le résultat ; le facteur le plus lié à l'or à 15 min est celui des lanes.
+**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, counters entre rôles ±6, cohérence, plans ±6. Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). C'est un avantage de draft, pas une chance de victoire : sur nos 85 games, elle ne prédit pas le résultat ; le facteur le plus lié à l'or à 15 min est celui des lanes.
 
 ## 7. Fiches adverses et préparation
 
@@ -140,6 +145,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
 |---|---|---|
 | Méta et évolution depuis les Worlds | `src/meta.js`, `src/data.js` | lolalytics Diamant+, patch seul |
 | Matchups (10 371 lignes) | `src/gen4.js` | lolalytics Diamant+, 30 jours, écart propre au matchup |
+| Counters entre rôles (10 153 duels) | `src/genbot.js` | lolalytics Diamant+, 30 jours, `tools/croise.py` |
 | Synergies (9 501) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours |
 | Profils de dégâts | `src/gen3.js` | lolalytics Diamant+, 03/12 |
 | Pro : présence, ordre de pick, duos | `src/gen2.js`, `src/gen4.js` | 2025-2026, arrêté aux Worlds |
