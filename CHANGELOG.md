@@ -2,6 +2,16 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.15 (22/12)
+Recalage de nos notes. L'adversaire auto et les bans ne changent pas.
+- 95 et plus = exceptionnel : vrai counter sans perdre sa lane, bon dans notre compo, loin devant le 2e choix. 4 conseils sur 240 dans nos drafts.
+- Début de draft : les bons picks ne sont plus tous bloqués à 92, l'écart entre eux se voit.
+- First pick : un champion que l'adversaire peut punir depuis les autres rôles perd un peu (« Ils peuvent répondre »).
+- Poppy et Janna montent contre 3 champions à dash ou plus.
+- La méta pèse moins aux picks 3 à 5, où l'on répond à la draft.
+- « Main qui gagne chez nous » : bonus progressif, et les 3 games du 17/11 ne comptent plus deux fois.
+- Alerte « Peu joué par » pour un champion presque jamais joué par le joueur.
+
 ## v3.14 (22/12)
 - Counters entre rôles : l'outil voit maintenant les duels hors de la lane, par exemple Jarvan IV ou Olaf contre une Jinx immobile. 10 153 duels mesurés en solo Q Diamant+ sur 30 jours, réduits quand il y a peu de games.
 - Picks : 1 point de winrate = 2,5 points de note, ±10 au plus, raison affichée (« Bon contre », « Craint »). Touche nos conseils et l'adversaire auto.

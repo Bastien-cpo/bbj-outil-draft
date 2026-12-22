@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.14)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.15)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -42,7 +42,7 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Critère | Poids | Quand | Calcul |
 |---|---|---|---|
 | Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : games en équipe ×4 + solo Q, tier list 20 %, plancher S 0,90 · A 0,78 · B 0,55 |
-| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · R5 ×0,8) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
+| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · puis ×0,9, ×0,7, ×0,6) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
 | Synergie | 25 (picks 1-3 ×1,2 · duo bot ×1,2) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
 | Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
 | Blind | même poids | laner inconnu et encore à venir | `blindInfo`, lu par rapport à la moyenne du rôle (`blindRel`) |
@@ -54,23 +54,25 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
 
 ### Counters entre rôles (v3.14)
-`crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme, avant le plafond de 92. Un adversaire flex compte pour la moyenne de ses rôles. ADC contre support n'y est pas : `botCross` s'en charge déjà.
+`crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme. Un adversaire flex compte pour la moyenne de ses rôles. ADC contre support n'y est pas : `botCross` s'en charge déjà.
 Même donnée dans les picks probables (0,04 par point), les bans 4-5 (danger 0,08 par point) et la fin de draft.
 Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immobiles, le duel mesuré le sait.
 
-### Échelle (v3.8)
-- Neutre = 55. Écart × 195 à nos 2 premiers picks sans laner connu, × 160 ensuite, × 170 pour l'adversaire auto.
-- +3 par vrai argument (counter, synergie, réponse au plan, compo), jusqu'à +9.
-- **≤ 92** : pick normal, compression au-delà de 85.
-- **93-95** : affinité ≥ 0,75, counter ≥ 0,77 (≈ 53 %) et synergie/compo ≥ 0,65.
-- **96-100 « génie »** : en plus, casse leur compo, complète la nôtre et ne perd pas contre leur plan.
+### Échelle (v3.15, nos conseils)
+- La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + 3 par vrai argument (9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
+- `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
+- **95 et plus** (`markExceptional`) : `x` ≥ 90, au moins 8 points de plus que le 2e choix du rôle, vrai counter (lane ≥ 51,8 %, ou 2 points sur les autres rôles, ou anti-dash) sans perdre sa lane, et bon dans notre compo. Sur nos 16 dernières drafts : 4 fois sur 240 conseils.
+- **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle. 6 points par point de winrate, × part des picks adverses à venir.
+- **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, pas mesurée.
+- La méta pèse moins au fil de la draft : × 0,9 au 3e pick, × 0,7 au 4e, × 0,6 au 5e.
+- **Adversaire auto** : échelle d'avant (v3.8), × 170, plafond de 92, 93-100 si 3 critères réunis. Ni risque de réponse, ni anti-dash.
 
-### Bonus et malus ajoutés après l'échelle
-| Règle | Effet | Plafond |
+### Bonus et malus (compris dans `x`)
+| Règle | Effet sur `x` | |
 |---|---|---|
-| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +9 | 97 |
-| Notre réponse habituelle à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7 | 97 |
-| Anti-AP / anti-AD contre une compo mono-dégâts | +4 | 100 |
+| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +16, progressif selon le winrate lissé et le nombre de games | |
+| Notre réponse habituelle à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7 | |
+| Anti-AP / anti-AD contre une compo mono-dégâts | +4 | |
 | Top pris avant notre dernier pick, sauf sûr en blind, top adverse connu ou 3 critères réunis | −8 | |
 | Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
 | Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
@@ -78,9 +80,9 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 
 `TEAM_FP` et `TEAM_VS` se calculent sur l'historique et l'archive Parthénon, chargée au démarrage (`loadArchive`), à chaque affichage.
 
-**Limite connue** : ces bonus passent par-dessus l'échelle. Un pick normal peut donc finir à 93-97, surtout aux 2 premiers picks. À traiter avec le recalage des notes.
+Une game présente dans l'archive et dans l'historique (17/11) ne compte qu'une fois.
 
-Mots affichés : ≥ 93 « Pick idéal », ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
+Mots affichés : ≥ 95 « Exceptionnel », ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
 
 ### Autour de la note
 - `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque.
@@ -158,7 +160,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
    - Adversaire pické avant nous : malus sur nos candidats déjà battus par ce champion, raison affichée (ex. « Ornn contre Olaf : 2 défaites, −1,7k et −2,3k à 15 min ») ; les matchups gagnés aussi.
    - En blind : alerte si un champion qui nous bat souvent reste disponible (Aatrox, Olaf, Gwen top, Viktor mid) + proposition de le garder pour les bans 4-5.
    - Garde-fou : malus plafonné (ne remplace jamais le matchup), pondéré par le nombre de games (2 = faible, 4+ = plein) et l'ampleur (lane −1,5k à 15 min), chiffres visibles, titulaires seulement ; mise à jour à chaque « Fin de série ».
-   - Doublon du 17/11 (archive et historique) : réglé en v3.13 pour l'affichage (`archOnly`), pas encore dans les bonus d'équipe (`refreshTeamFP`) : 41 lignes de référence bougeraient, à faire avec le recalage des notes ; le bonus de bans « menaces scrim » (1,25) est donc un peu gonflé.
+   - Doublon du 17/11 (archive et historique) : réglé en v3.15 (`archOnly`) ; reste le bonus de bans « menaces scrim » (1,25) est donc un peu gonflé.
    - Constats chiffrés : `docs/analyses/scrims-parthenon-2026.md`.
 2. **Builds adaptés** (v1.21-1.24 : clic sur nos champions en fin de draft, items exclusifs, anti-soin limité à 1-2 porteurs, ADC 3 premiers items offensifs) : brouillon. À reprendre : règles écrites à la main, listes de champions (soins, boucliers, mêlée…), builds de base OP.GG à relever à chaque patch, certains builds à moins de 6 items.
    - Retours coach (26/11) : habitudes adverses contre nos picks, fiches qui suivent la draft, familles de jeu (visuel des icônes à affiner).
