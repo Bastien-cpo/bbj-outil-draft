@@ -52,7 +52,7 @@ Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Boun
 | `build.py` | assemble `src/` → `index.html` (racine) | — |
 | `team.json` | `config` (tiers), `prep` (préparation adverse), `history.series` (nos séries + stats) | — |
 | `relay/overlay.js` | script chargé par le favori sur la page Drafter | — |
-| `tests/` | `harnais.js` (charge le vrai code), `engine_fuzz.js`, `notes.js`, `controle.js`, `ui_scenarios.py` | — |
+| `tests/` | `harnais.js` (charge le vrai code), `engine_fuzz.js`, `cas.js` (bugs déjà corrigés), `notes.js`, `controle.js`, `ui_scenarios.py` | — |
 | `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js`, `maj_patch.py`, `lola-collect.js`, `pro-calib.js` | — |
 | `scripts/` | copies des scripts du PC (export/import des séries), `build_archive.py` | — |
 | `db/` | `archive-parthenon.json` (72 games), `raw/*.json.gz` (parties brutes) — voir `db/README.md` | — |

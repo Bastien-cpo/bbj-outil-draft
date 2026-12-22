@@ -143,6 +143,8 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
   # 3) Publication sur GitHub (toute l'equipe la recoit) : la serie envoyee par l'outil + les stats, ajoutee a team.json
   $pub = "non publiee (pas de cle GitHub)"
   $tokFile = Join-Path $dir 'github-token.txt'
+  # Sans cle, rien n'est publie : on echoue clairement et le fichier reste dans Telechargements
+  if ($serie -and -not (Test-Path $tokFile)) { throw 'Cle GitHub introuvable (github-token.txt) : serie NON publiee.' }
   if (-not $serie -and $Lien -match '[?&]s=([\w-]+)') {
     $b = $Matches[1].Replace('-','+').Replace('_','/'); while ($b.Length % 4) { $b += '=' }
     $serie = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)) | ConvertFrom-Json }
@@ -179,7 +181,10 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
         $rawApi = "https://api.github.com/repos/Bastien-cpo/bbj-outil-draft/contents/db/raw/$($x.gameId).json.gz"
         try { Invoke-RestMethod -Uri $rawApi -Headers $h | Out-Null; continue } catch {}
         $ms = New-Object IO.MemoryStream; $gz = New-Object IO.Compression.GZipStream($ms, [IO.Compression.CompressionMode]::Compress)
-        $bytes = [IO.File]::ReadAllBytes($f); $gz.Write($bytes, 0, $bytes.Length); $gz.Close()
+        # Depot public : pseudos et identifiants de compte retires (la version complete reste dans le dossier parties du PC)
+        $brut = Get-Content $f -Raw -Encoding utf8 | ConvertFrom-Json
+        foreach ($pi in @($brut.game.participantIdentities)) { $pi.PSObject.Properties.Remove('player') }
+        $bytes = [Text.Encoding]::UTF8.GetBytes(($brut | ConvertTo-Json -Depth 100 -Compress)); $gz.Write($bytes, 0, $bytes.Length); $gz.Close()
         $rb = @{ message = "Brut : partie $($x.gameId)"; content = [Convert]::ToBase64String($ms.ToArray()) } | ConvertTo-Json
         try { Invoke-RestMethod -Method Put -Uri $rawApi -Headers $h -Body ([Text.Encoding]::UTF8.GetBytes($rb)) -ContentType 'application/json; charset=utf-8' | Out-Null; Log "Brut sauvegarde : $($x.gameId)" } catch { Log "Brut non sauvegarde ($($x.gameId)) : $($_.Exception.Message)" }
       }

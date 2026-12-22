@@ -2,6 +2,17 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.12 (22/12)
+Corrections des bugs confirmés par l'audit, chacun gardé dans `tests/cas.js`.
+- Fearless : outil ouvert en cours de série, un bandeau demande les champions déjà joués dans les games qu'il n'a pas vues. Une game 6 est refusée.
+- Drafter : si la page ne se lit plus, la draft reste affichée et le badge le dit. Les rôles et flex choisis à la main reviennent après une coupure.
+- Bans : un champion déjà joué ou banni ne justifie plus un ban. Un joueur adverse avec peu de champions n'est plus jugé sur ceux d'un autre rôle.
+- Adversaire préparé : un champion joué 1 à 4 fois en solo Q compte un peu, avant il comptait comme jamais joué.
+- Historique : même analyse et même pourcentage partout pour une game. La revue compare aux conseils affichés pendant la draft (à partir de cette version).
+- Bonus « souvent banni contre nous » : ne compte plus comme ouvert un champion déjà joué dans la série, ni les games de l'archive (bans inconnus).
+- Une publication n'efface plus une série locale récente pas encore importée. Une sauvegarde impossible est signalée.
+- Import : échec clair si la clé GitHub manque ; pseudos et identifiants retirés des parties brutes publiées.
+
 ## v3.11 (22/12)
 - Historique : les champions de chaque game sont rangés de gauche à droite, top, jungle, mid, ADC, support, chez nous et chez eux.
 - Rôles inversés corrigés (G1 du 03/12, G1 et G2 du 11/12) : ceux du client LoL remplacent ceux de la draft, aussi pour les prochains imports. Les revues de ces games sont donc justes.

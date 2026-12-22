@@ -10,6 +10,8 @@ git pull --rebase --autostash -q origin main                      # le script du
 python3 build.py
 OUT=$(node tests/engine_fuzz.js); echo "$OUT"
 echo "$OUT" | grep -q "Moteur : OK" || { echo "ÉCHEC des tests moteur : rien n'est commité."; exit 1; }
+node tests/cas.js || { echo "Un bug déjà corrigé est revenu : rien n'est commité."; exit 1; }
+if ! git diff --quiet HEAD -- src/ui.js src/template.html src/engine.js relay; then python3 tests/ui_scenarios.py 2>/dev/null || { echo "Affichage ou favori en panne : rien n'est commité."; exit 1; }; fi
 node tests/controle.js || { echo "Rien n'est commité."; exit 1; }
 node tests/notes.js                                               # n'arrête pas : à montrer à Bastien si des notes ont bougé
 git add -A

@@ -17,5 +17,5 @@ description: Sortir une nouvelle version de l'outil de draft BBJ — numéro de 
    - Des notes ont bougé : les montrer à Bastien AVANT de publier. Voulu → `node tests/notes.js --maj`, puis relancer.
    - `N=300 tools/release.sh …` avant un match officiel ou sur demande ; `NOPUSH=1` pour un commit local.
    - Si les tests échouent, rien n'est commité : corriger, relancer.
-4. **Test d'interface** dès que `src/ui.js`, `src/template.html` ou `relay/` change : `python3 tests/ui_scenarios.py` (20 s, il lance son propre serveur ; vérifie aussi le favori Drafter).
+4. **Test d'interface** (lancé par `release.sh`) dès que `src/ui.js`, `src/template.html` ou `relay/` change : `python3 tests/ui_scenarios.py` (20 s, il lance son propre serveur ; vérifie aussi le favori Drafter).
 5. **Compte rendu** à Bastien : 2-3 lignes, ce qui change pour l'équipe ; le site est à jour en 1-2 min (il le vérifie sur son 2e écran).

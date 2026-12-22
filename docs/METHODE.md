@@ -51,9 +51,10 @@ Trajet d'une série : « Fin de série » → fichier téléchargé → script d
 | Commande | Ce qu'elle garantit | Quand |
 |---|---|---|
 | `node tests/engine_fuzz.js` | le moteur ne plante pas, rien d'indisponible n'est proposé | toujours (automatique) |
-| `node tests/notes.js` | la liste des notes qui ont bougé, séparées en « nos conseils » et « adversaire auto » | toujours (automatique) |
+| `node tests/notes.js` | la liste des notes qui ont bougé, séparées en picks, bans et adversaire auto | toujours (automatique) |
 | `node tests/controle.js` | fichiers du site présents, docs et versions à jour | toujours (automatique) |
-| `python3 tests/ui_scenarios.py` | affichage sur ordinateur et mobile, liaison Drafter | changement de `src/ui.js`, `src/template.html` ou `relay/` |
+| `node tests/cas.js` | les bugs déjà rencontrés ne reviennent pas | toujours (automatique) |
+| `python3 tests/ui_scenarios.py` | affichage sur ordinateur et mobile, liaison Drafter | automatique si `src/` ou `relay/` change |
 
 `tests/harnais.js` charge le vrai code du site avec le profil de l'équipe. Tout nouveau test passe par lui.
 
@@ -66,4 +67,4 @@ Trajet d'une série : « Fin de série » → fichier téléchargé → script d
 - On supprime le code qui ne sert plus. Git garde l'historique.
 - Pas de réglage ni d'option « au cas où ».
 - `src/engine.js` ne touche jamais à l'affichage.
-- Une erreur qui s'est produite une fois devient un contrôle dans `tests/controle.js`.
+- Une erreur qui s'est produite une fois devient un cas dans `tests/cas.js` (calcul) ou un contrôle dans `tests/controle.js` (fichiers, docs).

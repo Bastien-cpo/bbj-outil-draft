@@ -49,7 +49,7 @@ async def run():
 SITE="https://bastien-cpo.github.io/bbj-outil-draft/"
 PAGE="""<body><div>BBJ</div><div>côté bleu</div><div>Adversaires</div><div>côté rouge</div>
 <div id="blue-ban-1"><img alt="Ban" src="/champions/103-x.png"></div><div id="red-ban-1"><img alt="Ban" src="/champions/222-x.png"></div>
-<div id="blue-pick-1"><img alt="Pick" src="/splashes/nautilus-x.png"></div></body>"""
+<div id="blue-pick-1"><img alt="Pick" src="/splashes/nautilus-x.png"></div><div id="red-pick-5"></div></body>"""
 async def drafter(b):
   cx=await b.new_context()
   async def site(route):
@@ -62,6 +62,14 @@ async def drafter(b):
   async with cx.expect_page() as w: await d.evaluate(code)
   w=await w.value; await w.wait_for_timeout(3000)
   got=await w.evaluate("[live.draft.side,live.draft.actions[0]?.name,live.draft.actions[1]?.name,live.draft.actions[6]?.name]")
+  # Même room ouverte directement en game 2 : l'outil doit demander les champions déjà joués, puis les verrouiller
+  await w.close(); await d.goto("https://drafter.lol/draft/test2?game=2")
+  async with cx.expect_page() as w2: await d.evaluate(code)
+  w2=await w2.value; await w2.wait_for_timeout(3000)
+  try:
+    await w2.fill("#misslk","Ahri, Ornn"); await w2.click('[data-act="missadd"]'); await w2.click('[data-act="missok"]')
+    if await w2.evaluate("live.series.locked.join()+missingGames()")!="Ahri,Ornn0": return ["game 2 ouverte directement : saisie des champions joués en panne"]
+  except Exception as x: return [f"game 2 ouverte directement : pas de bandeau ({str(x)[:80]})"]
   # Les bonus d'équipe doivent être les mêmes avant et après une visite de l'Historique (v3.10)
   o=await cx.new_page(); await o.goto(SITE); await o.wait_for_timeout(2500); fp="JSON.stringify([TEAM_FP,TEAM_VS])"
   a=await o.evaluate(fp); await o.evaluate("ui.tab='hist';render();ui.tab='draft';render()"); await o.wait_for_timeout(1500)

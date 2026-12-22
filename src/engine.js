@@ -585,7 +585,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const pl=P.find(p=>p.role===role); const mine=ours.find(p=>!p.flex&&p.role===role);
     const pool={}; if(pl){ // son pool À CE RÔLE parmi ce qui reste disponible : s'ils ont banni/pris son main, le suivant devient son pick probable
       const R=pl.list.filter(x=>x.g>=5&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(role)&&!un.has(x.c)), mx=Math.max(1,...R.map(x=>x.g));
-      pl.list.forEach(x=>{ if(x.g<5) return; const wr=x.wr==null?0.5:((x.wr/100)*x.g+0.5*15)/(x.g+15); pool[x.c]={com:Math.min(1,Math.log(1+x.g)/Math.log(1+mx))*clamp01(0.75+1.5*(wr-0.5)), g:x.g, wr:x.wr}; }); }
+      pl.list.forEach(x=>{ if(x.g<1) return; /* 1 à 4 games : gardées, réduites plus bas (×0,6) */ const wr=x.wr==null?0.5:((x.wr/100)*x.g+0.5*15)/(x.g+15); pool[x.c]={com:Math.min(1,Math.log(1+x.g)/Math.log(1+mx))*clamp01(0.75+1.5*(wr-0.5)), g:x.g, wr:x.wr}; }); }
     const cands=new Set(Object.keys(pool));
     CHAMP_NAMES.forEach(c=>{ const m=metaInfo(c,role), pr=PRO[c]; if(!m.off&&(m.pres>=8||(pr&&pr.p+pr.b>=150&&m.pres>=3))) cands.add(c); });
     // champions pro à ce rôle (≥ 5 drafts pro) : un vrai duo de lane avec un de leurs picks entre dans la liste (ex. Ashe avec Seraphine)
@@ -612,7 +612,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     const ourObjs=ours.map(o=>({name:o.name,role:o.flex?null:o.role}));
     // rôle réaliste : dans le pool du joueur à ce rôle, ou vraiment joué à ce rôle (rôle principal, ou présence nette en Diamant+) — pas Zac top ni Zac support
     // sans adversaire scouté à ce rôle : on raisonne « équipe pro » (champion déjà joué en pro à ce rôle, ou très présent en Diamant+), pas « solo Q »
-    const realRole=c=>{ if(pool[c]) return true; const m=metaInfo(c,role), pr=m.pres||0; if(m.off) return false; if(!pl){ const ps=PRO_SLOT[c+"|"+role]; return pr>=2&&((ps&&ps.n>=2)||(pr>=10&&CHAMPS[c].roles[0]===role)); } return CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5; };
+    const realRole=c=>{ if(pool[c]&&pool[c].g>=5) return true; const m=metaInfo(c,role), pr=m.pres||0; if(m.off) return false; if(!pl){ const ps=PRO_SLOT[c+"|"+role]; return pr>=2&&((ps&&ps.n>=2)||(pr>=10&&CHAMPS[c].roles[0]===role)); } return CHAMPS[c].roles[0]===role?pr>=1.5:pr>=5; };
     const list=[...cands].filter(c=>!un.has(c)&&CHAMPS[c]&&CHAMPS[c].roles.includes(role)&&realRole(c)).map(c=>{
       const m=metaInfo(c,role), why=[]; let ctxv, cw=null;
       if(mine){ cw=laneWR(I,c,mine.name,role); ctxv=cw==null?0.5:clamp01(0.5+(cw-50)/12); if(cw!=null&&cw>=51) why.push(`Counter de votre ${mine.name} (${cw} %)`); }
@@ -713,7 +713,7 @@ function prepPlayers(prep){
     if(best) L.forEach((p,i)=>p.role=best[i]);
   }
   // On ne garde que les champions jouables au rôle du joueur (ex. les supports d'un mid qui joue aussi support)
-  L.forEach(p=>{ p.all=p.list; const f=p.list.filter(x=>CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(p.role)); if(f.length>=3) p.list=f; });
+  L.forEach(p=>{ p.all=p.list; const f=p.list.filter(x=>CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(p.role)); if(f.length) p.list=f; }); // dès 1 champion à son rôle : un Nautilus support ne devient pas une menace mid
   return L;
 }
 // Rang op.gg -> valeur numérique (Diamant 4 0 LP = 2400, Maître 0 LP = 2800)
@@ -780,7 +780,7 @@ function banPlan(cfg,prep,lineup,un,tb){
       if(x.g>=20&&x.wr!=null&&x.wr<48) why.push(`Beaucoup joué mais seulement ${x.wr} % de victoires`);
       if(PRO[x.c]&&PRO[x.c].b>=100) why.push(`Très banni en pro (${PRO[x.c].b} bans)`);
       // Ses résultats contre NOS conforts S/A à ce rôle (matchups relevés sur son op.gg) : s'il les bat souvent, le ban vaut plus
-      const ourRole=lineup&&lineup[pl.role], beats=((pl.vs||{})[x.c]||[]).map(([o,g,w])=>[findChamp(o),g,w]).filter(([o,g,w])=>o&&g>=15&&w>=58&&["S","A"].includes(tierFor(cfg,ourRole,pl.role,o)));
+      const ourRole=lineup&&lineup[pl.role], beats=((pl.vs||{})[x.c]||[]).map(([o,g,w])=>[findChamp(o),g,w]).filter(([o,g,w])=>o&&!(un&&un.has(o))&&g>=15&&w>=58&&["S","A"].includes(tierFor(cfg,ourRole,pl.role,o)));
       if(beats.length){ s+=Math.min(0.3,0.12*beats.length); why.unshift(`Bat nos conforts : ${beats.slice(0,3).map(([o])=>o).join(", ")}`); tags.push("Bat nos conforts"); }
       const rk=R[pl.name]?R[pl.name].rank:3; s+=[0.12,0.06,0.02,0,-0.04][rk-1]*vol;
       if(rk===1) tags.push("Meilleur joueur");
@@ -835,7 +835,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const inPlan=new Set(plan.map(x=>x.name));
     // Bans « pro / méta » : 45 % présence pro (picks + bans), 25 % force solo Q, 30 % danger pour nos champions S/A ; côté rouge +25 % blindable
     const PMAX=Math.max(...CHAMP_NAMES.map(c=>PRO[c]?PRO[c].p+PRO[c].b:0))||1;
-    const oursSA={}; ROLES.forEach(r=>{ oursSA[r]=CHAMP_NAMES.filter(o=>{ const t=tierFor(cfg,lineup[r],r,o); return (t==="S"||t==="A")&&CHAMPS[o].roles.includes(r); }); });
+    const oursSA={}; ROLES.forEach(r=>{ oursSA[r]=CHAMP_NAMES.filter(o=>{ if(un.has(o)) return false; /* déjà joué ou banni : rien à protéger */ const t=tierFor(cfg,lineup[r],r,o); return (t==="S"||t==="A")&&CHAMPS[o].roles.includes(r); }); });
     const dangerFor=c=>{ let s=0, hits=[]; CHAMPS[c].roles.forEach(r=>(oursSA[r]||[]).forEach(o=>{ const g=ctrGet(I,c,o,r); if(g&&g[2]>=51.5){ s+=clamp01((g[2]-50)/8); hits.push([o,g[2]]); } }));
       hits.sort((a,b)=>b[1]-a[1]); return {v:clamp01(s/3), hits}; };
     const ourT=c=>ROLES.map(r=>tierFor(cfg,lineup[r],r,c)).find(t=>t==="S"||t==="A");
@@ -884,12 +884,12 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
     // Cohérence avec la prédiction affichée sous leur joueur : son pick le plus probable à ce rôle doit être un ban fort
     if(rk<2&&(x.lockM==null||x.lockM===1)&&x.s>0.25){ danger+=rk===0?0.3:0.15; why.unshift(rk===0?"Son pick le plus probable à ce rôle":"2e pick probable à ce rôle"); }
-    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.lockM===1){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
+    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.pg>=5&&x.lockM===1){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter")||w.startsWith("Son pick probable"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
     else if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
     // Nous en bleu : leurs rôles encore ouverts seront pickés en dernier (R5, souvent le top) → ils contre-pickent, le côté blind ne compte pas
     // … ce qui compte : à quel point il contre notre pool à ce rôle (nos conforts S/A encore dispos)
-    if(us==="B"&&!x.mine&&lineup[R.role]){ const I2=ctrIndex(cfg), mine=poolOf(cfg,lineup[R.role],R.role).filter(b=>!["B","C"].includes(tierFor(cfg,lineup[R.role],R.role,b))).slice(0,5);
+    if(us==="B"&&!x.mine&&lineup[R.role]){ const I2=ctrIndex(cfg), mine=poolOf(cfg,lineup[R.role],R.role).filter(b=>!un.has(b)&&!["B","C"].includes(tierFor(cfg,lineup[R.role],R.role,b))).slice(0,5);
       const ws=mine.map(b=>laneWR(I2,c,b,R.role)).filter(w=>w!=null); if(ws.length>=2){ const avg=ws.reduce((a,b)=>a+b,0)/ws.length; if(avg>=51.5){ danger+=clamp01((avg-50)/5)*0.7; why.unshift(`Contre le pool de notre ${ROLE_NAMES[R.role].toLowerCase()} (${avg.toFixed(1).replace(".",",")} % en moyenne)`); } } }
     if(us==="B"){ for(let i=why.length-1;i>=0;i--) if(String(why[i]).startsWith("Blindable")) why.splice(i,1); }
     if(weak.includes("peel")&&ch.engage>=3&&ch.early>=2){ danger+=0.3; why.push("Punit votre manque de réception"); }
@@ -1166,6 +1166,9 @@ function draftReview(cfg,s,gi,pp){
   (g.actions||[]).forEach((a,i)=>{ if(!a||!a.name||STEPS[i][0]!=="pick"||STEPS[i][1]!==side||!a.role) return;
     const d={side,actions:g.actions.map((x,j)=>j<i?x:null)}; let R; try{ R=recommendPicks(cfg,ser,d,lineup,40); }catch(err){ return; }
     const L=(R[a.role]&&R[a.role].list||[]).filter(x=>!x.offpool), k=L.findIndex(x=>x.name===a.name);
+    const LG=((g.log||{})[i]||{})[a.role]; // conseils réellement affichés pendant la draft (v3.12) : ils priment sur le recalcul
+    if(LG&&LG.length){ const q=LG.findIndex(x=>x[0]===a.name); let b0=null; for(const r in g.log[i]){ const y=g.log[i][r][0]; if(y&&(!b0||y[1]>b0.score)) b0={name:y[0],role:r,score:y[1]}; }
+      picks.push({i,name:a.name,role:a.role,rank:q>=0?q+1:null,score:q>=0?LG[q][1]:null,top:{name:LG[0][0],score:LG[0][1]},best:b0,live:true}); return; }
     let sc=k>=0?L[k].score:null; if(sc==null){ try{ const c=pickContext(d,lineup,ser); c.cfg=cfg; sc=scorePick(cfg,a.name,a.role,c).score; }catch(err){} }
     let best=null; for(const r in R){ const y=(R[r].list||[]).find(x=>!x.offpool); if(y&&(!best||y.score>best.score)) best={name:y.name,role:r,score:y.score}; }
     picks.push({i,name:a.name,role:a.role,rank:k>=0?k+1:null,score:sc,top:L[0]?{name:L[0].name,score:L[0].score}:null,best}); });

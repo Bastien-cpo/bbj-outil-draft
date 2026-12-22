@@ -24,7 +24,7 @@ const playerOpts=sel=>PLAYERS.map(p=>`<option ${p.id===sel?"selected":""}>${p.id
 // Sauvegarde locale regroupée (300 ms après le dernier changement) : évite de tout réécrire à chaque clic ou lettre tapée
 let _saveT=null; function saveLocal(){ if(window.__bbjYield) return; clearTimeout(_saveT); _saveT=setTimeout(saveNow,300); }
 window.addEventListener("pagehide",()=>{ if(_saveT) saveNow(); }); document.addEventListener("visibilitychange",()=>{ if(document.hidden&&_saveT) saveNow(); });
-function saveNow(){ clearTimeout(_saveT); _saveT=null; if(window.__bbjYield) return; try{ if(live.draft.actions.some(Boolean)||live.series.games.length) live.ts=Date.now(); localStorage.setItem(LS,JSON.stringify({cfg,prep,live,history,ui:{poolPlayer:ui.poolPlayer}})); }catch(e){} }
+function saveNow(){ clearTimeout(_saveT); _saveT=null; if(window.__bbjYield) return; try{ if(live.draft.actions.some(Boolean)||live.series.games.length) live.ts=Date.now(); localStorage.setItem(LS,JSON.stringify({cfg,prep,live,history,ui:{poolPlayer:ui.poolPlayer}})); }catch(e){ syncNote="⚠ Sauvegarde impossible dans ce navigateur"; renderSync(); } }
 // Fayk → Romain, Billy → Fabien (vrais prénoms) : anciennes lineups, historique et préparation
 const RENAMED={Fayk:"Romain",Billy:"Fabien"};
 function fixLineup(l){ if(l) for(const r in l) if(RENAMED[l[r]]) l[r]=RENAMED[l[r]]; return l; }
@@ -43,8 +43,8 @@ function renderSync(){ const el=$("#sync"); if(el) el.textContent=syncNote; }
 function render(){ try{ resolveFlex(); refreshTeamFP(); }catch(e){} // avant tout calcul de note : les bonus d'équipe ne dépendent pas de l'écran ouvert
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory}[ui.tab]||viewDraft;
-  const ae=document.activeElement, keep=ae&&ae.id==="gq"?[ae.selectionStart,ae.selectionEnd]:null;
-  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#gq"); if(g){ g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
+  const ae=document.activeElement, keep=ae&&(ae.id==="gq"||ae.id==="misslk")?[ae.selectionStart,ae.selectionEnd]:null;
+  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
 }
 // Rafraîchissement ciblé de l'écran de draft (grille, barre de confirmation, cases, sélection) sans recalculer les suggestions
 function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&&!ui.tuto&&!ui.bld?$("#view .arena"):null; if(!ar) return render();
@@ -70,12 +70,12 @@ let _fitT=null; window.addEventListener("resize",()=>{ clearTimeout(_fitT); _fit
 const RELAY_CODE="(()=>{const U='https://bastien-cpo.github.io/bbj-outil-draft/';let w=window.__bbjW;if(!w||w.closed)w=window.__bbjW=open(U,'bbj_outil','popup,width=900,height=1000');if(w)w.focus();if(!window.__bbjRelay2){const s=document.createElement('script');s.src=U+'relay/overlay.js?'+Date.now();document.body.appendChild(s)}})()"; // le favori charge relay/overlay.js depuis GitHub Pages : il se met à jour tout seul
 const RIOT_KEY={}; RIOT_KEYS_RAW.split("|").forEach(t=>{ const [k,n]=t.split(":"); RIOT_KEY[k]=findChamp(n)||n; });
 const DRAFTER_ALIAS={monkeyking:"Wukong",nunu:"Nunu"};
-let drafterLast=0;
+let drafterLast=0, drafterOk=true;
 function drafterChamp(x){ if(x==null) return null; x=String(x); if(/^\d+$/.test(x)) return RIOT_KEY[x]||null; return DRAFTER_ALIAS[x.toLowerCase()]||findChamp(x); }
 // Diagnostic (tests) : renvoie l'état de l'outil à la fenêtre qui le demande
 window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-ping"||!e.source) return; let sug=[]; try{ sug=[...document.querySelectorAll(".center [data-n]")].slice(0,6).map(x=>x.dataset.n); }catch(err){}
   e.source.postMessage({type:"bbj-state", s:{side:live.draft.side, sideHow:live.sideHow, sideOk:sideOk(), game:curGameNo(), acts:live.draft.actions.map(a=>a?(a.miss?"∅":a.name+(a.role?"/"+a.role:"")):null), games:live.series.games.length, locked:live.series.locked, opp:prep.opponent, hist:(history.series||[]).length, sug, prompt:!!document.querySelector(".sidepick")}},"*"); });
-window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-drafter"||!m.state||window.__bbjYield) return; if(!drafterLast) flash("Drafter connecté ✓"); drafterLast=Date.now(); applyDrafter(m.state); announceActive(); });
+window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-drafter"||!m.state||window.__bbjYield) return; if(!drafterLast) flash("Drafter connecté ✓"); drafterLast=Date.now(); drafterOk=m.state.ok!==false; applyDrafter(m.state); announceActive(); });
 // Plusieurs fenêtres de l'outil (ex. favori recliqué sur la game 2 quand Drafter l'ouvre sans lien avec la game 1) :
 // la fenêtre qui suit la game la plus récente (puis la plus récente ouverte) garde la synchro, les autres se ferment
 const WIN_ID=Math.random().toString(36).slice(2), WIN_START=Date.now(); let _annT=0;
@@ -96,7 +96,8 @@ function applyDrafter(st){
   // Deux fenêtres Drafter ouvertes (ancienne game + nouvelle) : on ne revient jamais à une game précédente de la même room
   if(st.game&&live.drafterGame&&st.game<live.drafterGame&&room===live.drafterRoom) return;
   // Room vide alors que l'outil a une draft : on attend ~2 s (page Drafter en chargement) puis Drafter fait foi
-  if(empty&&(!live.drafterGame||st.game===live.drafterGame)&&live.draft.actions.some(Boolean)){ ui.emptyScans=(ui.emptyScans||0)+1; if(ui.emptyScans<4) return; }
+  if(st.game>5) return; // une série LoL : 5 games maximum
+  if(empty&&(!live.drafterGame||st.game===live.drafterGame)&&live.draft.actions.some(Boolean)){ if(st.ok===false) return; /* cases introuvables : page en chargement ou modifiée, on garde la draft */ ui.emptyScans=(ui.emptyScans||0)+1; if(ui.emptyScans<4) return; }
   if(!empty) ui.emptyScans=0;
   const me=(ourName()||"BBJ").toLowerCase().trim(), bl=(st.blue||"").toLowerCase(), rd=(st.red||"").toLowerCase();
   // côté : 1) choix manuel (boutons Blue/Red) pour cette game, 2) nom d'équipe sur Drafter, 3) les picks qui collent le plus à nos pools
@@ -110,7 +111,7 @@ function applyDrafter(st){
     if(st.game>live.drafterGame&&live.series.games.length>=4) return false; // 5 games maximum : pas de game 6 depuis Drafter
     const same=(g)=>g&&JSON.stringify((g.actions||[]).map(a=>a&&a.name))===JSON.stringify(live.draft.actions.map(a=>a&&a.name));
     if(st.game>live.drafterGame&&live.draft.actions.some(Boolean)&&live.series.games.length<st.game-1&&!same(live.series.games[live.series.games.length-1])){ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
-      live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null}); }
+      live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log}); }
     live.draft={side,actions:Array(20).fill(null)}; }
   // Drafter fait foi sur le numéro de game : en game N, la série contient exactement N-1 games terminées (fenêtre rouverte, doublon…)
   if(st.game){ const want=st.game-1, G=live.series.games;
@@ -119,6 +120,7 @@ function applyDrafter(st){
   live.drafterGame=st.game||1; opponentFromDrafter(st,side);
   const src={ban:{B:st.bb||[],R:st.rb||[]},pick:{B:st.bp||[],R:st.rp||[]}}, cnt={ban:{B:0,R:0},pick:{B:0,R:0}};
   const old=live.draft.actions, acts=Array(20).fill(null), taken={B:[],R:[]};
+  const bak=live.draft.bak||[], prevOf=(i,c)=>[old[i],bak[i]].find(x=>x&&x.name===c)||null; // rôles et flex retrouvés si la lecture se coupe puis revient
   // Rôles confirmés sur Drafter : les cases sont rangées par lane → on garde l'ordre de pick connu et on prend les rôles exacts
   const laneOf={B:{},R:{}};
   // Bug G3 du 19/11 : dès la game 2-3, Drafter affiche déjà les icônes de lane des cases pendant la draft → on ne s'en sert
@@ -139,7 +141,7 @@ function applyDrafter(st){
   STEPS.forEach(([t,s],i)=>{ const raw=raws[i]; const c=drafterChamp(raw);
     if(!c){ if(raw==="none"||(slots&&t==="ban"&&i<lastFilled)) acts[i]=t==="pick"?{name:"",miss:true,role:null}:{name:"",miss:true}; return; } // étape passée sans choix (temps écoulé) : remplacée dès que Drafter reçoit l'échange
     if(t==="ban"){ acts[i]={name:c}; return; }
-    const o=old[i]&&old[i].name===c?old[i]:null; let role=o&&o.role&&!taken[s].includes(o.role)?o.role:guessRole(c,s,taken[s]); let flex=o?!!o.flex:false, fx=o?o.fx:undefined, fxr=o?o.fxr:undefined;
+    const o=prevOf(i,c); let role=o&&o.role&&!taken[s].includes(o.role)?o.role:guessRole(c,s,taken[s]); let flex=o?!!o.flex:false, fx=o?o.fx:undefined, fxr=o?o.fxr:undefined;
     if(!o&&s!==side){ const r=enemyRole(c,taken[s],true); if(r){ role=r.r; if(r.fx){ flex=true; fx=r.fx.txt; fxr=r.fx.roles; } } }
     if(laneOf[s][c]){ role=laneOf[s][c]; flex=false; fx=undefined; fxr=undefined; }
     taken[s].push(role); acts[i]=fx?{name:c,role,flex,fx,fxr}:{name:c,role,flex}; });
@@ -149,6 +151,7 @@ function applyDrafter(st){
   let hv=null; if(st.hov&&st.hov.length===4){ const [hk,hs,hj]=st.hov; let n=0; const k=STEPS.findIndex(([t,s])=>t===hk&&s===hs&&++n===hj); const c=drafterChamp(st.hov[3]); if(k>=0&&c&&!acts[k]) hv={k,name:c}; }
   const hovCh=JSON.stringify(hv)!==JSON.stringify(ui.hover||null); ui.hover=hv;
   const changed=JSON.stringify(acts)!==JSON.stringify(old)||side!==live.draft.side||prevHow!==live.sideHow;
+  const nb=A=>A.filter(Boolean).length; if(nb(acts)<nb(old)) live.draft.bak=old;
   live.draft.side=side; live.draft.actions=acts;
   if(changed){ ui.pending=null; ui.edit=null; ui.viewGame=null; saveLocal(); render(); } else if(hovCh){ if(ui.tab==="draft"&&ui.viewGame==null&&!ui.scout) patchDraft({board:1}); } else renderSync();
 }
@@ -159,7 +162,7 @@ function bookmarkCard(){
    <textarea class="relaycode" readonly>javascript:${esc(encodeURIComponent(RELAY_CODE))}</textarea></section>`;
 }
 setInterval(()=>{ const h=document.getElementById("drsync"); if(h){ const age=drafterLast?Math.round((Date.now()-drafterLast)/1000):null;
-    if(age!=null&&age<5){ h.className="on"; h.textContent="Drafter connecté · draft remplie automatiquement"; }
+    if(age!=null&&age<5){ h.className=drafterOk?"on":"off"; h.textContent=drafterOk?"Drafter connecté · draft remplie automatiquement":"Drafter connecté, mais draft illisible : vérifie les picks"; }
     else if(age!=null){ h.className="off"; h.textContent="Drafter déconnecté (il y a "+age+" s) · saisie manuelle"; }
     // Bandeau bien visible : Drafter recharge sa page à chaque nouvelle game, il faut recliquer le favori
     let bn=document.getElementById("drlost"); const lost=age!=null&&age>=5&&age<3600;
@@ -171,7 +174,7 @@ setInterval(()=>{ const h=document.getElementById("drsync"); if(h){ const age=dr
 // ---------- Historique des séries ----------
 function seriesScore(gs){ const w=gs.filter(g=>g.result==="W").length, l=gs.filter(g=>g.result==="L").length; return w+"-"+l; }
 function archiveSeries(keepPrep){
-  const games=live.series.games.slice(); if(live.draft.actions.every(Boolean)) games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null});
+  const games=live.series.games.slice(); if(live.draft.actions.every(Boolean)) games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log});
   for(let i=games.length-1;i>0;i--) if(JSON.stringify(games[i].actions)===JSON.stringify(games[i-1].actions)) games.splice(i,1); // « Partie suivante » en trop : copie retirée
   if(!games.length) return;
   const opp=prep.opponent||(prep.players||[]).map(p=>String(p.name||"").split("#")[0]).filter(Boolean).slice(0,3).join(", ")||"Adversaire";
@@ -280,10 +283,10 @@ let ARCH=null;
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
     us.forEach(([c,r])=>{ const o=th.find(x=>x[1]===r); if(!o||!r) return; const k=c+"|"+r+"|"+o[0], x=TEAM_VS[k]=TEAM_VS[k]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); })); const ban={}, play={}, open={}, took={};
-  // par game : champion laissé ouvert (ni banni ni pris en face) → l'avons-nous pris ?
-  (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>{ const A=(g.actions||[]).filter(Boolean), banned=new Set(), ours=new Set(), theirs=new Set();
+  // par game : champion laissé ouvert (ni banni, ni pris en face, ni déjà joué dans la série) → l'avons-nous pris ? Archive exclue : bans inconnus
+  (history.series||[]).forEach(se=>{ const lk=new Set(); (se.games||[]).forEach(g=>{ const A=(g.actions||[]).filter(Boolean), banned=new Set(), ours=new Set(), theirs=new Set();
     (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return; if(STEPS[k][0]==="ban") banned.add(a.name); else (STEPS[k][1]===g.side?ours:theirs).add(a.name); });
-    if(!A.length) return; CHAMP_NAMES.forEach(c=>{ if(banned.has(c)||theirs.has(c)) return; open[c]=(open[c]||0)+1; if(ours.has(c)) took[c]=(took[c]||0)+1; }); }));
+    if(!A.length) return; CHAMP_NAMES.forEach(c=>{ if(banned.has(c)||theirs.has(c)||lk.has(c)) return; open[c]=(open[c]||0)+1; if(ours.has(c)) took[c]=(took[c]||0)+1; }); ours.forEach(c=>lk.add(c)); theirs.forEach(c=>lk.add(c)); }); });
   (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return;
     if(STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side) ban[a.name]=(ban[a.name]||0)+1;
     else if(STEPS[k][0]==="pick"&&STEPS[k][1]===g.side&&a.role&&!se.arch){ const x=play[a.name+"|"+a.role]=play[a.name+"|"+a.role]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; } })));
@@ -322,7 +325,7 @@ const sideOk=()=>live.sideHow==="nom"||live.sideManual===curGameNo();
 function sidePrompt(){ return `<div class="sidepick"><h2>Game ${curGameNo()} : de quel côté joue ${esc(ourName())} ?</h2>
   <div class="sidebtns"><button class="sbB" data-act="side" data-v="B">Blue</button><button class="sbR" data-act="side" data-v="R">Red</button></div></div>`; }
 function viewDraft(){
-  const d=live.draft, gameNo=live.series.games.length+1;
+  const d=live.draft, gameNo=Math.max(live.drafterGame||1,live.series.games.length+1);
   const top=`<div class="dtop">
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
@@ -332,6 +335,11 @@ function viewDraft(){
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
   return top+`<section class="arena">${boardCol("B",d)}<div class="center${drafterLinked()?" linked":""}">${sideOk()?mStrip(d)+viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
 }
+// Outil ouvert en cours de série (autre joueur, autre navigateur) : les champions des games précédentes manquent, donc le fearless est faux
+function missingGames(){ return Math.max(0,(live.drafterGame||1)-1-live.series.games.length-(live.missOk||0)); }
+function missBanner(){ const n=missingGames(); if(!n) return ""; const L=live.series.locked;
+  return `<div class="flexw"><b>⚠ Fearless incomplet : il manque ${n} game${n>1?"s":""}</b><span>Ajoute les champions déjà joués (séparés par des virgules). Verrouillés : ${L.length?L.map(esc).join(", "):"aucun"}</span>
+    <div class="row"><input id="misslk" list="champs" placeholder="Ahri, Vi, Ornn…"><button class="btn sm" data-act="missadd">Ajouter</button><button class="btn sm" data-act="missok">C'est complet</button></div></div>`; }
 function viewCenter(){
   const d=live.draft, i=targetIndex();
   if(i===-1) return finalHtml(d,false);
@@ -340,7 +348,7 @@ function viewCenter(){
   let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}">${ours?'<img class="tlogo" src="data:image/webp;base64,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" alt="">':""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
 
   if(ours&&!editing) h+=`<div class="sugg">${t==="ban"?banBubbles():duoRow()+pickBubbles()}</div>`;
-  return h+grid();
+  return missBanner()+h+grid();
 }
 let lastRecs={};
 function bubble(x,role,dim){
@@ -373,6 +381,8 @@ function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.
   return swapBanner()+fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
 function pickBubbles(){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)); lastRecs={};
+  // Conseils affichés à ce pick, gardés avec la game : la revue compare à ce que l'équipe a vu, pas à un recalcul fait plus tard
+  { const o={}; for(const k in r) o[k]=r[k].list.filter(x=>!x.offpool).slice(0,5).map(x=>[x.name,x.score]); (live.draft.log=live.draft.log||{})[targetIndex()]=o; }
   // Mot-clé sous chaque suggestion : l'argument qui la distingue (un argument partagé par plus de la moitié de la ligne ne dit rien)
   Object.values(r).forEach(R=>{ const L=R.list.slice(0,14), f={}; L.forEach(x=>(x.args||[]).forEach(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); if(k) f[k[1]]=(f[k[1]]||0)+1; }));
     L.forEach(x=>{ const ks=noMeta(x.args).map(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); return k?k[1]:null; }).filter(Boolean);
@@ -463,7 +473,7 @@ function tipHtml(x){
   return `${x.prep&&x.rank&&x.role?`<b class="kban">Ban n°${x.rank} : ${esc(ROLE_NAMES[x.role])}</b>`:`<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>`}${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
 }
 function finalHtml(d,ro){
-  const A=analyzeFinal(cfg,d,prep,prep.lineup); const us=d.side;
+  const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup); const us=d.side; // Historique : même contexte que la revue
   const card=(lbl,T)=>`<div class="acard"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
     ${T.tags.weak.length?`<div>${T.tags.weak.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div>`:""}
     ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}</div>`;
@@ -871,6 +881,8 @@ document.addEventListener("click",e=>{
       if(addChamp(ui.pending.name,ui.pending.role)&&dn){ const i=live.draft.actions.findIndex(a=>!a);
         if(i>=0&&STEPS[i][0]==="pick"&&STEPS[i][1]===live.draft.side&&!unavailable(live.series,live.draft).has(dn.name)){ ui.pending=dn; render(); } } } }
   else if(act==="editslot"){ const k=+b.dataset.k; if(!live.draft.actions[k]) return; ui.edit=k; ui.pending=null; render(); }
+  else if(act==="missadd"){ const v=$("#misslk").value.split(/[,;]/).map(x=>x.trim()).filter(Boolean), ko=v.filter(x=>!findChamp(x)); v.map(findChamp).filter(Boolean).forEach(c=>{ if(!live.series.locked.includes(c)) live.series.locked.push(c); }); saveLocal(); render(); if(ko.length) flash("Inconnu : "+ko.join(", ")); }
+  else if(act==="missok"){ live.missOk=(live.missOk||0)+missingGames(); saveLocal(); render(); }
   else if(act==="canceledit"){ ui.edit=null; ui.pending=null; render(); }
   else if(act==="clearslot"){ live.draft.actions[ui.edit]=null; if(live.draft.manual) delete live.draft.manual[ui.edit]; ui.edit=null; ui.pending=null; saveLocal(); render(); }
   else if(act==="grole"){ ui.gridRole=b.dataset.v; patchDraft({grid:1}); }
@@ -884,7 +896,7 @@ document.addEventListener("click",e=>{
   else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } saveLocal(); render(); }
   else if(act==="nextgame"&&draftComplete(live.draft)&&!live.draft.result){ flash("Indique d'abord Victoire ou Défaite"); const r=$("#view .res, [data-act=result]"); if(r) r.scrollIntoView({block:"center"}); return; }
   else if(act==="nextgame"){ if(live.series.games.length+2>5) return; /* une série LoL : 5 games maximum */ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
-    live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null});
+    live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log});
     live.draft={side:live.draft.side,actions:Array(20).fill(null)}; ui.edit=null; ui.pending=null; ui.viewGame=null; saveLocal(); flash(names.length+" champions verrouillés"); render(); }
   else if(act==="endseries"){ const n=live.series.games.length+(live.draft.actions.every(Boolean)?1:0); archiveSeries(true);
     const S0=history.series[0]; if(S0){ S0.id=S0.id||Date.now(); S0.pendingExport={n, at:Date.now()}; }
@@ -968,12 +980,15 @@ $("#champs").innerHTML=CHAMP_NAMES.map(n=>`<option value="${esc(n)}">`).join("")
 // Préparation d'une série déjà jouée (sa série, avec le même op.gg, est dans l'historique avec les stats) : on ne la recharge plus
 function prepDone(sp,hist){ if(!sp||!(sp.players||[]).length) return true; const L=String(sp.link||""), O=String(sp.opponent||"");
   return ((hist&&hist.series)||[]).some(se=>(se.games||[]).some(g=>g.stats)&&((L&&se.scouting&&se.scouting.link===L)||(O&&se.opponent===O))); }
+// Historique publié + nos séries récentes pas encore importées (14 jours) : une publication ne les efface plus
+function mergeHistory(pub){ const H=Object.assign({series:[]},pub), sig=s=>JSON.stringify((s.games||[]).map(g=>(g.actions||[]).map(a=>a&&a.name))), known=new Set(H.series.map(sig)), ids=new Set(H.series.map(s=>s.id).filter(Boolean)), lim=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
+  const mine=(history.series||[]).filter(s=>!(s.games||[]).some(g=>g.stats)&&_dmy(s.date)>=lim&&!ids.has(s.id)&&!known.has(sig(s))); return {...H,series:mine.concat(H.series)}; }
 async function initSnapshot(){
   try{ const r=await fetch("team.json",{cache:"no-store"}); if(!r.ok) return; const s=await r.json(); if(!s||!s.at) return;
     let seen=0; try{ seen=+localStorage.getItem(LS+"-snap")||0; }catch(e){}
     // Profils adverses perdus en local (série remise à zéro, nouveau navigateur…) : on recharge la préparation publiée, sans toucher au reste
     if(s.at<=seen){ if(!(prep.players||[]).length&&s.prep&&!prepDone(s.prep,s.history)){ prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prep,{opponent:s.prep.opponent||prep.opponent,link:s.prep.link||"",players:s.prep.players,updatedAt:s.prep.updatedAt||""}); fixNames(); saveLocal(); render(); flash("Profils adverses rechargés"); } return; }
-    if(s.config) cfg=migrate(Object.assign(defaultConfig(),s.config)); if(s.prep) prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prepDone(s.prep,s.history)?{lineup:s.prep.lineup||prep.lineup}:s.prep); if(s.history) history=Object.assign({series:[]},s.history); fixNames();
+    if(s.config) cfg=migrate(Object.assign(defaultConfig(),s.config)); if(s.prep) prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prepDone(s.prep,s.history)?{lineup:s.prep.lineup||prep.lineup}:s.prep); if(s.history) history=mergeHistory(s.history); fixNames();
     try{ localStorage.setItem(LS+"-snap",String(s.at)); }catch(e){}
     syncNote="Données de l'équipe du "+new Date(s.at).toLocaleDateString("fr-FR"); saveLocal(); render(); renderSync();
   }catch(e){}

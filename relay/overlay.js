@@ -23,7 +23,8 @@ function scan(){ let HOV=null;
   const blue=(txt.match(/([^\n]+)\n\s*côté bleu/)||txt.match(/([^\n]+)\n\s*blue side/i)||[])[1]||"";
   const red=(txt.match(/([^\n]+)\n\s*(?:Prêt\s*)?côté rouge/)||txt.match(/([^\n]+)\n\s*(?:Ready\s*)?red side/i)||[])[1]||"";
   const phase=(txt.match(/(Pick|Ban) (bleu|rouge)/)||[""])[0];
-  const st={v:3, game:+(new URL(location.href).searchParams.get("game")||1), url:location.href, blue:blue.trim(), red:red.trim(), phase,
+  const okp=!!document.getElementById("blue-pick-1")&&!!document.getElementById("red-pick-5"); // cases visibles ? sinon page en chargement, ou Drafter a changé
+  const st={v:3, ok:okp, game:+(new URL(location.href).searchParams.get("game")||1), url:location.href, blue:blue.trim(), red:red.trim(), phase,
     bb:slot("blue-ban","ban"), rb:slot("red-ban","ban"), bp:slot("blue-pick","pick"), rp:slot("red-pick","pick"), bpr:lanes("blue"), rpr:lanes("red")}; st.hov=HOV; return st;
 }
 // Game suivante : Drafter l'ouvre dans une nouvelle fenêtre (lien « Partie N », target=_blank). On ouvre nous-mêmes cette fenêtre
@@ -39,5 +40,6 @@ if(!window.__bbjOpenWrapped){ window.__bbjOpenWrapped=true; const _open=window.o
     if(a.target==="_blank"||e.ctrlKey||e.metaKey||e.button===1){ e.preventDefault(); e.stopPropagation(); adopt(_open(url.href,"_blank")); } },true); }
 setInterval(()=>{ if(R.next&&!R.next.closed){ bd.textContent="→ synchro passée à la game suivante"; bd.style.color="#aab"; return; } // l'ancienne fenêtre se tait
   const ok=R.win&&!R.win.closed; bd.textContent=ok?"● BBJ synchro":"○ BBJ fenêtre fermée (clique)"; bd.style.color=ok?"#8fe08f":"#e0b05a";
-  if(!ok) return; let st; try{ st=scan(); }catch(e){ return; } try{ R.win.postMessage({type:"bbj-drafter",state:st},"*"); }catch(e){} },500);
+  if(!ok) return; let st; try{ st=scan(); }catch(e){ bd.textContent="⚠ BBJ : lecture impossible"; bd.style.color="#e0b05a"; return; }
+  if(!st.ok){ bd.textContent="○ BBJ : draft pas encore visible"; bd.style.color="#e0b05a"; } try{ R.win.postMessage({type:"bbj-drafter",state:st},"*"); }catch(e){} },500);
 })();

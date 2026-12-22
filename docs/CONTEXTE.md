@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.10)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.12)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -12,6 +12,8 @@ Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et phil
 ## 2. Drafter et fin de série
 Le favori charge `relay/overlay.js` depuis le site. **Ne jamais déplacer ce fichier** : l'adresse est enregistrée dans le navigateur de chaque joueur.
 Il lit la page Drafter toutes les 0,5 s et envoie l'état à `applyDrafter` (`src/ui.js`).
+Ouvert en cours de série, l'outil signale les games manquantes (`missingGames`) et demande les champions déjà joués. Si les cases de Drafter sont introuvables (`ok:false`), la dernière draft reste affichée.
+Les 5 meilleurs conseils par rôle affichés à chacun de nos picks sont gardés avec la game (`log`) : la revue compare à ce que l'équipe a vu.
 Après import, `fixRoles` (`src/ui.js`) remplace les rôles de la draft par ceux du client LoL, plus fiables.
 
 ### Drafter
@@ -103,7 +105,8 @@ Règles de classement de Bastien :
 
 ## 5. Prédiction adverse et bans
 - **Rôle d'un pick adverse** (`enemyRole`, `src/ui.js`) : présence réelle au rôle (≥ 3 % ou ≥ 5 games pro), games du joueur scouté, +0,15 si notre rôle est déjà pris. Flex si un 2e joueur a ≥ 10 games (5 sur un petit compte) et au moins la moitié du 1er. `resolveFlex` le lève quand ses autres rôles sont pris.
-- **Prédiction** (`enemyCandidates`) : 60 % pool, 40 % contexte, plus la lecture de leurs bans, leurs habitudes contre notre laner et les counters directs. Joueur scouté : 0 game ×0,25, 1 à 4 games ×0,6. Compo à plus de 75 % d'un seul type de dégâts ×0,45.
+- **Prédiction** (`enemyCandidates`) : 60 % pool, 40 % contexte, plus la lecture de leurs bans, leurs habitudes contre notre laner et les counters directs. Joueur scouté : 0 game ×0,25, 1 à 4 games ×0,6. Dès qu'il a un champion à son rôle, ses champions d'un autre rôle ne comptent plus. Compo à plus de 75 % d'un seul type de dégâts ×0,45.
+- Un champion déjà joué ou banni ne justifie jamais un ban.
 - **Bans 1-3** (`banPlan`) : confort du compte (volume, winrate, KDA, part de ses games). Montent : one-trick, bat nos conforts (≥ 15 games et ≥ 58 %), flex de deux joueurs, meilleur joueur, préparé par leurs bans. Descendent : contrable par nous.
 - **Bans 4-5** (`recommendBans`) : probabilité du pick × danger pour nous. Danger = counters de nos picks, duos à casser, outil qui leur manque (`banStrategy`), enfermement en un type de dégâts. Nos conforts S/A sont réduits, sauf duo adverse très fort.
 - **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
