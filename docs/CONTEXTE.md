@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.12)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.13)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -119,7 +119,7 @@ Règles de classement de Bastien :
 - Niveaux (`SIM_LVL`) : Réaliste, Fort (lit notre plan aux bans 4-5), Extrême. Goûts par tirage (`simTaste`) : ±7, ±4, ±3.
 - Ses bans ont leur propre formule : il ne voit que notre solo Q.
 
-**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, cohérence, plans ±6. Les dégâts sont affichés sans compter. Sur 80 games, cette note ne prédit pas nos victoires.
+**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, cohérence, plans ±6. Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). C'est un avantage de draft, pas une chance de victoire : sur nos 85 games, elle ne prédit pas le résultat ; le facteur le plus lié à l'or à 15 min est celui des lanes.
 
 ## 7. Fiches adverses et préparation
 
@@ -152,7 +152,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
    - Adversaire pické avant nous : malus sur nos candidats déjà battus par ce champion, raison affichée (ex. « Ornn contre Olaf : 2 défaites, −1,7k et −2,3k à 15 min ») ; les matchups gagnés aussi.
    - En blind : alerte si un champion qui nous bat souvent reste disponible (Aatrox, Olaf, Gwen top, Viktor mid) + proposition de le garder pour les bans 4-5.
    - Garde-fou : malus plafonné (ne remplace jamais le matchup), pondéré par le nombre de games (2 = faible, 4+ = plein) et l'ampleur (lane −1,5k à 15 min), chiffres visibles, titulaires seulement ; mise à jour à chaque « Fin de série ».
-   - Doublon : les 3 games du 17/11 sont dans l'archive Parthénon et dans l'historique → dédoublonner (signature durée + or des 5 joueurs) ; le bonus de bans « menaces scrim » (1,25) est donc un peu gonflé.
+   - Doublon du 17/11 (archive et historique) : réglé en v3.13 pour l'affichage (`archOnly`), pas encore dans les bonus d'équipe (`refreshTeamFP`) : 41 lignes de référence bougeraient, à faire avec le recalage des notes ; le bonus de bans « menaces scrim » (1,25) est donc un peu gonflé.
    - Constats chiffrés : `docs/analyses/scrims-parthenon-2026.md`.
 2. **Builds adaptés** (v1.21-1.24 : clic sur nos champions en fin de draft, items exclusifs, anti-soin limité à 1-2 porteurs, ADC 3 premiers items offensifs) : brouillon. À reprendre : règles écrites à la main, listes de champions (soins, boucliers, mêlée…), builds de base OP.GG à relever à chaque patch, certains builds à moins de 6 items.
    - Retours coach (26/11) : habitudes adverses contre nos picks, fiches qui suivent la draft, familles de jeu (visuel des icônes à affiner).

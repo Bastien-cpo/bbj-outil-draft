@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.13 (22/12)
+- Fin de draft : le pourcentage des deux équipes s'affiche, avec un duel critère par critère (lanes, plan de jeu, synergies, force des picks, équilibre, maîtrise). C'est un avantage de draft, le gameplay n'y est pas. Calcul inchangé.
+- Historique : la série du 17/11 n'apparaît plus deux fois quand l'archive est ouverte.
+
 ## v3.12 (22/12)
 Corrections des bugs confirmés par l'audit, chacun gardé dans `tests/cas.js`.
 - Fearless : outil ouvert en cours de série, un bandeau demande les champions déjà joués dans les games qu'il n'a pas vues. Une game 6 est refusée.

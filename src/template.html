@@ -166,9 +166,9 @@ body.drafting .arena{height:calc(100vh - 128px);align-items:stretch}
 .bars.b3{grid-template-columns:repeat(3,1fr)}
 .final{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:2px}
 .winbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.wl{font:700 18px Rajdhani,sans-serif;width:120px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wl.r{text-align:right;color:#fca5a5}
+.wl{font:700 18px Rajdhani,sans-serif;width:120px;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wl.r{text-align:right}.wl.th{color:#fca5a5}.duel{display:grid;gap:4px;padding:2px 4px}.dr{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;gap:8px;font-size:13px}.dr em{font-style:normal;text-align:center;color:var(--muted)}.ds{display:flex;align-items:center;gap:6px;height:18px}.ds i{height:8px;border-radius:4px;min-width:3px;max-width:calc(100% - 40px)}.ds b{width:34px;flex:none}.ds.us i{background:var(--gold)}.ds.th i{background:#c0504d}.ds:first-child{justify-content:flex-end}.ds:first-child b{text-align:right}.ds:last-child{flex-direction:row-reverse;justify-content:flex-end}
 .wbar{flex:1;position:relative;height:30px;border-radius:15px;background:#5b1d1d;overflow:hidden}.wbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8a6a1f,var(--gold))}
-.wbar b{position:relative;display:block;text-align:center;line-height:30px;font:700 18px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
+.wbar b{position:absolute;left:14px;top:0;bottom:0;font:700 18px/30px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 3px #000}
 .c{text-align:center;justify-content:center}
 @media(max-width:1000px){ body.drafting .arena{height:auto} .arena{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;order:-1}.cgrid{max-height:260px}.dtop .sl2{display:none}.turn{font-size:20px}.turn .ta{font-size:22px} }
 
@@ -231,7 +231,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 @media(max-width:560px){.scduels{grid-template-columns:repeat(3,minmax(0,1fr))!important}.scstats{flex-wrap:wrap!important;white-space:normal!important}.bubs.fill{--bw:58px}.prb{flex-wrap:nowrap;gap:2px;max-width:100%;overflow:hidden}.prb .prc{flex:0 1 auto;min-width:0}.prb .av.md{width:30px;height:30px}html,body{overflow-x:hidden}}
 .expo{margin:6px 0 8px;padding:8px 10px;border-radius:10px;border:1px solid #d9a33a;background:rgba(217,163,58,.12);font-size:13px}
 .expo.post{border-color:#e0605a;background:rgba(224,96,90,.12)}
-.wbar.rev{transform:scaleX(-1)}.wbar.rev b{transform:scaleX(-1)}
+.wbar.rev{transform:scaleX(-1)}.wbar b.r{left:auto;right:14px}.wbar.rev b{transform:scaleX(-1);left:auto;right:14px}.wbar.rev b.r{right:auto;left:14px}
 .rrow.ideas{opacity:.92}
 .pk.ideas .prc{position:relative}.pk.ideas .prc em{position:absolute;top:-4px;right:-4px;font-style:normal;font-weight:700;font-size:10px;color:var(--gold);background:#0b0e14;border-radius:6px;padding:0 2px}.pk.ideas{overflow:hidden}.pk.ideas .prb{flex-wrap:nowrap;width:100%;position:relative;padding-top:4px;gap:4px}.pk.ideas .pair{position:relative;display:inline-flex;align-items:center;gap:0;padding:2px 11px 2px 2px;border-radius:16px;background:#1a2130;border:1px solid #2c3647;flex:none}.pk.ideas .pair .av+.av{margin-left:-6px}.pk.ideas .pair em{position:absolute;top:-5px;right:-3px;font-style:normal;font-weight:700;font-size:10px;color:var(--gold);background:#0b0e14;border-radius:6px;padding:0 2px}.pk.ideas .prc{flex:none}
 .pk.ideas.tall{flex:2 1 0;min-height:130px}.pk.ideas .pair.v{flex-direction:column;padding:3px 2px 3px;border-radius:14px}.pk.ideas .pair.v .av+.av{margin-left:0;margin-top:-4px}.pk.ideas .pair.v em{position:static;margin-top:2px;background:none;padding:0}
@@ -245,7 +245,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.12 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v3.13 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>

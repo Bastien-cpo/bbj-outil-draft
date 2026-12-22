@@ -244,7 +244,7 @@ function analysisHtml(s,gi){ let a; try{ a=gameAnalysis(cfg,s,gi,prepFor(s)); }c
   const mm=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`, ON={D:"Drake",H:"Héraut",B:"Baron",V:"Larves",A:"Atakhan"};
   const lanes=a.lanes.filter(l=>l.role!=="A"&&l.role!=="S").concat(a.lanes.filter(l=>l.role==="A"||l.role==="S"));
   return `<div class="review gan"><h4>Analyse de la game</h4>
-    ${a.verdict?`<p><b>${esc(a.verdict)}</b> <span class="muted">(draft estimée à ${a.draftWin} %)</span></p>`:""}
+    ${a.verdict?`<p><b>${esc(a.verdict)}</b> <span class="muted">(avantage de draft : ${a.draftWin} %)</span></p>`:""}
     <div class="gdh"><span>Écart d'or (nous − eux)</span><span class="muted">10' <b class="${c(a.gd10)}">${k(a.gd10)}</b> · 15' <b class="${c(a.gd15)}">${k(a.gd15)}</b> · 20' <b class="${c(a.gd20)}">${k(a.gd20)}</b> · fin <b class="${c(a.gdEnd)}">${k(a.gdEnd)}</b></span></div>
     ${gdSvg(a)}<p class="muted sm">Icônes en haut : objectifs pris par nous · en bas : par eux (🐉 drake, 🪲 larves, 👁 héraut, 👑 baron).</p>
     <table class="rvt"><tr><th>Phase</th><th>Or gagné</th><th>Kills</th><th>Objectifs</th></tr>${a.phases.map(p=>`<tr><td><b>${p.name}</b> <span class="muted">${p.label}'</span></td><td class="${c(p.delta)}">${k(p.delta)}</td><td>${p.kills[0]} – ${p.kills[1]}</td><td>${p.obj[0]} – ${p.obj[1]}</td></tr>`).join("")}</table>
@@ -279,6 +279,9 @@ function reviewSummaryHtml(){ const S=realSeries(); const key=JSON.stringify(S.m
 // Archive Parthénon (db/archive-parthenon.json) : 72 games de juin au 17/11, chargées juste après l'affichage,
 // en lecture seule, jamais enregistrées dans le navigateur ni dans team.json, et exclues du bilan des drafts (picks sans ordre ni bans)
 let ARCH=null;
+// Le 17/11 est à la fois dans l'archive et dans l'historique : une partie (mêmes 10 picks) ne s'affiche qu'une fois
+const pickKey=g=>(g.actions||[]).filter((a,k)=>a&&a.name&&STEPS[k][0]==="pick").map(a=>a.name).sort().join(), keysOf=L=>new Set(L.flatMap(s=>(s.games||[]).map(pickKey)));
+const archOnly=()=>{ const K=keysOf(history.series||[]); return (ARCH||[]).filter(s=>!s.games.every(g=>K.has(pickKey(g)))); };
 // Nos premiers picks de confiance : main S d'un joueur qui gagne chez nous (games Parthénon + séries), ou champion S presque toujours banni contre nous
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
@@ -300,7 +303,7 @@ function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k
 // Chargée au démarrage (v3.10) : elle compte dans les notes (1er pick de confiance, réponse habituelle), qui changeaient selon que l'Historique avait été ouvert ou non
 function loadArchive(){
   return fetch("db/archive-parthenon.json").then(r=>r.ok?r.json():null).then(d=>{ ARCH=(d&&d.series||[]).map(x=>Object.assign(x,{arch:true})); _mk=""; render(); }).catch(()=>{ ARCH=[]; }); }
-const histAll=()=>(history.series||[]).concat(ui.archOpen&&ARCH?ARCH:[]);
+const histAll=()=>(history.series||[]).concat(ui.archOpen?archOnly():[]);
 function viewHistory(){
   const S=histAll(), nLive=(history.series||[]).length;
   if(ui.hist&&S[ui.hist.s]&&S[ui.hist.s].games[ui.hist.g]){ const s=S[ui.hist.s], g=s.games[ui.hist.g];
@@ -472,12 +475,19 @@ function tipHtml(x){
   const parts=(x.parts||[]).filter(p=>!p[3]);
   return `${x.prep&&x.rank&&x.role?`<b class="kban">Ban n°${x.rank} : ${esc(ROLE_NAMES[x.role])}</b>`:`<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>`}${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
 }
+// Duel critère par critère : la barre part du centre vers l'équipe avantagée, en points du pourcentage affiché au-dessus
+const DUEL={"Matchups de lane":"Lanes","Plans de jeu":"Plan de jeu","Synergies":"Synergies","Méta / force des picks":"Force des picks","Cohérence de compo":"Équilibre","Expérience des joueurs":"Maîtrise"};
+function duelHtml(A,us){ return `<div class="duel">${Object.keys(DUEL).map(k=>{ const f=A.factors.find(x=>x.label===k); if(!f||/^Pas de préparation/.test(f.detail)) return "";
+    const v=Math.round(f.pts*0.6*10)/10, ours=v>0, left=ours===(us==="B"), eq=Math.abs(v)<0.3, w=Math.min(100,Math.abs(v)/5*100), t="+"+Math.abs(v).toFixed(1).replace(".",",");
+    const side=on=>`<div class="ds${on&&!eq?(ours?" us":" th"):""}">${on&&!eq?`<b>${t}</b><i style="width:${w}%"></i>`:""}</div>`;
+    return `<div class="dr" title="${esc(f.detail)}">${side(left)}<em>${DUEL[k]}</em>${side(!left)}</div>`; }).join("")}</div>`; }
 function finalHtml(d,ro){
   const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup); const us=d.side; // Historique : même contexte que la revue
   const card=(lbl,T)=>`<div class="acard"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
     ${T.tags.weak.length?`<div>${T.tags.weak.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div>`:""}
     ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}</div>`;
-  return `<div class="final"><div class="winbox"><div class="wl">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}"><i style="width:${A.win}%"></i><b>${A.win} %</b></div><div class="wl r">${esc(us==="R"?ourName():theirName())}</div></div>
+  return `<div class="final"><div class="winbox"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}" title="Avantage de draft : nos picks comparés aux leurs. Le gameplay n'y est pas."><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
+    ${duelHtml(A,us)}
     ${A.plan.key&&A.plan.key.length?`<div class="row c">${A.plan.key.map(k=>`<span class="tag ok">${esc(k)}</span>`).join("")}</div>`:""}
     <div class="acards">${us==="R"?card(theirName(),A.them)+card(ourName(),A.us):card(ourName(),A.us)+card(theirName(),A.them)}</div>
     ${A.lanes.length?`<div class="lanes">${A.lanes.map(l=>`<span class="lane ${l.wr>=53?"w":l.wr<=47?"l":""}" ${l.detail?`title="${esc(l.detail)}"`:""}>${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} : ${(()=>{ const o=av(l.ours,"xs")+(l.ours2?av(l.ours2,"xs"):""), t=av(l.theirs,"xs")+(l.theirs2?av(l.theirs2,"xs"):""); return us==="R"?t+" vs "+o:o+" vs "+t; })()} <b title="${l.est?"Estimation (pas de duel mesuré)":"Notre winrate"}">${l.est?"≈":""}${l.wr}%</b></span>`).join("")}</div>`:""}
@@ -597,7 +607,7 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <div class="row" style="justify-content:space-between"><h2>Bienvenue dans l'outil draft de BBJ</h2><button class="btn" data-act="tutoclose">✕</button></div>
   <h3>Installation (une fois)</h3><ol><li>Afficher la barre des favoris (Ctrl + Maj + B).</li><li>Glisser le bouton « Favori Drafter » (en bas de ce tuto) dans la barre.</li><li>Autoriser les pop-ups pour drafter.lol.</li></ol>
   <p>Pendant la draft : dans la room Drafter, cliquer le favori. L'outil s'ouvre dans sa fenêtre et le badge <b>● BBJ synchro</b> apparaît. Les games suivantes suivent toutes seules ; recliquer seulement après un F5 sur Drafter.</p>
-  <h3>Une draft</h3><ol><li><b>Côté</b> : détecté si une équipe s'appelle BBJ sur Drafter, sinon un clic Blue / Red.</li><li><b>Bans phase 1</b> : bans conseillés au centre ; nos premières cases montrent les meilleurs first picks (bleu) ou paires R1-R2 (rouge).</li><li><b>Picks</b> : par rôle libre, nos champions classés (détail au survol) ; étoile = nos tiers S/A/B. En face, leurs picks probables, <b>cercle rouge</b> = dangereux pour nous.</li><li><b>Bans phase 2</b> : contre notre compo ou ce qu'ils préparent.</li><li><b>Analyse finale</b>, puis <b>Partie suivante</b> (fearless appliqué) ou <b>Fin de série</b> (série et stats publiées pour l'équipe).</li></ol>
+  <h3>Une draft</h3><ol><li><b>Côté</b> : détecté si une équipe s'appelle BBJ sur Drafter, sinon un clic Blue / Red.</li><li><b>Bans phase 1</b> : bans conseillés au centre ; nos premières cases montrent les meilleurs first picks (bleu) ou paires R1-R2 (rouge).</li><li><b>Picks</b> : par rôle libre, nos champions classés (détail au survol) ; étoile = nos tiers S/A/B. En face, leurs picks probables, <b>cercle rouge</b> = dangereux pour nous.</li><li><b>Bans phase 2</b> : contre notre compo ou ce qu'ils préparent.</li><li><b>Analyse finale</b> : avantage de draft des deux équipes, puis critère par critère (détail au survol). Le gameplay n'y est pas. Ensuite, <b>Partie suivante</b> (fearless appliqué) ou <b>Fin de série</b> (série et stats publiées pour l'équipe).</li></ol>
   <p>Quand Drafter est lié, l'outil ne sert qu'au conseil : c'est Drafter qui fait foi pour les picks et les bans.</p>
   <h3>Le score d'un pick (sur 100)</h3><table>${R("Affinité 25","Notre tier list + nos games en équipe et en solo Q")}${R("Méta 25","58 % pro, 42 % solo Q Diamant+ (45 / 55 si le champion a changé depuis les Worlds)")}${R("Synergie 25","Avec nos champions déjà pris ; bonus si duo gagnant, malus s'il perd")}${R("Matchup ou blind 25","Laner adverse connu → counter à 100 % ; pas encore connu → blindabilité à 100 %. Top, mid, support ×1,35 · ADC, jungle ×1,2")}</table>
   <p>Jusqu'à 92 = normal ; 93-95 = gros counter + synergie + joueur en confiance ; 96-100 = en plus, casse la compo adverse et complète la nôtre. Aux 2 premiers picks, un main qui gagne chez nous prend jusqu'à +9.</p>
