@@ -31,4 +31,4 @@ Types d'événements `ev` : K kill, D drake, V larves, H héraut, B Baron, A Ata
 
 ## Quand l'historique grossit
 `team.json` est chargé au démarrage et copié dans le navigateur (limite ~5 Mo). Une game de l'outil pèse ~8 à 12 Ko (draft + stats + timeline).
-Repère : au-delà de ~150 games (~1,5 Mo), basculer les séries les plus anciennes dans `db/archive-<période>.json` (même format, chargé seulement dans l'Historique), comme l'archive Parthénon. La draft ne lit que la base des fiches + les séries récentes.
+Limite réelle : l'import du PC lit `team.json` par l'API GitHub, qui ne renvoie plus le contenu au-delà de **1 Mo** (environ 80 à 100 games) ; `tests/controle.js` prévient à 800 Ko. Avant ce seuil, basculer les séries les plus anciennes dans `db/archive-<période>.json` (même format, chargé seulement dans l'Historique), comme l'archive Parthénon. La draft ne lit que la base des fiches + les séries récentes.

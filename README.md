@@ -6,7 +6,7 @@ Outil d'aide à la draft League of Legends (fearless) pour l'équipe BBJ : bans 
 
 - Site : https://bastien-cpo.github.io/bbj-outil-draft/ (`index.html`, `champs.webp`, `items.webp`, `team.json` à la racine).
 - Code : `src/` (JavaScript sans serveur) assemblé par `python3 build.py` en un seul `index.html`.
-- Sortie de version : `tools/release.sh "message"` (build + tests + commit + push).
+- Sortie de version : `tools/release.sh "message"` (build + tests + contrôles + commit + push).
 - Versions : [CHANGELOG.md](CHANGELOG.md).
 
-**Reprise du développement (Claude ou humain)** : [CLAUDE.md](CLAUDE.md) (accès, règles, carte du code), procédures dans `.claude/skills/`, détail du moteur dans [docs/CONTEXTE.md](docs/CONTEXTE.md).
+**Reprise du développement (Claude ou humain)** : [CLAUDE.md](CLAUDE.md) (accès, règles, carte du code), procédures dans `.claude/skills/`, méthode et structure dans [docs/METHODE.md](docs/METHODE.md), calcul des notes dans [docs/CONTEXTE.md](docs/CONTEXTE.md).

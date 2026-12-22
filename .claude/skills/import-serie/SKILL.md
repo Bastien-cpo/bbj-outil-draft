@@ -28,4 +28,4 @@ Une game sans `stats` = partie non trouvée dans l'historique du client.
 3. Les copies de référence des scripts sont dans `scripts/` ; toute modification doit être recopiée par Bastien sur son PC.
 
 ## Format
-Voir `db/README.md` (format d'une série, événements de timeline, seuil de bascule vers une archive à ~150 games).
+Voir `db/README.md` (format d'une série, événements de timeline, bascule vers une archive avant 1 Mo).

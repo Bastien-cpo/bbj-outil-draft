@@ -1,5 +1,5 @@
 #!/bin/sh
-# Sortie de version en une commande : synchro → build → tests moteur → contrôle version/changelog → commit → push.
+# Sortie de version en une commande : synchro → build → tests moteur → contrôles (fichiers du site, docs, versions) → notes qui ont bougé → commit → push.
 # Usage : tools/release.sh "Message de commit"            (50 drafts)
 #         N=300 tools/release.sh "Message"                 (passe complète, avant un match officiel)
 #         NOPUSH=1 tools/release.sh "Message"              (commit local seulement)
@@ -10,8 +10,8 @@ git pull --rebase --autostash -q origin main                      # le script du
 python3 build.py
 OUT=$(node tests/engine_fuzz.js); echo "$OUT"
 echo "$OUT" | grep -q "Moteur : OK" || { echo "ÉCHEC des tests moteur : rien n'est commité."; exit 1; }
-V=$(grep -o 'BBJ OUTIL DRAFT <small>v[0-9.]*' src/template.html | sed 's/.*<small>//')
-head -12 CHANGELOG.md | grep -q "^## $V" || echo "ATTENTION : pas d'entrée « ## $V » en tête de CHANGELOG.md"
+node tests/controle.js || { echo "Rien n'est commité."; exit 1; }
+node tests/notes.js                                               # n'arrête pas : à montrer à Bastien si des notes ont bougé
 git add -A
 git -c user.name=Claude -c user.email=noreply@anthropic.com commit -q -m "$MSG" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
 [ -n "$NOPUSH" ] && { echo "Commit local (NOPUSH)."; exit 0; }

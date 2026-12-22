@@ -29,7 +29,7 @@ note: une phrase
 <ligne K=0 des champions>
 vs Champ: Adv 8 63, Adv 8 25
 ```
-Puis `python3 tools/prep_build.py /tmp/prep.txt` → met à jour `team.json["prep"]` (et sa date `at`) et signale les noms de champions inconnus du moteur (les corriger dans le fichier, relancer). Ignorer `/tmp/prep_db.json` (ancienne page artifact, abandonnée).
+Puis `python3 tools/prep_build.py /tmp/prep.txt` → met à jour `team.json["prep"]` (et sa date `at`) et signale les noms de champions inconnus du moteur (les corriger dans le fichier, relancer).
 
 ## 4. Notes (une phrase par joueur)
 Main, style, faiblesse chiffrée ; jamais le pseudo d'un des nôtres. Flex au format « Karma (mid) ». Un champion sans game en solo Q ne sort quasi jamais : ni ban ni prédiction dessus.

@@ -1,4 +1,4 @@
-# Guide de l'outil draft BBJ — version 1.36
+# Guide de l'outil draft BBJ
 
 **Lien de l'outil :** https://bastien-cpo.github.io/bbj-outil-draft/
 
@@ -41,7 +41,7 @@ Les conseils sont des propositions, pas des ordres. La décision finale reste ce
 - **À gauche, nous ; à droite, eux** (ou l'inverse selon le côté). On y voit les bans et les picks faits.
 - Cliquer un champion déjà placé permet de **corriger** une erreur. La correction est gardée, même si Drafter renvoie autre chose.
 - Le bouton **\*** à côté d'un pick = **flex** : le rôle de ce champion n'est pas encore sûr.
-- Les **icônes de famille** à côté de chaque pick : ⚔ Engage, 🎯 Pick/Catch, 🛡 Réception, ☄ Poke, ⤵ Dive, ✸ Teamfight, ↯ Split, ⏳ Scaling. Sous chaque compo, un bilan montre les familles présentes et, en rouge, ce qui manque (engage, réception).
+- Les **icônes de plan de jeu** à côté de chaque pick : ⚔ Engage, 🎯 Pick, ⤵ Dive, ☄ Poke, 🛡 Front-to-back, ↯ Split. Sous chaque compo, un bilan donne le plan qui se dessine, les forces et ce qui manque.
 - Pendant les bans, notre premier emplacement de pick affiche des **idées de first pick** (côté bleu) ou des **idées de paires R1-R2** (côté rouge).
 
 ### La prédiction adverse (colonne adverse)
@@ -68,10 +68,14 @@ Pendant **nos picks**, une ligne par rôle encore libre, avec un **score sur 100
 | **Synergie** | 25 | Avec nos picks déjà faits, duos pro et duos qu'on joue déjà |
 | **Matchup / Blind** | 25 | Contre son vis-à-vis s'il est connu ; sinon, capacité à être pické à l'aveugle |
 
-- Le **top** compte un peu plus dans le matchup (×1,35) : à notre niveau, sa lane pèse beaucoup.
+- Les matchups pèsent plus que le reste (×1,35 au top, au mid et au support, ×1,2 pour l'ADC et la jungle). En bot, ton champion est jugé contre les deux adversaires.
+- **Lire la note** : jusqu'à 92, pick normal ; 93-95, gros counter + synergie + joueur en confiance ; 96 et plus, il casse aussi leur compo. Aux 2 premiers picks, un main qui gagne chez nous peut monter aussi haut.
 - À partir de nos 3 premiers picks, un bandeau indique ce qui **manque à notre compo** (engage, réception) : les champions qui le combleraient ont un **anneau bleu**, y compris 2 champions « hors pool » forts dans la draft, à proposer au joueur. Un **anneau vert** signale un champion qui punit la compo adverse (par exemple du dive contre une compo sans réception). La ligne **Duos** propose les paires qui marchent ensemble. Elle ne propose jamais deux champions qui perdent ensemble.
 - Passer la souris sur un champion affiche le **détail du score**.
 - En **fearless**, les champions déjà joués dans la série disparaissent des suggestions.
+
+### S'entraîner sans Drafter
+**Adversaire auto** joue les bans et les picks d'en face. Le menu ▾ règle son niveau et peut lui imposer un plan de jeu. **Rejouer** garde le même adversaire, **Nouveau tirage** en change.
 
 ### Choisir un champion à la main
 Clique le champion dans la grille, puis **Confirmer**. Un double-clic confirme directement. **Retour** annule la dernière action.
@@ -156,7 +160,7 @@ Je m'occupe ensuite de récupérer la série et les stats des games depuis mon P
 
 ## D'où viennent les données
 - **Méta** : lolalytics Diamant+, patch en cours (winrate recentré sur la moyenne du rang).
-- **Pro** : 12 746 games pro 2025-2026 (ordre de pick, duos joués ensemble).
+- **Pro** : 12 746 games pro 2025-2026 (ordre de pick, duos joués ensemble). Pèse 58 % de la méta, 45 % si le champion a changé depuis les Worlds.
 - **Matchups** : lolalytics Diamant+, 30 derniers jours, écart propre au matchup (Δ2). **Synergies** : lolalytics Diamant+, toutes les paires de rôles.
 - **Nos games** : Parthénon (72 scrims jusqu'au 17/11), puis chaque série exportée avec « Fin de série ».
 - **Solo Q** : op.gg, tous les comptes de chaque joueur.

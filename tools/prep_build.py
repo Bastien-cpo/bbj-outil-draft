@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Construit la préparation adverse à partir d'un fichier texte compact (sorties de tools/opgg-extract.js).
-Usage : python3 tools/prep_build.py /tmp/prep.txt   → met à jour team.json["prep"] et écrit /tmp/prep_db.json ({at, v}) pour db_write team/prep.
+Usage : python3 tools/prep_build.py /tmp/prep.txt   → met à jour team.json["prep"].
 Format :
   opponent: Nom adverse
   link: https://op.gg/...multisearch...
@@ -14,8 +14,8 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 txt = open(sys.argv[1], encoding="utf-8").read().splitlines()
 team = json.load(open(os.path.join(R, "team.json"), encoding="utf-8"))
 old = team.get("prep") or {}
-prep = {"ids": [], "lineup": old.get("lineup") or {"T": "Romain", "J": "Fabien", "M": "JH", "A": "Bastien", "S": "Léo"},
-        "link": "", "opponent": "", "players": [], "request": None, "team": "BBJ",
+prep = {"lineup": old.get("lineup") or {"T": "Romain", "J": "Fabien", "M": "JH", "A": "Bastien", "S": "Léo"},
+        "link": "", "opponent": "", "players": [], "team": "BBJ",
         "updatedAt": time.strftime("%d/%m/%Y %H:%M")}
 p = None
 for raw in txt:
@@ -28,7 +28,7 @@ for raw in txt:
         wl = (f[3].split() if len(f) > 3 else ["0", "0"])
         p = {"name": name.strip(), "role": role, "rank": f[1] if len(f) > 1 else "", "peak": "" if len(f) < 3 or f[2] == "-" else f[2],
              "w": int(wl[0]), "l": int(wl[1]), "champs": [], "vs": {}, "note": ""}
-        prep["players"].append(p); prep["ids"].append(p["name"]); continue
+        prep["players"].append(p); continue
     if p is None: continue
     if l.startswith("note:"): p["note"] = l.split(":", 1)[1].strip(); continue
     if l.startswith("vs "):
@@ -50,10 +50,9 @@ for q in prep["players"]:
 team["prep"] = prep
 team["at"] = int(time.time() * 1000)  # sinon les navigateurs qui ont déjà vu ce team.json ignorent la nouvelle préparation
 json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-json.dump({"at": int(time.time() * 1000), "v": prep}, open("/tmp/prep_db.json", "w", encoding="utf-8"), ensure_ascii=False)
 # Contrôle des noms (moteur)
 names = sorted({c for q in prep["players"] for c, *_ in q["champs"]} | {o for q in prep["players"] for L in q["vs"].values() for o, *_ in L} | {c for q in prep["players"] for c in q["vs"]})
 js = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);console.log(N.filter(n=>!F(n)).join(', ')||'aucun')" % R
 print("Noms inconnus du moteur :", subprocess.run(["node", "-e", js, json.dumps(names)], capture_output=True, text=True).stdout.strip())
 for q in prep["players"]: print(q["role"], q["name"], len(q["champs"]), "champions,", len(q["vs"]), "vs")
-print("→ team.json mis à jour ; /tmp/prep_db.json prêt pour db_write team/prep")
+print("→ team.json mis à jour")

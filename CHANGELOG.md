@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.9 (22/12)
+- **Favori Drafter réparé** : depuis la v2.3 (15/12), il ouvrait l'outil sans lui envoyer la draft (`relay/overlay.js` déplacé par erreur). Rien à réinstaller. Un test rejoue maintenant le favori de bout en bout.
+- Tuto et guide à jour : poids pro / solo Q, matchups par rôle, échelle des notes, plans de jeu, adversaire auto.
+- Nettoyage : environ 280 lignes de code mort et 56 règles de style retirées. Notes et affichage vérifiés identiques à la v3.8 sur 150 drafts.
+- Nouveaux contrôles à chaque publication : fichiers du site présents, docs à jour, liste des notes qui ont bougé.
+
 ## v3.8 (15/12)
 - Échelle des notes commune à tous les rôles (moteur d'équipe + adversaire auto) : ≤ 92 pick normal (compression au-delà de 85) ; 93-95 « 3 critères » (counter ≥ ~53 %, synergie/compo ≥ 0,65, confort) ; 96-100 « pick de génie » = 3 critères + casse leur compo + complète la nôtre, jamais s'il perd contre leur plan. Avant : 96-97 atteints par des picks normaux (36 % des drafts en jungle).
 - Blind noté par rapport à la moyenne du rôle (`blindRel` : top 0,41 … support 0,59) ; ×1,35 du top conservé ; badges, alertes, bans et adversaire auto gardent le blind absolu.

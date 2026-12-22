@@ -58,5 +58,5 @@ Source : github.com/DietrichGebert/ponytail, commit c018488, texte d'origine au-
 - « Callers » = `src/engine.js`, `src/ui.js`, `src/builds.js` et `tests/`. `index.html` est généré : ne jamais l'éditer.
 - Un réglage du moteur touche le moteur d'équipe ET l'adversaire auto (`scorePick` est commun). Le dire à chaque fois ; `SIMW` les sépare.
 - « Shortest diff » ne s'applique pas aux données : ne jamais retirer de matchups ni de synergies pour faire court.
-- Test minimal : `node tests/engine_fuzz.js`. Il vérifie que rien ne casse, pas que les notes sont justes : pour une note, ajouter le cas de Bastien comme test.
+- Tests : `docs/METHODE.md` §4. `tests/notes.js` montre les notes qui ont bougé ; pour une nouvelle règle, ajouter le cas de Bastien comme test.
 - Réponse à Bastien en français, 2 ou 3 lignes.

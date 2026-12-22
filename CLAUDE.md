@@ -2,7 +2,7 @@
 
 Outil de draft LoL (fearless) de l'équipe **BBJ (Blocked by Jungle)**, utilisé avec drafter.lol. Réponses **en français**, concises. Économie de crédits : ne lire que les fichiers utiles à la tâche (voir la carte du code), jamais un fichier `gen*.js` en entier (données sur une ligne de 170 Ko).
 
-Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `claude/relais-outil-draft.md` (état), `claude/etat.json` (tâches), `claude/decisions.md`. **Ce dépôt est public** : ne rien y écrire sur le relais, le coach ou des personnes. Chaque décision de Bastien s'écrit dans `decisions.md` dans le même tour, car le début d'une longue conversation peut être perdu. Le détail des calculs du moteur est dans `docs/CONTEXTE.md` (à ouvrir seulement si la tâche touche au moteur ; écrit pour la v2.2, vérifier les chiffres dans `engine.js`).
+Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `claude/relais-outil-draft.md` (état), `claude/etat.json` (tâches), `claude/decisions.md`. **Ce dépôt est public** : ne rien y écrire sur le relais, le coach ou des personnes. Chaque décision de Bastien s'écrit dans `decisions.md` dans le même tour, car le début d'une longue conversation peut être perdu. Calcul des notes : `docs/CONTEXTE.md`, à ouvrir seulement si la tâche touche au moteur. Méthode, structure et tests : `docs/METHODE.md`.
 
 ## Procédures (skills `.claude/skills/`)
 | Tâche | Skill |
@@ -25,7 +25,9 @@ Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `cl
 
 ## Règles de travail
 - Commits signés Claude : `git -c user.name=Claude -c user.email=noreply@anthropic.com commit` + trailer `Co-Authored-By: Claude <noreply@anthropic.com>`. Push : `git -c push.negotiate=true push origin main`.
-- Tests : `node tests/engine_fuzz.js` = 50 drafts (doit afficher « Moteur : OK »). `N=300` seulement si Bastien le demande ou avant un match officiel. Test d'interface (`tests/ui_scenarios.py`, Playwright + serveur 8765) seulement pour une version avancée.
+- Tests : `tools/release.sh` lance le moteur (50 drafts), les contrôles et la liste des notes qui ont bougé. `N=300` seulement si Bastien le demande ou avant un match officiel. `python3 tests/ui_scenarios.py` si l'affichage ou `relay/` change.
+- Des notes ont bougé : les montrer à Bastien avant de publier. Dire si le changement touche le moteur d'équipe, l'adversaire auto ou les deux.
+- **Ne jamais déplacer** `relay/overlay.js` ni un fichier lu par le site : le favori de chaque joueur pointe dessus.
 - Chaque version : version affichée dans `src/template.html` (« vX.Y · patch 26.xx ») + entrée synthétique en tête de `CHANGELOG.md` (ne lire que les ~20 premières lignes du changelog).
 - Ne jamais supprimer ni affaiblir les données de matchup solo Q/pro à cause de nos ~80 scrims (trop peu pour conclure). Signaler de soi-même les données ou barèmes bancals.
 - Demander avant d'envoyer, publier hors dépôt, acheter ou supprimer.
@@ -42,18 +44,20 @@ Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Boun
 | `src/gen2.js` | `PRO3_RAW` (présence/ordre pro) | — |
 | `src/gen3.js` | `SYN_DP_RAW` (synergies), `DMG_RAW` (profils de dégâts) | — |
 | `src/gen4.js` | `LOLA_RAW` (matchups Δ2 lolalytics), ordre de pick pro, `PRO_DUO_RAW`, `RIOT_KEYS_RAW` | — |
-| `src/genbot.js` | `BOT_SYN_RAW` (796 duos bot) | — |
-| `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · compo `cohesion` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · `recommendDuos`/`pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
+| `src/genbot.js` | `BOT_SYN_RAW` (897 duos bot) | — |
+| `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · compo `compTags` · plans `planRead` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · `recommendDuos`/`pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
 | `src/builds.js` | builds adaptés (brouillon) | `draftBuilds` |
 | `src/ui.js` | interface | rôle adverse **`enemyRole`** · Drafter `applyDrafter` · `viewDraft` · `viewPrep` · `viewHistory` · fiche adverse `scoutModal` · Adversaire auto `simEnemyChoice` · chargement `team.json` `initSnapshot` · code du favori `RELAY_CODE` |
 | `src/template.html` | page, CSS, **numéro de version** | — |
 | `build.py` | assemble `src/` → `index.html` (racine) | — |
 | `team.json` | `config` (tiers), `prep` (préparation adverse), `history.series` (nos séries + stats) | — |
-| `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js` | — |
+| `relay/overlay.js` | script chargé par le favori sur la page Drafter | — |
+| `tests/` | `harnais.js` (charge le vrai code), `engine_fuzz.js`, `notes.js`, `controle.js`, `ui_scenarios.py` | — |
+| `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js`, `maj_patch.py`, `lola-collect.js`, `pro-calib.js` | — |
 | `scripts/` | copies des scripts du PC (export/import des séries), `build_archive.py` | — |
 | `db/` | `archive-parthenon.json` (72 games), `raw/*.json.gz` (parties brutes) — voir `db/README.md` | — |
-| `docs/` | `CONTEXTE.md` (moteur), `analyses/`, `archive/` (changelog complet) | — |
-| `archive/` | sources brutes déjà converties (lolalytics, metabot, gol.gg, Parthénon…), ancien `relay/` | — |
+| `docs/` | `CONTEXTE.md` (notes), `METHODE.md` (travail), `EQUIPE.md`, `analyses/`, `archive/` | — |
+| `archive/` | sources brutes déjà converties (lolalytics, metabot, gol.gg, Parthénon…) | — |
 
 ## Lire le code sans gaspiller
 - Trouver une fonction : `grep -n "function nom" src/engine.js src/ui.js | cut -c1-160`, puis lire seulement ses lignes.

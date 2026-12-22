@@ -1,6 +1,6 @@
 """Tests d'affichage (Playwright + Chrome) : à lancer depuis la racine du dépôt.
 Sert index.html en local, joue des drafts complètes côté bleu et rouge, ouvre chaque fiche adverse
-à chaque étape et vérifie : pas d'erreur JS, pas de texte « undefined/NaN », aucun champion indisponible dans une fiche, pas de débordement."""
+à chaque étape et vérifie : pas d'erreur JS, pas de texte « undefined/NaN », aucun champion indisponible dans une fiche, pas de débordement. Vérifie aussi le favori Drafter de bout en bout."""
 import asyncio, json, sys, threading, http.server, socketserver, os, functools
 from playwright.async_api import async_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT=8799
@@ -41,8 +41,28 @@ async def run():
           if i in ROLE: a.update(role=ROLE[i],flex=False)
           await pg.evaluate(f"live.draft.actions[{i}]={json.dumps(a)};render()")
         await pg.close()
+    errs+=await drafter(b)
     await b.close()
   return errs
+# Vrai favori, vrai relay/overlay.js, fausse page Drafter : 2 bans et 1 pick doivent arriver dans l'outil.
+# (Le 15/12, relay/overlay.js a été déplacé : le favori est resté muet une semaine sans qu'aucun test ne le voie.)
+SITE="https://bastien-cpo.github.io/bbj-outil-draft/"
+PAGE="""<body><div>BBJ</div><div>côté bleu</div><div>Adversaires</div><div>côté rouge</div>
+<div id="blue-ban-1"><img alt="Ban" src="/champions/103-x.png"></div><div id="red-ban-1"><img alt="Ban" src="/champions/222-x.png"></div>
+<div id="blue-pick-1"><img alt="Pick" src="/splashes/nautilus-x.png"></div></body>"""
+async def drafter(b):
+  cx=await b.new_context()
+  async def site(route):
+    f=os.path.join(ROOT,route.request.url[len(SITE):].split("?")[0] or "index.html")
+    await (route.fulfill(path=f) if os.path.isfile(f) else route.fulfill(status=404,body=""))
+  await cx.route(SITE+"**",site)
+  await cx.route("https://drafter.lol/**",lambda r:r.fulfill(content_type="text/html; charset=utf-8",body=PAGE))
+  o=await cx.new_page(); await o.goto(SITE); code=await o.evaluate("RELAY_CODE"); await o.close()
+  d=await cx.new_page(); await d.goto("https://drafter.lol/draft/test?game=1")
+  async with cx.expect_page() as w: await d.evaluate(code)
+  w=await w.value; await w.wait_for_timeout(3000)
+  got=await w.evaluate("[live.draft.side,live.draft.actions[0]?.name,live.draft.actions[1]?.name,live.draft.actions[6]?.name]")
+  await cx.close(); return [] if got==["B","Ahri","Jinx","Nautilus"] else [f"favori Drafter : reçu {got} au lieu de B, Ahri, Jinx, Nautilus"]
 if __name__=="__main__":
   threading.Thread(target=serve,daemon=True).start()
   e=asyncio.run(run()); print("\n".join(e) if e else "UI : OK"); sys.exit(1 if e else 0)

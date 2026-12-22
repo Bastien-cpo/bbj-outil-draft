@@ -1,7 +1,6 @@
-const fs=require('fs');const vm=require('vm');const ctx={console,module:{exports:{}}};vm.createContext(ctx);
-for(const f of ['data','meta','gen','gen2','gen3','gen4','fams','engine','builds']) vm.runInContext(fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),ctx,{filename:f});
-const E=ctx.module.exports, STEPS=vm.runInContext('STEPS',ctx), ROLES=['T','J','M','A','S'];
-const team=JSON.parse(fs.readFileSync(__dirname+'/../team.json'));const cfg=E.defaultConfig();cfg.tiers=Object.assign(cfg.tiers,team.config.tiers);
+// Test de solidité du moteur : drafts aléatoires, aucun plantage, aucun champion indisponible proposé, aucune note hors de 0-100.
+const {run,team}=require("./harnais")();
+const E=new Proxy({},{get:(_,k)=>run(k)}), STEPS=E.STEPS, ROLES=E.ROLES, cfg=E.cfg;
 const prep=team.prep, L={T:"Romain",J:"Fabien",M:"JH",A:"Bastien",S:"Bounty"};
 const N=E.CHAMP_NAMES; const issues={}; const add=(k,v)=>{issues[k]=issues[k]||[];if(issues[k].length<3)issues[k].push(v)};
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
@@ -17,13 +16,13 @@ const NB=+process.env.N||50;for(let it=0;it<NB;it++){
   chk('bans',()=>E.recommendBans(cfg,series,d,prep,L,12),r=>r.forEach(x=>{ if(un.has(x.name)) add('ban unavailable',x.name+' step'+steps); }));
   chk('pred',()=>E.predictEnemy(cfg,series,d,prep,L,5),r=>r.forEach(R=>R.list.forEach(x=>{ if(un.has(x.name)) add('pred unavailable',x.name); })));
   chk('duos',()=>E.recommendDuos(cfg,series,d,L,20),r=>r.forEach(x=>{ [x.a,x.b].forEach(y=>{ if(y&&un.has(y.name||y)) add('duo unavailable',JSON.stringify(y)); }); if(x.score>100) add('duo score>100',x.score);}));
-  chk('ideas',()=>vm.runInContext('pickIdeas',ctx)(cfg,series,d,L,14),r=>{ (r&&(r.list||r.pairs||r)||[]).forEach?.(x=>{ const s=x.score??x.s; if(s>100) add('idea score>100',s); [x.name,x.a&&x.a.name,x.b&&x.b.name].filter(Boolean).forEach(n=>{ if(un.has(n)) add('idea unavailable',n); }); }); });
+  chk('ideas',()=>E.pickIdeas(cfg,series,d,L,14),r=>{ (r&&(r.list||r.pairs||r)||[]).forEach?.(x=>{ const s=x.score??x.s; if(s>100) add('idea score>100',s); [x.name,x.a&&x.a.name,x.b&&x.b.name].filter(Boolean).forEach(n=>{ if(un.has(n)) add('idea unavailable',n); }); }); });
   if(steps===20) chk('final',()=>E.analyzeFinal(cfg,d,prep,L),r=>{ const s=JSON.stringify(r); if(/NaN|undefined/.test(s)) add('final NaN',s.slice(0,120)); });
 }
-{ const BI=ctx.module.exports; let seed2=7; const r2=()=>{seed2=(seed2*16807)%2147483647;return seed2/2147483647};
+{ let seed2=7; const r2=()=>{seed2=(seed2*16807)%2147483647;return seed2/2147483647};
   for(let it=0;it<400;it++){ const pool=N.slice(); const pick=()=>pool.splice(Math.floor(r2()*pool.length),1)[0];
     const ours=ROLES.map(r=>({name:pick(),role:r})), theirs=ROLES.map(r=>({name:pick(),role:r}));
-    try{ const R=BI.draftBuilds(ours,theirs); if(R.builds.length!==5) add('builds count',R.builds.length);
+    try{ const R=E.draftBuilds(ours,theirs); if(R.builds.length!==5) add('builds count',R.builds.length);
       R.builds.forEach(b=>{ if(b.items.length>6) add('builds >6',b.name); if(new Set(b.items).size!==b.items.length) add('builds dup',b.name+' '+b.items);
         const txt=JSON.stringify(b); if(/undefined|NaN|%P/.test(txt)) add('builds texte',b.name+' '+txt.slice(0,200)); if(b.base&&b.items.length<3) add('builds court',b.name); }); }
     catch(e){ add('builds crash',e.message); } } }

@@ -6,8 +6,8 @@ let cfg=defaultConfig();
 let prep={opponent:"", link:"", players:[], lineup:{...DEF_LINEUP}, updatedAt:null};
 let live={series:{locked:[],games:[]}, draft:{side:"B",actions:Array(20).fill(null)}};
 let history={series:[]}; // séries terminées (archivées par « Nouvelle série »)
-let ui={tab:"draft", poolPlayer:"Romain", hover:null, synQ:"", ctrQ:"", tierPop:null, manual:false, pending:null, edit:null, viewGame:null, gridQ:"", gridRole:"all"};
-let sync={db:null, ok:false, readOnly:false, note:"Local"};
+let ui={tab:"draft", poolPlayer:"Romain", hover:null, tierPop:null, manual:false, pending:null, edit:null, viewGame:null, gridQ:"", gridRole:"all"};
+let syncNote="Local";
 
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Petits écrans : rappel compact de la draft (nos picks / leurs picks + bans) au-dessus des suggestions
@@ -20,7 +20,7 @@ function av(n,cls=""){ const i=ICON_INDEX[n];
 const curStep=()=>live.draft.actions.findIndex(a=>!a);
 const playerOpts=sel=>PLAYERS.map(p=>`<option ${p.id===sel?"selected":""}>${p.id}</option>`).join("");
 
-// ---------- Stockage : base partagée (équipe) sinon navigateur ----------
+// ---------- Stockage dans le navigateur ----------
 // Sauvegarde locale regroupée (300 ms après le dernier changement) : évite de tout réécrire à chaque clic ou lettre tapée
 let _saveT=null; function saveLocal(){ if(window.__bbjYield) return; clearTimeout(_saveT); _saveT=setTimeout(saveNow,300); }
 window.addEventListener("pagehide",()=>{ if(_saveT) saveNow(); }); document.addEventListener("visibilitychange",()=>{ if(document.hidden&&_saveT) saveNow(); });
@@ -30,43 +30,14 @@ const RENAMED={Fayk:"Romain",Billy:"Fabien"};
 function fixLineup(l){ if(l) for(const r in l) if(RENAMED[l[r]]) l[r]=RENAMED[l[r]]; return l; }
 function fixNames(){ if(prep) fixLineup(prep.lineup); ((history&&history.series)||[]).forEach(s=>fixLineup(s.lineup)); if(RENAMED[ui.poolPlayer]) ui.poolPlayer=RENAMED[ui.poolPlayer]; }
 function migrate(c){ if(!c.wv||c.wv<7){ c.weights={...defaultConfig().weights}; c.wv=7; } if(c.wv<8){ c.roleOrder=["J","A","S","M","T"]; c.wv=8; } if(c.wv<9){ c.weights={affinite:25, force:25, synergie:25, matchup:25}; c.wv=9; }
-  const RN={Fayk:"Romain",Billy:"Fabien"}; for(const o in RN) if(c.tiers[o]){ if(!c.tiers[RN[o]]) c.tiers[RN[o]]=c.tiers[o]; delete c.tiers[o]; }
+  for(const o in RENAMED) if(c.tiers[o]){ if(!c.tiers[RENAMED[o]]) c.tiers[RENAMED[o]]=c.tiers[o]; delete c.tiers[o]; }
   const d0=defaultConfig().tiers; PLAYERS.forEach(p=>{ if(!c.tiers[p.id]) c.tiers[p.id]=d0[p.id]; }); return c; }
 function loadLocal(){ try{ const d=JSON.parse(localStorage.getItem(LS)||"null"); if(d){ cfg=migrate(Object.assign(defaultConfig(),d.cfg||{})); prep=Object.assign(prep,d.prep||{}); if(d.live&&d.live.ts&&Date.now()-d.live.ts<6*3600e3) live=Object.assign(live,d.live); /* une draft de plus de 6 h est terminée : on repart propre */ if(d.history) history=d.history; Object.assign(ui,d.ui||{}); ui.tab="draft"; fixNames(); } }catch(e){} }
-const pending={}, writing={}, timers={};
-function persist(key){ saveLocal(); if(!sync.db||sync.readOnly) return; clearTimeout(timers[key]); timers[key]=setTimeout(()=>flush(key),450); pending[key]=true; }
-async function flush(key){
-  if(writing[key]){ timers[key]=setTimeout(()=>flush(key),300); return; }
-  writing[key]=true; pending[key]=false;
-  const body={config:cfg,prep:prep,live:live,history:history}[key];
-  try{ await sync.db.doc("team/"+key).set(JSON.parse(JSON.stringify({v:body,at:Date.now()}))); sync.ok=true; sync.note="Synchronisé avec l'équipe"; }
-  catch(e){ if(e&&e.code==="invalid_argument"){ sync.readOnly=true; sync.note="Lecture seule : tu suis la draft en direct"; } else { sync.note="Hors ligne : enregistré sur cet appareil"; } }
-  writing[key]=false; renderSync();
-}
-async function initDb(){
-  if(!(window.claude&&window.claude.use)) return;
-  let db=null; try{ db=await window.claude.use("db"); }catch(e){}
-  if(!db) return;
-  sync.db=db; sync.note="Connexion à la base de l'équipe…"; renderSync();
-  const t=setTimeout(()=>{ sync.note="Base d'équipe injoignable : enregistré sur cet appareil"; renderSync(); },10000);
-  const apply={config:v=>{cfg=migrate(Object.assign(defaultConfig(),v));}, prep:v=>{prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},v); fixNames();}, live:v=>{live=v;}, history:v=>{history=Object.assign({series:[]},v); fixNames();}};
-  ["config","prep","live","history"].forEach(key=>{
-    db.doc("team/"+key).onSnapshot(snap=>{
-      if(!snap.metadata.fromCache){ clearTimeout(t); sync.ok=true; if(!sync.readOnly) sync.note="Synchronisé avec l'équipe"; }
-      if(snap.exists&&!pending[key]&&!snap.metadata.hasPendingWrites){ const d=snap.data(); if(d&&d.v){
-        if(key==="history"){ sync.histAt=d.at||0; if(adoptSnapHistory()) return; }
-        if(key==="prep") sync.prepAt=d.at||0;
-        apply[key](JSON.parse(JSON.stringify(d.v))); saveLocal(); render(); if(key==="prep") adoptSnapPrep(); return; } }
-      if(key==="history"&&!snap.exists){ sync.histAt=0; if(adoptSnapHistory()) return; }
-      renderSync();
-    }, ()=>{ sync.note="Synchro interrompue : enregistré sur cet appareil"; renderSync(); });
-  });
-}
-function renderSync(){ const el=$("#sync"); if(el){ el.textContent=sync.note; el.className=sync.ok?(sync.readOnly?"ro":"ok"):""; } }
+function renderSync(){ const el=$("#sync"); if(el) el.textContent=syncNote; }
 
 function render(){ try{ resolveFlex(); }catch(e){}
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
-  const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory,settings:viewSettings}[ui.tab]||viewDraft;
+  const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&ae.id==="gq"?[ae.selectionStart,ae.selectionEnd]:null;
   $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#gq"); if(g){ g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
 }
@@ -94,12 +65,12 @@ let _fitT=null; window.addEventListener("resize",()=>{ clearTimeout(_fitT); _fit
 const RELAY_CODE="(()=>{const U='https://bastien-cpo.github.io/bbj-outil-draft/';let w=window.__bbjW;if(!w||w.closed)w=window.__bbjW=open(U,'bbj_outil','popup,width=900,height=1000');if(w)w.focus();if(!window.__bbjRelay2){const s=document.createElement('script');s.src=U+'relay/overlay.js?'+Date.now();document.body.appendChild(s)}})()"; // le favori charge relay/overlay.js depuis GitHub Pages : il se met à jour tout seul
 const RIOT_KEY={}; RIOT_KEYS_RAW.split("|").forEach(t=>{ const [k,n]=t.split(":"); RIOT_KEY[k]=findChamp(n)||n; });
 const DRAFTER_ALIAS={monkeyking:"Wukong",nunu:"Nunu"};
-let drafterLast=0, drafterState=null;
+let drafterLast=0;
 function drafterChamp(x){ if(x==null) return null; x=String(x); if(/^\d+$/.test(x)) return RIOT_KEY[x]||null; return DRAFTER_ALIAS[x.toLowerCase()]||findChamp(x); }
 // Diagnostic (tests) : renvoie l'état de l'outil à la fenêtre qui le demande
 window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-ping"||!e.source) return; let sug=[]; try{ sug=[...document.querySelectorAll(".center [data-n]")].slice(0,6).map(x=>x.dataset.n); }catch(err){}
   e.source.postMessage({type:"bbj-state", s:{side:live.draft.side, sideHow:live.sideHow, sideOk:sideOk(), game:curGameNo(), acts:live.draft.actions.map(a=>a?(a.miss?"∅":a.name+(a.role?"/"+a.role:"")):null), games:live.series.games.length, locked:live.series.locked, opp:prep.opponent, hist:(history.series||[]).length, sug, prompt:!!document.querySelector(".sidepick")}},"*"); });
-window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-drafter"||!m.state||window.__bbjYield) return; if(!drafterLast) flash("Drafter connecté ✓"); drafterLast=Date.now(); drafterState=m.state; applyDrafter(m.state); announceActive(); });
+window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-drafter"||!m.state||window.__bbjYield) return; if(!drafterLast) flash("Drafter connecté ✓"); drafterLast=Date.now(); applyDrafter(m.state); announceActive(); });
 // Plusieurs fenêtres de l'outil (ex. favori recliqué sur la game 2 quand Drafter l'ouvre sans lien avec la game 1) :
 // la fenêtre qui suit la game la plus récente (puis la plus récente ouverte) garde la synchro, les autres se ferment
 const WIN_ID=Math.random().toString(36).slice(2), WIN_START=Date.now(); let _annT=0;
@@ -140,7 +111,7 @@ function applyDrafter(st){
   if(st.game){ const want=st.game-1, G=live.series.games;
     for(let i=G.length-1;i>0;i--){ if(JSON.stringify(G[i].actions.map(a=>a&&a.name))===JSON.stringify(G[i-1].actions.map(a=>a&&a.name))) G.splice(i,1); }
     if(G.length>want){ const gone=G.splice(want); const rm=gone.flatMap(g=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name)); live.series.locked=live.series.locked.filter(c=>!rm.includes(c)); } }
-  live.drafterGame=st.game||1; if(opponentFromDrafter(st,side)) {}
+  live.drafterGame=st.game||1; opponentFromDrafter(st,side);
   const src={ban:{B:st.bb||[],R:st.rb||[]},pick:{B:st.bp||[],R:st.rp||[]}}, cnt={ban:{B:0,R:0},pick:{B:0,R:0}};
   const old=live.draft.actions, acts=Array(20).fill(null), taken={B:[],R:[]};
   // Rôles confirmés sur Drafter : les cases sont rangées par lane → on garde l'ordre de pick connu et on prend les rôles exacts
@@ -174,10 +145,10 @@ function applyDrafter(st){
   const hovCh=JSON.stringify(hv)!==JSON.stringify(ui.hover||null); ui.hover=hv;
   const changed=JSON.stringify(acts)!==JSON.stringify(old)||side!==live.draft.side||prevHow!==live.sideHow;
   live.draft.side=side; live.draft.actions=acts;
-  if(changed){ ui.pending=null; ui.edit=null; ui.viewGame=null; persist("live"); render(); } else if(hovCh){ if(ui.tab==="draft"&&ui.viewGame==null&&!ui.scout) patchDraft({board:1}); } else renderSync();
+  if(changed){ ui.pending=null; ui.edit=null; ui.viewGame=null; saveLocal(); render(); } else if(hovCh){ if(ui.tab==="draft"&&ui.viewGame==null&&!ui.scout) patchDraft({board:1}); } else renderSync();
 }
 // Nom de l'adversaire pris sur Drafter seulement si la préparation n'en a pas et que notre côté est confirmé
-function opponentFromDrafter(st,side){ const n=(side==="B"?st.red:st.blue)||""; if(prep.opponent||!sideOk()) return false; if(n&&!/^(adversaires?|blue|red|bleu|rouge|team ?\d|équipe ?\d)$/i.test(n.trim())&&prep.opponent!==n){ prep.opponent=n; persist("prep"); return true; } return false; }
+function opponentFromDrafter(st,side){ const n=(side==="B"?st.red:st.blue)||""; if(prep.opponent||!sideOk()) return; if(n&&!/^(adversaires?|blue|red|bleu|rouge|team ?\d|équipe ?\d)$/i.test(n.trim())&&prep.opponent!==n){ prep.opponent=n; saveLocal(); } }
 function bookmarkCard(){
   return `<section class="card"><h3>Favori Drafter</h3><p class="muted">À installer une fois par personne : glisse ce bouton dans la barre de favoris → <a class="btn sm bm" href="javascript:${encodeURIComponent(RELAY_CODE)}">BBJ ➜ Drafter</a>. Sur une page drafter.lol, clique-le : l'outil s'ouvre dans une fenêtre à part et se remplit tout seul.</p>
    <textarea class="relaycode" readonly>javascript:${esc(encodeURIComponent(RELAY_CODE))}</textarea></section>`;
@@ -201,10 +172,10 @@ function archiveSeries(keepPrep){
   const opp=prep.opponent||(prep.players||[]).map(p=>String(p.name||"").split("#")[0]).filter(Boolean).slice(0,3).join(", ")||"Adversaire";
   history.series.unshift({date:new Date().toLocaleDateString("fr-FR"), opponent:opp, type:"Scrim", lineup:{...prep.lineup}, games,
     scouting:{link:prep.link||"", players:prep.players||[]}}); // op.gg de l'adversaire gardé pour les futurs profils
-  persist("history"); if(keepPrep){ flash("Série précédente enregistrée dans l'historique"); return; } clearPrep(); flash("Série enregistrée dans l'historique, préparation remise à zéro");
+  saveLocal(); if(keepPrep){ flash("Série précédente enregistrée dans l'historique"); return; } clearPrep(); flash("Série enregistrée dans l'historique, préparation remise à zéro");
 }
 // Série terminée : la préparation de l'adversaire (op.gg, bans) est vidée, on garde notre nom et notre line-up
-function clearPrep(){ prep.opponent=""; prep.link=""; prep.ids=[]; prep.players=[]; prep.request=null; prep.updatedAt=""; persist("prep"); }
+function clearPrep(){ prep.opponent=""; prep.link=""; prep.players=[]; prep.updatedAt=""; saveLocal(); }
 // Stats de la game importées du client LoL (script d'export) : par rôle, nous contre eux
 // Stats en miroir : rôle et champions au centre, puis de chaque côté la même stat (or, CS, KDA, dégâts) ; la meilleure valeur de chaque paire ressort
 function statsHtml(st){ if(!st||!st.us) return "";
@@ -357,11 +328,10 @@ function viewDraft(){
 }
 function viewCenter(){
   const d=live.draft, i=targetIndex();
-  const locked=false&&live.series.locked.length?`<div class="locked"><span>Fearless</span>${live.series.locked.map(n=>`<span class="lk" title="${esc(n)}">${av(n,"sm")}</span>`).join("")}</div>`:"";
-  if(i===-1) return locked+finalHtml(d,false);
+  if(i===-1) return finalHtml(d,false);
   const [t,s]=STEPS[i], ours=s===d.side, editing=ui.edit!=null;
   const who=editing?"CORRECTION":(ours?ourName():theirName());
-  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}">${ours?'<img class="tlogo" src="data:image/webp;base64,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" alt="">':""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`+locked;
+  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}">${ours?'<img class="tlogo" src="data:image/webp;base64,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" alt="">':""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
 
   if(ours&&!editing) h+=`<div class="sugg">${t==="ban"?banBubbles():duoRow()+pickBubbles()}</div>`;
   return h+grid();
@@ -571,7 +541,7 @@ function boardCol(team,d,ro){
 // Familles de jeu : icônes à côté de chaque pick + bilan de la compo (présent / manquant)
 function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}</span>`:""; }
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
-function famSummary(names,us){ if(!names.length) return ""; const n=familyCount(names), gaps=familyGaps(names), tp=compTempo(names);
+function famSummary(names,us){ if(!names.length) return ""; const gaps=familyGaps(names), tp=compTempo(names);
   const tl=tp?`<div class="tempo ${tp}">${tp==="early"?(us?"⚡ Notre compo mise sur l'early sans scaling : il faut prendre l'avantage tôt et finir vite":"⚡ Leur compo mise tout sur l'early, sans scaling : même menés, chaque minute joue pour nous"):(us?"⏳ Notre compo est faite pour scaler : jouer safe et tenir l'early":"⏳ Leur compo mise sur le scaling, sans early : c'est à nous de les punir tôt")}</div>`:"";
   // Bilan en texte (plus lisible que les icônes) : forces, manques, répartition des dégâts
   const T=compTags(names), cp=compProfile(names), tot=cp.ad+cp.ap, apS=tot?Math.round(100*cp.ap/tot):50;
@@ -596,33 +566,14 @@ function scoutRow(team,d){
 }
 function scoutProfile(p,P){
   const L=p.list, tot=L.reduce((s,x)=>s+x.g,0)||1, w=x=>x.g/tot;
-  const ax={}; AXES.forEach(a=>ax[a]=L.reduce((s,x)=>s+w(x)*((CHAMPS[x.c]||{})[a]||0),0));
-  const top=AXES.slice().sort((a,b)=>ax[b]-ax[a]).filter(a=>ax[a]>=1.6).slice(0,3);
-  const dm={}; L.forEach(x=>{ const k=(CHAMPS[x.c]||{}).dmg||"?"; dm[k]=(dm[k]||0)+w(x); }); const dmg=Object.keys(dm).sort((a,b)=>dm[b]-dm[a])[0];
   const s1=w(L[0]||{g:0}), s3=L.slice(0,3).reduce((s,x)=>s+w(x),0);
   // Forme du pool : seulement quand elle aide la draft (one-trick ou pool réduit) ; en fearless sur 3 games, 3-5 champions suffisent, un pool large n'apprend rien
   const deep=L.filter(x=>x.g>=10);
   const shape=s1>=0.45?`One-trick ${L[0].c} : ${Math.round(s1*100)} % de ses games`:deep.length<=4&&deep.length?`Pool réduit : ${deep.map(x=>x.c).join(", ")} (les seuls à 10 games ou plus)`:s3>=0.7?`Pool resserré : ${L.slice(0,3).map(x=>x.c).join(", ")} font ${Math.round(s3*100)} % de ses games`:"";
   // À laisser : seulement une vraie sous-performance (gros volume, winrate très bas ET mauvaises stats)
   const trap=L.filter(x=>x.wr!=null&&x.g>=25&&x.wr<=43&&(x.kda==null||x.kda<2.2)).sort((a,b)=>a.wr-b.wr)[0];
-  // Flex = champion présent dans le pool de deux de leurs joueurs (chacun à son rôle, ≥ 5 games)
-  const shown=q=>q.list.slice(0,15).filter(y=>y.g>=5);
-  const fx=shown(p).map(x=>({c:x.c, o:(P||[]).filter(q=>q.name!==p.name&&shown(q).some(y=>y.c===x.c))})).filter(x=>x.o.length).slice(0,4);
-  const lines=[shape,
-    "",
-    trap?`${trap.c} : stats solo Q faibles (${trap.g} games, ${trap.wr} %), mais il le sort quand même : à garder en tête`:""];
-  return lines.filter(Boolean);
-}
-// Champions absents de son op.gg mais crédibles à son rôle : très présents en pro ou très joués en solo Q, proches de son style
-function offPool(p,k=3){
-  const has=new Set(p.list.filter(x=>x.g>=5).map(x=>x.c)), L=p.list, tot=L.reduce((s,x)=>s+x.g,0)||1;
-  const st={}; AXES.forEach(a=>st[a]=L.reduce((s,x)=>s+x.g/tot*((CHAMPS[x.c]||{})[a]||0),0));
-  const nst=Math.sqrt(AXES.reduce((s,a)=>s+st[a]*st[a],0))||1; let un=new Set(); try{ un=unavailable(live.series,live.draft); }catch(e){}
-  return CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(p.role)&&!has.has(c)&&!un.has(c)).map(c=>{ const m=metaInfo(c,p.role); if(m.off) return null;
-    const pr=PRO[c], pro=pr?clamp01((pr.p+pr.b)/400):0, sq=clamp01((m.pres||0)/25), pop=Math.max(pro,sq);
-    const C=CHAMPS[c], nc=Math.sqrt(AXES.reduce((s,a)=>s+C[a]*C[a],0))||1, sim=AXES.reduce((s,a)=>s+C[a]*st[a],0)/(nc*nst);
-    return {c, s:0.65*pop+0.35*sim, why:pro>=sq?`très présent en pro, ${pr.p+pr.b} drafts`:`très joué en solo Q, ${m.pres} %`};
-  }).filter(x=>x&&x.s>=0.5).sort((a,b)=>b.s-a.s).slice(0,k);
+  return [shape,
+    trap?`${trap.c} : stats solo Q faibles (${trap.g} games, ${trap.wr} %), mais il le sort quand même : à garder en tête`:""].filter(Boolean);
 }
 // Tuto intégré : s'ouvre avec le bouton Tuto (icône livre) en haut
 function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`;
@@ -632,8 +583,8 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <p>Pendant la draft : dans la room Drafter, cliquer le favori. L'outil s'ouvre dans sa fenêtre et le badge <b>● BBJ synchro</b> apparaît. Les games suivantes suivent toutes seules ; recliquer seulement après un F5 sur Drafter.</p>
   <h3>Une draft</h3><ol><li><b>Côté</b> : détecté si une équipe s'appelle BBJ sur Drafter, sinon un clic Blue / Red.</li><li><b>Bans phase 1</b> : bans conseillés au centre ; nos premières cases montrent les meilleurs first picks (bleu) ou paires R1-R2 (rouge).</li><li><b>Picks</b> : par rôle libre, nos champions classés (détail au survol) ; étoile = nos tiers S/A/B. En face, leurs picks probables, <b>cercle rouge</b> = dangereux pour nous.</li><li><b>Bans phase 2</b> : contre notre compo ou ce qu'ils préparent.</li><li><b>Analyse finale</b>, puis <b>Partie suivante</b> (fearless appliqué) ou <b>Fin de série</b> (série et stats publiées pour l'équipe).</li></ol>
   <p>Quand Drafter est lié, l'outil ne sert qu'au conseil : c'est Drafter qui fait foi pour les picks et les bans.</p>
-  <h3>Le score d'un pick (sur 100)</h3><table>${R("Affinité 25","Notre tier list + nos games en équipe et en solo Q")}${R("Méta 25","60 % pro, 40 % solo Q Master+, buffs / nerfs du patch")}${R("Synergie 25","Avec nos champions déjà pris ; bonus si duo gagnant, malus s'il perd")}${R("Matchup ou blind 25","Laner adverse connu → counter à 100 % ; pas encore connu → blindabilité à 100 %. Top +35 %")}</table>
-  <p>Jusqu'à 92 = normal ; 93-98 = gros counter + synergie + joueur en confiance ; 98-100 = en plus, casse la compo adverse.</p>
+  <h3>Le score d'un pick (sur 100)</h3><table>${R("Affinité 25","Notre tier list + nos games en équipe et en solo Q")}${R("Méta 25","58 % pro, 42 % solo Q Diamant+ (45 / 55 si le champion a changé depuis les Worlds)")}${R("Synergie 25","Avec nos champions déjà pris ; bonus si duo gagnant, malus s'il perd")}${R("Matchup ou blind 25","Laner adverse connu → counter à 100 % ; pas encore connu → blindabilité à 100 %. Top, mid, support ×1,35 · ADC, jungle ×1,2")}</table>
+  <p>Jusqu'à 92 = normal ; 93-95 = gros counter + synergie + joueur en confiance ; 96-100 = en plus, casse la compo adverse et complète la nôtre. Aux 2 premiers picks, un main qui gagne chez nous prend jusqu'à +9.</p>
   <h3>Plans de jeu (familles)</h3><p>Chaque champion a un profil sur 6 plans : ${PLAN_KEYS.map(k=>FAMS[k].ic+" "+FAMS[k].fr).join(", ")}. L'outil lit le plan d'une compo à partir de 2 picks (pas sur le first pick seul).</p>
   <table>${R("Plan","Bonus si le pick apporte un plan absent ou l'outil qui manque au plan ; malus si la compo devient mono-plan. Dive et poke peuvent s'assumer : pas de malus s'ils ont leurs outils, bonus « Renforce »")}${R("Réponse","Dès leur 2e pick : bonus si notre pick répond à leur plan (relations mesurées en pro : engage > poke, pick > F2B, engage > F2B)")}${R("Fin de draft","Facteur « Plans de jeu » ±6 : plan contre plan, compo plus mixte ou plus mono-plan, outils manquants")}</table>
   <p class="muted">Calibré sur 2 678 games pro 2026 : les compos qui mélangent les plans gagnent plus (53 % contre 47 %). Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
@@ -663,8 +614,6 @@ function scoutModal(){
   const take=(L,n)=>L.sort((a,b)=>(b.wr-50)*Math.log(2+b.gw)-(a.wr-50)*Math.log(2+a.gw)).slice(0,n);
   for(const pass of [oursS,oursA]){ theirs.forEach(x=>{ if(threats.length>=10) return; const L=[]; pass.forEach(o=>{ const g=ctrGet(I,x.c,o,r); if(g&&g[2]>=51.5&&!threats.some(t=>t.c===x.c&&t.o===o)) L.push({c:x.c,o,wr:g[2],g:x.g,gw:ourG(o)+1}); }); threats.push(...take(L,Math.min(3,10-threats.length))); }); if(threats.length>=6) break; }
   theirs.forEach(x=>{ if(answers.length>=10) return; const L=[]; ansPool.forEach(o=>{ const h=ctrGet(I,o,x.c,r); if(h&&h[2]>=51.5) L.push({c:o,vs:x.c,wr:h[2],g:x.g,gw:ourG(o)+(["S","A"].includes(tierFor(cfg,our,r,o))?5:0)}); }); answers.push(...take(L,Math.min(3,10-answers.length))); });
-  // ordre : le champion qu'il joue le plus / qu'on joue le plus d'abord, puis l'écart de winrate
-  const rank=a=>a.sort((x,y)=>(y.wr-50)*Math.log(2+y.g)-(x.wr-50)*Math.log(2+x.g));
   const st=c=>un.has(c)?(live.series.locked.includes(c)?"fearless":"pris/banni"):"";
   const chip=(c,extra="")=>`<span class="scc ${st(c)?"off":""} ${st(c)==="fearless"?"fl":""}" title="${esc(c+(st(c)?" · "+st(c):""))}">${av(c,"md")}${extra}</span>`;
   const duel=(o,t,wr,mine)=>mine
@@ -717,15 +666,6 @@ function viewPrep(){
      <textarea id="manual" rows="5">${esc(P.map(p=>p.name+" : "+p.list.map(x=>`${x.c} ${x.g} ${x.wr??""}`.trim()).join(", ")).join("\n"))}</textarea>
      <div class="row"><button class="btn" data-act="applymanual">Appliquer</button><button class="btn" data-act="clearprep">Effacer l'adversaire</button></div></details>`;
 }
-// Lien multi-op.gg -> Riot IDs (le rôle de chaque adversaire est déduit de ses champions)
-function idsFromLink(url){
-  try{ const u=new URL(url.trim()); const q=u.searchParams.get("summoners")||u.searchParams.get("summonerName")||"";
-    return q.split(",").map(x=>x.trim()).filter(Boolean).map(x=>x.includes("#")?x:x.replace(/-([^-]+)$/,"#$1")).slice(0,5); }catch(e){ return []; }
-}
-function nextRun(){ const n=new Date(), h=n.getHours()+n.getMinutes()/60; return h<17.78?"aujourd'hui vers 17 h 47":"demain vers 17 h 47"; }
-function multiLink(){ const ids=(prep.ids||[]).filter(x=>x&&x.includes("#")); return ids.length?"https://op.gg/fr/lol/multisearch/euw?summoners="+encodeURIComponent(ids.join(",")):""; }
-function reqStatus(){ const q=prep.request; if(!q) return "";
-  return q.status==="done"?"Analyse terminée.":q.status==="error"?"L'analyse a échoué : "+esc(q.note||"")+".":`Analyse demandée le ${esc(q.at)} : elle sera faite automatiquement ${nextRun()}. Si c'est urgent, envoie le lien à Claude dans la conversation.`; }
 function dupWarn(){ const v=ROLES.map(r=>prep.lineup[r]); const d=v.filter((p,k)=>v.indexOf(p)!==k); return d.length?`<div class="warn">⚠ ${esc(d.join(", "))} est placé sur deux rôles.</div>`:""; }
 
 // ---------- Pools ----------
@@ -759,45 +699,8 @@ function viewPools(){
    <div class="row"><input list="champs" id="addpool" placeholder="Ajouter un champion au pool de ${esc(p.id)}…"><button class="btn" data-act="addpool">Ajouter</button></div></section>`;
 }
 
-// ---------- Réglages ----------
-function viewSettings(){
-  const W=cfg.weights; for(const k of Object.keys(W)) if(!(k in {affinite:1,force:1,synergie:1,matchup:1})) delete W[k]; const lab={affinite:"Affinité : games en scrim/compétition + solo Q",force:"Méta : games pro récentes + solo Q du patch",synergie:"Synergie avec vos picks + cohérence de la compo (comble-t-il une faiblesse ?)",matchup:"Matchup contre leurs picks (ou capacité à être blind pick) ; compte 35 % de plus en top"};
-  return `<section class="card"><h3>Poids du score sur 100</h3>${Object.keys(W).map(k=>`<label class="sl">${lab[k]} <b>${W[k]}</b><input type="range" min="0" max="50" value="${W[k]}" data-act="w" data-k="${k}"></label>`).join("")}
-   <label class="chk"><input type="checkbox" data-act="exd" ${cfg.excludeD?"checked":""}> Ne jamais proposer un champion en tier D</label></section>
-   <section class="card"><h3>Ordre des rôles en draft</h3><p class="muted">Du rôle pické le plus tôt au plus tard. Il ordonne les lignes de suggestions et pénalise, en début de draft seulement, un rôle pické trop tôt (critère Timing). Le support remonte dès que l'ADC est pris.</p>
-   <div class="row">${roleOrderOf(cfg).map((r,k)=>`<span class="tag">${k+1}. ${ROLE_NAMES[r]}${k?` <button class="btn sm" data-act="rup" data-r="${r}" title="Monter">↑</button>`:""}</span>`).join("")}</div></section>
-   <section class="card"><h3>Sources</h3><p class="muted">Méta : lolalytics Diamant+ patch 26.24 (relevé du 15/12), combinée à 35 % avec le pro (65 %), lui-même corrigé par l'évolution réelle du winrate solo Q (lolalytics Diamant+) entre le patch des Worlds (26.20) et le 26.24${PATCH_NEXT.buff||PATCH_NEXT.nerf?`, ajustée avec le patch ${PATCH_NEXT.v} (▲ ${esc(PATCH_NEXT.buff.split(",").join(", "))} ▼ ${esc(PATCH_NEXT.nerf.split(",").join(", "))})`:""}. Pro : gol.gg (ordre de pick, position de pick). Duos pro : 12 746 games pro 2025-2026, récentes pondérées plus fort, reworks exclus. Matchups (Δ2) et synergies : lolalytics Diamant+, 30 derniers jours (dont le 26.24). Nos games : Parthénon (72 scrims jusqu'au 17/11) puis les séries exportées avec « Fin de série ». Solo Q : op.gg, tous les comptes de chaque joueur.</p></section>
-   ${synEditor()}${ctrEditor()}${bookmarkCard()}
-   <section class="card"><button class="btn" data-act="reset">Réinitialiser les réglages</button></section>`;
-}
-function synEditor(){
-  const q=ui.synQ, n=findChamp(q);
-  const list=synPairs(cfg).filter(x=>!q||(n&&(x[0]===n||x[2]===n))).sort((a,b)=>b[4]-a[4]);
-  const rl=r=>r?` <span class="muted">${ROLE_NAMES[r]}</span>`:"";
-  return `<details class="card" ${q?"open":""}><summary><h3>Synergies <span class="muted">(${synPairs(cfg).length})</span></h3></summary>
-   <div class="row"><input list="champs" data-act="synq" value="${esc(q)}" placeholder="Filtrer par champion…"></div>
-   <p class="muted">Écart de winrate du duo par rapport à ce qu'on attendrait des deux champions seuls. Support-ADC, support-jungle, jungle-mid et jungle-top : metabot.gg Émeraude+ 26.22 ; botlane aussi lolstats.gg Maître+.</p>
-   <div class="plist">${list.slice(0,q?80:25).map(x=>`<div>${av(x[0],"xs")} ${esc(x[0])}${rl(x[1])} + ${av(x[2],"xs")} ${esc(x[2])}${rl(x[3])} <b class="${x[4]>=0?"up":"dn"}">${x[4]>0?"+":""}${x[4]} %</b> <span class="muted">${esc(x[5])}</span></div>`).join("")}</div>
-   <div class="row"><input list="champs" id="syn-a" placeholder="Champion A"><input list="champs" id="syn-b" placeholder="Champion B"><input id="syn-v" type="number" value="3" style="width:64px"><button class="btn" data-act="addsyn">+</button></div></details>`;
-}
-function ctrEditor(){
-  const q=ui.ctrQ, n=findChamp(q);
-  let body=`<div class="muted">Choisis un champion pour voir ses matchups.</div>`;
-  if(n){ const L=ctrList(cfg);
-    const beats=L.filter(x=>x[0]===n).sort((a,b)=>b[2]-a[2]), loses=L.filter(x=>x[1]===n).sort((a,b)=>b[2]-a[2]);
-    const line=(x,me)=>`<div>${av(me?x[1]:x[0],"xs")} ${esc(me?x[1]:x[0])} <b class="${me?"up":"dn"}">${me?x[2]:(100-x[2]).toFixed(1)} %</b> <span class="muted">${x[4]?ROLE_NAMES[x[4]]+" · ":""}${x[3]?x[3]+" g.":"manuel"}</span> <button class="x" data-act="ctroff" data-a="${esc(x[0])}" data-b="${esc(x[1])}" data-r="${x[4]||""}">×</button></div>`;
-    body=`<div class="two"><div><div class="rh">${esc(n)} bat</div>${beats.slice(0,15).map(x=>line(x,true)).join("")||"<div class='muted'>—</div>"}</div>
-      <div><div class="rh">${esc(n)} perd contre</div>${loses.slice(0,15).map(x=>line(x,false)).join("")||"<div class='muted'>—</div>"}</div></div>`; }
-  return `<details class="card" ${q?"open":""}><summary><h3>Counters <span class="muted">(${ctrList(cfg).length})</span></h3></summary>
-   <div class="row"><input list="champs" data-act="ctrq" value="${esc(q)}" placeholder="Champion…"></div>${body}
-   <div class="row"><input list="champs" id="ctr-a" placeholder="Fort"><span class="muted">bat</span><input list="champs" id="ctr-b" placeholder="Faible"><input id="ctr-v" type="number" value="55" style="width:64px"><button class="btn" data-act="addctr">+</button></div>
-   ${cfg.ctrOff.length?`<div class="row"><button class="btn" data-act="ctrrestore">Restaurer ${cfg.ctrOff.length} matchup(s) retiré(s)</button></div>`:""}</details>`;
-}
-
 // ---------- Actions ----------
 function flash(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(flash.t); flash.t=setTimeout(()=>t.classList.remove("on"),2200); }
-// Pick adverse : quel joueur de leur cinq le joue ? Plusieurs rôles possibles (ou rôle inhabituel) => « Flex ? »
-// Pick adverse : rôle le plus probable du champion, départagé par le joueur adverse qui le joue le plus à son rôle
 // Rôle d'un pick adverse : rôles du champion + joueurs adverses qui l'ont dans leur pool (même hors de son rôle habituel, ex. Viktor ADC).
 // Si au moins deux joueurs le jouent vraiment, c'est un flex possible : rôle incertain tant que Drafter ne l'a pas confirmé.
 function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[]; try{ P=prepPlayers(prep); }catch(e){}
@@ -814,8 +717,6 @@ function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[
   return full?{r:best.r,fx}:best.r; }
 
 // ===== Simulation de l'adversaire (tests de draft) : bans et picks joués automatiquement à leur tour =====
-// Bans phase 1 : nos conforts (tiers S/A, forts en méta, déjà bannis contre nous) ; bans 4-5 : ce qu'on s'apprête le plus à picker ;
-// picks : prédiction adverse (pool scouté s'il y en a un, sinon méta solo Q + pro), avec un peu de hasard parmi les 3 meilleurs pour varier les tests.
 // Ce que l'adversaire peut savoir de nous : seulement nos comptes solo Q (pas les scrims, ni le Parthénon, ni nos tiers internes)
 function ourUsage(){ const U={}; ROLES.forEach(r=>{ const pid=prep.lineup[r], sq=OUR_SQ[pid]||{}, mx=Math.max(1,...Object.values(sq).map(x=>x.g||0));
   for(const c in sq) if(CHAMPS[c]&&CHAMPS[c].roles.includes(r)&&sq[c].g>=5) U[c+"|"+r]=Math.log(1+sq[c].g)/Math.log(1+mx); }); return U; }
@@ -832,7 +733,6 @@ function simTaste(c){ let h=simCfg().seed*2654435761>>>0; for(const ch of c) h=M
 function pickW(L,ban,wide){ const lv=SIM_LVL[simCfg().lvl], gap=(ban?lv.bn:lv.pk)*(wide||1); if(!L.length) return null; if(!gap) return L[0];
   const T=L.slice(0,4).filter(x=>x.s>=L[0].s-gap), W=T.map(x=>Math.exp(-(L[0].s-x.s)/(gap/1.4)));
   let r=simRand()*W.reduce((a,b)=>a+b,0); for(let k=0;k<T.length;k++){ r-=W[k]; if(r<=0) return T[k]; } return T[0]; }
-// Famille assumée : l'adversaire construit autour d'un plan, mais comme une vraie compo : 2-3 champions du plan (dont ses carries), le reste comble les manques
 // Plan probable tiré des pools (v2.9) : adversaire préparé, sans famille imposée → ses joueurs penchent vers les plans de leurs champions habituels.
 // Profil de chaque pool (8 champions max par joueur, pondérés par les games) comparé à la moyenne des champions réalistes du rôle ; plan retenu si ≥ 1,15 × la moyenne.
 let _simBase=null;
@@ -910,7 +810,7 @@ function simEnemyChoice0(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i
       if(ctx.after>0&&!opp){ const bi=blindInfo(cfg,c,role); /* notre pick de la lane déjà connu : plus d'exposition au counter */ s0-=bi.badge==="C"?14:bi.badge==="B"?0:6; if(role==="T") s0-=bi.badge==="B"?5:10; // en pro, le top se garde pour la fin
         const ps=PRO_SLOT[c+"|"+role]; if(ps&&ps.n>=5) s0-=4*Math.max(0,ps.s-(ctx.pickGrp||ctx.pickNo||1)-0.5);
         // notre rôle encore ouvert : nos picks visibles (solo Q / matchs) qui le contrent
-        if(!teamPicks(d,d.side).some(o=>o.role===role)){ const I=ctrIndex(cfg); let worst=0, by=null; Object.entries(use).forEach(([k,u])=>{ const [oc,or]=k.split("|"); if(or!==role||u<0.3||un.has(oc)) return; const w=laneWR(I,oc,c,role); if(w!=null&&w-50>worst){ worst=w-50; by=oc; } }); if(worst>=2) s0-=worst*2.5; } }
+        if(!teamPicks(d,d.side).some(o=>o.role===role)){ const I=ctrIndex(cfg); let worst=0; Object.entries(use).forEach(([k,u])=>{ const [oc,or]=k.split("|"); if(or!==role||u<0.3||un.has(oc)) return; const w=laneWR(I,oc,c,role); if(w!=null&&w-50>worst)worst=w-50; }); if(worst>=2) s0-=worst*2.5; } }
       T.push({name:c, role, s:s0, why:ru.t+(ru.w!=null?" "+ru.w.toFixed(1):"")}); }); return T; };
     let T=run(famOnly||cands); if(famOnly&&(!T.length||T.slice().sort((x,y)=>y.s-x.s)[0].why.startsWith("perdant"))) T=run(cands); /* le meilleur du plan perd sa lane : rôle libre */
     L.push(...T); });
@@ -936,7 +836,7 @@ function addChamp(name,role){
   if(t==="pick"){ const taken=teamPicks(live.draft,s).filter(p=>!p.flex&&p!==old).map(p=>p.role);
     a.role=role||(old&&old.role&&CHAMPS[n].roles.includes(old.role)?old.role:null)||CHAMPS[n].roles.find(r=>!taken.includes(r))||CHAMPS[n].roles[0]; a.flex=old?!!old.flex:false;
     if(s!==live.draft.side&&!role&&!old){ const r=enemyRole(n,teamPicks(live.draft,s).filter(p=>!p.flex).map(p=>p.role),true); if(r){ a.role=r.r; if(r.fx){ a.flex=true; a.fx=r.fx.txt; a.fxr=r.fx.roles; } } } }
-  live.draft.actions[i]=a; if(ui.edit!=null||(old&&old.miss)){ (live.draft.manual=live.draft.manual||{})[i]=a; } ui.hover=null; ui.pending=null; ui.edit=null; ui.gridQ=""; persist("live"); render(); return true;
+  live.draft.actions[i]=a; if(ui.edit!=null||(old&&old.miss)){ (live.draft.manual=live.draft.manual||{})[i]=a; } ui.hover=null; ui.pending=null; ui.edit=null; ui.gridQ=""; saveLocal(); render(); return true;
 }
 function parseManual(txt){
   return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const k=l.indexOf(":"); const name=k>0?l.slice(0,k).trim():""; const rest=k>0?l.slice(k+1):l;
@@ -955,38 +855,37 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]"); if(!b||["SELECT","INPUT","TEXTAREA"].includes(b.tagName)) return; const act=b.dataset.act;
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
   if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","duo","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
-  if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; persist("live"); render(); }
+  if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; saveLocal(); render(); }
   else if(act==="choose"){ const n=b.dataset.n, now=Date.now();
     // double-clic : le premier clic redessine la grille, donc on le détecte nous-mêmes (même champion cliqué deux fois en moins de 450 ms)
     if(ui._lastChoose&&ui._lastChoose.n===n&&now-ui._lastChoose.t<450){ ui._lastChoose=null; ui.duoNext=null; addChamp(n,b.dataset.r||null); return; }
     ui._lastChoose={n,t:now}; ui.pending={name:n,role:b.dataset.r||null}; ui.duoNext=null; patchDraft({board:1,cbar:1,sel:1}); }
-  else if(act==="rup"){ const o=roleOrderOf(cfg).slice(), k=o.indexOf(b.dataset.r); if(k>0){ [o[k-1],o[k]]=[o[k],o[k-1]]; cfg.roleOrder=o; persist("config"); render(); } }
   else if(act==="duo"){ ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext={name:b.dataset.b,role:b.dataset.rb}; patchDraft({board:1,cbar:1,sel:1}); }
   else if(act==="confirm"){ if(ui.pending){ const dn=ui.duoNext&&ui.duoNext.name!==ui.pending.name?ui.duoNext:null; ui.duoNext=null;
       if(addChamp(ui.pending.name,ui.pending.role)&&dn){ const i=live.draft.actions.findIndex(a=>!a);
         if(i>=0&&STEPS[i][0]==="pick"&&STEPS[i][1]===live.draft.side&&!unavailable(live.series,live.draft).has(dn.name)){ ui.pending=dn; render(); } } } }
   else if(act==="editslot"){ const k=+b.dataset.k; if(!live.draft.actions[k]) return; ui.edit=k; ui.pending=null; render(); }
   else if(act==="canceledit"){ ui.edit=null; ui.pending=null; render(); }
-  else if(act==="clearslot"){ live.draft.actions[ui.edit]=null; if(live.draft.manual) delete live.draft.manual[ui.edit]; ui.edit=null; ui.pending=null; persist("live"); render(); }
+  else if(act==="clearslot"){ live.draft.actions[ui.edit]=null; if(live.draft.manual) delete live.draft.manual[ui.edit]; ui.edit=null; ui.pending=null; saveLocal(); render(); }
   else if(act==="grole"){ ui.gridRole=b.dataset.v; patchDraft({grid:1}); }
   else if(act==="viewgame"){ const k=+b.dataset.k; ui.viewGame=k<0?null:k; render(); }
   else if(act==="sim"){ ui.sim=!ui.sim; ui.simPause=false; render(); }
   else if(act==="simmenu"){ ui.simMenu=!ui.simMenu; render(); }
   else if(act==="simlvl"){ simCfg().lvl=b.dataset.v; simSave(); render(); }
   else if(act==="simseed"){ simCfg().seed=1+Math.floor(Math.random()*1e6); simSave(); render(); }
-  else if(act==="simreplay"){ live.draft.actions=live.draft.actions.map(()=>null); delete live.draft.manual; ui.pending=null; ui.edit=null; ui.simPause=false; persist("live"); render(); }
-  else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; persist("live"); render(); }
-  else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } persist("live"); render(); }
+  else if(act==="simreplay"){ live.draft.actions=live.draft.actions.map(()=>null); delete live.draft.manual; ui.pending=null; ui.edit=null; ui.simPause=false; saveLocal(); render(); }
+  else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; saveLocal(); render(); }
+  else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } saveLocal(); render(); }
   else if(act==="nextgame"&&draftComplete(live.draft)&&!live.draft.result){ flash("Indique d'abord Victoire ou Défaite"); const r=$("#view .res, [data-act=result]"); if(r) r.scrollIntoView({block:"center"}); return; }
   else if(act==="nextgame"){ if(live.series.games.length+2>5) return; /* une série LoL : 5 games maximum */ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
     live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null});
-    live.draft={side:live.draft.side,actions:Array(20).fill(null)}; ui.edit=null; ui.pending=null; ui.viewGame=null; persist("live"); flash(names.length+" champions verrouillés"); render(); }
+    live.draft={side:live.draft.side,actions:Array(20).fill(null)}; ui.edit=null; ui.pending=null; ui.viewGame=null; saveLocal(); flash(names.length+" champions verrouillés"); render(); }
   else if(act==="endseries"){ const n=live.series.games.length+(live.draft.actions.every(Boolean)?1:0); archiveSeries(true);
     const S0=history.series[0]; if(S0){ S0.id=S0.id||Date.now(); S0.pendingExport={n, at:Date.now()}; }
     // La série voyage avec le lien : le script du PC l'ajoute (avec les stats) à team.json sur GitHub pour toute l'équipe
     let sp=""; try{ const c=JSON.parse(JSON.stringify(S0||{})); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
       sp="&s="+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c)))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); }catch(e){}
-    ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); persist("history");
+    ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; saveLocal(); saveLocal();
     // Fichier « bbj-serie-<id>.json » dans Téléchargements : « Importer les series.bat » (bbj-importer.ps1, lancé à la main) le récupère, retrouve dans l'historique LoL
     // les parties dont les 10 champions correspondent à chaque draft (les autres parties perso sont ignorées) et publie sur GitHub
     try{ const c=JSON.parse(JSON.stringify(S0)); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
@@ -998,49 +897,34 @@ document.addEventListener("click",e=>{
     catch(e){ const a=document.createElement("a"); a.href="bbj-export://run?n="+n+sp; document.body.appendChild(a); a.click(); a.remove(); }
     clearPrep(); flash("Série enregistrée dans Téléchargements · profils adverses retirés"); ui.tab="hist"; render(); }
   else if(act==="hdelno"){ ui.delS=null; render(); }
-  else if(act==="hdel"){ const si=+b.dataset.s, se=(history.series||[])[si]; if(!se||se.games.some(g=>g.stats)) return; if(ui.delS!==si){ ui.delS=si; render(); return; } ui.delS=null; history.series.splice(si,1); persist("history"); flash("Série supprimée de l'historique"); render(); }
+  else if(act==="hdel"){ const si=+b.dataset.s, se=(history.series||[])[si]; if(!se||se.games.some(g=>g.stats)) return; if(ui.delS!==si){ ui.delS=si; render(); return; } ui.delS=null; history.series.splice(si,1); saveLocal(); flash("Série supprimée de l'historique"); render(); }
   else if(act==="cancelnew"){ ui.confirmNew=false; render(); }
-  else if(act==="newseries"){ const has=live.series.games.length||live.draft.actions.some(Boolean); if(has&&!ui.confirmNew){ ui.confirmNew=true; render(); return; } ui.confirmNew=false; archiveSeries(true); ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; persist("live"); render(); }
+  else if(act==="newseries"){ const has=live.series.games.length||live.draft.actions.some(Boolean); if(has&&!ui.confirmNew){ ui.confirmNew=true; render(); return; } ui.confirmNew=false; archiveSeries(true); ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; saveLocal(); render(); }
   else if(act==="clearprep"){ clearPrep(); flash("Préparation remise à zéro"); render(); }
-  else if(act==="result"){ const g=ui.viewGame!=null?live.series.games[ui.viewGame]:live.draft; g.result=g.result===b.dataset.v?null:b.dataset.v; persist("live"); render(); }
+  else if(act==="result"){ const g=ui.viewGame!=null?live.series.games[ui.viewGame]:live.draft; g.result=g.result===b.dataset.v?null:b.dataset.v; saveLocal(); render(); }
   else if(act==="hview"){ ui.hist={s:+b.dataset.s,g:+b.dataset.g}; render(); }
   else if(act==="hclose"){ ui.hist=null; ui.bld=null; render(); }
   else if(act==="harch"){ ui.archOpen=!ui.archOpen; ui.hist=null; render(); }
-  else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; persist("history"); render(); }
+  else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; saveLocal(); render(); }
   else if(act==="goprep"){ ui.tab="prep"; render(); }
   else if(act==="pplayer"){ ui.poolPlayer=b.dataset.p; ui.tierPop=null; render(); }
   else if(act==="tierpop"){ ui.tierPop=b.dataset.c; render(); }
   else if(act==="settier"){ const t=b.dataset.t, c=ui.tierPop, T=cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{};
-    if(t==="-") delete T[c]; else if(t!=="x") T[c]=t; ui.tierPop=null; if(t!=="x") persist("config"); render(); }
-  else if(act==="addpool"){ const n=findChamp($("#addpool").value); if(!n) return flash("Champion inconnu"); (cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{})[n]="B"; persist("config"); render(); }
-  else if(act==="askprep"){ const ids=(prep.ids||[]).map(x=>(x||"").trim()).filter(Boolean); if(!ids.length) return flash("Entre au moins un pseudo");
-    if(ids.some(x=>!x.includes("#"))) return flash("Ajoute le #TAG à chaque pseudo"); prep.request={ids:(prep.ids||[]).map(x=>(x||"").trim()), link:prep.link||multiLink(), at:new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}), status:"pending"}; persist("prep"); render(); flash("Analyse demandée"); }
-  else if(act==="applymanual"){ const pl=parseManual($("#manual").value); prep.players=pl.map(p=>({name:p.name,champs:p.champs})); prep.updatedAt=new Date().toLocaleString("fr-FR"); ui.manual=false; persist("prep"); render(); }
-  else if(act==="clearprep"){ prep={...prep,opponent:"",link:"",players:[],updatedAt:null}; persist("prep"); render(); }
-  else if(act==="addsyn"){ const x=findChamp($("#syn-a").value), y=findChamp($("#syn-b").value); if(!x||!y) return flash("Champion inconnu"); cfg.synManual.push([x,y,+$("#syn-v").value||3]); persist("config"); render(); }
-  else if(act==="addctr"){ const x=findChamp($("#ctr-a").value), y=findChamp($("#ctr-b").value); if(!x||!y) return flash("Champion inconnu"); cfg.ctrManual.push([x,y,+$("#ctr-v").value||55,0]); persist("config"); render(); }
-  else if(act==="ctroff"){ const k=b.dataset.a+">"+b.dataset.b+"|"+(b.dataset.r||"*"); cfg.ctrManual=cfg.ctrManual.filter(x=>x[0]+">"+x[1]+"|*"!==k); if(CTR_ALL.some(x=>ctrKey(x)===k)) cfg.ctrOff.push(k); persist("config"); render(); }
-  else if(act==="ctrrestore"){ cfg.ctrOff=[]; persist("config"); render(); }
+    if(t==="-") delete T[c]; else if(t!=="x") T[c]=t; ui.tierPop=null; if(t!=="x") saveLocal(); render(); }
+  else if(act==="addpool"){ const n=findChamp($("#addpool").value); if(!n) return flash("Champion inconnu"); (cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{})[n]="B"; saveLocal(); render(); }
+  else if(act==="applymanual"){ const pl=parseManual($("#manual").value); prep.players=pl.map(p=>({name:p.name,champs:p.champs})); prep.updatedAt=new Date().toLocaleString("fr-FR"); ui.manual=false; saveLocal(); render(); }
   else if(act==="gopools"){ ui.tab="pools"; render(); }
-  else if(act==="goprep"){ ui.tab="prep"; render(); }
-  else if(act==="reset"){ cfg=defaultConfig(); persist("config"); flash("Réglages réinitialisés"); render(); }
 });
 document.addEventListener("change",e=>{
   const b=e.target; const act=b.dataset&&b.dataset.act; if(!act) return;
   if(act==="simfam"){ simCfg().fam=b.checked; simSave(); render(); return; }
   if(act==="simplan"){ simCfg().plan=b.value; simSave(); render(); return; }
-  if(act==="lineup"){ prep.lineup[b.dataset.r]=b.value; persist("prep"); render(); }
-  else if(act==="hopp"){ history.series[+b.dataset.s].opponent=b.value.trim()||"Adversaire"; persist("history"); render(); }
-  else if(act==="role"){ live.draft.actions[+b.dataset.k].role=b.value; persist("live"); render(); }
-  else if(act==="prole"){ const p=prep.players[+b.dataset.k]; if(p){ p.role=b.value; persist("prep"); render(); } }
-  else if(act==="w"){ cfg.weights[b.dataset.k]=+b.value; persist("config"); render(); }
-  else if(act==="exd"){ cfg.excludeD=b.checked; persist("config"); render(); }
-  else if(act==="pteam2"){ prep.team=b.value.trim(); persist("prep"); }
-  else if(act==="popp"){ prep.opponent=b.value; persist("prep"); }
-  else if(act==="plink"){ prep.link=b.value.trim(); const ids=idsFromLink(prep.link); if(ids.length){ prep.ids=ROLES.map((r,k)=>ids[k]||""); flash(ids.length+" joueur(s) récupéré(s) du lien"); } else if(prep.link) flash("Lien multi-op.gg non reconnu"); persist("prep"); render(); }
-  else if(act==="pid"){ prep.ids=prep.ids||["","","","",""]; prep.ids[+b.dataset.k]=b.value.trim(); persist("prep"); render(); }
-  else if(act==="synq"){ ui.synQ=b.value; render(); }
-  else if(act==="ctrq"){ ui.ctrQ=b.value; render(); }
+  if(act==="lineup"){ prep.lineup[b.dataset.r]=b.value; saveLocal(); render(); }
+  else if(act==="hopp"){ history.series[+b.dataset.s].opponent=b.value.trim()||"Adversaire"; saveLocal(); render(); }
+  else if(act==="role"){ live.draft.actions[+b.dataset.k].role=b.value; saveLocal(); render(); }
+  else if(act==="prole"){ const p=prep.players[+b.dataset.k]; if(p){ p.role=b.value; saveLocal(); render(); } }
+  else if(act==="pteam2"){ prep.team=b.value.trim(); saveLocal(); }
+  else if(act==="popp"){ prep.opponent=b.value; saveLocal(); }
 });
 // Grille, à notre pick : survol d'un champion = « pourquoi (pas) ? » — son score, son rang parmi les suggestions du rôle, ses arguments et l'alerte qui le freine
 function whyNotHtml(n){ const ti=targetIndex(); if(ti<0||STEPS[ti][0]!=="pick"||STEPS[ti][1]!==live.draft.side) return null;
@@ -1052,7 +936,7 @@ function whyNotHtml(n){ const ti=targetIndex(); if(ti<0||STEPS[ti][0]!=="pick"||
   return `<b>${esc(n)}</b> <span class="sc">${best.score} · ${best.verdict}</span><div class="kwho">${ROLE_NAMES[best.role]} · ${rank<=L.length?`n°${rank} des suggestions`:`derrière les ${L.length} suggestions`}${inPool?"":" · hors de son pool"}</div>${best.args.length?`<ul class="kargs">${best.args.map(a=>`<li>${esc(shorten(a))}</li>`).join("")}</ul>`:""}${best.alert?`<div class="kwarn">⚠ ${esc(shorten(best.alert))}</div>`:""}`; }
 // Survol d'un pick adverse : bon pick ou pas ? (son matchup contre notre laner, sa meilleure synergie chez eux, blind)
 function enemyPickHtml(k){ const d=live.draft, a=d.actions[k]; if(!a||!a.name||STEPS[k][0]!=="pick"||STEPS[k][1]===d.side) return null;
-  const I=ctrIndex(cfg), them=STEPS[k][1], role=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null), ours=teamPicks(d,d.side), theirs=teamPicks(d,them).filter(t=>t.name!==a.name), L=[];
+  const I=ctrIndex(cfg), role=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null), ours=teamPicks(d,d.side), L=[];
   const lan=ours.find(o=>o.role===role); if(lan){ const w=laneWR(I,a.name,lan.name,role); if(w!=null) L.push(`vs ${lan.name} : ${String(Math.round(w*10)/10).replace(".",",")} % pour ${a.name}`+(w>=52?" (bon pick)":w<=48?" (mauvais pick)":"")); else L.push(`vs ${lan.name} : ≈ 50 %, matchup équilibré`); }
   else { const bi=blindInfo(cfg,a.name,role); L.push(bi.badge==="B"?"Pické avant notre laner : sûr en blind":bi.badge==="C"?"Pické avant notre laner : risqué en blind"+(bi.hard.length?` (craint ${bi.hard.slice(0,2).map(h=>String(h).replace(/ [\d.]+%$/,"")).join(", ")})`:""):"Pické avant notre laner"); }
   return `<b>${esc(a.name)}</b>${role?` <span class="sc">${ROLE_NAMES[role]}</span>`:""}<ul class="kargs">${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`; }
@@ -1074,28 +958,18 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){ ui.pending=null; ui.edit=null; render(); } });
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ ui.tab=b.dataset.tab; ui.tierPop=null; ui.bld=null; render(); });
 $("#champs").innerHTML=CHAMP_NAMES.map(n=>`<option value="${esc(n)}">`).join("");
-// Hors de Claude (GitHub Pages) : pas de base d'équipe, on charge la copie team.json publiée avec le site
-// Artefact Claude : l'historique publié (team.json, mis à jour par « Fin de série ») remplace celui de la base quand il est plus récent
-let _snapArt=null;
-function adoptSnapHistory(){ if(!_snapArt||!_snapArt.history||sync.histAt==null||_snapArt.at<=sync.histAt) return false;
-  history=Object.assign({series:[]},JSON.parse(JSON.stringify(_snapArt.history))); fixNames(); sync.histAt=_snapArt.at; saveLocal(); render(); setTimeout(rvWarm,800);
-  if(sync.db&&!sync.readOnly){ pending.history=true; clearTimeout(timers.history); flush("history"); } flash("Historique de l'équipe mis à jour"); return true; }
-// Artefact : profils adverses vidés (série remise à zéro…) alors qu'une préparation plus récente est publiée dans team.json → on la recharge
-function adoptSnapPrep(){ const sp=_snapArt&&_snapArt.prep; if(!sp||prepDone(sp,_snapArt.history)||(prep.players||[]).length||sync.prepAt==null||_snapArt.at<=sync.prepAt) return false;
-  prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prep,{opponent:sp.opponent||prep.opponent,link:sp.link||"",ids:sp.ids||[],players:JSON.parse(JSON.stringify(sp.players)),updatedAt:sp.updatedAt||""}); fixNames(); sync.prepAt=_snapArt.at; saveLocal(); render();
-  if(sync.db&&!sync.readOnly){ pending.prep=true; clearTimeout(timers.prep); flush("prep"); } flash("Profils adverses rechargés"); return true; }
+// Au démarrage, on charge team.json publié avec le site (tiers, préparation, historique) s'il est plus récent que celui du navigateur
 // Préparation d'une série déjà jouée (sa série, avec le même op.gg, est dans l'historique avec les stats) : on ne la recharge plus
 function prepDone(sp,hist){ if(!sp||!(sp.players||[]).length) return true; const L=String(sp.link||""), O=String(sp.opponent||"");
   return ((hist&&hist.series)||[]).some(se=>(se.games||[]).some(g=>g.stats)&&((L&&se.scouting&&se.scouting.link===L)||(O&&se.opponent===O))); }
 async function initSnapshot(){
-  if(window.claude&&window.claude.use){ try{ const r=await fetch("team.json",{cache:"no-store"}); if(r.ok){ const s=await r.json(); if(s&&s.at){ _snapArt=s; adoptSnapHistory(); adoptSnapPrep(); } } }catch(e){} return; }
   try{ const r=await fetch("team.json",{cache:"no-store"}); if(!r.ok) return; const s=await r.json(); if(!s||!s.at) return;
     let seen=0; try{ seen=+localStorage.getItem(LS+"-snap")||0; }catch(e){}
     // Profils adverses perdus en local (série remise à zéro, nouveau navigateur…) : on recharge la préparation publiée, sans toucher au reste
-    if(s.at<=seen){ if(!(prep.players||[]).length&&s.prep&&!prepDone(s.prep,s.history)){ prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prep,{opponent:s.prep.opponent||prep.opponent,link:s.prep.link||"",ids:s.prep.ids||[],players:s.prep.players,updatedAt:s.prep.updatedAt||""}); fixNames(); saveLocal(); render(); flash("Profils adverses rechargés"); } return; }
+    if(s.at<=seen){ if(!(prep.players||[]).length&&s.prep&&!prepDone(s.prep,s.history)){ prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prep,{opponent:s.prep.opponent||prep.opponent,link:s.prep.link||"",players:s.prep.players,updatedAt:s.prep.updatedAt||""}); fixNames(); saveLocal(); render(); flash("Profils adverses rechargés"); } return; }
     if(s.config) cfg=migrate(Object.assign(defaultConfig(),s.config)); if(s.prep) prep=Object.assign({opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}},prepDone(s.prep,s.history)?{lineup:s.prep.lineup||prep.lineup}:s.prep); if(s.history) history=Object.assign({series:[]},s.history); fixNames();
     try{ localStorage.setItem(LS+"-snap",String(s.at)); }catch(e){}
-    sync.note="Données de l'équipe du "+new Date(s.at).toLocaleDateString("fr-FR"); saveLocal(); render(); renderSync();
+    syncNote="Données de l'équipe du "+new Date(s.at).toLocaleDateString("fr-FR"); saveLocal(); render(); renderSync();
   }catch(e){}
 }
 if(new URLSearchParams(location.search).get("embed")) document.body.classList.add("embed");
@@ -1110,6 +984,6 @@ function importFromHash(){ const m=location.hash.match(/^#import=([\w-]+)/); if(
   const S=realSeries(); let s=S.find(x=>x.pendingExport)||S.find(x=>x.games.length===G.length&&!x.games.some(g=>g.stats))||S[0]; if(!s) return;
   const games=s.games, off=Math.max(0,G.length-games.length), list=G.slice(off);
   games.forEach((g,i)=>{ const x=list[i]; if(!x) return; g.stats={gameId:x.gameId,min:x.min,us:x.us,them:x.them,objUs:x.objUs,objThem:x.objThem}; if(!g.result&&x.win!=null) g.result=x.win?"W":"L"; });
-  delete s.pendingExport; persist("history"); saveNow(); if(bbjBC) bbjBC.postMessage("reload");
+  delete s.pendingExport; saveLocal(); saveNow(); if(bbjBC) bbjBC.postMessage("reload");
   ui.tab="hist"; flash(`Stats de ${Math.min(list.length,games.length)} games ajoutées à la série vs ${s.opponent}`); render(); }
-loadLocal(); ui.tuto=false; render(); initDb(); initSnapshot(); setTimeout(importFromHash,300); setTimeout(rvWarm,2500);
+loadLocal(); ui.tuto=false; render(); initSnapshot(); setTimeout(importFromHash,300); setTimeout(rvWarm,2500);

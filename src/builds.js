@@ -69,7 +69,6 @@ function lst(names){ return names.slice(0,3).join(", ")+(names.length>3?"…":""
 // Build adapté pour chacun de nos 5 champions. ours / theirs : [{name, role}] ; plans : familles de jeu des deux compos
 function draftBuilds(ours,theirs){
   const E=enemyProfile(theirs.map(x=>x.name)); const out=[];
-  const ourNames=ours.map(x=>x.name), ourFam=familyCount(ourNames);
   // Anti-soin : qui s'en charge (1 joueur si utile, 2 si obligatoire), de préférence un AD et un tank/mage
   const ahOrder=["crit","onhit","tank","tsup","mage","bruiser","leth"];
   const info=ours.map(o=>{ const base=buildBase(o.name,o.role); let cls=buildClass(o.name,o.role,base); return {...o,base,cls}; });
@@ -147,4 +146,3 @@ function enemyBuildSummary(E){ const t=[];
   if(E.healMust) t.push(`soins forts (${lst([...E.heal2,...E.heal1])})`); else if(E.healUseful) t.push("des soins");
   if(E.crit.length>=2) t.push(`${E.crit.length} carries critiques`); if(E.engage.length+E.assaAD.length+E.assaAP.length>=3) t.push("engage / dive");
   t.push(E.ap>=3?"dégâts surtout magiques":E.ad>=3.5?"dégâts surtout physiques":"dégâts mixtes"); return t; }
-if(typeof module!=="undefined"&&module.exports) Object.assign(module.exports,{ITEM_META,draftBuilds,enemyProfile,buildClass,buildBase,enemyBuildSummary,BUILD_BASE});

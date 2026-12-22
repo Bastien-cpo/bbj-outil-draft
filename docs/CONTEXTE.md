@@ -1,24 +1,17 @@
-# BBJ Outil Draft — détail du moteur (v2.2, mis à jour le 15/12/2026)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.9)
 
-Référence technique : fonctionnement de l'outil et des calculs. À ouvrir seulement quand la tâche touche au moteur ou à l'interface.
-Accès, règles et carte du code : `CLAUDE.md`. Procédures : `.claude/skills/`. Analyses chiffrées : `docs/analyses/`. Historique des versions : `CHANGELOG.md`.
+Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
+Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
 
----
+## 1. Onglets
+- **Draft** : la draft en direct, avec bans, picks, prédiction adverse, analyse finale et builds.
+- **Préparation** : adversaire, lineup, plan de bans, cartes de leurs joueurs, saisie manuelle, bouton « Nos pools » (tiers et fiches).
+- **Historique** : séries, revue de draft, analyse de game, bilan des drafts, archive Parthénon.
+- **Tuto** (bouton en haut) : installation, lecture des notes, favori Drafter.
 
-## 3. L'outil aujourd'hui (v2.2)
-
-### Onglets
-- **Draft** : la draft en direct.
-- **Préparation** (« Avant-match ») :
-  - adversaire, notre lineup, lien vers leurs op.gg ;
-  - **plan de bans** en tableau (#, champion, joueur et rôle, ses games et son WR, étiquettes, pourquoi) ;
-  - **cartes « Leurs joueurs »** : rôle, rang, pic, note, ses 12 champions les plus joués à 5 games ou plus, avec une barre de volume et le WR en couleur ;
-  - saisie manuelle des profils, repliée ;
-  - bouton **« Nos pools »**, qui ouvre la vue Pools (tiers et fiches de nos stats), avec un seul bouton « ← Préparation » en haut.
-- **Historique** : séries, revue de draft, analyse de game (timeline), bilan des drafts et archive Parthénon.
-- Retirés : onglets Pools et Réglages, bans probables contre nous, demande d'analyse op.gg.
-- Le Tuto (bouton en haut) contient l'installation, les sources des stats et le **favori Drafter**.
-- Poids du score figés : affinité, force, synergie et matchup à 25 chacun. Les tiers D ne sont jamais proposés.
+## 2. Drafter et fin de série
+Le favori charge `relay/overlay.js` depuis le site. **Ne jamais déplacer ce fichier** : l'adresse est enregistrée dans le navigateur de chaque joueur.
+Il lit la page Drafter toutes les 0,5 s et envoie l'état à `applyDrafter` (`src/ui.js`).
 
 ### Drafter
 - Le favori « BBJ ➜ Drafter » ouvre le site GitHub, qui suit la room.
@@ -36,81 +29,93 @@ Accès, règles et carte du code : `CLAUDE.md`. Procédures : `.claude/skills/`.
 4. Il publie la série et ses stats (bloc `x`, timeline v2) dans `team.json` sur GitHub, plus les fichiers bruts dans `db/raw`. Le marqueur `"history":{"series":[` est cherché en tolérant les espaces.
 5. Resynchroniser le dépôt local (`git pull --rebase`) avant toute modification. Vérification et dépannage : skill `import-serie`.
 
-## 4. Moteur : picks (scorePick, recommendPicks)
+## 3. La note d'un pick (`scorePick`)
 
-- **Parties du score** : Affinité, Méta/force, Matchup, Synergie, plus les bonus (Exploite leur compo, Comble, Dégâts, Habitude…).
-- **Barème** : 55 = neutre, meilleur pick ≈ 89, 5e suggestion ≈ 69.
-  - Au-dessus de 88, compression douce.
-  - +3 par vrai argument (jusqu'à +9).
-  - 98-100 : gros counter, plus synergie, plus casse leur compo.
-- **Affinité** : tier list, nos games en équipe (Parthénon et historique) et solo Q.
-  - Plancher par tier : S 0,90 · A 0,78 · B 0,55.
-  - Un champion hors pool est jugé sur la draft seulement ; il passe au mieux en 6e-7e s'il est excellent.
-- **Force** : 65 % pro, 35 % solo Q.
-  - Le pro est corrigé par l'effet réel des patchs depuis les Worlds, en comparant le WR solo Q avant/après plutôt qu'en comptant les buffs et nerfs.
-  - Patch 26.24 appliqué depuis le 09/12.
-- **Premiers picks** (B1, R1-R2) :
-  - composante « prouvé en pro » (pické tôt en pro et sûr en blind) ; force solo Q ×1,25 en B1 et ×1,1 en R1-R2 ;
-  - « 1er pick pro » réduit à 20 % quand le laner adverse est déjà connu ;
-  - mot-clé « Confiance » : main S qui gagne chez nous, ou champion souvent banni contre nous et pris au moins 30 % des games où il est ouvert ;
-  - échelle étirée pour les 2 premiers picks.
-- **Matchup** :
-  - Δ2 lolalytics Diamant+ (9 616 matchups).
-  - Quand le laner adverse est connu, le counter est affiché avant la synergie, mais le score est inchangé.
-  - Un flex double est évalué contre les deux possibilités : 0,3 × pire cas + 0,7 × espérance.
-- **Synergie** :
-  - Normalised Synergy Delta Diamant+, pondéré par paire de rôles : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2.
-  - 796 duos bot Diamant+ et les duos pro.
-  - Duos dépendants (Xayah ↔ Rakan) : −8 si le partenaire est indisponible.
-- **Compo** :
-  - aucune alerte ni pénalité au pick 3 ; les manques comptent à partir du pick 4 (anneau bleu sur ce qui comble) ;
-  - part « Dégâts » à partir de notre 4e pick (poids 0,7, puis 1,1 au 5e), sur les profils de dégâts **mesurés** lolalytics D+, compo complète projetée ;
-  - un top pické avant notre dernier pick prend −8, sauf s'il est sûr en blind.
-- **Habitude** : bonus jusqu'à +7 aux champions déjà joués chez nous contre leur laner connu.
-- **Familles** : Engage, Pick, Réception, Poke, Dive, Teamfight, Split, Scaling, Early. Le bilan sous les compos est en texte ; les dégâts n'y apparaissent que si un type est sous 30 %.
-- **Duos et paires** :
-  - duos affichés tant qu'il nous reste un pick avant la phase de bans suivante (tiers S/A/B) ;
-  - mention « Duo » seulement pour les duos pro avérés ;
-  - paires R1-R2 : 5 au maximum, ramenées à 100.
-- **Nos flex** : petite étiquette grise, seulement sur nos 2-3 premiers picks.
+La note est une moyenne pondérée de critères notés de 0 à 1 (0,5 = neutre), puis étirée sur 100, puis corrigée par des bonus et malus.
 
-## 5. Moteur : adversaire (prédiction, bans, Adversaire auto)
+### Critères et poids
+Base : affinité, force, synergie et matchup à 25 chacun.
 
-- **Rôle adverse** (`enemyRole` dans ui.js) :
-  - présence au rôle **réelle** : `m.off ? 0 : pres`, au moins 3 %, ou au moins 5 games pro ;
-  - bonus si notre propre rôle est déjà pris (pick en réponse), plus les games du joueur scouté ;
-  - le flex n'est retenu que si le 2e joueur a au moins 10 games (5 si le compte a moins de 300 games) et au moins la moitié des games du 1er.
-  - Exemples : Xerath → mid, Sivir → ADC (jamais flex), Thresh → support.
-- **Double flex** : attribution par les games (`permutations`). Bandeau « Rôles probables : … — 58 % de chances (d'après leurs games), échange possible » et « Akali : mid 36 games, top 22 games ». Le flex se résout tout seul quand ses autres rôles sont pris.
-- **Prédiction** (`enemyCandidates`, `predictEnemy`) :
-  - pool scouté, plus ce qu'il joue contre NOTRE laner (« vs »), méta, pro ;
-  - **joueur scouté : 0 game sur le champion → ×0,25 ; 1 à 4 games → ×0,6** ;
-  - compo prévue à plus de 75 % d'un seul type de dégâts → ×0,45 ;
-  - sans scouting : champion vu en pro au rôle (au moins 2 games) ou présent à au moins 10 % en Diamant+.
-- **Bans 1-3, plan de préparation** (`banPlan`) :
-  - confort du compte : volume, part de ses parties, WR, KDA ; One-trick, Main, Confort ;
-  - « Bat nos conforts » (au moins 15 games et 58 % contre nos S/A) ;
-  - « Confort de deux joueurs » (dans le top 3 de deux joueurs) ;
-  - bonus au meilleur joueur ; « Contrable par nous : X, Y » réduit le ban ;
-  - « Préparé par leurs bans » : ils ont banni notre counter ;
-  - sans plafond, pour garder un vrai ordre.
-- **Bans 4-5** (`recommendBans`) :
-  - pondérés par la **probabilité relative du pick** (0,35 + 0,65 × s/smax), pour rester cohérents avec les picks probables : 3,4 champions en commun sur 6 en moyenne dans l'historique ;
-  - +0,3 pour le 1er pick probable d'un rôle, +0,15 pour le 2e ;
-  - counters de nos picks, duos ou synergies à casser, enfermement mono-dégâts (uniquement avec un adversaire scouté) ;
-  - en bleu, pas de « Blindable » (le rouge contre-pick le top) ;
-  - **on ne se banne pas nos conforts S/A**, sauf duo adverse très fort ;
-  - ADC AP moins probable s'ils ont déjà un carry AP (×0,5).
-- **Choix d'équipe** :
-  - enchanteurs ×0,55 sur les **bans seulement** (Janna, Karma, Nami, Lulu, Milio, Seraphine, Sona, Soraka, Yuumi, Renata, Senna, Zilean, Taric, Bard, Ivern) ;
-  - champion jamais vu en pro ×0,92.
-  - Philosophie : **enfermer l'adversaire dans des picks qui n'aident pas sa compo** (ex. un support enchanteur à côté de Kai'Sa), plutôt que viser son confort à tout prix. Ne pas bannir un champion que le joueur ne joue pas en solo Q.
-- **Adversaire auto** (bouton à côté de « Nouvelle série », masqué si Drafter est lié) :
-  - drafte avec le même moteur vu de son côté, en ne voyant que notre solo Q ;
-  - avec profils : picks limités à ses 8 champions les plus joués au rôle ;
-  - attend le choix du côté, garde le top pour la fin, évite les picks contrables.
+| Critère | Poids | Quand | Calcul |
+|---|---|---|---|
+| Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : games en équipe ×4 + solo Q, tier list 20 %, plancher S 0,90 · A 0,78 · B 0,55 |
+| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · R5 ×0,8) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a changé (`proWeight`) |
+| Synergie | 25 (picks 1-3 ×1,2 · duo bot ×1,2) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
+| Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
+| Blind | même poids | laner inconnu et encore à venir | `blindInfo`, lu par rapport à la moyenne du rôle (`blindRel`) |
+| Timing | 25 × (1 · 0,7 · 0,4 · 0,15 · 0) selon le pick | début de draft | `timingScore` : ordre pro ; plancher 0,75 (S) et 0,5 (A) |
+| 1er pick pro | 25 × 0,85 (B1) ou 0,65 (R1-R2) | premier pick | pické tôt, présence, winrate ; ×0,2 si le laner est connu ; complété par la solo Q sous 25 games pro |
+| Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses et forces de `compTags` ; les manques ne pénalisent qu'à partir du 4e |
+| Plan | 25 × 0,5 | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
+| Réponse | 25 × 0,35 × confiance | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
+| Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
 
-## 6. Fiches adverses et préparation
+### Échelle (v3.8)
+- Neutre = 55. Écart × 195 à nos 2 premiers picks sans laner connu, × 160 ensuite, × 170 pour l'adversaire auto.
+- +3 par vrai argument (counter, synergie, réponse au plan, compo), jusqu'à +9.
+- **≤ 92** : pick normal, compression au-delà de 85.
+- **93-95** : affinité ≥ 0,75, counter ≥ 0,77 (≈ 53 %) et synergie/compo ≥ 0,65.
+- **96-100 « génie »** : en plus, casse leur compo, complète la nôtre et ne perd pas contre leur plan.
+
+### Bonus et malus ajoutés après l'échelle
+| Règle | Effet | Plafond |
+|---|---|---|
+| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +9 | 97 |
+| Notre réponse habituelle à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7 | 97 |
+| Anti-AP / anti-AD contre une compo mono-dégâts | +4 | 100 |
+| Top pris avant notre dernier pick, sauf sûr en blind, top adverse connu ou 3 critères réunis | −8 | |
+| Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
+| Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
+| Partenaire indispensable indisponible (`depPartners`) | −8 | |
+
+**Limite connue** : ces bonus passent par-dessus l'échelle. Un pick normal peut donc finir à 93-97, surtout aux 2 premiers picks. À traiter avec le recalage des notes.
+
+Mots affichés : ≥ 93 « Pick idéal », ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
+
+### Autour de la note
+- `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque.
+- Picks simultanés (`pickGroup`) : B2-B3, B4-B5, R1-R2 ont les mêmes bonus de timing.
+- `recommendDuos` : duos pro avérés seulement. `pickIdeas` : idées pendant les bans 1-3 (first pick en bleu, paires en rouge).
+
+### Détail des briques
+- **Méta solo Q** (`metaInfo`) : 60 % winrate, 40 % présence ; ×0,7 si le rôle n'est pas le sien.
+- **Pro** (`proScore`) : présence surtout, un peu de winrate, corrigé par l'évolution solo Q depuis les Worlds (`sinceDelta`, ±0,12 au plus).
+- **Blind** : 40 % absence de counters fréquents, 35 % position de pick pro, 25 % méta. Badge « sûr » ≥ 0,63, « risqué » ≤ 0,37.
+- **Échange de rôles possible** (deux flex) : 30 % pire cas + 70 % espérance.
+
+## 4. Plans de jeu (familles, `src/fams.js`)
+6 plans : Engage, Pick, Dive, Poke, Front-to-back, Split. 3 outils : frontline, réception, initiation. Poids de 0 à 3.
+- Lecture d'une compo (`planRead`) : dès 2 picks, affichée si la confiance est ≥ 0,45 ; les carries pèsent plus.
+- Relations mesurées en pro (`PLAN_EDGE`) : engage bat poke (fort), pick bat front-to-back (moyen), engage bat front-to-back (léger). Le reste est neutre.
+- Mélanger les plans gagne plus (53 % contre 47 %). Seuls dive et poke s'assument.
+- Outils exigés (`familyGaps`) : F2B = frontline 2 + réception 2 · engage = initiation 3 · poke = réception 2 · dive = 2 plongeurs · pick = initiation 2.
+
+Règles de classement de Bastien :
+- Classer par la nature du champion, pas par une situation de partie.
+- Engage : un champion de teamfight sans engage (Brand) ne dépasse pas 1.
+- Pick : un ulti global (Nocturne, Pantheon) vaut 3.
+- Dive : 3 = atteint la backline ET la tue ; sinon 2 (Olaf, Katarina, Kayn).
+- Front-to-back : la compo tue d'abord la frontline. Ni carry sans dégâts contre les tanks (Ashe), ni flanker (Twitch).
+- Split : les vrais split-pushers sont à 3. Provisoire : Brand poke 2, Udyr dive 2.
+
+## 5. Prédiction adverse et bans
+- **Rôle d'un pick adverse** (`enemyRole`, `src/ui.js`) : présence réelle au rôle (≥ 3 % ou ≥ 5 games pro), games du joueur scouté, +0,15 si notre rôle est déjà pris. Flex si un 2e joueur a ≥ 10 games (5 sur un petit compte) et au moins la moitié du 1er. `resolveFlex` le lève quand ses autres rôles sont pris.
+- **Prédiction** (`enemyCandidates`) : 60 % pool, 40 % contexte, plus la lecture de leurs bans, leurs habitudes contre notre laner et les counters directs. Joueur scouté : 0 game ×0,25, 1 à 4 games ×0,6. Compo à plus de 75 % d'un seul type de dégâts ×0,45.
+- **Bans 1-3** (`banPlan`) : confort du compte (volume, winrate, KDA, part de ses games). Montent : one-trick, bat nos conforts (≥ 15 games et ≥ 58 %), flex de deux joueurs, meilleur joueur, préparé par leurs bans. Descendent : contrable par nous.
+- **Bans 4-5** (`recommendBans`) : probabilité du pick × danger pour nous. Danger = counters de nos picks, duos à casser, outil qui leur manque (`banStrategy`), enfermement en un type de dégâts. Nos conforts S/A sont réduits, sauf duo adverse très fort.
+- **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
+
+## 6. Adversaire auto et analyse finale
+**Adversaire auto** (`simEnemyChoice`, `src/ui.js`) : il utilise `scorePick` de son côté, avec `SIMW` actif (poids pro 50 / 50, échelle ×170). Tout changement de `scorePick` le touche donc aussi, sauf s'il est placé derrière `SIMW`.
+- Sans famille : meilleurs picks du moteur. Bonus léger vers le plan de ses pools (`simPoolPlan`) ou de ses 2 premiers picks.
+- Famille cochée : champions du plan seulement (`simFamSet`), note 3 puis 2 ; rôle libre s'il y en a moins de 3 ou si le meilleur perd sa lane. Split = top seulement.
+- Règle de lane (`simRule`) : counter jusqu'à +6, moyen −4, perdant −6 à −15.
+- Niveaux (`SIM_LVL`) : Réaliste, Fort (lit notre plan aux bans 4-5), Extrême. Goûts par tirage (`simTaste`) : ±7, ±4, ±3.
+- Ses bans ont leur propre formule : il ne voit que notre solo Q.
+
+**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, cohérence, plans ±6. Les dégâts sont affichés sans compter. Sur 80 games, cette note ne prédit pas nos victoires.
+
+## 7. Fiches adverses et préparation
 
 - **Fiche (modal, clic sur un joueur adverse)** :
   - rang, pic, games, WR ;
@@ -122,25 +127,26 @@ Accès, règles et carte du code : `CLAUDE.md`. Procédures : `.claude/skills/`.
 - Procédure de préparation : skill `.claude/skills/prepa-adverse/`.
 - Règle : un compte avec moins de 80 games environ sur la saison → aller chercher ses saisons précédentes et ses comptes secondaires.
 
-## 7. Données et sources
+## 8. Données
+Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de chaque bloc dans `src/`.
 
-- Méta, matchups (Δ2) et synergies : lolalytics Diamant+, 30 jours. Profils de dégâts : lolalytics D+ du 03/12 (`data/lola-degats-dplus-2026-12-03.txt`).
-- Pro : 12 746 games pro 2025-2026 (ordre de pick, duos). Calibrage pro à refaire à la reprise de janvier 2027.
-- Nos games : Parthénon (72 games jusqu'au 17/11), puis l'historique de l'outil. Dans l'historique, 5 séries au 10/12 : 17/11 PickUp, 19/11 Funky, 26/11 EQX (compétition), 30/11 PouetPouet, 03/12 « Adversaire 03/12 ».
-- Pools : tiers dans `team.json` → `config.tiers` (et `TIERS_RAW` dans `data.js` pour les valeurs par défaut).
-  - Exemple : Fabien a Wukong en S et Shaco en A.
+| Donnée | Fichier | Source |
+|---|---|---|
+| Méta et évolution depuis les Worlds | `src/meta.js`, `src/data.js` | lolalytics Diamant+, patch seul |
+| Matchups (10 371 lignes) | `src/gen4.js` | lolalytics Diamant+, 30 jours, écart propre au matchup |
+| Synergies (9 501) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours |
+| Profils de dégâts | `src/gen3.js` | lolalytics Diamant+, 03/12 |
+| Pro : présence, ordre de pick, duos | `src/gen2.js`, `src/gen4.js` | 2025-2026, arrêté aux Worlds |
+| Builds de base | `src/builds.js` | OP.GG 16.23 (= 26.23) |
+| Nos games | `team.json`, `db/` | client LoL, Parthénon |
 
-## 8. Pistes ouvertes (la feuille de route à jour est dans le relais du projet)
-
-1. **Calibrage de l'outil** : enregistrer à chaque pick le n°1 de l'outil et son score, puis comparer avec l'or à 15 min contre le vis-à-vis, la part de dégâts, le rôle tenu et le résultat. Premier essai sur 70 picks : pas de signal net.
-2. **Leçons de nos scrims** (principe validé le 30/11) : garder les matchups solo Q/pro, ajouter une mémoire de nos erreurs.
+## 9. Idées déjà conçues, pas encore codées
+1. **Leçons de nos scrims** (principe validé le 30/11) : garder les matchups solo Q/pro, ajouter une mémoire de nos erreurs.
    - Périmètre : top et mid d'abord ; jungle à moitié ; bot seulement par paire exacte, poids faible.
    - Adversaire pické avant nous : malus sur nos candidats déjà battus par ce champion, raison affichée (ex. « Ornn contre Olaf : 2 défaites, −1,7k et −2,3k à 15 min ») ; les matchups gagnés aussi.
    - En blind : alerte si un champion qui nous bat souvent reste disponible (Aatrox, Olaf, Gwen top, Viktor mid) + proposition de le garder pour les bans 4-5.
    - Garde-fou : malus plafonné (ne remplace jamais le matchup), pondéré par le nombre de games (2 = faible, 4+ = plein) et l'ampleur (lane −1,5k à 15 min), chiffres visibles, titulaires seulement ; mise à jour à chaque « Fin de série ».
    - Doublon : les 3 games du 17/11 sont dans l'archive Parthénon et dans l'historique → dédoublonner (signature durée + or des 5 joueurs) ; le bonus de bans « menaces scrim » (1,25) est donc un peu gonflé.
    - Constats chiffrés : `docs/analyses/scrims-parthenon-2026.md`.
-3. **Builds adaptés** (v1.21-1.24 : clic sur nos champions en fin de draft, items exclusifs, anti-soin limité à 1-2 porteurs, ADC 3 premiers items offensifs) : brouillon. À reprendre : règles écrites à la main, listes de champions (soins, boucliers, mêlée…), builds de base OP.GG à relever à chaque patch, certains builds à moins de 6 items.
+2. **Builds adaptés** (v1.21-1.24 : clic sur nos champions en fin de draft, items exclusifs, anti-soin limité à 1-2 porteurs, ADC 3 premiers items offensifs) : brouillon. À reprendre : règles écrites à la main, listes de champions (soins, boucliers, mêlée…), builds de base OP.GG à relever à chaque patch, certains builds à moins de 6 items.
    - Retours coach (26/11) : habitudes adverses contre nos picks, fiches qui suivent la draft, familles de jeu (visuel des icônes à affiner).
-4. **Lookahead** (réponses adverses) pour les picks 4-5.
-5. Calibrage sur les games pro dès la reprise de janvier 2027.
