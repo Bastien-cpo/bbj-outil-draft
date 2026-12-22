@@ -24,7 +24,7 @@ Tout l'historique de l'équipe, rangé au même format, pour ne rien perdre et p
 Types d'événements `ev` : K kill, D drake, V larves, H héraut, B Baron, A Atakhan, T tour, I inhibiteur.
 
 ## Règles
-- L'archive est en **lecture seule** et chargée seulement à l'ouverture de l'onglet Historique : elle n'alourdit ni le démarrage ni la sauvegarde du navigateur.
+- L'archive est en **lecture seule** et chargée juste après l'affichage de la page, car elle compte dans les notes (1er pick de confiance, réponse habituelle). Elle n'est jamais enregistrée dans le navigateur.
 - Les stats de l'archive sont déjà comptées dans les fiches (base Parthénon jusqu'au 17/11) ; seules les séries de l'outil après le 17/11 s'y ajoutent → pas de double compte.
 - L'archive est exclue du « Bilan des drafts » (pas d'ordre de pick) mais chaque game a sa revue de partie (courbe d'or, phases, lanes, objectifs).
 - Reconstruire l'archive après un nouvel export : `python3 scripts/build_archive.py scrims_export.csv`.

@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.9)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.10)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -39,7 +39,7 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Critère | Poids | Quand | Calcul |
 |---|---|---|---|
 | Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : games en équipe ×4 + solo Q, tier list 20 %, plancher S 0,90 · A 0,78 · B 0,55 |
-| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · R5 ×0,8) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a changé (`proWeight`) |
+| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · R5 ×0,8) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
 | Synergie | 25 (picks 1-3 ×1,2 · duo bot ×1,2) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
 | Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
 | Blind | même poids | laner inconnu et encore à venir | `blindInfo`, lu par rapport à la moyenne du rôle (`blindRel`) |
@@ -67,6 +67,8 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
 | Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
+
+`TEAM_FP` et `TEAM_VS` se calculent sur l'historique et l'archive Parthénon, chargée au démarrage (`loadArchive`), à chaque affichage.
 
 **Limite connue** : ces bonus passent par-dessus l'échelle. Un pick normal peut donc finir à 93-97, surtout aux 2 premiers picks. À traiter avec le recalage des notes.
 

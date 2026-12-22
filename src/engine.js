@@ -117,7 +117,7 @@ function sinceDelta(c,role){ let x=role?SINCE_WR[c+"|"+role]:null; if(!x){ let b
 const proAdj=(c,role)=>clamp01(proScore(c)+Math.max(-0.12,Math.min(0.12,0.035*sinceDelta(c,role).d)));
 let SIMW=false; // v3.4 : vrai seulement pendant les calculs de l'adversaire auto (ui.js) → ces réglages ne touchent pas nos conseils
 // v3.6 : plus de games pro depuis ~2 mois (4 patchs) → le pro pèse moins ; encore moins si le champion a changé depuis (buff/nerf ou winrate solo Q qui a bougé)
-function proWeight(c,role){ const sd=sinceDelta(c,role), changed=(SINCE_PRO[c]||0)>0||(sd.measured&&Math.abs(sd.pts)>=1.5); return SIMW?(changed?0.4:0.5):(changed?0.45:0.58); }
+function proWeight(c,role){ const sd=sinceDelta(c,role), changed=c in SINCE_PRO||(sd.measured&&Math.abs(sd.pts)>=1.5); return SIMW?(changed?0.4:0.5):(changed?0.45:0.58); }
 function force(cfg,c,role){ const w=proWeight(c,role); return clamp01(w*proAdj(c,role)+(1-w)*metaInfo(c,role).v); } // nos conseils : 58 % pro / 42 % solo Q (45/55 si le champion a changé) ; adversaire auto : 50/50 (40/60)
 // Premiers picks bleus en pro 2026 : champion → [games, victoires], sert au critère « 1er pick pro »
 const B1_PRO={"Lee Sin":[58,30],"Camille":[18,7],"Bard":[25,8],"Varus":[41,22],"Jarvan IV":[131,57],"Ryze":[105,50],"Vi":[127,71],"Karma":[56,24],"Jayce":[46,18],"Rumble":[76,41],"Orianna":[127,69],"Nocturne":[83,38],"Ezreal":[95,55],"Naafiri":[22,11],"Viktor":[24,14],"Seraphine":[34,20],"Cassiopeia":[100,63],"Lulu":[18,11],"Lucian":[40,19],"Pantheon":[37,16],"Olaf":[23,13],"Syndra":[25,7],"Annie":[34,16],"Ashe":[21,13]};

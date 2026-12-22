@@ -62,6 +62,10 @@ async def drafter(b):
   async with cx.expect_page() as w: await d.evaluate(code)
   w=await w.value; await w.wait_for_timeout(3000)
   got=await w.evaluate("[live.draft.side,live.draft.actions[0]?.name,live.draft.actions[1]?.name,live.draft.actions[6]?.name]")
+  # Les bonus d'équipe doivent être les mêmes avant et après une visite de l'Historique (v3.10)
+  o=await cx.new_page(); await o.goto(SITE); await o.wait_for_timeout(2500); fp="JSON.stringify([TEAM_FP,TEAM_VS])"
+  a=await o.evaluate(fp); await o.evaluate("ui.tab='hist';render();ui.tab='draft';render()"); await o.wait_for_timeout(1500)
+  if a!=await o.evaluate(fp) or not await o.evaluate("ARCH&&ARCH.length>0"): return ["bonus d'équipe différents après une visite de l'Historique"]
   await cx.close(); return [] if got==["B","Ahri","Jinx","Nautilus"] else [f"favori Drafter : reçu {got} au lieu de B, Ahri, Jinx, Nautilus"]
 if __name__=="__main__":
   threading.Thread(target=serve,daemon=True).start()

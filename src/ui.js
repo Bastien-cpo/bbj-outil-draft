@@ -35,7 +35,7 @@ function migrate(c){ if(!c.wv||c.wv<7){ c.weights={...defaultConfig().weights}; 
 function loadLocal(){ try{ const d=JSON.parse(localStorage.getItem(LS)||"null"); if(d){ cfg=migrate(Object.assign(defaultConfig(),d.cfg||{})); prep=Object.assign(prep,d.prep||{}); if(d.live&&d.live.ts&&Date.now()-d.live.ts<6*3600e3) live=Object.assign(live,d.live); /* une draft de plus de 6 h est terminée : on repart propre */ if(d.history) history=d.history; Object.assign(ui,d.ui||{}); ui.tab="draft"; fixNames(); } }catch(e){} }
 function renderSync(){ const el=$("#sync"); if(el) el.textContent=syncNote; }
 
-function render(){ try{ resolveFlex(); }catch(e){}
+function render(){ try{ resolveFlex(); refreshTeamFP(); }catch(e){} // avant tout calcul de note : les bonus d'équipe ne dépendent pas de l'écran ouvert
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&ae.id==="gq"?[ae.selectionStart,ae.selectionEnd]:null;
@@ -199,7 +199,7 @@ function statsHtml(st){ if(!st||!st.us) return "";
 const prepFor=s=>(prep.opponent&&s.opponent&&prep.opponent.toLowerCase()===String(s.opponent).toLowerCase())?prep:{players:[],lineup:s.lineup};
 const RVN=r=>r==="B"?"Botlane":ROLE_NAMES[r];
 // Revues de draft en cache (mémoire + stockage local), calculées en tâche de fond après le chargement : l'Historique s'ouvre sans attendre
-const RV_LS=LS+"-rv", RV_V="1.20"; let _rv=null, _rvT=null;
+const RV_LS=LS+"-rv", RV_V=($("header small")||{}).textContent; let _rv=null, _rvT=null;
 function hashStr(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+t.length.toString(36); }
 function rvStore(){ if(!_rv){ try{ _rv=JSON.parse(localStorage.getItem(RV_LS)||"null"); }catch(e){} if(!_rv||_rv.v!==RV_V||!_rv.m) _rv={v:RV_V,m:{}}; } return _rv; }
 function rvKey(s,gi){ const p=prepFor(s); return hashStr(JSON.stringify([s.lineup,s.games.slice(0,gi+1).map(g=>[g.side,g.actions,g.result]),s.games[gi].stats||0,cfg.tiers,cfg.weights,cfg.roleOrder,cfg.excludeD,p===prep?[p.opponent,p.players]:0])); }
@@ -268,9 +268,9 @@ function reviewSummaryHtml(){ const S=realSeries(); const key=JSON.stringify(S.m
         <span>Games où ≥ 60 % des picks étaient dans le top 3 : ${wr(v.followed)}</span><span>Autres games : ${wr(v.notFollowed)}</span></div>
       <div><b>Par série</b>${v.series.map(s=>`<span>${esc(s.date)} vs ${esc(s.opp||"?")} : ${s.w}/${s.n} · draft ${s.win} % · top 3 ${s.t3} %</span>`).join("")}</div>
     </div><p class="muted">Ouvre une game pour sa revue détaillée. Peu de games pour l'instant : à lire comme une tendance, pas comme une vérité.</p></section>`; }
-// Archive Parthénon (db/archive-parthenon.json) : 72 games de juin au 17/11, chargées seulement à l'ouverture de l'Historique,
+// Archive Parthénon (db/archive-parthenon.json) : 72 games de juin au 17/11, chargées juste après l'affichage,
 // en lecture seule, jamais enregistrées dans le navigateur ni dans team.json, et exclues du bilan des drafts (picks sans ordre ni bans)
-let ARCH=null, _archLoading=false;
+let ARCH=null;
 // Nos premiers picks de confiance : main S d'un joueur qui gagne chez nous (games Parthénon + séries), ou champion S presque toujours banni contre nous
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   (history.series||[]).concat(ARCH||[]).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
@@ -289,11 +289,12 @@ function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k
     const op=open[c]||0, tk=took[c]||0, rate=op?tk/op:0, wrOk=g<3||w/g>=0.5;
     if(b>=4&&op>=3&&rate>=0.3&&wrOk){ v=Math.max(v,0.5+0.3*Math.min(1,rate/0.6)); why=why||`Souvent banni contre nous (${b}×), pris ${tk}/${op} fois quand ouvert${g>=3?`, ${Math.round(w/g*100)} % de victoires`:""}`; }
     if(why) TEAM_FP[c]={v,why,roles:[r]}; }); }); }
-function loadArchive(){ if(ARCH||_archLoading) return; _archLoading=true;
-  fetch("db/archive-parthenon.json").then(r=>r.ok?r.json():null).then(d=>{ ARCH=(d&&d.series||[]).map(x=>Object.assign(x,{arch:true})); try{ refreshTeamFP(); }catch(e){} if(ui.tab==="hist") render(); }).catch(()=>{ ARCH=[]; }); }
+// Chargée au démarrage (v3.10) : elle compte dans les notes (1er pick de confiance, réponse habituelle), qui changeaient selon que l'Historique avait été ouvert ou non
+function loadArchive(){
+  return fetch("db/archive-parthenon.json").then(r=>r.ok?r.json():null).then(d=>{ ARCH=(d&&d.series||[]).map(x=>Object.assign(x,{arch:true})); _mk=""; render(); }).catch(()=>{ ARCH=[]; }); }
 const histAll=()=>(history.series||[]).concat(ui.archOpen&&ARCH?ARCH:[]);
 function viewHistory(){
-  loadArchive(); const S=histAll(), nLive=(history.series||[]).length;
+  const S=histAll(), nLive=(history.series||[]).length;
   if(ui.hist&&S[ui.hist.s]&&S[ui.hist.s].games[ui.hist.g]){ const s=S[ui.hist.s], g=s.games[ui.hist.g];
     return `<div class="dtop"><button class="btn sm" data-act="hclose">← Historique</button><b>${esc(s.date)} · ${esc(s.type||"Scrim")} vs ${esc(s.opponent)} · Game ${ui.hist.g+1} ${g.result==="W"?"(victoire)":g.result==="L"?"(défaite)":""}</b></div>
       ${(()=>{ ui.histOpp=s.opponent||""; const h=`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,"hist")}${s.arch?`<p class="muted sm">Archive Parthénon : picks sans ordre ni bans (non enregistrés), rôles déduits automatiquement.</p>`:""}${analysisHtml(s,ui.hist.g)}${s.arch?"":reviewHtml(s,ui.hist.g)}${statsHtml(g.stats)}</div>${boardCol("R",g,true)}</section>`; ui.histOpp=null; return h; })()}`; }
@@ -365,7 +366,7 @@ function swapBanner(){ const them=live.draft.side==="B"?"R":"B", S=teamPicks(liv
   return `<div class="flexw"><b>⚠ Rôles probables : ${S.map(p=>`${esc(p.name)} ${ROLE_NAMES[p.role].toLowerCase()}`).join(", ")} — ${Math.round(100*S[0].swapP)} % de chances (d'après leurs games), échange possible</b><span>${st.map(line).join(" · ")}</span></div>`; }
 function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
   return swapBanner()+fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
-function pickBubbles(){ try{ refreshTeamFP(); }catch(e){}
+function pickBubbles(){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24)); lastRecs={};
   // Mot-clé sous chaque suggestion : l'argument qui la distingue (un argument partagé par plus de la moitié de la ligne ne dit rien)
   Object.values(r).forEach(R=>{ const L=R.list.slice(0,14), f={}; L.forEach(x=>(x.args||[]).forEach(a=>{ const k=PICK_KW.find(([re])=>re.test(a)); if(k) f[k[1]]=(f[k[1]]||0)+1; }));
@@ -986,4 +987,4 @@ function importFromHash(){ const m=location.hash.match(/^#import=([\w-]+)/); if(
   games.forEach((g,i)=>{ const x=list[i]; if(!x) return; g.stats={gameId:x.gameId,min:x.min,us:x.us,them:x.them,objUs:x.objUs,objThem:x.objThem}; if(!g.result&&x.win!=null) g.result=x.win?"W":"L"; });
   delete s.pendingExport; saveLocal(); saveNow(); if(bbjBC) bbjBC.postMessage("reload");
   ui.tab="hist"; flash(`Stats de ${Math.min(list.length,games.length)} games ajoutées à la série vs ${s.opponent}`); render(); }
-loadLocal(); ui.tuto=false; render(); initSnapshot(); setTimeout(importFromHash,300); setTimeout(rvWarm,2500);
+loadLocal(); ui.tuto=false; render(); initSnapshot(); setTimeout(importFromHash,300); loadArchive().then(()=>setTimeout(rvWarm,2000));
