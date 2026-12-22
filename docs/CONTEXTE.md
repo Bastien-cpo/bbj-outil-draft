@@ -12,6 +12,7 @@ Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et phil
 ## 2. Drafter et fin de série
 Le favori charge `relay/overlay.js` depuis le site. **Ne jamais déplacer ce fichier** : l'adresse est enregistrée dans le navigateur de chaque joueur.
 Il lit la page Drafter toutes les 0,5 s et envoie l'état à `applyDrafter` (`src/ui.js`).
+Après import, `fixRoles` (`src/ui.js`) remplace les rôles de la draft par ceux du client LoL, plus fiables.
 
 ### Drafter
 - Le favori « BBJ ➜ Drafter » ouvre le site GitHub, qui suit la room.

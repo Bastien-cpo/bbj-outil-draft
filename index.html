@@ -245,7 +245,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.10 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v3.11 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1950,7 +1950,12 @@ function saveNow(){ clearTimeout(_saveT); _saveT=null; if(window.__bbjYield) ret
 // Fayk → Romain, Billy → Fabien (vrais prénoms) : anciennes lineups, historique et préparation
 const RENAMED={Fayk:"Romain",Billy:"Fabien"};
 function fixLineup(l){ if(l) for(const r in l) if(RENAMED[l[r]]) l[r]=RENAMED[l[r]]; return l; }
-function fixNames(){ if(prep) fixLineup(prep.lineup); ((history&&history.series)||[]).forEach(s=>fixLineup(s.lineup)); if(RENAMED[ui.poolPlayer]) ui.poolPlayer=RENAMED[ui.poolPlayer]; }
+// v3.11 : rôles d'une game importée = ceux du client LoL (Drafter peut garder un rôle deviné, ex. Ezreal jungle le 03/12).
+// Garde-fou : les 5 champions correspondent et le support a le moins de CS, sinon on ne touche à rien.
+function fixRoles(g){ const st=g.stats; if(!st) return; [["us",g.side],["them",g.side==="B"?"R":"B"]].forEach(([k,sd])=>{ const T=st[k], P=(g.actions||[]).filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===sd);
+  if(!T||P.length!==5||!ROLES.every(r=>T[r]&&P.some(a=>a.name===RIOT_KEY[String(T[r].c)]))||ROLES.some(r=>r!=="S"&&T[r].cs<=T.S.cs)) return;
+  P.forEach(a=>{ a.role=ROLES.find(r=>RIOT_KEY[String(T[r].c)]===a.name); a.flex=false; delete a.fx; delete a.fxr; }); }); }
+function fixNames(){ if(prep) fixLineup(prep.lineup); ((history&&history.series)||[]).forEach(s=>{ fixLineup(s.lineup); (s.games||[]).forEach(fixRoles); }); if(RENAMED[ui.poolPlayer]) ui.poolPlayer=RENAMED[ui.poolPlayer]; }
 function migrate(c){ if(!c.wv||c.wv<7){ c.weights={...defaultConfig().weights}; c.wv=7; } if(c.wv<8){ c.roleOrder=["J","A","S","M","T"]; c.wv=8; } if(c.wv<9){ c.weights={affinite:25, force:25, synergie:25, matchup:25}; c.wv=9; }
   for(const o in RENAMED) if(c.tiers[o]){ if(!c.tiers[RENAMED[o]]) c.tiers[RENAMED[o]]=c.tiers[o]; delete c.tiers[o]; }
   const d0=defaultConfig().tiers; PLAYERS.forEach(p=>{ if(!c.tiers[p.id]) c.tiers[p.id]=d0[p.id]; }); return c; }
@@ -2223,7 +2228,7 @@ function viewHistory(){
   if(!S.length) return teamEarlyHtml()+`<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`+archHead();
   return teamEarlyHtml()+reviewSummaryHtml()+S.map((s,si)=>(si===nLive?archHead():"")+`<section class="card hs"><h3>${esc(s.date)} · vs ${s.arch?`<span class="muted">${esc(s.opponent)}</span>`:`<input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}">`} <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
     ${s.arch?`<span class="tag">Parthénon · ${s.games.length} games</span>`:`<button class="btn sm" data-act="htype" data-s="${si}" title="Changer le type">${esc(s.type||"Scrim")}${(s.type||"Scrim")==="Scrim"?` · ${s.games.length} games`:""}</button>`}${s.note?` <span class="muted">${esc(s.note)}</span>`:""}${!s.arch&&si<nLive&&!s.games.some(g=>g.stats)?(ui.delS===si?` <button class="btn sm l" data-act="hdel" data-s="${si}">Confirmer la suppression</button><button class="btn sm" data-act="hdelno">Non</button>`:` <button class="btn sm" data-act="hdel" data-s="${si}" title="Supprimer cette série (test, erreur). Les séries avec stats importées ne sont pas supprimables.">Supprimer</button>`):""}</h3>
-    ${s.games.map((g,gi)=>{ const us=g.side, them=us==="B"?"R":"B", P=t=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===t);
+    ${s.games.map((g,gi)=>{ const us=g.side, them=us==="B"?"R":"B", P=t=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===t).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)); // top → support
       return `<div class="hg" data-act="hview" data-s="${si}" data-g="${gi}"><b class="${g.result==="W"?"w":g.result==="L"?"l":""}">G${gi+1} ${g.result==="W"?"✓":g.result==="L"?"✗":"·"}</b><span class="muted">${us==="B"?"Blue":"Red"}</span>
         <span class="hp">${P(us).map(a=>av(a.name,"sm")).join("")}</span><span class="muted">vs</span><span class="hp">${P(them).map(a=>av(a.name,"sm")).join("")}</span>${g.note?`<span class="muted">${esc(g.note)}</span>`:""}</div>`; }).join("")}</section>`).join("")+(ui.archOpen&&ARCH&&ARCH.length?"":archHead());
 }

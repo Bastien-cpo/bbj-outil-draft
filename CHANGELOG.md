@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.11 (22/12)
+- Historique : les champions de chaque game sont rangés de gauche à droite, top, jungle, mid, ADC, support, chez nous et chez eux.
+- Rôles inversés corrigés (G1 du 03/12, G1 et G2 du 11/12) : ceux du client LoL remplacent ceux de la draft, aussi pour les prochains imports. Les revues de ces games sont donc justes.
+
 ## v3.10 (22/12)
 - Champion nerfé depuis les Worlds : le pro pèse aussi moins pour lui (45 % au lieu de 58 %), comme pour un champion buffé. Touche nos conseils et l'adversaire auto.
 - Nos bonus d'équipe (« main qui gagne chez nous », « notre réponse habituelle ») comptent toujours l'archive Parthénon. Avant, il fallait avoir ouvert l'Historique : deux joueurs pouvaient voir des notes différentes.

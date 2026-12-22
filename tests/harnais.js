@@ -16,6 +16,6 @@ module.exports=function(){
   const run=c=>vm.runInContext(c,ctx);
   // Profil de l'équipe : sans lui l'affinité est neutre et les notes sont fausses (piège déjà rencontré en v3.6)
   ctx.__team=team; ctx.__arch=JSON.parse(fs.readFileSync(R+"/db/archive-parthenon.json","utf8")).series.map(s=>({...s,arch:true}));
-  run("cfg=migrate(Object.assign(defaultConfig(),__team.config)); history=__team.history; ARCH=__arch; prep.lineup={...DEF_LINEUP}; refreshTeamFP();");
+  run("cfg=migrate(Object.assign(defaultConfig(),__team.config)); history=__team.history; fixNames(); ARCH=__arch; prep.lineup={...DEF_LINEUP}; refreshTeamFP();");
   return {run, team, ctx};
 };
