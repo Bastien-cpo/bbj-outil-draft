@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.16)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.17)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -49,8 +49,8 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Timing | 25 × (1 · 0,7 · 0,4 · 0,15 · 0) selon le pick | début de draft | `timingScore` : ordre pro ; plancher 0,75 (S) et 0,5 (A) |
 | 1er pick pro | 25 × 0,85 (B1) ou 0,65 (R1-R2) | premier pick | pické tôt, présence, winrate ; ×0,2 si le laner est connu ; complété par la solo Q sous 25 games pro |
 | Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses et forces de `compTags` ; les manques ne pénalisent qu'à partir du 4e |
-| Plan | 25 × 0,5 | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
-| Réponse | 25 × 0,35 × confiance | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
+| Plan | 25 × 0,25 (adversaire auto 0,5) | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
+| Réponse | 25 × 0,15 × confiance (adversaire auto 0,35) | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
 
 ### Counters entre rôles (v3.14)
@@ -86,6 +86,7 @@ Une game présente dans l'archive et dans l'historique (17/11) ne compte qu'une 
 Mots affichés : ≥ 95 « Exceptionnel », ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
 
 ### Autour de la note
+- `flexIdeas` (v3.17) : aux picks 4-5, déplace un champion déjà pris vers un rôle ouvert et cherche le meilleur pick pour sa lane. Proposé si la somme des deux `x` gagne au moins 6 points (`FLEX_MIN`). Aucun bonus de « surprise » : jouer un rôle inhabituel ne gagne pas plus chez les pros.
 - `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque.
 - Picks simultanés (`pickGroup`) : B2-B3, B4-B5, R1-R2 ont les mêmes bonus de timing.
 - `recommendDuos` : duos pro avérés seulement. `pickIdeas` : idées pendant les bans 1-3 (first pick en bleu, paires en rouge).
@@ -100,7 +101,8 @@ Mots affichés : ≥ 95 « Exceptionnel », ≥ 85 « Excellent », ≥ 75 « Tr
 6 plans : Engage, Pick, Dive, Poke, Front-to-back, Split. 3 outils : frontline, réception, initiation. Poids de 0 à 3.
 - Lecture d'une compo (`planRead`) : dès 2 picks, affichée si la confiance est ≥ 0,45 ; les carries pèsent plus.
 - Relations mesurées en pro (`PLAN_EDGE`) : engage bat poke (fort), pick bat front-to-back (moyen), engage bat front-to-back (léger). Le reste est neutre.
-- Mélanger les plans gagne plus (53 % contre 47 %). Seuls dive et poke s'assument.
+- Mélanger les plans : 53 % contre 47 % en 1re division sur 2 678 games, mais l'écart disparaît sur 12 781 games une fois la force des champions retirée. Poids réduits en v3.17. Seuls dive et poke s'assument.
+- Les relations ci-dessus ne se confirment pas non plus sur 12 781 games : poids faible.
 - Outils exigés (`familyGaps`) : F2B = frontline 2 + réception 2 · engage = initiation 3 · poke = réception 2 · dive = 2 plongeurs · pick = initiation 2.
 
 Règles de classement de Bastien :
@@ -129,7 +131,7 @@ Règles de classement de Bastien :
 
 **Attributs** (`attrsOf`) : carries sans dash, longue portée, globaux, zones au sol, vision. Affichés en fin de draft, sans effet sur la note.
 
-**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, counters entre rôles ±6, cohérence, plans ±6. Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). C'est un avantage de draft, pas une chance de victoire : sur nos 85 games, elle ne prédit pas le résultat ; le facteur le plus lié à l'or à 15 min est celui des lanes.
+**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9, cohérence, plans ±2,4. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
 
 ## 7. Fiches adverses et préparation
 

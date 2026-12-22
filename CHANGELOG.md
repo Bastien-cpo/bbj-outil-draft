@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.17 (22/12)
+Réglages d'après 12 781 games pro 2026 (`docs/analyses/pro-2026-criteres.md`). Nos conseils seulement, l'adversaire auto ne change pas.
+- Fin de draft : les lanes et les duels entre rôles pèsent plus, le plan de jeu beaucoup moins (±1,5 % au lieu de ±3,6 %). Le pourcentage correspond maintenant à ce qu'on observe chez les pros.
+- Picks 3 à 5 : les critères « Plan » et « Réponse » pèsent environ deux fois moins.
+- Flex surprise : aux picks 4 et 5, une ligne « Flex » propose de déplacer un champion déjà pris pour libérer sa lane, si le total des deux rôles est nettement meilleur.
+
 ## v3.16 (22/12)
 - Tiers fluides : la confiance suit une pente continue de D à S. Le tier donne la zone, les games en équipe et en solo Q placent le champion dedans. Un B très joué peut dépasser un A jamais joué.
 - Les séries importées depuis le 17/11 comptent dans l'expérience de chaque joueur (avant : archive seulement).

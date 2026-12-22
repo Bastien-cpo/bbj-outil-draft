@@ -1,5 +1,7 @@
 # Familles v2 : calibrage sur les games pro 2026 (15/12/2026)
 
+> Dépassé en partie : l'avantage des compos mélangées ne tient pas une fois la force des champions retirée. Voir `pro-2026-criteres.md`.
+
 Source : Leaguepedia (API cargo, `ScoreboardGames`), 2 678 games 2026 de 1re division : LCK, LPL, LEC, LCS, LCP, CBLOL (saisons + playoffs), First Stand, MSI, EWC, Worlds (hors LCK CL, LCK AS, LPLOL, qualifs en ligne). Chaque game = 2 compos (5 356 compos). Profils : `src/fams.js` du 15/12 (avec Sett sans F2B). Script : `tools/pro-calib.js` (à lancer dans le navigateur intégré sur lol.fandom.com après la collecte `window.G`, ~3 min avec la limite de débit).
 
 ## 1. Les pros composent-ils par famille ?
