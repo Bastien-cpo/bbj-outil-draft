@@ -1002,7 +1002,7 @@ function scorePick(cfg,c,role,ctx){
   let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
   if(antiDmg) score=Math.min(100,score+4);
   // Premier pick : léger bonus pour nos premiers picks de confiance (sans dépasser un pick réellement meilleur : +4 au plus)
-  const tfp=(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score=Math.min(97,score+Math.round(9*tfp.v)); // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
+  const tfp=!SIMW&&(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score=Math.min(97,score+Math.round(9*tfp.v)); // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
@@ -1028,7 +1028,8 @@ function scorePick(cfg,c,role,ctx){
   // Top avant notre dernier pick : en pro (et chez nous), le top se garde pour le counter en dernier → léger retrait, sauf top vraiment sûr en blind
   if(role==="T"&&(ctx.after!=null?ctx.after>0:(ctx.open||[]).length>=2)&&(ctx.allies||[]).length>=2&&!strong&&!(ctx.enemies||[]).some(e=>e.roles.length===1&&e.roles[0]==="T")){ /* top adverse déjà connu : plus rien à garder */ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
   // Notre réponse habituelle à leur laner : popularité (nombre de games) + réussite (winrate lissé) dans nos scrims/compétitions
-  let habit=null; if(mu.mode==="lane"){ const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
+  let habit=null; if(!SIMW&&mu.mode==="lane"){ // SIMW : nos résultats ne profitent pas à l'adversaire auto
+    const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
     if(h&&h.g>=2){ const pop=Math.min(1,h.g/5), wr=(h.w+1)/(h.g+2), v=clamp01(pop*(0.5+(wr-0.5)*1.6)); if(v>0.1){ const add=Math.round(7*v); score=Math.min(97,score+add); habit={opp:opp.name,...h,add}; } } }
   // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
   { const fd=fixedDuos(c,role); if(fd){ const L=fd.strong.concat(fd.weak), pen=fd.strong.length?7:3, ally=(ctx.allies||[]).length&&(ctx.alliesObj||[]).find(a=>a.role===fd.role);

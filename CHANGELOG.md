@@ -5,6 +5,7 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 ## v3.10 (22/12)
 - Champion nerfé depuis les Worlds : le pro pèse aussi moins pour lui (45 % au lieu de 58 %), comme pour un champion buffé. Touche nos conseils et l'adversaire auto.
 - Nos bonus d'équipe (« main qui gagne chez nous », « notre réponse habituelle ») comptent toujours l'archive Parthénon. Avant, il fallait avoir ouvert l'Historique : deux joueurs pouvaient voir des notes différentes.
+- Adversaire auto : il ne reçoit plus nos bonus d'équipe (il ouvrait sur nos mains parce qu'ils gagnent chez nous).
 - Les idées de first pick pendant les bans tiennent compte de ces bonus dès le premier affichage.
 - Revue de draft : recalculée à chaque version (elle gardait en mémoire les notes d'anciennes versions).
 

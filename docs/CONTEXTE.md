@@ -108,7 +108,7 @@ Règles de classement de Bastien :
 - **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
 
 ## 6. Adversaire auto et analyse finale
-**Adversaire auto** (`simEnemyChoice`, `src/ui.js`) : il utilise `scorePick` de son côté, avec `SIMW` actif (poids pro 50 / 50, échelle ×170). Tout changement de `scorePick` le touche donc aussi, sauf s'il est placé derrière `SIMW`.
+**Adversaire auto** (`simEnemyChoice`, `src/ui.js`) : il utilise `scorePick` de son côté, avec `SIMW` actif (poids pro 50 / 50, échelle ×170, sans nos bonus `TEAM_FP` et `TEAM_VS`). Tout changement de `scorePick` le touche donc aussi, sauf s'il est placé derrière `SIMW`.
 - Sans famille : meilleurs picks du moteur. Bonus léger vers le plan de ses pools (`simPoolPlan`) ou de ses 2 premiers picks.
 - Famille cochée : champions du plan seulement (`simFamSet`), note 3 puis 2 ; rôle libre s'il y en a moins de 3 ou si le meilleur perd sa lane. Split = top seulement.
 - Règle de lane (`simRule`) : counter jusqu'à +6, moyen −4, perdant −6 à −15.
