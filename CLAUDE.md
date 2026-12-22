@@ -2,7 +2,7 @@
 
 Outil de draft LoL (fearless) de l'équipe **BBJ (Blocked by Jungle)**, utilisé avec drafter.lol. Réponses **en français**, concises. Économie de crédits : ne lire que les fichiers utiles à la tâche (voir la carte du code), jamais un fichier `gen*.js` en entier (données sur une ligne de 170 Ko).
 
-Le relais de séance (état, feuille de route) est dans le projet claude.ai « Outil de draft BBJ » : `claude/relais-outil-draft.md`. Le détail des calculs du moteur est dans `docs/CONTEXTE.md` (à ouvrir seulement si la tâche touche au moteur).
+Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `claude/relais-outil-draft.md` (état), `claude/etat.json` (tâches), `claude/decisions.md`. **Ce dépôt est public** : ne rien y écrire sur le relais, le coach ou des personnes. Chaque décision de Bastien s'écrit dans `decisions.md` dans le même tour, car le début d'une longue conversation peut être perdu. Le détail des calculs du moteur est dans `docs/CONTEXTE.md` (à ouvrir seulement si la tâche touche au moteur ; écrit pour la v2.2, vérifier les chiffres dans `engine.js`).
 
 ## Procédures (skills `.claude/skills/`)
 | Tâche | Skill |
@@ -11,6 +11,10 @@ Le relais de séance (état, feuille de route) est dans le projet claude.ai « O
 | Vérifier / réparer l'import d'une série (« Fin de série ») | `import-serie` |
 | Sortir une version (build, tests, changelog, push) | `sortie-version` → `tools/release.sh` |
 | Mettre à jour les données après un patch LoL | `maj-patch` |
+| Écrire ou modifier du code | `ponytail` (le plus petit changement complet) |
+| Relire une version qui touche notes, bans ou Drafter, avant publication | `ponytail-review` |
+| Préciser une idée floue avant de coder | `grill-me` |
+| Clore la séance | `relais` |
 
 ## Accès
 - Dépôt `Bastien-cpo/bbj-outil-draft`, branche `main`, cloné dans `/home/claude/bbj-outil-draft`. Toujours `git pull --rebase` avant de commencer et avant de pousser : le script du PC pousse `team.json` et `db/raw/` directement sur GitHub.
@@ -27,16 +31,7 @@ Le relais de séance (état, feuille de route) est dans le projet claude.ai « O
 - Demander avant d'envoyer, publier hors dépôt, acheter ou supprimer.
 
 ## L'équipe
-- Titulaires (prénoms dans l'outil) : **Romain** top, **Fabien** jungle, **JH** mid, **Bastien** ADC (co-manager avec JH), **Léo** support. Remplaçants : **Bounty** (coach à mi-temps, support quand Léo est absent → priorité à son confort) et **Yeyozz** (top) ; affinité d'un remplaçant ×1,6.
-- Niveau ~Maître → stats sur échantillon Diamant+. Scrims ≈ 3 games ; officiels en BO3 fearless ; infos adverses = nom + op.gg. Éliminés le 26/11 (EQX), l'outil continue d'évoluer avec chaque série.
-- Parthénon = site d'équipe géré par Pascal (archive jusqu'au 17/11) ; depuis, nos games viennent de « Fin de série » (PC de Bastien). Les coéquipiers n'installent que le favori.
-- Le top a un pool peu adapté au counterpick ; le pick 5 rouge n'est pas toujours le top ; à notre niveau les matchups de lane comptent plus que chez les pros. Flex à signaler discrètement (Viktor/Syndra entre Bastien et JH, Ambessa, Mundo…).
-
-## Philosophie de draft (validée par Bastien)
-- Vision : automatiser la draft (conseiller branché sur Drafter) et surtout mesurer/améliorer la qualité de nos drafts dans le temps (revue). Outil léger, rapide, sans lag ; raccourcis clavier pas prioritaires. v1.0 = première version partagée à l'équipe (21/11/2026).
-- Bans 1-3 : confort adverse (selon nos counters et leurs bans) ; bans 4-5 adaptés aux picks, counters, blindables ; bans d'enchanteurs peu rentables. Idée clé : enfermer l'adversaire (ex. triple AP via les bans 4-5) puis pick anti-AP ; ne pas bannir ce qu'un joueur ne joue pas en solo Q.
-- Données : jusqu'à la reprise pro (janvier 2027), patch notes = source principale ; pro = référence (blindabilité, counters, synergies), corrigée par l'effet réel des patchs (WR solo Q avant/après). Utiliser notre historique pour ne pas répéter les drafts/matchups perdus (top et mid surtout).
-- Sur 80 games, la note de draft ne prédit pas nos victoires (corrélation 0,00) : confort et cohérence de compo comptent (voir `docs/analyses/`).
+Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Bounty (support) et Yeyozz (top). Niveau Maître : à notre niveau, les matchups de lane comptent plus que chez les pros. Contexte complet et philosophie de draft : `docs/EQUIPE.md`, à lire avant de toucher aux notes ou aux bans.
 
 ## Carte du code (fonction → fichier)
 | Fichier | Contenu | Fonctions clés |
@@ -48,10 +43,10 @@ Le relais de séance (état, feuille de route) est dans le projet claude.ai « O
 | `src/gen3.js` | `SYN_DP_RAW` (synergies), `DMG_RAW` (profils de dégâts) | — |
 | `src/gen4.js` | `LOLA_RAW` (matchups Δ2 lolalytics), ordre de pick pro, `PRO_DUO_RAW`, `RIOT_KEYS_RAW` | — |
 | `src/genbot.js` | `BOT_SYN_RAW` (796 duos bot) | — |
-| `src/engine.js` (1 240 l.) | tout le calcul | affinité `affinity` l.176 · force `force`/`proScore` l.114-125 · synergie `synergy` l.217 · matchup `matchup` l.265 · compo `cohesion` l.302 · **`scorePick` l.339** · `recommendPicks` l.528 · `predictEnemy`/`enemyCandidates` l.605-616 · `recommendDuos`/`pickIdeas` l.690-711 · **`banPlan` l.801** · **`recommendBans` l.863** · familles `familiesOf` l.989 · analyse finale `analyzeFinal` l.1126 · revue `draftReview` l.1195 · `defaultConfig` l.138 |
-| `src/builds.js` | builds adaptés (brouillon) | `draftBuilds` l.70 |
-| `src/ui.js` (1 030 l.) | interface | rôle adverse **`enemyRole` l.797** · Drafter `applyDrafter` l.114 · `viewDraft` l.347 · `viewPrep` l.685 · `viewHistory` l.324 · fiche adverse `scoutModal` l.640 · Adversaire auto `simEnemyChoice` l.818 · chargement `team.json` `initSnapshot` l.1009 · code du favori `RELAY_CODE` l.94 |
-| `src/template.html` | page, CSS, **numéro de version** (l.267) | — |
+| `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · compo `cohesion` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · `recommendDuos`/`pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
+| `src/builds.js` | builds adaptés (brouillon) | `draftBuilds` |
+| `src/ui.js` | interface | rôle adverse **`enemyRole`** · Drafter `applyDrafter` · `viewDraft` · `viewPrep` · `viewHistory` · fiche adverse `scoutModal` · Adversaire auto `simEnemyChoice` · chargement `team.json` `initSnapshot` · code du favori `RELAY_CODE` |
+| `src/template.html` | page, CSS, **numéro de version** | — |
 | `build.py` | assemble `src/` → `index.html` (racine) | — |
 | `team.json` | `config` (tiers), `prep` (préparation adverse), `history.series` (nos séries + stats) | — |
 | `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js` | — |
@@ -60,4 +55,6 @@ Le relais de séance (état, feuille de route) est dans le projet claude.ai « O
 | `docs/` | `CONTEXTE.md` (moteur), `analyses/`, `archive/` (changelog complet) | — |
 | `archive/` | sources brutes déjà converties (lolalytics, metabot, gol.gg, Parthénon…), ancien `relay/` | — |
 
-Les numéros de ligne bougent : les vérifier avec `grep -n "function nom" src/fichier.js` avant d'éditer.
+## Lire le code sans gaspiller
+- Trouver une fonction : `grep -n "function nom" src/engine.js src/ui.js | cut -c1-160`, puis lire seulement ses lignes.
+- Toujours `| cut -c1-200` après un `grep` : une ligne de données peut faire 170 Ko. Ne jamais chercher dans `index.html`, c'est une copie générée de `src/`.
