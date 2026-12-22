@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.16 (22/12)
+- Tiers fluides : la confiance suit une pente continue de D à S. Le tier donne la zone, les games en équipe et en solo Q placent le champion dedans. Un B très joué peut dépasser un A jamais joué.
+- Les séries importées depuis le 17/11 comptent dans l'expérience de chaque joueur (avant : archive seulement).
+- Fin de draft : carries sans dash, longue portée, globaux, zones au sol et vision des deux équipes. Information seulement, sans effet sur la note.
+
 ## v3.15 (22/12)
 Recalage de nos notes. L'adversaire auto et les bans ne changent pas.
 - 95 et plus = exceptionnel : vrai counter sans perdre sa lane, bon dans notre compo, loin devant le 2e choix. 4 conseils sur 240 dans nos drafts.

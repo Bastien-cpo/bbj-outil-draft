@@ -166,25 +166,17 @@ function tierFor(cfg,pid,role,c){
   const t=(cfg.tiers[pid]||{})[c]; if(!t) return null;
   return playerMain(pid)===role? t : TIER_DOWN[t];
 }
-// Affinité = expérience réelle : games en scrim/compétition (Parthenon, comptent 4×) + games en solo Q au bon rôle.
-// La tier list ne sert que de repère quand il n'y a aucune game.
+// Affinité (v3.16) : une pente continue de D à S. Le tier donne la zone, l'expérience et les résultats placent le champion dans la zone.
+// Les zones se chevauchent : un B très joué dépasse un A jamais joué. Expérience = games en équipe (× 4) + solo Q au bon rôle.
+const TIER_ZONE={S:[0.80,1],A:[0.64,0.90],B:[0.42,0.74],C:[0.22,0.52],D:[0.05,0.30]}, EXP_K=45;
+const TEAM_H={}; // nos séries importées après l'archive : joueur|rôle|champion → {g,w} (rempli par refreshTeamFP)
 function affinity(cfg,pid,role,c){
-  const t=tierFor(cfg,pid,role,c);
-  const st=((TEAM_P[pid]||{})[role]||{})[c]||null; // ses games en équipe à ce rôle (Parthenon)
-  const sq=sqCounts(c,role)?(OUR_SQ[pid]||{})[c]:null;
-  const tg=st?st.g:0, sg=sq?sq.g:0, eff=tg*4+sg;
-  let v=1-Math.exp(-eff/70);
-  // léger ajustement par les résultats en solo Q (lissé)
-  if(sg){ const wr=(sg*sq.wr/100+0.5*20)/(sg+20); v=clamp01(v+(wr-0.5)*0.6); }
-  // la tier list = confiance actuelle du joueur : elle pèse 20 % (l'outil doit aussi proposer le champion le plus adapté), un champion absent de sa liste perd un peu
-  if(!eff) v=t?TIER_VAL[t]*0.5:0.15;
-  else if(t) v=clamp01(0.8*v+0.2*TIER_VAL[t]);
-  else v*=0.9;
-  // résultats en scrim : bonus/malus lissé, au plus ±15 % (peu de games → presque neutre)
-  if(tg) v=clamp01(v*(1+Math.max(-0.15,Math.min(0.15,(st.w+3)/(tg+6)-0.5))));
-  // la tier list fixe un plancher de confort : S = joué avec confiance, A = confort aussi (on l'a déjà joué en scrim/compétition)
-  v=Math.max(v,{S:0.9,A:0.78,B:0.55}[t]||0);
-  return {v, tier:t||"-", games:tg, wr:st?Math.round(100*st.w/tg):null, sq:sq||null};
+  const t=tierFor(cfg,pid,role,c), a=((TEAM_P[pid]||{})[role]||{})[c], h=TEAM_H[pid+"|"+role+"|"+c];
+  const tg=(a?a.g:0)+(h?h.g:0), tw=(a?a.w:0)+(h?h.w:0), sq=sqCounts(c,role)?(OUR_SQ[pid]||{})[c]:null, sg=sq?sq.g:0, eff=tg*4+sg;
+  const exp=1-Math.exp(-eff/EXP_K), [lo,hi]=TIER_ZONE[t]||[0.12,0.60];
+  // résultats lissés : peu de games → presque neutre ; ±0,06 au plus en équipe, ±0,04 en solo Q
+  const res=0.4*Math.max(-0.15,Math.min(0.15,(tw+3)/(tg+6)-0.5))+(sg?0.4*Math.max(-0.1,Math.min(0.1,(sg*sq.wr/100+10)/(sg+20)-0.5)):0);
+  return {v:clamp01(lo+(hi-lo)*exp+res), tier:t||"-", games:tg, wr:tg?Math.round(100*tw/tg):null, sq:sq||null};
 }
 
 // ---- Synergies & matchups ----
@@ -1031,6 +1023,21 @@ function banStrategy(cfg,series,draft,lineup,prep){ const us=draft.side, them=us
 const HOOKS=new Set(["Pyke","Blitzcrank","Thresh","Nautilus"]), ANTIDASH=new Set(["Poppy","Janna"]);
 const DASHERS=new Set("Leona,Vi,Akali,Corki,Rakan,Alistar,Rell,Jarvan IV,Lee Sin,Yone,Yasuo,Irelia,Kai'Sa,Camille,Hecarim,Sejuani,Wukong,Xin Zhao,Pantheon,Gragas,Lucian,Tristana,Kalista,Ambessa,Gwen,Riven,Fiora,Jax,Renekton,Zac,Diana,Kha'Zix,Rengar,Qiyana,Sylas,LeBlanc,Ahri,Galio,Maokai,Vayne,Graves,Kindred,Lillia,Viego,Aatrox".split(","));
 const IMMOBILE=new Set("Jinx,Ashe,Varus,Jhin,Miss Fortune,Senna,Smolder,Twitch,Sivir,Aphelios,Kog'Maw,Ziggs,Lulu,Soraka,Sona,Yuumi,Nami,Karma,Milio,Seraphine,Zilean,Janna,Zyra,Xerath,Lux,Morgana,Brand,Vel'Koz,Swain".split(","));
+// ---- Attributs affichés en fin de draft (v3.16), sans effet sur la note. Sorts officiels de Riot (16.24) relus à la main ----
+// Mobilité : carries ADC et mid seulement. « vitesse » = pas de dash mais un sort ou un passif qui accélère (aide à kite Olaf, pas à sortir de l'ult de Jarvan IV)
+const _set=t=>new Set(t.split(","));
+const NODASH=_set("Ashe,Varus,Aphelios,Jinx,Kog'Maw,Karthus,Swain,Brand,Vel'Koz,Xerath,Lux,Syndra,Veigar,Malzahar,Anivia,Twisted Fate,Vex,Heimerdinger,Morgana");
+const NODASH_SPEED=_set("Miss Fortune,Jhin,Senna,Twitch,Sivir,Draven,Kai'Sa,Yunara,Seraphine,Orianna,Viktor,Cassiopeia,Annie,Hwei,Mel,Ryze,Neeko,Taliyah,Zilean,Karma,Rumble,Kennen");
+const ATTRS=[
+  ["Longue portée",_set("Caitlyn,Ashe,Varus,Senna,Kog'Maw,Ezreal,Jhin,Corki,Ziggs,Xerath,Vel'Koz,Lux,Jayce,Hwei,Nidalee,Zoe,Mel,Seraphine")], // attaque à 600 ou plus, ou sort de dégâts à 1000 ou plus
+  ["Global",_set("Ashe,Draven,Ezreal,Jinx,Senna,Gangplank,Karthus,Soraka,Shen,Twisted Fate,Nocturne,Galio,Pantheon,Taliyah,Briar,Xerath,Ziggs")], // agit à 4000 ou plus
+  ["Zones au sol",_set("Anivia,Caitlyn,Zyra,Jhin,Heimerdinger,Teemo,Maokai,Shaco,Gangplank,Viktor,Rumble,Veigar")],
+  ["Vision",_set("Fiddlesticks,Ashe,Twisted Fate,Quinn,Kalista,Maokai,Teemo")]];
+function attrsOf(L){ const out=[], nd=L.filter(p=>(p.role==="A"||p.role==="M")&&(NODASH.has(p.name)||NODASH_SPEED.has(p.name)));
+  if(nd.length) out.push(["Carry sans dash",nd.map(p=>p.name+(NODASH_SPEED.has(p.name)?" (vitesse)":""))]);
+  ATTRS.forEach(([k,S])=>{ const l=L.filter(p=>S.has(p.name)).map(p=>p.name); if(l.length) out.push([k,l]); });
+  if(L.length>=5&&!out.some(x=>x[0]==="Longue portée")&&compTags(L.map(p=>p.name)).weak.includes("Peu d'engage")) out.push(["⚠ Ni portée ni engage",[]]);
+  return out; }
 function traitDanger(c,ours){ // ours = [{name,role}]
   let v=0; const why=[]; const bot=ours.filter(o=>o.role==="A"||o.role==="S").map(o=>o.name);
   if(HOOKS.has(c)){ const im=bot.filter(n=>IMMOBILE.has(n)); if(im.length){ v+=0.35*im.length; why.push(`Grappin : punit votre ${im.join(" + ")}, peu mobile${im.length>1?"s":""}`); } }

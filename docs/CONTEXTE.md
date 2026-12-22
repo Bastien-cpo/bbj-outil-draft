@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.15)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.16)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -41,7 +41,7 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 
 | Critère | Poids | Quand | Calcul |
 |---|---|---|---|
-| Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : games en équipe ×4 + solo Q, tier list 20 %, plancher S 0,90 · A 0,78 · B 0,55 |
+| Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : pente continue. Zone du tier (S 0,80-1 · A 0,64-0,90 · B 0,42-0,74 · C 0,22-0,52 · D 0,05-0,30), position selon l'expérience (games en équipe ×4 + solo Q) et les résultats |
 | Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · puis ×0,9, ×0,7, ×0,6) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
 | Synergie | 25 (picks 1-3 ×1,2 · duo bot ×1,2) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
 | Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
@@ -61,7 +61,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 ### Échelle (v3.15, nos conseils)
 - La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + 3 par vrai argument (9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
 - `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
-- **95 et plus** (`markExceptional`) : `x` ≥ 90, au moins 8 points de plus que le 2e choix du rôle, vrai counter (lane ≥ 51,8 %, ou 2 points sur les autres rôles, ou anti-dash) sans perdre sa lane, et bon dans notre compo. Sur nos 16 dernières drafts : 4 fois sur 240 conseils.
+- **95 et plus** (`markExceptional`) : `x` ≥ 90, au moins 8 points de plus que le 2e choix du rôle, vrai counter (lane ≥ 51,8 %, ou 2 points sur les autres rôles, ou anti-dash) sans perdre sa lane, et bon dans notre compo. Sur nos 16 dernières drafts : 6 fois sur 240 conseils.
 - **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle. 6 points par point de winrate, × part des picks adverses à venir.
 - **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
 - **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, pas mesurée.
@@ -126,6 +126,8 @@ Règles de classement de Bastien :
 - Règle de lane (`simRule`) : counter jusqu'à +6, moyen −4, perdant −6 à −15.
 - Niveaux (`SIM_LVL`) : Réaliste, Fort (lit notre plan aux bans 4-5), Extrême. Goûts par tirage (`simTaste`) : ±7, ±4, ±3.
 - Ses bans ont leur propre formule : il ne voit que notre solo Q.
+
+**Attributs** (`attrsOf`) : carries sans dash, longue portée, globaux, zones au sol, vision. Affichés en fin de draft, sans effet sur la note.
 
 **Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±8, counters entre rôles ±6, cohérence, plans ±6. Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). C'est un avantage de draft, pas une chance de victoire : sur nos 85 games, elle ne prédit pas le résultat ; le facteur le plus lié à l'or à 15 min est celui des lanes.
 

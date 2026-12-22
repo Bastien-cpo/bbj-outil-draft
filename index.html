@@ -245,7 +245,7 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.15 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v3.16 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -742,25 +742,17 @@ function tierFor(cfg,pid,role,c){
   const t=(cfg.tiers[pid]||{})[c]; if(!t) return null;
   return playerMain(pid)===role? t : TIER_DOWN[t];
 }
-// Affinité = expérience réelle : games en scrim/compétition (Parthenon, comptent 4×) + games en solo Q au bon rôle.
-// La tier list ne sert que de repère quand il n'y a aucune game.
+// Affinité (v3.16) : une pente continue de D à S. Le tier donne la zone, l'expérience et les résultats placent le champion dans la zone.
+// Les zones se chevauchent : un B très joué dépasse un A jamais joué. Expérience = games en équipe (× 4) + solo Q au bon rôle.
+const TIER_ZONE={S:[0.80,1],A:[0.64,0.90],B:[0.42,0.74],C:[0.22,0.52],D:[0.05,0.30]}, EXP_K=45;
+const TEAM_H={}; // nos séries importées après l'archive : joueur|rôle|champion → {g,w} (rempli par refreshTeamFP)
 function affinity(cfg,pid,role,c){
-  const t=tierFor(cfg,pid,role,c);
-  const st=((TEAM_P[pid]||{})[role]||{})[c]||null; // ses games en équipe à ce rôle (Parthenon)
-  const sq=sqCounts(c,role)?(OUR_SQ[pid]||{})[c]:null;
-  const tg=st?st.g:0, sg=sq?sq.g:0, eff=tg*4+sg;
-  let v=1-Math.exp(-eff/70);
-  // léger ajustement par les résultats en solo Q (lissé)
-  if(sg){ const wr=(sg*sq.wr/100+0.5*20)/(sg+20); v=clamp01(v+(wr-0.5)*0.6); }
-  // la tier list = confiance actuelle du joueur : elle pèse 20 % (l'outil doit aussi proposer le champion le plus adapté), un champion absent de sa liste perd un peu
-  if(!eff) v=t?TIER_VAL[t]*0.5:0.15;
-  else if(t) v=clamp01(0.8*v+0.2*TIER_VAL[t]);
-  else v*=0.9;
-  // résultats en scrim : bonus/malus lissé, au plus ±15 % (peu de games → presque neutre)
-  if(tg) v=clamp01(v*(1+Math.max(-0.15,Math.min(0.15,(st.w+3)/(tg+6)-0.5))));
-  // la tier list fixe un plancher de confort : S = joué avec confiance, A = confort aussi (on l'a déjà joué en scrim/compétition)
-  v=Math.max(v,{S:0.9,A:0.78,B:0.55}[t]||0);
-  return {v, tier:t||"-", games:tg, wr:st?Math.round(100*st.w/tg):null, sq:sq||null};
+  const t=tierFor(cfg,pid,role,c), a=((TEAM_P[pid]||{})[role]||{})[c], h=TEAM_H[pid+"|"+role+"|"+c];
+  const tg=(a?a.g:0)+(h?h.g:0), tw=(a?a.w:0)+(h?h.w:0), sq=sqCounts(c,role)?(OUR_SQ[pid]||{})[c]:null, sg=sq?sq.g:0, eff=tg*4+sg;
+  const exp=1-Math.exp(-eff/EXP_K), [lo,hi]=TIER_ZONE[t]||[0.12,0.60];
+  // résultats lissés : peu de games → presque neutre ; ±0,06 au plus en équipe, ±0,04 en solo Q
+  const res=0.4*Math.max(-0.15,Math.min(0.15,(tw+3)/(tg+6)-0.5))+(sg?0.4*Math.max(-0.1,Math.min(0.1,(sg*sq.wr/100+10)/(sg+20)-0.5)):0);
+  return {v:clamp01(lo+(hi-lo)*exp+res), tier:t||"-", games:tg, wr:tg?Math.round(100*tw/tg):null, sq:sq||null};
 }
 
 // ---- Synergies & matchups ----
@@ -1607,6 +1599,21 @@ function banStrategy(cfg,series,draft,lineup,prep){ const us=draft.side, them=us
 const HOOKS=new Set(["Pyke","Blitzcrank","Thresh","Nautilus"]), ANTIDASH=new Set(["Poppy","Janna"]);
 const DASHERS=new Set("Leona,Vi,Akali,Corki,Rakan,Alistar,Rell,Jarvan IV,Lee Sin,Yone,Yasuo,Irelia,Kai'Sa,Camille,Hecarim,Sejuani,Wukong,Xin Zhao,Pantheon,Gragas,Lucian,Tristana,Kalista,Ambessa,Gwen,Riven,Fiora,Jax,Renekton,Zac,Diana,Kha'Zix,Rengar,Qiyana,Sylas,LeBlanc,Ahri,Galio,Maokai,Vayne,Graves,Kindred,Lillia,Viego,Aatrox".split(","));
 const IMMOBILE=new Set("Jinx,Ashe,Varus,Jhin,Miss Fortune,Senna,Smolder,Twitch,Sivir,Aphelios,Kog'Maw,Ziggs,Lulu,Soraka,Sona,Yuumi,Nami,Karma,Milio,Seraphine,Zilean,Janna,Zyra,Xerath,Lux,Morgana,Brand,Vel'Koz,Swain".split(","));
+// ---- Attributs affichés en fin de draft (v3.16), sans effet sur la note. Sorts officiels de Riot (16.24) relus à la main ----
+// Mobilité : carries ADC et mid seulement. « vitesse » = pas de dash mais un sort ou un passif qui accélère (aide à kite Olaf, pas à sortir de l'ult de Jarvan IV)
+const _set=t=>new Set(t.split(","));
+const NODASH=_set("Ashe,Varus,Aphelios,Jinx,Kog'Maw,Karthus,Swain,Brand,Vel'Koz,Xerath,Lux,Syndra,Veigar,Malzahar,Anivia,Twisted Fate,Vex,Heimerdinger,Morgana");
+const NODASH_SPEED=_set("Miss Fortune,Jhin,Senna,Twitch,Sivir,Draven,Kai'Sa,Yunara,Seraphine,Orianna,Viktor,Cassiopeia,Annie,Hwei,Mel,Ryze,Neeko,Taliyah,Zilean,Karma,Rumble,Kennen");
+const ATTRS=[
+  ["Longue portée",_set("Caitlyn,Ashe,Varus,Senna,Kog'Maw,Ezreal,Jhin,Corki,Ziggs,Xerath,Vel'Koz,Lux,Jayce,Hwei,Nidalee,Zoe,Mel,Seraphine")], // attaque à 600 ou plus, ou sort de dégâts à 1000 ou plus
+  ["Global",_set("Ashe,Draven,Ezreal,Jinx,Senna,Gangplank,Karthus,Soraka,Shen,Twisted Fate,Nocturne,Galio,Pantheon,Taliyah,Briar,Xerath,Ziggs")], // agit à 4000 ou plus
+  ["Zones au sol",_set("Anivia,Caitlyn,Zyra,Jhin,Heimerdinger,Teemo,Maokai,Shaco,Gangplank,Viktor,Rumble,Veigar")],
+  ["Vision",_set("Fiddlesticks,Ashe,Twisted Fate,Quinn,Kalista,Maokai,Teemo")]];
+function attrsOf(L){ const out=[], nd=L.filter(p=>(p.role==="A"||p.role==="M")&&(NODASH.has(p.name)||NODASH_SPEED.has(p.name)));
+  if(nd.length) out.push(["Carry sans dash",nd.map(p=>p.name+(NODASH_SPEED.has(p.name)?" (vitesse)":""))]);
+  ATTRS.forEach(([k,S])=>{ const l=L.filter(p=>S.has(p.name)).map(p=>p.name); if(l.length) out.push([k,l]); });
+  if(L.length>=5&&!out.some(x=>x[0]==="Longue portée")&&compTags(L.map(p=>p.name)).weak.includes("Peu d'engage")) out.push(["⚠ Ni portée ni engage",[]]);
+  return out; }
 function traitDanger(c,ours){ // ours = [{name,role}]
   let v=0; const why=[]; const bot=ours.filter(o=>o.role==="A"||o.role==="S").map(o=>o.name);
   if(HOOKS.has(c)){ const im=bot.filter(n=>IMMOBILE.has(n)); if(im.length){ v+=0.35*im.length; why.push(`Grappin : punit votre ${im.join(" + ")}, peu mobile${im.length>1?"s":""}`); } }
@@ -2247,6 +2254,7 @@ const archOnly=()=>{ const K=keysOf(history.series||[]); return (ARCH||[]).filte
 // Nos premiers picks de confiance : main S d'un joueur qui gagne chez nous (games Parthénon + séries), ou champion S presque toujours banni contre nous
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   const inP=keysOf(ARCH||[]); // déjà comptées dans TEAM_P
+  for(const k in TEAM_H) delete TEAM_H[k]; (history.series||[]).forEach(se=>(se.games||[]).forEach(g=>{ if(inP.has(pickKey(g))) return; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||!a.role||STEPS[k][0]!=="pick"||STEPS[k][1]!==g.side) return; const pid=(se.lineup||DEF_LINEUP)[a.role]; if(!pid) return; const x=TEAM_H[pid+"|"+a.role+"|"+a.name]=TEAM_H[pid+"|"+a.role+"|"+a.name]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); }));
   (history.series||[]).concat(archOnly()).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
     us.forEach(([c,r])=>{ const o=th.find(x=>x[1]===r); if(!o||!r) return; const k=c+"|"+r+"|"+o[0], x=TEAM_VS[k]=TEAM_VS[k]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); })); const ban={}, play={}, open={}, took={};
   // par game : champion laissé ouvert (ni banni, ni pris en face, ni déjà joué dans la série) → l'avons-nous pris ? Archive exclue : bans inconnus
@@ -2446,13 +2454,14 @@ function duelHtml(A,us){ return `<div class="duel">${Object.keys(DUEL).map(k=>{ 
     return `<div class="dr" title="${esc(f.detail)}">${side(left)}<em>${DUEL[k]}</em>${side(!left)}</div>`; }).join("")}</div>`; }
 function finalHtml(d,ro){
   const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup); const us=d.side; // Historique : même contexte que la revue
-  const card=(lbl,T)=>`<div class="acard"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
+  const card=(lbl,T,t)=>`<div class="acard"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
     ${T.tags.weak.length?`<div>${T.tags.weak.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div>`:""}
-    ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}</div>`;
+    ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}
+    ${attrsOf(teamPicks(d,t)).map(([k,l])=>`<div class="muted">${esc(k)}${l.length?` : ${l.map(esc).join(", ")}`:""}</div>`).join("")}</div>`;
   return `<div class="final"><div class="winbox"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}" title="Avantage de draft : nos picks comparés aux leurs. Le gameplay n'y est pas."><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
     ${duelHtml(A,us)}
     ${A.plan.key&&A.plan.key.length?`<div class="row c">${A.plan.key.map(k=>`<span class="tag ok">${esc(k)}</span>`).join("")}</div>`:""}
-    <div class="acards">${us==="R"?card(theirName(),A.them)+card(ourName(),A.us):card(ourName(),A.us)+card(theirName(),A.them)}</div>
+    <div class="acards">${us==="R"?card(theirName(),A.them,"B")+card(ourName(),A.us,"R"):card(ourName(),A.us,"B")+card(theirName(),A.them,"R")}</div>
     ${A.lanes.length?`<div class="lanes">${A.lanes.map(l=>`<span class="lane ${l.wr>=53?"w":l.wr<=47?"l":""}" ${l.detail?`title="${esc(l.detail)}"`:""}>${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} : ${(()=>{ const o=av(l.ours,"xs")+(l.ours2?av(l.ours2,"xs"):""), t=av(l.theirs,"xs")+(l.theirs2?av(l.theirs2,"xs"):""); return us==="R"?t+" vs "+o:o+" vs "+t; })()} <b title="${l.est?"Estimation (pas de duel mesuré)":"Notre winrate"}">${l.est?"≈":""}${l.wr}%</b></span>`).join("")}</div>`:""}
     ${[["Early (0-14 min)",A.plan.early],["Mid game (14-25 min)",A.plan.mid],["Late game",A.plan.late]].filter(x=>x[1]&&x[1].length).map(x=>`<div class="ph"><em>${x[0]}</em><ul class="plan">${x[1].map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}
     ${buildsHtml(d,ro==="hist"?((histAll()[(ui.hist||{}).s]||{}).lineup||null):prep.lineup)}

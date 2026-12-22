@@ -29,4 +29,7 @@ const draft=(dt,gi,no,r,cs)=>JSON.parse(run(`(()=>{ const s=history.series.find(
 ok("un pick qui perd sa lane n'est jamais exceptionnel (Galio contre Viktor)",draft("19/11/2026",2,17,"M",["Galio"])[0]<95);
 ok("aux 2 premiers picks, aucun conseil au-dessus de 94",run(`(()=>{ vide(); const R=recommendPicks(cfg,live.series,live.draft,prep.lineup,5); return Object.values(R).every(r=>r.list.every(y=>y.score<=94)); })()`));
 ok("counter entre rôles : même écart vu des deux côtés",run(`Object.keys(CROSS).every(k=>{ const [a,r,b,q]=k.split("|"); return CROSS[k]===-CROSS[[b,q,a,r].join("|")]; })`));
+ok("tiers fluides : un B très joué passe devant un A jamais joué, un S très joué reste devant",run(`(()=>{ vide(); refreshTeamFP(); const v=(p,r,c)=>affinity(cfg,p,r,c).v; return v("Romain","T","Olaf")>v("Léo","S","Nami")&&v("Romain","T","Garen")>v("Romain","T","Olaf"); })()`));
+ok("aucune alerte générale au premier pick",run(`(()=>{ vide(); const R=recommendPicks(cfg,live.series,live.draft,prep.lineup,5); return Object.values(R).every(r=>r.list.every(y=>!/^(Risqué|Rarement|Faible|Top :|Ils peuvent)/.test(y.alert||""))); })()`));
+ok("attributs : tous les noms de champion existent",run(`[NODASH,NODASH_SPEED,...ATTRS.map(x=>x[1])].every(S=>[...S].every(c=>CHAMPS[c]))`));
 if(E.length){ console.log("Cas : "+E.length+" échec(s)\n- "+E.join("\n- ")); process.exitCode=1; } else console.log("Cas : OK");

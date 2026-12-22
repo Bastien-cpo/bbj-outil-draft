@@ -285,6 +285,7 @@ const archOnly=()=>{ const K=keysOf(history.series||[]); return (ARCH||[]).filte
 // Nos premiers picks de confiance : main S d'un joueur qui gagne chez nous (games Parthénon + séries), ou champion S presque toujours banni contre nous
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   const inP=keysOf(ARCH||[]); // déjà comptées dans TEAM_P
+  for(const k in TEAM_H) delete TEAM_H[k]; (history.series||[]).forEach(se=>(se.games||[]).forEach(g=>{ if(inP.has(pickKey(g))) return; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||!a.role||STEPS[k][0]!=="pick"||STEPS[k][1]!==g.side) return; const pid=(se.lineup||DEF_LINEUP)[a.role]; if(!pid) return; const x=TEAM_H[pid+"|"+a.role+"|"+a.name]=TEAM_H[pid+"|"+a.role+"|"+a.name]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); }));
   (history.series||[]).concat(archOnly()).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
     us.forEach(([c,r])=>{ const o=th.find(x=>x[1]===r); if(!o||!r) return; const k=c+"|"+r+"|"+o[0], x=TEAM_VS[k]=TEAM_VS[k]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); })); const ban={}, play={}, open={}, took={};
   // par game : champion laissé ouvert (ni banni, ni pris en face, ni déjà joué dans la série) → l'avons-nous pris ? Archive exclue : bans inconnus
@@ -484,13 +485,14 @@ function duelHtml(A,us){ return `<div class="duel">${Object.keys(DUEL).map(k=>{ 
     return `<div class="dr" title="${esc(f.detail)}">${side(left)}<em>${DUEL[k]}</em>${side(!left)}</div>`; }).join("")}</div>`; }
 function finalHtml(d,ro){
   const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup); const us=d.side; // Historique : même contexte que la revue
-  const card=(lbl,T)=>`<div class="acard"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
+  const card=(lbl,T,t)=>`<div class="acard"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
     ${T.tags.weak.length?`<div>${T.tags.weak.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div>`:""}
-    ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}</div>`;
+    ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}
+    ${attrsOf(teamPicks(d,t)).map(([k,l])=>`<div class="muted">${esc(k)}${l.length?` : ${l.map(esc).join(", ")}`:""}</div>`).join("")}</div>`;
   return `<div class="final"><div class="winbox"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}" title="Avantage de draft : nos picks comparés aux leurs. Le gameplay n'y est pas."><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
     ${duelHtml(A,us)}
     ${A.plan.key&&A.plan.key.length?`<div class="row c">${A.plan.key.map(k=>`<span class="tag ok">${esc(k)}</span>`).join("")}</div>`:""}
-    <div class="acards">${us==="R"?card(theirName(),A.them)+card(ourName(),A.us):card(ourName(),A.us)+card(theirName(),A.them)}</div>
+    <div class="acards">${us==="R"?card(theirName(),A.them,"B")+card(ourName(),A.us,"R"):card(ourName(),A.us,"B")+card(theirName(),A.them,"R")}</div>
     ${A.lanes.length?`<div class="lanes">${A.lanes.map(l=>`<span class="lane ${l.wr>=53?"w":l.wr<=47?"l":""}" ${l.detail?`title="${esc(l.detail)}"`:""}>${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} : ${(()=>{ const o=av(l.ours,"xs")+(l.ours2?av(l.ours2,"xs"):""), t=av(l.theirs,"xs")+(l.theirs2?av(l.theirs2,"xs"):""); return us==="R"?t+" vs "+o:o+" vs "+t; })()} <b title="${l.est?"Estimation (pas de duel mesuré)":"Notre winrate"}">${l.est?"≈":""}${l.wr}%</b></span>`).join("")}</div>`:""}
     ${[["Early (0-14 min)",A.plan.early],["Mid game (14-25 min)",A.plan.mid],["Late game",A.plan.late]].filter(x=>x[1]&&x[1].length).map(x=>`<div class="ph"><em>${x[0]}</em><ul class="plan">${x[1].map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}
     ${buildsHtml(d,ro==="hist"?((histAll()[(ui.hist||{}).s]||{}).lineup||null):prep.lineup)}
