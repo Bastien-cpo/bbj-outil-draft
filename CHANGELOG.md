@@ -8,6 +8,7 @@ Corrections après un audit extérieur. Nos conseils seulement, l'adversaire aut
 - Flex surprise : plus jamais proposé quand il fait baisser la fin de draft.
 - Risque de réponse : comparé à la moyenne des seuls rôles adverses encore ouverts.
 - Bonus « 3 critères réunis » retiré de nos notes : il servait 1 fois sur 1 920.
+- Favori : essayé sur une vraie room Drafter (20 bans et picks, rôles). Pendant l'attribution des rôles, il affiche « rôles en cours » au lieu de « draft pas encore visible ».
 - Textes : « le matchup compte double » était faux, « Pick idéal » ne concurrence plus « Exceptionnel ».
 
 ## v3.17 (22/12)

@@ -41,5 +41,5 @@ if(!window.__bbjOpenWrapped){ window.__bbjOpenWrapped=true; const _open=window.o
 setInterval(()=>{ if(R.next&&!R.next.closed){ bd.textContent="→ synchro passée à la game suivante"; bd.style.color="#aab"; return; } // l'ancienne fenêtre se tait
   const ok=R.win&&!R.win.closed; bd.textContent=ok?"● BBJ synchro":"○ BBJ fenêtre fermée (clique)"; bd.style.color=ok?"#8fe08f":"#e0b05a";
   if(!ok) return; let st; try{ st=scan(); }catch(e){ bd.textContent="⚠ BBJ : lecture impossible"; bd.style.color="#e0b05a"; return; }
-  if(!st.ok){ bd.textContent="○ BBJ : draft pas encore visible"; bd.style.color="#e0b05a"; } try{ R.win.postMessage({type:"bbj-drafter",state:st},"*"); }catch(e){} },500);
+  if(!st.ok){ const rl=!!document.querySelector('[id*="-pick-role-"]'); /* attribution des rôles : Drafter retire nos cases de pick pendant 40 s, l'outil garde la draft */ bd.textContent=rl?"● BBJ : rôles en cours":"○ BBJ : draft pas encore visible"; if(!rl) bd.style.color="#e0b05a"; } try{ R.win.postMessage({type:"bbj-drafter",state:st},"*"); }catch(e){} },500);
 })();
