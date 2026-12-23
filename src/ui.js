@@ -51,9 +51,9 @@ function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&
   const t=document.createElement("div");
   if(o.board){ t.innerHTML=boardCol("B",live.draft)+boardCol("R",live.draft); const [b,r]=t.children; if(!b||!r) return render(); ar.firstElementChild.replaceWith(b); ar.lastElementChild.replaceWith(r); }
   if(o.grid){ const gb=ar.querySelector(".gridbox"); if(!gb) return render(); t.innerHTML=grid(); const n=t.firstElementChild;
-    gb.querySelector(".cgrid").replaceWith(n.querySelector(".cgrid")); gb.querySelector(".cbar").replaceWith(n.querySelector(".cbar"));
+    gb.querySelector(".cgrid").replaceWith(n.querySelector(".cgrid"));
     gb.querySelectorAll(".rf").forEach(x=>x.classList.toggle("on",gridOpen()&&x.dataset.v===ui.gridRole)); gb.classList.toggle("open",gridOpen()); fitRows(); }
-  if(o.cbar){ const gb=ar.querySelector(".gridbox"); if(!gb) return render(); t.innerHTML=grid(); gb.querySelector(".cbar").replaceWith(t.querySelector(".cbar")); }
+  if(o.cbar){ const cb=ar.querySelector(".cbar"); if(!cb) return render(); t.innerHTML=confirmBar(); cb.replaceWith(t.firstElementChild); }
   if(o.sel) ar.querySelectorAll(".bub,.gc").forEach(x=>x.classList.toggle("sel",!!ui.pending&&x.dataset.n===ui.pending.name));
 }
 // Cache du moteur : tant que draft, série, préparation et réglages sont identiques, les suggestions ne sont pas recalculées
@@ -317,7 +317,7 @@ function viewCenter(){
   if(!editing) h+=compoRow();
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?banBubbles():flexRow()+duoRow()}${wait?'<div class="waitl">Nos prochains picks</div>':""}${pickBubbles(wait)}</div>`;
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?banBubbles()+confirmBar():confirmBar()+flexRow()+duoRow()}${wait?'<div class="waitl">Nos prochains picks</div>':""}${pickBubbles(wait)}</div>`; else h+=confirmBar();
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -405,6 +405,10 @@ function banBubbles(){
 }
 const weDone=()=>teamPicks(live.draft,live.draft.side).length>=5; // nos 5 picks sont faits : plus de score à montrer
 const gridOpen=()=>!!(ui.gridOpen||ui.gridQ||ui.edit!=null||(weDone()&&!drafterLinked())); // liste complète : seulement si on la demande (recherche, rôle, correction)
+// Confirmer et Retour : entre les bans et nos prochains picks, toujours au même endroit, séparés de la liste des champions
+function confirmBar(){ const p=ui.pending; return `<div class="cbar">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:`<span class="muted">Clic puis Confirmer, ou double-clic</span>`}<span class="sp"></span>
+      ${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:(curStep()!==0?`<button class="btn" data-act="undo" title="Annuler la dernière étape">↶ Retour</button>`:"")}
+      <button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div>`; }
 function grid(){
   const un=unavailable(live.series,live.draft); const q=normName(ui.gridQ); const p=ui.pending;
   let list=CHAMP_NAMES.filter(n=>ui.gridRole==="all"||CHAMPS[n].roles.includes(ui.gridRole));
@@ -418,10 +422,7 @@ function grid(){
   return `<div class="gridbox${gridOpen()?" open":""}"><div class="gtools"><input id="gq" data-act="gq" value="${esc(ui.gridQ)}" placeholder="Rechercher un champion…" autocomplete="off">
     ${[["all","Tous"],...ROLES.map(r=>[r,ROLE_NAMES[r]])].map(([k,l])=>`<button class="rf ${gridOpen()&&ui.gridRole===k?"on":""}" data-act="grole" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="cgrid">${list.map(n=>{ const off=un.has(n)&&!(ui.edit!=null&&live.draft.actions[ui.edit]&&live.draft.actions[ui.edit].name===n);
-      const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" ${ourPick?"":`title="${esc(n)}"`}>${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div>
-    <div class="cbar">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:`<span class="muted">Clic puis Confirmer, ou double-clic</span>`}<span class="sp"></span>
-      ${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:(curStep()!==0?`<button class="btn" data-act="undo" title="Annuler la dernière étape">↶ Retour</button>`:"")}
-      <button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div></div>`;
+      const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" ${ourPick?"":`title="${esc(n)}"`}>${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div></div>`;
 }
 // Arguments d'un ban (synthèse) : les 3 raisons les plus fortes, sans les généralités
 const BAN_PRIO=[[/^Enferme en/,"Enferme"],[/Pick préparé/,"Préparé"],[/^Compléterait leur compo/,"Complète"],[/^Renforcerait/,"Synergie"],[/^Counter de votre/,"Counter"],[/^Nous a souvent battus/,"Nous bat"],[/^One-trick/,"POOL"],[/^Son champion le plus joué/,"POOL"],[/^Ils ont banni/,"Préparé"],[/^Banni par eux/,"Préparé"],[/^Punit|^Poke dangereux|^Fort en early/,"Punit"],[/^Confort n°/,"POOL"],[/^Synergie avec leur/,"Synergie"],[/^Contre nos/,"Counter"],[/^Blindable/,"Blind"],[/^Joué par/,"POOL"],[/^Fearless/,null],[/^Très banni|^Présent dans/,"Méta"],[/^Fort en solo Q/,"Méta"],[/^Beaucoup joué mais/,null]];
@@ -459,21 +460,21 @@ function duelHtml(A,us){ return `<div class="duel">${Object.keys(DUEL).map(k=>{ 
     const v=Math.round(f.pts*0.6*10)/10, ours=v>0, left=ours===(us==="B"), eq=Math.abs(v)<0.3, w=Math.min(100,Math.abs(v)/5*100), t="+"+Math.abs(v).toFixed(1).replace(".",",");
     const side=on=>`<div class="ds${on&&!eq?(ours?" us":" th"):""}">${on&&!eq?`<b>${t}</b><i style="width:${w}%"></i>`:""}</div>`;
     return `<div class="dr" title="${esc(f.detail)}">${side(left)}<em>${DUEL[k]}</em>${side(!left)}</div>`; }).join("")}</div>`; }
+// Fin de draft (v4.2) : les picks sont faits, l'écran prépare la game. Ordre de lecture : confiance (une ligne), comment on gagne, lanes, consignes par phase, qui viser. Le détail de la note est replié
 function finalHtml(d,ro){
-  const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup); const us=d.side; // Historique : même contexte que la revue
-  const card=(lbl,T,t)=>`<div class="acard ${t===us?"us":"th"}"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
-    ${T.tags.weak.length?`<div>${T.tags.weak.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div>`:""}
-    ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}
-    ${attrsOf(teamPicks(d,t)).map(([k,l])=>`<div class="muted">${esc(k)}${l.length?` : ${l.map(esc).join(", ")}`:""}</div>`).join("")}</div>`;
+  const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup), us=d.side, G=gamePlan(teamPicks(d,us),teamPicks(d,us==="B"?"R":"B"),A.lanes); // Historique : même contexte que la revue
+  const LW={"1":["w","Avantage"],"0":["","Équilibré"],"-1":["l","Difficile"]}, lane=l=>{ const x=LW[laneState(l)], o=`<span class="lo">${av(l.ours,"md")}${l.ours2?av(l.ours2,"md"):""}</span>`, t=`<span class="lt">${av(l.theirs,"md")}${l.theirs2?av(l.theirs2,"md"):""}</span>`;
+    return `<div class="flane ${x[0]}" title="${esc(l.detail||(l.est?"Estimation : pas assez de parties mesurées pour ce duel":"Notre winrate dans ce duel, Diamant+"))}"><em>${roleIcon(l.role==="B"?"A":l.role,16)}${l.role==="B"?"Botlane":ROLE_NAMES[l.role]}</em><div>${us==="R"?t+"<i>vs</i>"+o:o+"<i>vs</i>"+t}</div><b>${x[1]}</b><small>${l.est?"≈ ":""}${String(l.wr).replace(".",",")} %</small></div>`; };
+  const ph=(t,m,L)=>`<div class="fph"><b>${t}<small>${m}</small></b><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`, win=G.duels.filter(x=>x.v>0).slice(0,2), los=G.duels.filter(x=>x.v<0).slice(0,2);
+  const duo=(a,b)=>`<span title="${esc(`${a} fort contre ${b}`)}">${av(a,"md")}<i>›</i>${av(b,"md")}</span>`, at=G.us&&G.us.every(Boolean)?compoAttr(G.us):null, how=at?PLAN_HOW[at.plan.startsWith("Protéger")?"F":G.how](G.us):"";
   return `<div class="final"><div class="winbox"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}" title="Avantage de draft : nos picks comparés aux leurs. Le gameplay n'y est pas."><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
-    ${duelHtml(A,us)}
-    ${A.plan.key&&A.plan.key.length?`<div class="row c">${A.plan.key.map(k=>`<span class="tag ok">${esc(k)}</span>`).join("")}</div>`:""}
-    <div class="acards">${us==="R"?card(theirName(),A.them,"B")+card(ourName(),A.us,"R"):card(ourName(),A.us,"B")+card(theirName(),A.them,"R")}</div>
-    ${A.lanes.length?`<div class="lanes">${A.lanes.map(l=>`<span class="lane ${l.wr>=53?"w":l.wr<=47?"l":""}" ${l.detail?`title="${esc(l.detail)}"`:""}>${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} : ${(()=>{ const o=av(l.ours,"xs")+(l.ours2?av(l.ours2,"xs"):""), t=av(l.theirs,"xs")+(l.theirs2?av(l.theirs2,"xs"):""); return us==="R"?t+" vs "+o:o+" vs "+t; })()} <b title="${l.est?"Estimation (pas de duel mesuré)":"Notre winrate"}">${l.est?"≈":""}${l.wr}%</b></span>`).join("")}</div>`:""}
-    ${[["Early (0-14 min)",A.plan.early],["Mid game (14-25 min)",A.plan.mid],["Late game",A.plan.late]].filter(x=>x[1]&&x[1].length).map(x=>`<div class="ph"><em>${x[0]}</em><ul class="plan">${x[1].map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}
-    ${buildsHtml(d,ro==="hist"?((histAll()[(ui.hist||{}).s]||{}).lineup||null):prep.lineup)}
+    ${at?`<div class="fhow"><small>Comment on gagne</small><b>${esc(at.plan)}</b><p>${esc(how)}</p></div>`:""}
+    ${A.lanes.length?`<div class="flanes">${A.lanes.map(lane).join("")}</div>`:""}
+    ${G.early.length?`<div class="fphs">${ph("Early game","0 à 14 min",G.early)}${ph("Mid game","14 à 25 min",G.mid)}${ph("Late game","après 25 min",G.late)}</div>`:""}
+    ${win.length||los.length?`<div class="fduels">${win.length?`<div class="us"><b>Nos duels forts</b>${win.map(x=>duo(x.a,x.b)).join("")}</div>`:""}${los.length?`<div class="th"><b>Leurs duels forts</b>${los.map(x=>duo(x.b,x.a)).join("")}</div>`:""}</div>`:""}
     ${d===live.draft||live.series.games.includes(d)?`<div class="row c res"><span class="muted">Résultat :</span><button class="btn sm ${d.result==="W"?"on w":""}" data-act="result" data-v="W">Victoire</button><button class="btn sm ${d.result==="L"?"on l":""}" data-act="result" data-v="L">Défaite</button></div>`:""}
-    ${ro==="hist"?"":ro?`<div class="row c"><button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button></div>`:`<div class="row c"><button class="btn big" data-act="undo" title="Revenir à l'étape précédente pour modifier la draft">↶ Retour</button>${live.series.games.length+2<=5?`<button class="btn pri big" data-act="nextgame">Partie suivante → game ${live.series.games.length+2}</button>`:""}<button class="btn big" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><span class="muted">Clique un champion adverse pour le corriger (les nôtres : bouton « Corriger ce pick » dans leur build)</span></div>`}</div>`;
+    ${ro==="hist"?"":ro?`<div class="row c"><button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button></div>`:`<div class="row c"><button class="btn big" data-act="undo" title="Revenir à l'étape précédente pour modifier la draft">↶ Retour</button>${live.series.games.length+2<=5?`<button class="btn pri big" data-act="nextgame">Partie suivante → game ${live.series.games.length+2}</button>`:""}<button class="btn big" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><span class="muted">Clique un champion adverse pour le corriger (les nôtres : bouton « Corriger ce pick » dans leur build)</span></div>`}
+    <details class="fdet"><summary>D'où vient ce ${A.win} % ?</summary>${duelHtml(A,us)}</details></div>`;
 }
 // Builds adaptés (fin de draft) : un clic sur un de nos champions ouvre son build (icônes), items adaptés surlignés et expliqués
 const ITEM_NAMES_LONG=Object.keys(ITEM_META).sort((a,b)=>b.length-a.length);
@@ -483,11 +484,6 @@ function itIco(n,cls=""){ const m=ITEM_META[n]; if(!m) return `<span class="it n
 function draftComplete(d){ return d&&["B","R"].every(t=>teamPicks(d,t).filter(a=>a.role&&!a.miss).length>=5); }
 function buildsOf(d){ if(!draftComplete(d)) return null; const us=d.side, them=us==="B"?"R":"B", P=t=>teamPicks(d,t).filter(a=>a.role&&!a.miss).map(a=>({name:a.name,role:a.role}));
   try{ return draftBuilds(P(us),P(them)); }catch(e){ return null; } }
-function buildsHtml(d,lineup){ const r=buildsOf(d); if(!r) return "";
-  const B=r.builds.slice().sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)), n=B.filter(b=>b.changed.length||b.bootsChanged).length;
-  const kOf=name=>d.actions.findIndex((a,i)=>a&&a.name===name&&STEPS[i][0]==="pick"&&STEPS[i][1]===d.side);
-  return `<div class="bldhint"><b>Builds adaptés à la draft</b><span class="muted">clique sur un de nos champions${n?` · ${n} adapté${n>1?"s":""} à cette draft`:""}</span>
-    <div class="bldav">${B.map(b=>`<button class="bldc${b.changed.length||b.bootsChanged?" chg":""}" data-act="bld" data-k="${kOf(b.name)}" title="Build de ${esc(b.name)}">${av(b.name,"md")}${b.changed.length||b.bootsChanged?"<i>!</i>":""}</button>`).join("")}</div></div>`; }
 function bldCtx(){ const B=ui.bld; if(!B) return null;
   if(B.src==="hist"){ const s=histAll()[(ui.hist||{}).s]; const g=s&&s.games[(ui.hist||{}).g]; return g?{d:g,lineup:s.lineup||null,edit:false}:null; }
   if(B.src==="vg"){ const g=live.series.games[ui.viewGame]; return g?{d:g,lineup:prep.lineup,edit:false}:null; }
@@ -544,9 +540,8 @@ function boardCol(team,d,ro){
   return `<div class="colw"><div class="tname ${team}">${esc(name)}${bp.length?`<span class="tbp" title="Nos bans préparés">${bp.map((c,k)=>`<span class="${gone.has(c)?"off":""}"><i>${k+1}</i>${av(c,"sm")}</span>`).join("")}</span>`:""}</div><div class="col ${team}${d.side===team?" us":""}${active?" active":""}">
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${famSummary(teamPicksNames(d,team),team===d.side)}</div></div>`;
 }
-// Splash arts officiels chargés depuis CommunityDragon ; sans réseau, le portrait habituel reste
-const RIOT_ID={}; Object.keys(RIOT_KEY).forEach(k=>RIOT_ID[RIOT_KEY[k]]=k);
-const splash=c=>RIOT_ID[c]?`<img class="spl" alt="" src="https://cdn.communitydragon.org/latest/champion/${RIOT_ID[c]}/splash-art/centered" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
+// Splash arts centrés, rangés dans splash/ (v4.2) ; s'il en manque un, le portrait habituel reste
+const splash=c=>ICON_INDEX[c]!=null?`<img class="spl" alt="" src="splash/${ICON_KEYS[ICON_INDEX[c]]}.webp" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
 // Familles de jeu : icônes à côté de chaque pick + bilan de la compo (présent / manquant)
 function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}</span>`:""; }
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }

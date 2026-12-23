@@ -36,9 +36,16 @@ async def run():
                 const un=unavailable(live.series,live.draft); const names=[...m.querySelectorAll('.scc b, .scduel span')].map(e=>e.innerText.trim());
                 const atRole=live.draft.actions.filter((a,k)=>a&&a.name&&STEPS[k][0]==='pick'&&a.role==='{r}').map(a=>a.name); const bad=names.filter(n=>un.has(n)&&!atRole.includes(n)); const me=(m.querySelector('.schead b')||{{}}).innerText||''; if(me&&m.innerText.includes('et '+me+' aussi')) bad.push('flex avec lui-même'); ui.scout=null; render(); return bad.length?bad:null; }})()""")
               if res: errs.append(f'{side} étape {i} fiche {r}: indisponibles affichés {res}')
-          if i==20: break
+          if i==20:
+            if await pg.evaluate("[...document.querySelectorAll('.final>*')].some(e=>e.scrollHeight>e.clientHeight+3)||document.querySelectorAll('.fph').length!==3"): errs.append(f'{side}{W} fin de draft : bloc rogné ou tableau des phases incomplet')
+            break
           # v3.30 : nos scores restent affichés à chaque étape, la liste complète reste repliée
           if not (side=='B' and i==19) and await pg.evaluate("!document.querySelector('.sugg .bub .sc')||!!document.querySelector('.gridbox.open')"): errs.append(f'{side}{W} étape {i}: scores absents ou liste ouverte')
+          # v4.2 : Confirmer visible à l'écran, au-dessus de nos prochains picks, même avec la liste complète ouverte
+          if W==1280:
+            for op in ('false','true'):
+              if not await pg.evaluate(f"(()=>{{ui.gridOpen={op};render();const c=document.querySelector('[data-act=confirm]').getBoundingClientRect(),p=[...document.querySelectorAll('.sugg .rrow:not(.duo) .bub[data-r],.sugg .waitl')][0];return c.bottom<=innerHeight&&(!p||c.bottom<=p.getBoundingClientRect().top+1)}})()"): errs.append(f'{side}{W} étape {i}: Confirmer mal placé (liste {op})')
+            await pg.evaluate("ui.gridOpen=false;render()")
           a={'name':SEQ[i]}
           if i in ROLE: a.update(role=ROLE[i],flex=False)
           await pg.evaluate(f"live.draft.actions[{i}]={json.dumps(a)};render()")

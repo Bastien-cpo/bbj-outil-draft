@@ -123,10 +123,10 @@ label{display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--mu)}
 .ban{background:none;cursor:pointer;padding:0}.ban.pv,.pk.pv{opacity:.75}
 .pkb{background:none;border:0;padding:0;cursor:pointer;border-radius:10px}.pkb:hover .av{outline:2px solid var(--gold)}
 .bars.b6,.bars.b7,.bars.b8{grid-template-columns:repeat(4,1fr)}
-.bars.b4{grid-template-columns:repeat(4,1fr)}.acards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.acard em{font-style:normal;color:var(--mu);font-size:12px;display:block;margin-bottom:4px}.acard div{margin:3px 0}
+.bars.b4{grid-template-columns:repeat(4,1fr)}
+
 .tag{display:inline-block;border-radius:12px;padding:2px 9px;margin:2px 4px 2px 0;font-size:12px;font-weight:600}.tag.ok{background:#12301f;color:#86efac}.tag.ko{background:#3a1515;color:#fca5a5}
-.lanes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lane{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px}.lane.w{border-color:#166534;color:#86efac}.lane.l{border-color:#7f1d1d;color:#fca5a5}
+
 .plan{margin:8px 0 0;padding-left:18px;font-size:13px}.plan li{margin:3px 0}
 
 /* ===== v7 : écran de draft ===== */
@@ -185,7 +185,7 @@ body.drafting .arena{height:calc(100vh - 128px);align-items:stretch}
  .arena{grid-template-columns:1fr 1fr}.center{grid-column:1/-1;order:-1}
  .col{padding:7px}.pk{min-height:54px;gap:5px}.pk .av.xl{--d:42px}.ban{width:28px;height:28px}.ban .av.md{--d:26px}
 }
-@media(max-width:560px){.acards{grid-template-columns:1fr}.cgrid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));max-height:200px}.duob{width:104px}
+@media(max-width:560px){.cgrid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr));max-height:200px}.duob{width:104px}
  main{padding:6px}.lineup{gap:3px}.lineup select{font-size:11px;padding:5px 2px}.two{grid-template-columns:1fr}
  .rl{width:56px}.bub{width:58px}.bub .av.lg{--d:44px}.pk .nm{font-size:12px}.pk .av.xl{--d:36px}.flex{width:22px;height:22px}
  .banner{font-size:17px}.pc{width:64px}.pc .av.lg{--d:42px}
@@ -199,8 +199,8 @@ body.drafting .arena{height:calc(100vh - 128px);align-items:stretch}
 .bubs.fill .bub{width:var(--bw,56px);padding-bottom:3px}
 .duom{position:absolute;top:-2px;left:0;background:var(--gold);color:#111;font:700 9px Inter;border-radius:6px;padding:0 3px;line-height:13px}
 .it{--d:32px;display:inline-block;width:var(--d);height:var(--d);flex:none;vertical-align:middle;border-radius:6px;background:#1d2330 url(items.webp) no-repeat;background-size:calc(var(--d)*12) auto;background-position:calc(var(--c)*var(--d)*-1) calc(var(--r)*var(--d)*-1);border:1px solid #2c3445}.it.sm{--d:22px;border-radius:4px}.it.lg{--d:46px;border-radius:8px}.it.none{display:inline-flex;align-items:center;justify-content:center;background:#1d2330;color:var(--mu)}
-.bldhint{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);font-size:13px}.bldhint .muted{font-size:12px}
-.bldav{display:flex;gap:6px;width:100%}.bldc{position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:50%}.bldc:hover .av{box-shadow:0 0 0 2px var(--gold)}.bldc.chg .av{box-shadow:0 0 0 2px #d4ad52}.bldc i,.pkb .bkb{position:absolute;font-style:normal;font-weight:800;color:#111;background:#d4ad52;border-radius:8px;line-height:14px}
+
+.bldc{position:relative;background:none;border:0;padding:0;cursor:pointer;border-radius:50%}.bldc:hover .av{box-shadow:0 0 0 2px var(--gold)}.bldc.chg .av{box-shadow:0 0 0 2px #d4ad52}.bldc i,.pkb .bkb{position:absolute;font-style:normal;font-weight:800;color:#111;background:#d4ad52;border-radius:8px;line-height:14px}
 .bldc i{top:-3px;right:-3px;font-size:10px;padding:0 4px}.pkb{position:relative}.pkb .bkb{left:50%;bottom:-5px;transform:translateX(-50%);font-size:9px;padding:0 5px;text-transform:uppercase;letter-spacing:.03em}.pk.bk .pkb .av{outline:2px solid rgba(212,173,82,.55);outline-offset:1px}
 .bldbox{width:min(560px,94vw)}.bmh{display:flex;align-items:center;gap:10px}.bmt{flex:1;display:flex;flex-direction:column}.bmt b{font-size:17px}
 .bldsum{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:10px 0 6px;font-size:12px}
@@ -310,7 +310,6 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 .neo .gridbox{background:var(--card2);border:0;border-top:1px solid var(--line);border-radius:0}.neo .btn{background:var(--chip);border-color:var(--line);color:#fff}.neo .btn.pri{background:var(--gold);border-color:var(--gold);color:#15110a}
 /* fin de draft : les couleurs des camps, comme sur les côtés */
 .neo .wbar{background:#6d437f}.neo .wbar i{background:#4f8230}.neo .wl{color:var(--ust);width:165px}.neo .wl.th{color:var(--tht)}.neo .ds.us i{background:var(--us)}.neo .ds.th i{background:var(--th)}
-.neo .acard{border-top:2px solid var(--th)}.neo .acard.us{border-top-color:var(--us)}.neo .acard em{color:var(--tht);font-weight:700}.neo .acard.us em{color:var(--ust)}.neo .acard .muted{color:#c6c9d0;font-size:13px}.neo .lane{font-size:13px}
 .neo .msr.us b{color:var(--ust)}.neo .msr.them b{color:var(--tht)}.neo .mstrip{background:var(--card2)}.neo .hopp{width:22ch}
 /* fiche d'un joueur adverse */
 .neo .scmodal{background:#000a}.neo .scbox{background:#16191f;border:1px solid var(--gold);border-radius:14px;width:min(720px,94vw);padding:0 20px 16px}
@@ -327,13 +326,23 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 .hgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(580px,1fr));gap:6px}.hgm{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--bd);border-left:4px solid #6b7280;border-radius:8px;padding:6px 10px;color:var(--tx);font:13px Inter;cursor:pointer;text-align:left;min-width:0}.hgm.w{border-left-color:#3f9a63}.hgm.l{border-left-color:#b4524f}.hgm:hover{border-color:var(--gold)}.hgm>b{font-size:15px}.hgm small{color:var(--mu);width:30px}.hgm>i{color:var(--mu)}.hgm .hp{display:flex;gap:4px}.hgm .av.md{--d:36px}.hgm .hp.us .av{border-color:var(--us)}.hgm .hp .av{border-color:var(--th)}.hgm .hit .av{outline:2px solid var(--gold);outline-offset:1px}.hgi{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:16px;color:var(--mu);white-space:nowrap}
 .hbil{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.hbil h4{margin:0;font-size:13px;color:var(--gold)}.hbs{display:flex;gap:18px}.hbn{display:flex;align-items:baseline;gap:6px;font-size:13px}.hbn b{font:700 20px Rajdhani,sans-serif}.hbn small{color:var(--mu);font-size:14px}.hbil p{margin:0;display:flex;align-items:center;gap:6px;font-size:12px}.hbil p>span:first-child{color:var(--mu)}.hbc{position:relative;display:inline-flex;align-items:center;gap:3px}.hbc i{font-style:normal;color:var(--mu);font-size:11px}.hbc .av.sm{--d:28px}.hbc.w i{color:#4ade80}.hbc.l i{color:#f87171}.htool .hkpi span{display:block;font-size:13px;line-height:21px;color:#c6c9d0}
 @media(max-width:1000px){.hkpi,.hthem{grid-template-columns:1fr 1fr}.hgs,.hsers.f{grid-template-columns:1fr}}@media(max-width:760px){.hkpi,.hthem{grid-template-columns:1fr}.hgm{flex-wrap:wrap;gap:6px}.hgm .av.md{--d:27px}.hgm .hp{gap:2px}.hgi{flex-direction:row;gap:10px;width:100%;margin-left:0}.neo .scpool.grid:not(.rare){--n:4!important}.neo .scpool.rare{--n:6!important}}
+/* Confirmer et Retour : barre à part, entre les bans et nos prochains picks */
+.neo .cbar{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 8px;margin:6px 0;min-height:48px;position:sticky;top:0;z-index:4}.neo .cbar .btn{padding:8px 16px;font-size:14px}.neo .cbar .btn.confirm{padding:9px 36px;font-size:15px}.neo .gridbox:not(.open){margin-top:auto}
+/* fin de draft : préparer la game */
+.neo .winbox{padding:7px 12px}.neo .wbar{height:24px}.neo .wbar b{font-size:16px;line-height:24px}.neo .wl{font-size:16px}
+.final>*{flex:none}.fhow{text-align:center;padding:8px 12px 4px}.fhow small{display:block;color:var(--mu);font-size:12px}.fhow b{display:block;font:700 30px/1.15 Rajdhani,sans-serif;color:var(--gold)}.fhow p{margin:2px 0 0;font-size:16px;color:#fff}
+.flanes{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px}.flane{background:var(--card);border:1px solid var(--line);border-top:3px solid #6b7280;border-radius:10px;padding:8px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.flane.w{border-top-color:#3ecf8e}.flane.l{border-top-color:#f08a7a}.flane em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--mu);display:flex;align-items:center;gap:5px}.flane>div{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}.flane>div i{font-style:normal;color:var(--mu);font-size:12px}.flane .av.md{--d:46px}.flane .lo .av{border-color:var(--us)}.flane .lt .av{border-color:var(--th)}.flane .lo,.flane .lt{display:flex;gap:3px}.flane>b{font-size:15px}.flane.w>b{color:#4ade80}.flane.l>b{color:#f08a7a}.flane small{color:#c6c9d0;font-size:13px}
+.fphs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.fph{padding:10px 14px 12px}.fph+.fph{border-left:1px solid var(--line)}.fph>b{display:flex;align-items:baseline;gap:8px;font:700 19px Rajdhani,sans-serif;color:var(--gold)}.fph>b small{font:500 12px Inter;color:var(--mu)}.fph ul{margin:6px 0 0;padding:0;list-style:none}.fph li{font-size:14.5px;line-height:1.4;color:#fff}.fph li+li{margin-top:7px;padding-top:7px;border-top:1px solid #ffffff14}
+.fduels{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fduels>div{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}.fduels b{font-size:14px;margin-right:auto}.fduels .us b{color:var(--ust)}.fduels .th b{color:var(--tht)}.fduels span{display:flex;align-items:center;gap:5px}.fduels span i{font-style:normal;color:var(--mu);font-size:18px}.fduels .av.md{--d:38px}
+.fdet{margin-top:4px}.fdet summary{color:var(--mu);font-size:13px;text-align:center}.fdet .duel{margin-top:8px}
+@media(max-width:1400px){.flane .av.md{--d:40px}.fhow{padding:2px 12px 0}.fhow b{font-size:25px}.fph li{font-size:13.5px}.final .btn.big{padding:9px 16px}}@media(max-width:760px){.flanes{grid-template-columns:1fr 1fr}.flane .av.md{--d:36px}.flane>div{gap:4px}.fphs,.fduels{grid-template-columns:1fr}.fph+.fph{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){.neo *,.neo *:before,.neo *:after{animation:none!important}}
-@media(max-width:1000px){.neo .arena{grid-template-columns:1fr 1fr}.neo .pk{height:78px;min-height:78px}.neo .pk .nm{font-size:17px}.neo .sugg .rl{width:78px}.neo .ban{width:30px;height:30px}.neo .ban .av{--d:28px!important}.neo .gridbox:not(.open){flex-wrap:wrap}.neo .gridbox:not(.open) .gtools{flex:1 1 100%}.neo .gridbox:not(.open) .cbar{flex:1 1 100%;justify-content:flex-end}.neo .tname{font-size:18px;letter-spacing:1px}.neo .wl{width:80px;font-size:15px}}
+@media(max-width:1000px){.neo .arena{grid-template-columns:1fr 1fr}.neo .pk{height:78px;min-height:78px}.neo .pk .nm{font-size:17px}.neo .sugg .rl{width:78px}.neo .ban{width:30px;height:30px}.neo .ban .av{--d:28px!important}.neo .gridbox:not(.open){flex-wrap:wrap}.neo .gridbox:not(.open) .gtools{flex:1 1 100%}.neo .tname{font-size:18px;letter-spacing:1px}.neo .wl{width:80px;font-size:15px}}
 @media(min-width:1001px) and (max-height:780px){.neo .pk{height:76px;min-height:76px}.neo .pk.empty{min-height:56px}}
 </style>
 </head>
 <body class="neo">
-<header><h1>BBJ OUTIL DRAFT <small>v4.1 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v4.2 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -753,6 +762,42 @@ function compoSwap(C,plan){ if(!C.ban) return null; const T=(plan||[]).slice(0,3
 const FORCE_FR={early:"Early",scaling:"Late",teamfight:"Teamfight",engage:"Engage",peel:"Protection",poke:"Poke"};
 function compoAttr(L){ const R=planRead(L), a=FAM2[L[3]], s=FAM2[L[4]], prot=s&&(s.tool.r||0)>=2&&(R.main==="F"||(a&&(a.plan.F||0)>=2)), p=compProfile(L).p, no=prot?"peel":{E:"engage",K:"poke"}[R.main];
   return {plan:prot?"Protéger "+L[3]:FAMS[R.main].fr.replace(" / teamfight","").replace(" / siège",""), forces:AXES.filter(x=>x!==no).map(x=>[x,p[x]/(AXIS_AVG[x]*5)]).filter(x=>x[1]>=1.1).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>FORCE_FR[x[0]])}; }
+// Plan de jeu de la game (v4.2, affichage seul : jamais dans les notes), pour l'équipe, une fois les 10 picks faits : comment on gagne, puis au plus 3 consignes par phase, avec le nom des champions.
+// Seuils des lanes : 51,5 % et 48,5 % (53,5 et 46,5 si estimé). À 55 %, l'ancien seuil, aucune lane de nos 88 games ne donnait de conseil.
+const laneState=l=>{ const t=l.est?3.5:1.5, d=l.wr-50; return d>=t?1:d<=-t?-1:0; };
+function gamePlan(ours,theirs,lanes){
+  const early=[], mid=[], late=[], by=(L,r)=>(L.find(p=>p.role===r&&!p.flex)||L.find(p=>p.role===r)||{}).name, nm=L=>L.map(p=>p.name);
+  if(ours.length<5||theirs.length<5) return {early,mid,late,duels:[]};
+  const U=nm(ours), T=nm(theirs), pu=compProfile(U).p, pt=compProfile(T).p, d=a=>pu[a]-pt[a], RU=planRead(U).main, RT=planRead(T).main;
+  const L=r=>lanes.find(l=>l.role===r), st=r=>L(r)?laneState(L(r)):0, uj=by(ours,"J"), tj=by(theirs,"J"), dmg=P=>(P.filter(p=>p.role==="A"||p.role==="M").sort((a,b)=>dmgOf(b.name,b.role).w-dmgOf(a.name,a.role).w)[0]||P[0]).name; // le carry : mid ou ADC
+  const at=compoAttr(["T","J","M","A","S"].map(r=>by(ours,r)||U[0])).plan, carry=at.startsWith("Protéger")?by(ours,"A"):dmg(ours), threat=dmg(theirs), tEng=theirs.filter(p=>CHAMPS[p.name].engage>=3).map(p=>p.name), uEng=ours.filter(p=>CHAMPS[p.name].engage>=3).map(p=>p.name), uPeel=ours.filter(p=>p.name!==carry&&CHAMPS[p.name].peel>=2).map(p=>p.name), et=x=>x.slice(0,2).join(" et ");
+  // Early : où jouer, quelle lane couvrir, qui est maître du tempo
+  if(st("B")>0&&st("T")>0) early.push("Bot et top favorables : jouer les drakes et les larves.");
+  else if(st("B")>0) early.push(`Bot favorable : ${uj} joue bas, prendre les premiers drakes.`);
+  else if(st("T")>0) early.push(`Top favorable : ${uj} joue haut, prendre les larves${st("B")<0?" et céder le 1er drake":""}.`);
+  else if(st("M")>0) early.push(`Mid favorable : ${by(ours,"M")} pousse et bouge en premier avec ${uj}.`);
+  if(st("B")<0&&st("T")<=0) early.push("Bot difficile : jouer sous tour, ne pas forcer le 1er drake.");
+  if(st("M")<0) early.push(`Mid difficile : ${uj} garde un œil sur ${by(ours,"M")}.`);
+  else if(st("T")<0) early.push(`Top difficile : ${by(ours,"T")} joue prudent, chercher l'avantage de l'autre côté.`);
+  const je=CHAMPS[uj]&&CHAMPS[tj]?CHAMPS[uj].early-CHAMPS[tj].early:0;
+  if(d("early")>=3) early.push("On est plus forts tôt : chercher les combats avant 14 min.");
+  else if(d("early")<=-3) early.push("Ils sont plus forts tôt : pas de combat à égalité, échanger de l'autre côté de la carte.");
+  else if(st("J")>0||je>=1&&st("J")>=0) early.push(`${uj} domine ${tj} au début : disputer la rivière.`);
+  else if(st("J")<0||je<=-1) early.push(`${tj} domine ${uj} au début : warder nos entrées de jungle.`);
+  if(!early.length) early.push("Lanes équilibrées : farm propre, le premier gank réussi décide.");
+  // Mid : quel combat chercher, comment répondre à leur plan
+  if(d("teamfight")>=3) mid.push("Notre 5 contre 5 est meilleur : se grouper sur chaque drake.");
+  else if(d("teamfight")<=-3) mid.push("Leur 5 contre 5 est meilleur : attraper une cible avant, ou jouer les side lanes.");
+  else if(uEng.length) mid.push(`${et(uEng)} ${uEng.length>1?"lancent":"lance"} le combat, être groupés avant le drake.`);
+  const A={E:()=>`${tEng.length?et(tEng):"Ils"} ${tEng.length===1?"veut":"veulent"} engager : rester écartés, garder nos sorts de contrôle.`,P:()=>"Ils attrapent les joueurs isolés : personne seul dans le noir.",D:()=>`Ils plongent ${carry} : rester autour de lui.`,
+    K:()=>"Ils usent de loin : engager vite ou contourner, pas de siège.",F:()=>`Ils protègent ${threat} : contourner leur frontline.`,S:()=>`${by(theirs,"T")} pousse seul : un seul de nous répond.`};
+  if(A[RT]) mid.push(A[RT]());
+  // Late : à qui profite le temps, qui protéger, qui tuer
+  late.push(d("scaling")>=3?"Le temps joue pour nous : pas de risque inutile, viser l'âme.":d("scaling")<=-3?"Ils sont plus forts tard : finir avant 30 min, Baron dès un combat gagné.":"Aucun camp n'est avantagé tard : le premier combat gagné donne le Baron.");
+  late.push(`Protéger ${carry}${uPeel.length?` avec ${et(uPeel)}`:""}, tuer ${threat} en premier.`);
+  // Duels entre rôles différents : qui viser, de qui se méfier
+  const duels=[]; ours.forEach(o=>theirs.forEach(t=>{ if(!o.role||!t.role||o.role===t.role||o.flex||t.flex) return; const v=(crossVal(o.name,o.role,t.name,t.role)-crossVal(t.name,t.role,o.name,o.role))/2; if(Math.abs(v)>=1) duels.push({a:o.name,b:t.name,v}); }));
+  return {early:early.slice(0,3),mid,late,how:RU,us:["T","J","M","A","S"].map(r=>by(ours,r)),duels:duels.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v))}; }
 
 // ===== Moteur de draft v7 (logique pure, sans DOM) =====
 const ROLES = ["T","J","M","A","S"];
@@ -1832,16 +1877,6 @@ const IMMOBILE=new Set("Jinx,Ashe,Varus,Jhin,Miss Fortune,Senna,Smolder,Twitch,S
 const _set=t=>new Set(t.split(","));
 const NODASH=_set("Ashe,Varus,Aphelios,Jinx,Kog'Maw,Karthus,Swain,Brand,Vel'Koz,Xerath,Lux,Syndra,Veigar,Malzahar,Anivia,Twisted Fate,Vex,Heimerdinger,Morgana");
 const NODASH_SPEED=_set("Miss Fortune,Jhin,Senna,Twitch,Sivir,Draven,Kai'Sa,Yunara,Seraphine,Orianna,Viktor,Cassiopeia,Annie,Hwei,Mel,Ryze,Neeko,Taliyah,Zilean,Karma,Rumble,Kennen");
-const ATTRS=[
-  ["Longue portée",_set("Caitlyn,Ashe,Varus,Senna,Kog'Maw,Ezreal,Jhin,Corki,Ziggs,Xerath,Vel'Koz,Lux,Jayce,Hwei,Nidalee,Zoe,Mel,Seraphine")], // attaque à 600 ou plus, ou sort de dégâts à 1000 ou plus
-  ["Global",_set("Ashe,Draven,Ezreal,Jinx,Senna,Gangplank,Karthus,Soraka,Shen,Twisted Fate,Nocturne,Galio,Pantheon,Taliyah,Briar,Xerath,Ziggs")], // agit à 4000 ou plus
-  ["Zones au sol",_set("Anivia,Caitlyn,Zyra,Jhin,Heimerdinger,Teemo,Maokai,Shaco,Gangplank,Viktor,Rumble,Veigar")],
-  ["Vision",_set("Fiddlesticks,Ashe,Twisted Fate,Quinn,Kalista,Maokai,Teemo")]];
-function attrsOf(L){ const out=[], nd=L.filter(p=>(p.role==="A"||p.role==="M")&&(NODASH.has(p.name)||NODASH_SPEED.has(p.name)));
-  if(nd.length) out.push(["Carry sans dash",nd.map(p=>p.name+(NODASH_SPEED.has(p.name)?" (vitesse)":""))]);
-  ATTRS.forEach(([k,S])=>{ const l=L.filter(p=>S.has(p.name)).map(p=>p.name); if(l.length) out.push([k,l]); });
-  if(L.length>=5&&!out.some(x=>x[0]==="Longue portée")&&compTags(L.map(p=>p.name)).weak.includes("Peu d'engage")) out.push(["⚠ Ni portée ni engage",[]]);
-  return out; }
 function traitDanger(c,ours){ // ours = [{name,role}]
   let v=0; const why=[]; const bot=ours.filter(o=>o.role==="A"||o.role==="S").map(o=>o.name);
   if(HOOKS.has(c)){ const im=bot.filter(n=>IMMOBILE.has(n)); if(im.length){ v+=0.35*im.length; why.push(`Grappin : punit votre ${im.join(" + ")}, peu mobile${im.length>1?"s":""}`); } }
@@ -1878,35 +1913,7 @@ function analyzeDraft(cfg,draft){
     if(A.o&&S.o&&A.t&&S.t){ const b=botEdge(cfg,A.o,S.o,A.t,S.t);
       lanes.push(b.why.length?{role:"B",ours:A.o,ours2:S.o,theirs:A.t,theirs2:S.t,wr:Math.round((50+b.v/2)*10)/10,detail:b.why.join(" · ")}
         :{role:"B",ours:A.o,ours2:S.o,theirs:A.t,theirs2:S.t,wr:Math.round(((est(A.o,A.t,"A")+est(S.o,S.t,"S"))/2)*10)/10,est:true}); } }
-  const plan=gamePlan(ours.map(p=>p.name),theirs.map(p=>p.name),lanes);
-  return {us:compTags(ours.map(p=>p.name)), them:compTags(theirs.map(p=>p.name)), lanes, plan};
-}
-// Plan de jeu par phase, à partir du profil des deux compos et des lanes
-function gamePlan(us,them,lanes){
-  // Seulement des conseils marqués : une vraie dominance de lane ou un net écart de profil entre les compos. Rien de générique.
-  const early=[], mid=[], late=[];
-  if(us.length<4||them.length<4) return {early,mid,late,key:[]};
-  const pu=compProfile(us).p, pt=compProfile(them).p, d=a=>pu[a]-pt[a], T=3;
-  const real=lanes.filter(l=>!l.est), win=real.filter(l=>l.wr>=55).sort((a,b)=>b.wr-a.wr), lose=real.filter(l=>l.wr<=45).sort((a,b)=>a.wr-b.wr);
-  const has=r=>win.find(l=>l.role===r), hurt=r=>lose.find(l=>l.role===r), nm=l=>l.ours+(l.ours2?" + "+l.ours2:"");
-  const earlyUs=d("early")>=T, earlyThem=d("early")<=-T, scaleUs=d("scaling")>=T, scaleThem=d("scaling")<=-T;
-  if(has("T")) early.push(`Top gagnant (${nm(has("T"))}, ${has("T").wr} %) : prio top pour les larves du néant.`);
-  if(has("B")) early.push(`Botlane gagnante (${nm(has("B"))}, ${has("B").wr} %) : premier dragon et plaques bot.`);
-  if(hurt("T")) early.push(`Top en difficulté (${nm(hurt("T"))}, ${hurt("T").wr} %) : pas de larves sans prio top.`);
-  if(hurt("B")) early.push(`Botlane difficile (${nm(hurt("B"))}, ${hurt("B").wr} %) : céder le premier dragon, prendre les larves en échange.`);
-  if(hurt("M")) early.push(`Mid difficile (${nm(hurt("M"))}, ${hurt("M").wr} %) : le jungler couvre le mid.`);
-  if(earlyUs) early.push("Compo nettement plus forte en early : envahir et forcer les objectifs avant 14 min.");
-  if(earlyThem) early.push("Ils sont nettement plus forts en early : warder sa jungle, échanger côté opposé.");
-  if(d("teamfight")>=T) mid.push("Teamfight nettement supérieur : forcer les fights à 5 sur chaque dragon.");
-  else if(d("teamfight")<=-T) mid.push("Leur teamfight est nettement meilleur : éviter les fights à 5, jouer les side lanes et les picks.");
-  if(d("poke")>=T) mid.push("Gros avantage de poke : user avant chaque objectif, siège des tours.");
-  else if(d("poke")<=-T) mid.push("Ils ont beaucoup plus de poke : engager vite ou contourner, ne pas rester en siège.");
-  if(d("peel")<=-T) mid.push("Très peu de réception : vos carries restent derrière, attention aux plongeurs.");
-  if(scaleUs) late.push("Vous scalez nettement mieux : pas de coin-flip, viser l'âme et le Baron.");
-  if(scaleThem) late.push("Ils scalent nettement mieux : finir avant 30 min, Baron dès qu'un fight est gagné.");
-  const key=[]; if(earlyUs) key.push("Jouer l'avance early"); if(earlyThem) key.push("Survivre à leur early");
-  if(scaleUs) key.push("Scaling"); if(scaleThem) key.push("Finir vite"); if(d("teamfight")>=T) key.push("Stacker les drakes"); if(d("poke")>=T) key.push("Siège");
-  return {early,mid,late,key};
+  return {us:compTags(ours.map(p=>p.name)), them:compTags(theirs.map(p=>p.name)), lanes};
 }
 // ---- Analyse de fin de draft : forces, faiblesses et estimation des chances de victoire ----
 function teamEval(cfg,picks,lineup,prepPl){
@@ -1959,7 +1966,7 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const total=factors.reduce((s,f)=>s+f.pts,0);
   // Calibrage pro 2026 : l'écart prédit était trop large (40 % annoncé → 46 % réel) → resserré, borné 35–65 %
   const win=Math.round(Math.max(35,Math.min(65,50+0.6*total)));
-  return {win, factors, us:U, them:T, lanes:A.lanes, plan:A.plan, plans, threats};
+  return {win, factors, us:U, them:T, lanes:A.lanes, plans, threats};
 }
 
 // ---- Analyse de la game (timeline exportée du client) : phases, lanes à 10/15 min, objectifs, lecture draft / gameplay ----
@@ -2336,9 +2343,9 @@ function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&
   const t=document.createElement("div");
   if(o.board){ t.innerHTML=boardCol("B",live.draft)+boardCol("R",live.draft); const [b,r]=t.children; if(!b||!r) return render(); ar.firstElementChild.replaceWith(b); ar.lastElementChild.replaceWith(r); }
   if(o.grid){ const gb=ar.querySelector(".gridbox"); if(!gb) return render(); t.innerHTML=grid(); const n=t.firstElementChild;
-    gb.querySelector(".cgrid").replaceWith(n.querySelector(".cgrid")); gb.querySelector(".cbar").replaceWith(n.querySelector(".cbar"));
+    gb.querySelector(".cgrid").replaceWith(n.querySelector(".cgrid"));
     gb.querySelectorAll(".rf").forEach(x=>x.classList.toggle("on",gridOpen()&&x.dataset.v===ui.gridRole)); gb.classList.toggle("open",gridOpen()); fitRows(); }
-  if(o.cbar){ const gb=ar.querySelector(".gridbox"); if(!gb) return render(); t.innerHTML=grid(); gb.querySelector(".cbar").replaceWith(t.querySelector(".cbar")); }
+  if(o.cbar){ const cb=ar.querySelector(".cbar"); if(!cb) return render(); t.innerHTML=confirmBar(); cb.replaceWith(t.firstElementChild); }
   if(o.sel) ar.querySelectorAll(".bub,.gc").forEach(x=>x.classList.toggle("sel",!!ui.pending&&x.dataset.n===ui.pending.name));
 }
 // Cache du moteur : tant que draft, série, préparation et réglages sont identiques, les suggestions ne sont pas recalculées
@@ -2602,7 +2609,7 @@ function viewCenter(){
   if(!editing) h+=compoRow();
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?banBubbles():flexRow()+duoRow()}${wait?'<div class="waitl">Nos prochains picks</div>':""}${pickBubbles(wait)}</div>`;
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?banBubbles()+confirmBar():confirmBar()+flexRow()+duoRow()}${wait?'<div class="waitl">Nos prochains picks</div>':""}${pickBubbles(wait)}</div>`; else h+=confirmBar();
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -2690,6 +2697,10 @@ function banBubbles(){
 }
 const weDone=()=>teamPicks(live.draft,live.draft.side).length>=5; // nos 5 picks sont faits : plus de score à montrer
 const gridOpen=()=>!!(ui.gridOpen||ui.gridQ||ui.edit!=null||(weDone()&&!drafterLinked())); // liste complète : seulement si on la demande (recherche, rôle, correction)
+// Confirmer et Retour : entre les bans et nos prochains picks, toujours au même endroit, séparés de la liste des champions
+function confirmBar(){ const p=ui.pending; return `<div class="cbar">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:`<span class="muted">Clic puis Confirmer, ou double-clic</span>`}<span class="sp"></span>
+      ${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:(curStep()!==0?`<button class="btn" data-act="undo" title="Annuler la dernière étape">↶ Retour</button>`:"")}
+      <button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div>`; }
 function grid(){
   const un=unavailable(live.series,live.draft); const q=normName(ui.gridQ); const p=ui.pending;
   let list=CHAMP_NAMES.filter(n=>ui.gridRole==="all"||CHAMPS[n].roles.includes(ui.gridRole));
@@ -2703,10 +2714,7 @@ function grid(){
   return `<div class="gridbox${gridOpen()?" open":""}"><div class="gtools"><input id="gq" data-act="gq" value="${esc(ui.gridQ)}" placeholder="Rechercher un champion…" autocomplete="off">
     ${[["all","Tous"],...ROLES.map(r=>[r,ROLE_NAMES[r]])].map(([k,l])=>`<button class="rf ${gridOpen()&&ui.gridRole===k?"on":""}" data-act="grole" data-v="${k}">${l}</button>`).join("")}</div>
     <div class="cgrid">${list.map(n=>{ const off=un.has(n)&&!(ui.edit!=null&&live.draft.actions[ui.edit]&&live.draft.actions[ui.edit].name===n);
-      const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" ${ourPick?"":`title="${esc(n)}"`}>${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div>
-    <div class="cbar">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:`<span class="muted">Clic puis Confirmer, ou double-clic</span>`}<span class="sp"></span>
-      ${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:(curStep()!==0?`<button class="btn" data-act="undo" title="Annuler la dernière étape">↶ Retour</button>`:"")}
-      <button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div></div>`;
+      const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" ${ourPick?"":`title="${esc(n)}"`}>${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div></div>`;
 }
 // Arguments d'un ban (synthèse) : les 3 raisons les plus fortes, sans les généralités
 const BAN_PRIO=[[/^Enferme en/,"Enferme"],[/Pick préparé/,"Préparé"],[/^Compléterait leur compo/,"Complète"],[/^Renforcerait/,"Synergie"],[/^Counter de votre/,"Counter"],[/^Nous a souvent battus/,"Nous bat"],[/^One-trick/,"POOL"],[/^Son champion le plus joué/,"POOL"],[/^Ils ont banni/,"Préparé"],[/^Banni par eux/,"Préparé"],[/^Punit|^Poke dangereux|^Fort en early/,"Punit"],[/^Confort n°/,"POOL"],[/^Synergie avec leur/,"Synergie"],[/^Contre nos/,"Counter"],[/^Blindable/,"Blind"],[/^Joué par/,"POOL"],[/^Fearless/,null],[/^Très banni|^Présent dans/,"Méta"],[/^Fort en solo Q/,"Méta"],[/^Beaucoup joué mais/,null]];
@@ -2744,21 +2752,21 @@ function duelHtml(A,us){ return `<div class="duel">${Object.keys(DUEL).map(k=>{ 
     const v=Math.round(f.pts*0.6*10)/10, ours=v>0, left=ours===(us==="B"), eq=Math.abs(v)<0.3, w=Math.min(100,Math.abs(v)/5*100), t="+"+Math.abs(v).toFixed(1).replace(".",",");
     const side=on=>`<div class="ds${on&&!eq?(ours?" us":" th"):""}">${on&&!eq?`<b>${t}</b><i style="width:${w}%"></i>`:""}</div>`;
     return `<div class="dr" title="${esc(f.detail)}">${side(left)}<em>${DUEL[k]}</em>${side(!left)}</div>`; }).join("")}</div>`; }
+// Fin de draft (v4.2) : les picks sont faits, l'écran prépare la game. Ordre de lecture : confiance (une ligne), comment on gagne, lanes, consignes par phase, qui viser. Le détail de la note est replié
 function finalHtml(d,ro){
-  const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup); const us=d.side; // Historique : même contexte que la revue
-  const card=(lbl,T,t)=>`<div class="acard ${t===us?"us":"th"}"><em>${esc(lbl)}</em><div>${T.tags.strong.map(x=>`<span class="tag ok">${esc(x)}</span>`).join("")||'<span class="muted">—</span>'}</div>
-    ${T.tags.weak.length?`<div>${T.tags.weak.map(x=>`<span class="tag ko">${esc(x)}</span>`).join("")}</div>`:""}
-    ${(()=>{ const p=T.synList.filter(x=>!/\(-/.test(x)), n=T.synList.filter(x=>/\(-/.test(x)); return (p.length?`<div class="muted">Synergies : ${p.map(esc).join(" · ")}</div>`:"")+(n.length?`<div class="muted">Anti-synergies : ${n.map(esc).join(" · ")}</div>`:""); })()}
-    ${attrsOf(teamPicks(d,t)).map(([k,l])=>`<div class="muted">${esc(k)}${l.length?` : ${l.map(esc).join(", ")}`:""}</div>`).join("")}</div>`;
+  const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup), us=d.side, G=gamePlan(teamPicks(d,us),teamPicks(d,us==="B"?"R":"B"),A.lanes); // Historique : même contexte que la revue
+  const LW={"1":["w","Avantage"],"0":["","Équilibré"],"-1":["l","Difficile"]}, lane=l=>{ const x=LW[laneState(l)], o=`<span class="lo">${av(l.ours,"md")}${l.ours2?av(l.ours2,"md"):""}</span>`, t=`<span class="lt">${av(l.theirs,"md")}${l.theirs2?av(l.theirs2,"md"):""}</span>`;
+    return `<div class="flane ${x[0]}" title="${esc(l.detail||(l.est?"Estimation : pas assez de parties mesurées pour ce duel":"Notre winrate dans ce duel, Diamant+"))}"><em>${roleIcon(l.role==="B"?"A":l.role,16)}${l.role==="B"?"Botlane":ROLE_NAMES[l.role]}</em><div>${us==="R"?t+"<i>vs</i>"+o:o+"<i>vs</i>"+t}</div><b>${x[1]}</b><small>${l.est?"≈ ":""}${String(l.wr).replace(".",",")} %</small></div>`; };
+  const ph=(t,m,L)=>`<div class="fph"><b>${t}<small>${m}</small></b><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`, win=G.duels.filter(x=>x.v>0).slice(0,2), los=G.duels.filter(x=>x.v<0).slice(0,2);
+  const duo=(a,b)=>`<span title="${esc(`${a} fort contre ${b}`)}">${av(a,"md")}<i>›</i>${av(b,"md")}</span>`, at=G.us&&G.us.every(Boolean)?compoAttr(G.us):null, how=at?PLAN_HOW[at.plan.startsWith("Protéger")?"F":G.how](G.us):"";
   return `<div class="final"><div class="winbox"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}" title="Avantage de draft : nos picks comparés aux leurs. Le gameplay n'y est pas."><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
-    ${duelHtml(A,us)}
-    ${A.plan.key&&A.plan.key.length?`<div class="row c">${A.plan.key.map(k=>`<span class="tag ok">${esc(k)}</span>`).join("")}</div>`:""}
-    <div class="acards">${us==="R"?card(theirName(),A.them,"B")+card(ourName(),A.us,"R"):card(ourName(),A.us,"B")+card(theirName(),A.them,"R")}</div>
-    ${A.lanes.length?`<div class="lanes">${A.lanes.map(l=>`<span class="lane ${l.wr>=53?"w":l.wr<=47?"l":""}" ${l.detail?`title="${esc(l.detail)}"`:""}>${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} : ${(()=>{ const o=av(l.ours,"xs")+(l.ours2?av(l.ours2,"xs"):""), t=av(l.theirs,"xs")+(l.theirs2?av(l.theirs2,"xs"):""); return us==="R"?t+" vs "+o:o+" vs "+t; })()} <b title="${l.est?"Estimation (pas de duel mesuré)":"Notre winrate"}">${l.est?"≈":""}${l.wr}%</b></span>`).join("")}</div>`:""}
-    ${[["Early (0-14 min)",A.plan.early],["Mid game (14-25 min)",A.plan.mid],["Late game",A.plan.late]].filter(x=>x[1]&&x[1].length).map(x=>`<div class="ph"><em>${x[0]}</em><ul class="plan">${x[1].map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}
-    ${buildsHtml(d,ro==="hist"?((histAll()[(ui.hist||{}).s]||{}).lineup||null):prep.lineup)}
+    ${at?`<div class="fhow"><small>Comment on gagne</small><b>${esc(at.plan)}</b><p>${esc(how)}</p></div>`:""}
+    ${A.lanes.length?`<div class="flanes">${A.lanes.map(lane).join("")}</div>`:""}
+    ${G.early.length?`<div class="fphs">${ph("Early game","0 à 14 min",G.early)}${ph("Mid game","14 à 25 min",G.mid)}${ph("Late game","après 25 min",G.late)}</div>`:""}
+    ${win.length||los.length?`<div class="fduels">${win.length?`<div class="us"><b>Nos duels forts</b>${win.map(x=>duo(x.a,x.b)).join("")}</div>`:""}${los.length?`<div class="th"><b>Leurs duels forts</b>${los.map(x=>duo(x.b,x.a)).join("")}</div>`:""}</div>`:""}
     ${d===live.draft||live.series.games.includes(d)?`<div class="row c res"><span class="muted">Résultat :</span><button class="btn sm ${d.result==="W"?"on w":""}" data-act="result" data-v="W">Victoire</button><button class="btn sm ${d.result==="L"?"on l":""}" data-act="result" data-v="L">Défaite</button></div>`:""}
-    ${ro==="hist"?"":ro?`<div class="row c"><button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button></div>`:`<div class="row c"><button class="btn big" data-act="undo" title="Revenir à l'étape précédente pour modifier la draft">↶ Retour</button>${live.series.games.length+2<=5?`<button class="btn pri big" data-act="nextgame">Partie suivante → game ${live.series.games.length+2}</button>`:""}<button class="btn big" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><span class="muted">Clique un champion adverse pour le corriger (les nôtres : bouton « Corriger ce pick » dans leur build)</span></div>`}</div>`;
+    ${ro==="hist"?"":ro?`<div class="row c"><button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button></div>`:`<div class="row c"><button class="btn big" data-act="undo" title="Revenir à l'étape précédente pour modifier la draft">↶ Retour</button>${live.series.games.length+2<=5?`<button class="btn pri big" data-act="nextgame">Partie suivante → game ${live.series.games.length+2}</button>`:""}<button class="btn big" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><span class="muted">Clique un champion adverse pour le corriger (les nôtres : bouton « Corriger ce pick » dans leur build)</span></div>`}
+    <details class="fdet"><summary>D'où vient ce ${A.win} % ?</summary>${duelHtml(A,us)}</details></div>`;
 }
 // Builds adaptés (fin de draft) : un clic sur un de nos champions ouvre son build (icônes), items adaptés surlignés et expliqués
 const ITEM_NAMES_LONG=Object.keys(ITEM_META).sort((a,b)=>b.length-a.length);
@@ -2768,11 +2776,6 @@ function itIco(n,cls=""){ const m=ITEM_META[n]; if(!m) return `<span class="it n
 function draftComplete(d){ return d&&["B","R"].every(t=>teamPicks(d,t).filter(a=>a.role&&!a.miss).length>=5); }
 function buildsOf(d){ if(!draftComplete(d)) return null; const us=d.side, them=us==="B"?"R":"B", P=t=>teamPicks(d,t).filter(a=>a.role&&!a.miss).map(a=>({name:a.name,role:a.role}));
   try{ return draftBuilds(P(us),P(them)); }catch(e){ return null; } }
-function buildsHtml(d,lineup){ const r=buildsOf(d); if(!r) return "";
-  const B=r.builds.slice().sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)), n=B.filter(b=>b.changed.length||b.bootsChanged).length;
-  const kOf=name=>d.actions.findIndex((a,i)=>a&&a.name===name&&STEPS[i][0]==="pick"&&STEPS[i][1]===d.side);
-  return `<div class="bldhint"><b>Builds adaptés à la draft</b><span class="muted">clique sur un de nos champions${n?` · ${n} adapté${n>1?"s":""} à cette draft`:""}</span>
-    <div class="bldav">${B.map(b=>`<button class="bldc${b.changed.length||b.bootsChanged?" chg":""}" data-act="bld" data-k="${kOf(b.name)}" title="Build de ${esc(b.name)}">${av(b.name,"md")}${b.changed.length||b.bootsChanged?"<i>!</i>":""}</button>`).join("")}</div></div>`; }
 function bldCtx(){ const B=ui.bld; if(!B) return null;
   if(B.src==="hist"){ const s=histAll()[(ui.hist||{}).s]; const g=s&&s.games[(ui.hist||{}).g]; return g?{d:g,lineup:s.lineup||null,edit:false}:null; }
   if(B.src==="vg"){ const g=live.series.games[ui.viewGame]; return g?{d:g,lineup:prep.lineup,edit:false}:null; }
@@ -2829,9 +2832,8 @@ function boardCol(team,d,ro){
   return `<div class="colw"><div class="tname ${team}">${esc(name)}${bp.length?`<span class="tbp" title="Nos bans préparés">${bp.map((c,k)=>`<span class="${gone.has(c)?"off":""}"><i>${k+1}</i>${av(c,"sm")}</span>`).join("")}</span>`:""}</div><div class="col ${team}${d.side===team?" us":""}${active?" active":""}">
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${famSummary(teamPicksNames(d,team),team===d.side)}</div></div>`;
 }
-// Splash arts officiels chargés depuis CommunityDragon ; sans réseau, le portrait habituel reste
-const RIOT_ID={}; Object.keys(RIOT_KEY).forEach(k=>RIOT_ID[RIOT_KEY[k]]=k);
-const splash=c=>RIOT_ID[c]?`<img class="spl" alt="" src="https://cdn.communitydragon.org/latest/champion/${RIOT_ID[c]}/splash-art/centered" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
+// Splash arts centrés, rangés dans splash/ (v4.2) ; s'il en manque un, le portrait habituel reste
+const splash=c=>ICON_INDEX[c]!=null?`<img class="spl" alt="" src="splash/${ICON_KEYS[ICON_INDEX[c]]}.webp" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
 // Familles de jeu : icônes à côté de chaque pick + bilan de la compo (présent / manquant)
 function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}</span>`:""; }
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }

@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.1)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.2)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -131,7 +131,7 @@ Règles de classement de Bastien :
 - Niveaux (`SIM_LVL`) : Réaliste, Fort (lit notre plan aux bans 4-5), Extrême. Goûts par tirage (`simTaste`) : ±7, ±4, ±3.
 - Ses bans ont leur propre formule : il ne voit que notre solo Q.
 
-**Attributs** (`attrsOf`) : carries sans dash, longue portée, globaux, zones au sol, vision. Affichés en fin de draft, sans effet sur la note.
+**Plan de jeu de fin de draft** (`gamePlan`, `src/compos.js`, v4.2) : affichage seul. Lane favorable à 51,5 % ou plus, difficile à 48,5 % ou moins (53,5 et 46,5 si estimée) ; écart de profil des compos à partir de 3 ; duels entre rôles à partir de 1 point.
 
 **Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9 (vus des deux camps puis moyennés), cohérence, plans ±2,4. Ces points passent ensuite par le × 0,6 : un counter entre rôles d'un point vaut 0,9 × 0,6 = 0,54 % de victoire. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
 

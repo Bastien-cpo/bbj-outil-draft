@@ -1076,16 +1076,6 @@ const IMMOBILE=new Set("Jinx,Ashe,Varus,Jhin,Miss Fortune,Senna,Smolder,Twitch,S
 const _set=t=>new Set(t.split(","));
 const NODASH=_set("Ashe,Varus,Aphelios,Jinx,Kog'Maw,Karthus,Swain,Brand,Vel'Koz,Xerath,Lux,Syndra,Veigar,Malzahar,Anivia,Twisted Fate,Vex,Heimerdinger,Morgana");
 const NODASH_SPEED=_set("Miss Fortune,Jhin,Senna,Twitch,Sivir,Draven,Kai'Sa,Yunara,Seraphine,Orianna,Viktor,Cassiopeia,Annie,Hwei,Mel,Ryze,Neeko,Taliyah,Zilean,Karma,Rumble,Kennen");
-const ATTRS=[
-  ["Longue portée",_set("Caitlyn,Ashe,Varus,Senna,Kog'Maw,Ezreal,Jhin,Corki,Ziggs,Xerath,Vel'Koz,Lux,Jayce,Hwei,Nidalee,Zoe,Mel,Seraphine")], // attaque à 600 ou plus, ou sort de dégâts à 1000 ou plus
-  ["Global",_set("Ashe,Draven,Ezreal,Jinx,Senna,Gangplank,Karthus,Soraka,Shen,Twisted Fate,Nocturne,Galio,Pantheon,Taliyah,Briar,Xerath,Ziggs")], // agit à 4000 ou plus
-  ["Zones au sol",_set("Anivia,Caitlyn,Zyra,Jhin,Heimerdinger,Teemo,Maokai,Shaco,Gangplank,Viktor,Rumble,Veigar")],
-  ["Vision",_set("Fiddlesticks,Ashe,Twisted Fate,Quinn,Kalista,Maokai,Teemo")]];
-function attrsOf(L){ const out=[], nd=L.filter(p=>(p.role==="A"||p.role==="M")&&(NODASH.has(p.name)||NODASH_SPEED.has(p.name)));
-  if(nd.length) out.push(["Carry sans dash",nd.map(p=>p.name+(NODASH_SPEED.has(p.name)?" (vitesse)":""))]);
-  ATTRS.forEach(([k,S])=>{ const l=L.filter(p=>S.has(p.name)).map(p=>p.name); if(l.length) out.push([k,l]); });
-  if(L.length>=5&&!out.some(x=>x[0]==="Longue portée")&&compTags(L.map(p=>p.name)).weak.includes("Peu d'engage")) out.push(["⚠ Ni portée ni engage",[]]);
-  return out; }
 function traitDanger(c,ours){ // ours = [{name,role}]
   let v=0; const why=[]; const bot=ours.filter(o=>o.role==="A"||o.role==="S").map(o=>o.name);
   if(HOOKS.has(c)){ const im=bot.filter(n=>IMMOBILE.has(n)); if(im.length){ v+=0.35*im.length; why.push(`Grappin : punit votre ${im.join(" + ")}, peu mobile${im.length>1?"s":""}`); } }
@@ -1122,35 +1112,7 @@ function analyzeDraft(cfg,draft){
     if(A.o&&S.o&&A.t&&S.t){ const b=botEdge(cfg,A.o,S.o,A.t,S.t);
       lanes.push(b.why.length?{role:"B",ours:A.o,ours2:S.o,theirs:A.t,theirs2:S.t,wr:Math.round((50+b.v/2)*10)/10,detail:b.why.join(" · ")}
         :{role:"B",ours:A.o,ours2:S.o,theirs:A.t,theirs2:S.t,wr:Math.round(((est(A.o,A.t,"A")+est(S.o,S.t,"S"))/2)*10)/10,est:true}); } }
-  const plan=gamePlan(ours.map(p=>p.name),theirs.map(p=>p.name),lanes);
-  return {us:compTags(ours.map(p=>p.name)), them:compTags(theirs.map(p=>p.name)), lanes, plan};
-}
-// Plan de jeu par phase, à partir du profil des deux compos et des lanes
-function gamePlan(us,them,lanes){
-  // Seulement des conseils marqués : une vraie dominance de lane ou un net écart de profil entre les compos. Rien de générique.
-  const early=[], mid=[], late=[];
-  if(us.length<4||them.length<4) return {early,mid,late,key:[]};
-  const pu=compProfile(us).p, pt=compProfile(them).p, d=a=>pu[a]-pt[a], T=3;
-  const real=lanes.filter(l=>!l.est), win=real.filter(l=>l.wr>=55).sort((a,b)=>b.wr-a.wr), lose=real.filter(l=>l.wr<=45).sort((a,b)=>a.wr-b.wr);
-  const has=r=>win.find(l=>l.role===r), hurt=r=>lose.find(l=>l.role===r), nm=l=>l.ours+(l.ours2?" + "+l.ours2:"");
-  const earlyUs=d("early")>=T, earlyThem=d("early")<=-T, scaleUs=d("scaling")>=T, scaleThem=d("scaling")<=-T;
-  if(has("T")) early.push(`Top gagnant (${nm(has("T"))}, ${has("T").wr} %) : prio top pour les larves du néant.`);
-  if(has("B")) early.push(`Botlane gagnante (${nm(has("B"))}, ${has("B").wr} %) : premier dragon et plaques bot.`);
-  if(hurt("T")) early.push(`Top en difficulté (${nm(hurt("T"))}, ${hurt("T").wr} %) : pas de larves sans prio top.`);
-  if(hurt("B")) early.push(`Botlane difficile (${nm(hurt("B"))}, ${hurt("B").wr} %) : céder le premier dragon, prendre les larves en échange.`);
-  if(hurt("M")) early.push(`Mid difficile (${nm(hurt("M"))}, ${hurt("M").wr} %) : le jungler couvre le mid.`);
-  if(earlyUs) early.push("Compo nettement plus forte en early : envahir et forcer les objectifs avant 14 min.");
-  if(earlyThem) early.push("Ils sont nettement plus forts en early : warder sa jungle, échanger côté opposé.");
-  if(d("teamfight")>=T) mid.push("Teamfight nettement supérieur : forcer les fights à 5 sur chaque dragon.");
-  else if(d("teamfight")<=-T) mid.push("Leur teamfight est nettement meilleur : éviter les fights à 5, jouer les side lanes et les picks.");
-  if(d("poke")>=T) mid.push("Gros avantage de poke : user avant chaque objectif, siège des tours.");
-  else if(d("poke")<=-T) mid.push("Ils ont beaucoup plus de poke : engager vite ou contourner, ne pas rester en siège.");
-  if(d("peel")<=-T) mid.push("Très peu de réception : vos carries restent derrière, attention aux plongeurs.");
-  if(scaleUs) late.push("Vous scalez nettement mieux : pas de coin-flip, viser l'âme et le Baron.");
-  if(scaleThem) late.push("Ils scalent nettement mieux : finir avant 30 min, Baron dès qu'un fight est gagné.");
-  const key=[]; if(earlyUs) key.push("Jouer l'avance early"); if(earlyThem) key.push("Survivre à leur early");
-  if(scaleUs) key.push("Scaling"); if(scaleThem) key.push("Finir vite"); if(d("teamfight")>=T) key.push("Stacker les drakes"); if(d("poke")>=T) key.push("Siège");
-  return {early,mid,late,key};
+  return {us:compTags(ours.map(p=>p.name)), them:compTags(theirs.map(p=>p.name)), lanes};
 }
 // ---- Analyse de fin de draft : forces, faiblesses et estimation des chances de victoire ----
 function teamEval(cfg,picks,lineup,prepPl){
@@ -1203,7 +1165,7 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const total=factors.reduce((s,f)=>s+f.pts,0);
   // Calibrage pro 2026 : l'écart prédit était trop large (40 % annoncé → 46 % réel) → resserré, borné 35–65 %
   const win=Math.round(Math.max(35,Math.min(65,50+0.6*total)));
-  return {win, factors, us:U, them:T, lanes:A.lanes, plan:A.plan, plans, threats};
+  return {win, factors, us:U, them:T, lanes:A.lanes, plans, threats};
 }
 
 // ---- Analyse de la game (timeline exportée du client) : phases, lanes à 10/15 min, objectifs, lecture draft / gameplay ----

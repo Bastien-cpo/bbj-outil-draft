@@ -97,3 +97,39 @@ function compoSwap(C,plan){ if(!C.ban) return null; const T=(plan||[]).slice(0,3
 const FORCE_FR={early:"Early",scaling:"Late",teamfight:"Teamfight",engage:"Engage",peel:"Protection",poke:"Poke"};
 function compoAttr(L){ const R=planRead(L), a=FAM2[L[3]], s=FAM2[L[4]], prot=s&&(s.tool.r||0)>=2&&(R.main==="F"||(a&&(a.plan.F||0)>=2)), p=compProfile(L).p, no=prot?"peel":{E:"engage",K:"poke"}[R.main];
   return {plan:prot?"Protéger "+L[3]:FAMS[R.main].fr.replace(" / teamfight","").replace(" / siège",""), forces:AXES.filter(x=>x!==no).map(x=>[x,p[x]/(AXIS_AVG[x]*5)]).filter(x=>x[1]>=1.1).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>FORCE_FR[x[0]])}; }
+// Plan de jeu de la game (v4.2, affichage seul : jamais dans les notes), pour l'équipe, une fois les 10 picks faits : comment on gagne, puis au plus 3 consignes par phase, avec le nom des champions.
+// Seuils des lanes : 51,5 % et 48,5 % (53,5 et 46,5 si estimé). À 55 %, l'ancien seuil, aucune lane de nos 88 games ne donnait de conseil.
+const laneState=l=>{ const t=l.est?3.5:1.5, d=l.wr-50; return d>=t?1:d<=-t?-1:0; };
+function gamePlan(ours,theirs,lanes){
+  const early=[], mid=[], late=[], by=(L,r)=>(L.find(p=>p.role===r&&!p.flex)||L.find(p=>p.role===r)||{}).name, nm=L=>L.map(p=>p.name);
+  if(ours.length<5||theirs.length<5) return {early,mid,late,duels:[]};
+  const U=nm(ours), T=nm(theirs), pu=compProfile(U).p, pt=compProfile(T).p, d=a=>pu[a]-pt[a], RU=planRead(U).main, RT=planRead(T).main;
+  const L=r=>lanes.find(l=>l.role===r), st=r=>L(r)?laneState(L(r)):0, uj=by(ours,"J"), tj=by(theirs,"J"), dmg=P=>(P.filter(p=>p.role==="A"||p.role==="M").sort((a,b)=>dmgOf(b.name,b.role).w-dmgOf(a.name,a.role).w)[0]||P[0]).name; // le carry : mid ou ADC
+  const at=compoAttr(["T","J","M","A","S"].map(r=>by(ours,r)||U[0])).plan, carry=at.startsWith("Protéger")?by(ours,"A"):dmg(ours), threat=dmg(theirs), tEng=theirs.filter(p=>CHAMPS[p.name].engage>=3).map(p=>p.name), uEng=ours.filter(p=>CHAMPS[p.name].engage>=3).map(p=>p.name), uPeel=ours.filter(p=>p.name!==carry&&CHAMPS[p.name].peel>=2).map(p=>p.name), et=x=>x.slice(0,2).join(" et ");
+  // Early : où jouer, quelle lane couvrir, qui est maître du tempo
+  if(st("B")>0&&st("T")>0) early.push("Bot et top favorables : jouer les drakes et les larves.");
+  else if(st("B")>0) early.push(`Bot favorable : ${uj} joue bas, prendre les premiers drakes.`);
+  else if(st("T")>0) early.push(`Top favorable : ${uj} joue haut, prendre les larves${st("B")<0?" et céder le 1er drake":""}.`);
+  else if(st("M")>0) early.push(`Mid favorable : ${by(ours,"M")} pousse et bouge en premier avec ${uj}.`);
+  if(st("B")<0&&st("T")<=0) early.push("Bot difficile : jouer sous tour, ne pas forcer le 1er drake.");
+  if(st("M")<0) early.push(`Mid difficile : ${uj} garde un œil sur ${by(ours,"M")}.`);
+  else if(st("T")<0) early.push(`Top difficile : ${by(ours,"T")} joue prudent, chercher l'avantage de l'autre côté.`);
+  const je=CHAMPS[uj]&&CHAMPS[tj]?CHAMPS[uj].early-CHAMPS[tj].early:0;
+  if(d("early")>=3) early.push("On est plus forts tôt : chercher les combats avant 14 min.");
+  else if(d("early")<=-3) early.push("Ils sont plus forts tôt : pas de combat à égalité, échanger de l'autre côté de la carte.");
+  else if(st("J")>0||je>=1&&st("J")>=0) early.push(`${uj} domine ${tj} au début : disputer la rivière.`);
+  else if(st("J")<0||je<=-1) early.push(`${tj} domine ${uj} au début : warder nos entrées de jungle.`);
+  if(!early.length) early.push("Lanes équilibrées : farm propre, le premier gank réussi décide.");
+  // Mid : quel combat chercher, comment répondre à leur plan
+  if(d("teamfight")>=3) mid.push("Notre 5 contre 5 est meilleur : se grouper sur chaque drake.");
+  else if(d("teamfight")<=-3) mid.push("Leur 5 contre 5 est meilleur : attraper une cible avant, ou jouer les side lanes.");
+  else if(uEng.length) mid.push(`${et(uEng)} ${uEng.length>1?"lancent":"lance"} le combat, être groupés avant le drake.`);
+  const A={E:()=>`${tEng.length?et(tEng):"Ils"} ${tEng.length===1?"veut":"veulent"} engager : rester écartés, garder nos sorts de contrôle.`,P:()=>"Ils attrapent les joueurs isolés : personne seul dans le noir.",D:()=>`Ils plongent ${carry} : rester autour de lui.`,
+    K:()=>"Ils usent de loin : engager vite ou contourner, pas de siège.",F:()=>`Ils protègent ${threat} : contourner leur frontline.`,S:()=>`${by(theirs,"T")} pousse seul : un seul de nous répond.`};
+  if(A[RT]) mid.push(A[RT]());
+  // Late : à qui profite le temps, qui protéger, qui tuer
+  late.push(d("scaling")>=3?"Le temps joue pour nous : pas de risque inutile, viser l'âme.":d("scaling")<=-3?"Ils sont plus forts tard : finir avant 30 min, Baron dès un combat gagné.":"Aucun camp n'est avantagé tard : le premier combat gagné donne le Baron.");
+  late.push(`Protéger ${carry}${uPeel.length?` avec ${et(uPeel)}`:""}, tuer ${threat} en premier.`);
+  // Duels entre rôles différents : qui viser, de qui se méfier
+  const duels=[]; ours.forEach(o=>theirs.forEach(t=>{ if(!o.role||!t.role||o.role===t.role||o.flex||t.flex) return; const v=(crossVal(o.name,o.role,t.name,t.role)-crossVal(t.name,t.role,o.name,o.role))/2; if(Math.abs(v)>=1) duels.push({a:o.name,b:t.name,v}); }));
+  return {early:early.slice(0,3),mid,late,how:RU,us:["T","J","M","A","S"].map(r=>by(ours,r)),duels:duels.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v))}; }

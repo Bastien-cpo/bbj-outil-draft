@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.2 (23/12)
+Aucune note ne change.
+- Fin de draft refaite pour préparer la game : le pourcentage sur une ligne, comment on gagne, les lanes, un tableau early / mid / late avec des consignes par champion, puis les duels forts entre rôles. Synergies, attributs et liste des builds retirés ; le détail du pourcentage est replié.
+- Plan de jeu recalculé : lane favorable dès 51,5 % (à 55 %, aucun conseil de lane ne s'affichait jamais).
+- Confirmer et Retour ont leur propre barre, entre les bans et nos prochains picks, séparée de la liste des champions.
+- Les 173 splash arts sont dans l'outil : plus besoin d'un site externe.
+
 ## v4.1 (23/12)
 Aucune note ne change.
 - Bilan de la prépa sous chaque série : leurs picks annoncés (5 champions les plus joués encore disponibles), nos bans qui touchaient leurs pools, leur main laissé ouvert, bans préparés vraiment joués. « Fin de série » garde pour ça les champions adverses, sans pseudo. Premier bilan : 11/12.

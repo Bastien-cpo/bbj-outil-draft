@@ -1,5 +1,5 @@
 // Cas réels qui ont déjà mal marché (audit du 22/12/2026) : chacun doit rester corrigé. Ajouter ici tout nouveau bug reproduit, et les drafts d'exemple de Bastien.
-const {run}=require("./harnais")(), E=[], history_sans_pseudo=()=>!run(`history.series.some(s=>s.scouting&&s.scouting.players)`), ok=(t,v)=>{ if(!v) E.push(t); };
+const {run}=require("./harnais")(), E=[], CHAMPS_IMG=()=>run("CHAMP_NAMES.map(n=>ICON_KEYS[ICON_INDEX[n]])").every(k=>require("fs").existsSync(require("path").join(__dirname,"../splash",k+".webp"))), history_sans_pseudo=()=>!run(`history.series.some(s=>s.scouting&&s.scouting.players)`), ok=(t,v)=>{ if(!v) E.push(t); };
 run(`var vide=()=>{ prep={opponent:"",link:"",players:[],lineup:{...DEF_LINEUP}}; live={series:{locked:[],games:[]},draft:{side:"B",actions:Array(20).fill(null)}}; ui.emptyScans=0; ui.edit=null; };
  var etat=(game,bb=[],rb=[],bp=[],rp=[],plus)=>{ const f=x=>[...x,...Array(5-x.length).fill(null)]; return {v:3,game,url:"https://drafter.lol/draft/x",blue:"BBJ",red:"Eux",bb:f(bb),rb:f(rb),bp:f(bp),rp:f(rp),...plus}; };
  var G1=()=>etat(1,["Ahri","Zed","Ashe"],["Jinx","Vi","Lux"],["Garen"],["Sett"]); var n=()=>live.draft.actions.filter(Boolean).length;`);
@@ -15,6 +15,10 @@ const synd=g=>run(`vide(); enemyCandidates(cfg,live.series,{side:"B",actions:Arr
 ok("1 à 4 games adverses comptent plus que 0, moins que 5",synd(0)<synd(1)&&synd(1)<synd(4)&&synd(4)<synd(5));
 ok("un Nautilus support n'est pas une menace mid",run(`banPlan(cfg,{players:[{name:"X#1",role:"M",champs:[["Nautilus",200,55,3],["Ahri",20,50,2],["Viktor",10,50,2]]}]},DEF_LINEUP)[0].name!=="Nautilus"`));
 ok("aucun ban justifié par un champion déjà interdit",run(`history.series.every(s=>s.games.every((g,gi)=>{ const locked=s.games.slice(0,gi).flatMap(x=>x.actions.filter((a,i)=>a&&STEPS[i][0]==="pick").map(a=>a.name)); prep={players:[],lineup:{...DEF_LINEUP}}; return recommendBans(cfg,{locked,games:[]},{side:"B",actions:Array(20).fill(null)},prep,prep.lineup,8).every(x=>x.why.every(w=>!/^Contre nos/.test(w)||!locked.some(n=>w.includes(n+" (")))); }))`));
+// Plan de jeu de fin de draft (v4.2)
+ok("plan de jeu : toujours 1 à 3 consignes par phase, le carry protégé est le mid ou l'ADC, aucune contradiction avec « Protéger X »",run(`[...history.series,...ARCH].flatMap(s=>s.games).every(g=>{ const A=teamPicks(g,g.side), G=gamePlan(A,teamPicks(g,g.side==="B"?"R":"B"),analyzeDraft(cfg,g).lanes); if(A.length<5) return true; const m=(G.late[1]||"").match(/^Protéger (.+?)(?: avec .+)?, tuer/), p=compoAttr(G.us).plan, c=A.filter(x=>x.role==="A"||x.role==="M").map(x=>x.name);
+  return [G.early,G.mid,G.late].every(L=>L.length>=1&&L.length<=3&&!/undefined|null/.test(L.join()))&&m&&c.includes(m[1])&&(!p.startsWith("Protéger")||p==="Protéger "+m[1]); })`));
+ok("une image centrée par champion",CHAMPS_IMG());
 // Historique
 ok("bilan de la prépa : picks annoncés et bans du 11/12",run(`(()=>{ const s=history.series.find(x=>x.date==="11/12/2026"), v=prepReview(s); return v.pk.join()==="6,10"&&v.bn.join()==="9,10"&&v.open.length===1&&v.open[0].c==="Sett"&&/Bilan de la prépa/.test(prepReviewHtml(s)); })()`));
 ok("série sans profil gardé : pas de bilan inventé",run(`prepReview(history.series.find(x=>x.date==="30/11/2026"))===null`));
@@ -36,7 +40,7 @@ ok("aux 2 premiers picks, aucun conseil au-dessus de 94",run(`(()=>{ vide(); con
 ok("counter entre rôles : même écart vu des deux côtés",run(`Object.keys(CROSS).every(k=>{ const [a,r,b,q]=k.split("|"); return CROSS[k]===-CROSS[[b,q,a,r].join("|")]; })`));
 ok("tiers fluides : un B très joué passe devant un A jamais joué, un S très joué reste devant",run(`(()=>{ vide(); refreshTeamFP(); const v=(p,r,c)=>affinity(cfg,p,r,c).v; return v("Romain","T","Olaf")>v("Léo","S","Nami")&&v("Romain","T","Garen")>v("Romain","T","Olaf"); })()`));
 ok("aucune alerte générale au premier pick",run(`(()=>{ vide(); const R=recommendPicks(cfg,live.series,live.draft,prep.lineup,5); return Object.values(R).every(r=>r.list.every(y=>!/^(Risqué|Rarement|Faible|Top :|Ils peuvent)/.test(y.alert||""))); })()`));
-ok("attributs : tous les noms de champion existent",run(`[NODASH,NODASH_SPEED,...ATTRS.map(x=>x[1])].every(S=>[...S].every(c=>CHAMPS[c]))`));
+ok("attributs : tous les noms de champion existent",run(`[NODASH,NODASH_SPEED].every(S=>[...S].every(c=>CHAMPS[c]))`));
 ok("flex surprise : seulement avec 3 picks ou plus, gain réel, et rôle vraiment joué",run(`(()=>{ vide(); if(flexIdeas(cfg,live.series,live.draft,prep.lineup).length) return false; const s=history.series.find(x=>x.date==="17/11/2026"), g=s.games[1], lk=s.games[0].actions.filter((a,k)=>STEPS[k][0]==="pick").map(a=>a.name); const F=flexIdeas(cfg,{locked:lk,games:[]},{side:g.side,actions:g.actions.map((a,k)=>k<19?a:null)},prep.lineup); return F.length>0&&F.every(f=>f.gain>=FLEX_MIN&&!lk.includes(f.pick)&&CHAMPS[f.move].roles.includes(f.to)); })()`));
 // 2e audit (v3.18)
 ok("counters entre rôles en fin de draft : mêmes points vus des deux camps",run(`history.series.flatMap(s=>s.games).filter(g=>g.actions.every(a=>a&&!a.flex)).every(g=>{ const f=sd=>analyzeFinal(cfg,{side:sd,actions:g.actions},{players:[]},DEF_LINEUP).factors.find(x=>x.label==="Counters entre rôles").pts; return Math.abs(f("B")+f("R"))<0.11; })`));

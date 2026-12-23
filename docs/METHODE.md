@@ -31,7 +31,7 @@ src/template.html     →  page et styles
 index.html            →  le site, généré : ne jamais l'éditer
 ```
 
-Fichiers lus en direct par le site, à ne pas déplacer : `index.html`, `champs.webp`, `items.webp`, `team.json`, `relay/overlay.js`, `db/archive-parthenon.json`.
+Fichiers lus en direct par le site, à ne pas déplacer : `index.html`, `champs.webp`, `items.webp`, `splash/` (un splash art centré par champion), `team.json`, `relay/overlay.js`, `db/archive-parthenon.json`.
 
 Trajet d'une draft : page Drafter → `relay/overlay.js` → `applyDrafter` → `recommendPicks` ou `recommendBans` → affichage.
 Trajet d'une série : « Fin de série » → fichier téléchargé → script du PC → `team.json` et `db/raw/` → site.
