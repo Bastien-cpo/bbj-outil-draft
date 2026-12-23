@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.7 (23/12)
+Aucune note ne change.
+- Historique : les bans contre nous portent sur 50 games au lieu de 16 (vraies drafts de l'archive). Séparés en 3 premiers bans et 2 derniers ; le pourcentage ne compte que les games où le champion était encore disponible en fearless.
+- 37 games d'avant l'outil affichent leur vraie draft (ordre, bans) et le nom de l'adversaire.
+- Plus de winrate par numéro de game ; premier sang, drake, tour et Baron passent en bas, pour info.
+- Les games d'avant le 17/11 n'ont plus l'étiquette « Scrim » : le type n'était pas noté. Les filtres Scrims et Compétition ne les comptent pas.
+
 ## v4.6 (23/12)
 Aucune note ne change.
 - Fin de draft : les larves ne sont conseillées qu'avec un split-pusher (chez nous ou chez eux). « Ganks top, puis les larves » devient « ganks top ».
