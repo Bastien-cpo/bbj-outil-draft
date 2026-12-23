@@ -40,7 +40,7 @@ Ivern;J;AP;1,2,2,1,3,0
 Janna;S;AP;1,2,2,0,3,1
 Jarvan IV;J;AD;3,1,3,3,0,0
 Jax;T,J;MIX;2,3,2,2,0,0
-Jayce;T,M;AD;3,1,1,0,0,3
+Jayce;T,J,M;AD;3,1,1,0,0,3
 Jhin;A;AD;2,1,2,1,0,2
 Jinx;A;AD;1,3,3,0,0,1
 K'Sante;T;TK;2,2,2,3,2,0
@@ -71,7 +71,7 @@ Milio;S;AP;1,2,2,0,3,0
 Miss Fortune;A;AD;2,1,3,0,0,2
 Mordekaiser;T,J;AP;2,2,2,1,0,0
 Morgana;S;AP;1,1,2,2,2,0
-Naafiri;M;AD;3,1,1,1,0,0
+Naafiri;J,M;AD;3,1,1,1,0,0
 Nami;S;AP;2,2,2,2,3,1
 Nasus;T;AD;1,3,1,0,0,0
 Nautilus;S;TK;3,1,3,3,1,0

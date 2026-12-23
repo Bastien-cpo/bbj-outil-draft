@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.32 (23/12)
+- Naafiri et Jayce sont prévus en jungle chez l'adversaire. 28 lignes de picks conseillés sur 210 bougent d'un point au plus ou échangent deux places, le premier conseil ne change jamais ; 9 lignes de bans sur 70 bougent, surtout la place de Naafiri.
+
 ## v3.31 (23/12)
 Des notes changent quand un rôle adverse est incertain. Rien ne change quand les rôles sont connus. Touche le moteur d'équipe, pas l'adversaire auto.
 - Rôles adverses : recalculés à chaque pick en comparant toutes les répartitions possibles, avec la solo Q, les pros et les games de leurs joueurs. Jamais deux champions au même poste.
