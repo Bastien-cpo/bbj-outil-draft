@@ -35,16 +35,50 @@ function compoIdeas(series,draft,lineup){ const B=compoBase(lineup), un=unavaila
       return {id:x.id,date:x.date,L,kept,fix,from:x.c}; }).filter(x=>x.L.every(Boolean)).map(x=>({...x,v:compoVal(B,x.L)+1.5*x.kept}));
   const out=[], n={}; ideas.sort((a,b)=>b.v-a.v).forEach(x=>{ const free=x.L.filter((c,i)=>!fix[i]); if(out.length>=7||free.some(c=>(n[c]||0)>=3)||out.some(y=>free.filter(c=>!y.L.includes(c)).length<Math.min(2,free.length))) return; out.push(x); free.forEach(c=>n[c]=(n[c]||0)+1); });
   return out; }
-// Ce que vaut une compo contre leurs champions habituels : duel de lane + counters entre rôles, en points de winrate, pondéré par leurs games
-function compoVs(cfg,C,P){ const I=ctrIndex(cfg); let tot=0; P.filter(p=>p.role).forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1;
-    L.forEach(x=>{ const v=ROLES.reduce((t,r)=>{ const c=C.picks[r][0]; if(r!==p.role) return t+crossVal(c,r,x.c,p.role); const w=laneWR(I,c,x.c,r); return t+(w==null?0:0.8*(w-50)); },0); tot+=v*x.g/S; }); });
-  return tot; }
-// Compo nettement mieux placée contre eux (1 point de winrate d'écart ou plus avec la suivante), sinon null
-function compoBest(cfg,P){ if(!P.length) return null; const L=COMPOS.filter(C=>!C.test).map(C=>({C,t:compoVs(cfg,C,P)})).sort((a,b)=>b.t-a.t); return L[0].t-L[1].t>=1?L[0].C:null; }
-// Picks surprise : peu ou pas joués en équipe, mais forts contre les champions habituels de leur laner. Un par rôle au plus
-function surprisePicks(cfg,P,lineup){ const I=ctrIndex(cfg); return P.filter(p=>p.role).map(p=>{ const r=p.role, L=p.list.filter(x=>x.g>=5).slice(0,6), S=L.reduce((t,x)=>t+x.g,0); if(!S) return null;
-    return CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&!L.some(x=>x.c===c)).map(c=>{ const m=metaInfo(c,r), af=affinity(cfg,lineup[r],r,c); if((af.games||0)>1||tierFor(cfg,lineup[r],r,c)==="D"||(m.pres||0)<3||(m.wr||0)<49.5) return null;
-      let v=0,k=0; const b=[]; L.forEach(x=>{ const w=laneWR(I,c,x.c,r); if(w==null) return; k+=x.g; v+=x.g*(w-50); if(w>=51.5) b.push(x.c); }); return k>=0.5*S&&b.length?{c,r,v:v/S,beats:b.slice(0,3),vs:p.name,games:af.games||0}:null; }).filter(Boolean).sort((a,b)=>b.v-a.v)[0]; }).filter(x=>x&&x.v>=1).sort((a,b)=>b.v-a.v).slice(0,3); }
+// ---- Plan de game de l'onglet Préparation (v3.35, demande de Bastien) : nos synergies et nos habitudes d'abord, adaptées à leurs pools, à leurs manques et à notre côté. Jamais utilisé par les notes.
+// Ce qu'un champion à nous vaut contre leurs joueurs : duel de lane (0,8) + counters entre rôles, en points de winrate, pondéré par leurs games
+function champVs(cfg,c,r,P){ const I=ctrIndex(cfg); let v=0; const beats=[]; P.forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1; L.forEach(x=>{ if(x.c===c) return; let y; if(p.role===r){ const w=laneWR(I,c,x.c,r); y=w==null?0:0.8*(w-50); if(w>=51.5) beats.push([x.c,w,x.g]); } else y=crossVal(c,r,x.c,p.role); v+=y*x.g/S; }); }); return {v,beats:beats.sort((a,b)=>b[2]-a[2])}; }
+// Leurs manques : le pool de chacun (pondéré par ses games) comparé à la moyenne des champions joués à son poste
+const WEAK_AX={peel:{t:"Peu de protection pour leurs carrys",use:"engage",how:"l'engage passe"},engage:{t:"Peu d'engage",use:"poke",how:"on peut poke et scaler sans risque"},early:{t:"Début de partie faible",use:"early",how:"prendre l'avance tôt"},scaling:{t:"Fin de partie faible",use:"scaling",how:"tenir, le temps joue pour nous"},teamfight:{t:"Teamfight faible",use:"teamfight",how:"grouper et forcer les combats"}};
+const _axb={}; function axisBase(r){ if(_axb[r]) return _axb[r]; const L=CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)).map(c=>[c,metaInfo(c,r).pres||0]), S=L.reduce((t,x)=>t+x[1],0)||1, o={}; Object.keys(WEAK_AX).forEach(k=>o[k]=L.reduce((t,[c,w])=>t+CHAMPS[c][k]*w,0)/S); return _axb[r]=o; }
+function teamWeak(P){ const Q=P.filter(p=>p.role&&p.list.length); if(Q.length<4) return []; const T=Object.keys(WEAK_AX).map(k=>{ let a=0,b=0; const who=[]; Q.forEach(p=>{ const L=p.list.filter(x=>x.g>=5), S=L.reduce((t,x)=>t+x.g,0); if(!S) return; const v=L.reduce((t,x)=>t+CHAMPS[x.c][k]*x.g,0)/S, m=axisBase(p.role)[k]; a+=v; b+=m; who.push([p,m-v]); });
+    return {k,ratio:b?a/b:1,who:who.sort((x,y)=>y[1]-x[1])[0][0],...WEAK_AX[k]}; }).filter(x=>x.ratio<=0.92);
+  // Un support sans enchanteur laisse ses carrys sans protection, même si la moyenne de l'équipe est correcte (exemple de Bastien)
+  const s=Q.find(p=>p.role==="S"); if(s&&!T.some(x=>x.k==="peel")&&playerWeak(s)==="Presque aucun enchanteur") T.push({k:"peel",ratio:0.9,who:s,...WEAK_AX.peel,t:"Presque aucun enchanteur"});
+  return T.sort((a,b)=>a.ratio-b.ratio).slice(0,2); }
+// Manque d'un joueur, en une ligne : seulement ce qui est net (50 games ou plus)
+function playerWeak(p){ const L=(p.list||[]).filter(x=>x.g>=5), S=L.reduce((t,x)=>t+x.g,0); if(S<50) return null; const sh=f=>L.filter(x=>f(x.c)).reduce((t,x)=>t+x.g,0)/S, r=p.role;
+  if(r==="S"){ const real=ENCHANTERS_PURE; if(sh(c=>real.has(c))<0.08) return "Presque aucun enchanteur"; if(sh(c=>CHAMPS[c].engage>=2)<0.1) return "Presque aucun engage"; }
+  if((r==="T"||r==="J")&&sh(c=>CHAMPS[c].dmg==="TK")<0.08) return "Presque aucun tank";
+  if(r==="A"&&sh(c=>NODASH.has(c))>=0.5) return `${Math.round(100*sh(c=>NODASH.has(c)))} % d'ADC sans dash : l'engage le punit`;
+  if(r==="M"&&sh(c=>dmgOf(c,"M").m<0.4)<0.08) return "Que des mids AP";
+  const n=L.filter(x=>x.g>=10).length; if(n<=4) return `Pool court : ${n} champions à 10 games ou plus`;
+  const nx=L.slice(1,5).filter(x=>x.wr!=null); if(nx.length>=3&&nx.every(x=>x.wr<=50)) return `Sans ${L[0].c}, il perd plus qu'il ne gagne`; return null; }
+const ENCHANTERS_PURE=new Set(["Janna","Karma","Nami","Lulu","Milio","Seraphine","Sona","Soraka","Yuumi","Renata Glasc","Senna","Zilean"]);
+// Champions que l'adversaire ne voit pas : joués et gagnés en équipe (3 games, 60 %), presque absents de la solo Q du joueur (moins de 3 % et 20 games)
+function hiddenPicks(cfg,P,lineup,un){ return ROLES.flatMap(r=>{ const pid=lineup[r], sq=OUR_SQ[pid]||{}, T=Object.values(sq).reduce((t,x)=>t+(x.g||0),0); return CHAMP_NAMES.filter(c=>!un.has(c)).map(c=>{ const a=affinity(cfg,pid,r,c), g=(sq[c]||{}).g||0; return (a.games||0)>=3&&a.wr>=60&&g<20&&g<0.03*Math.max(T,1)?{c,r,g:a.games,wr:a.wr,sq:g,vs:champVs(cfg,c,r,P)}:null; }).filter(Boolean); }).sort((a,b)=>(b.vs.v+b.g/5+(b.wr-60)/20)-(a.vs.v+a.g/5+(a.wr-60)/20)); }
+// Ordre des picks selon le côté : montrer d'abord ce qui est sûr en blind ou très demandé, prendre les duos au même tour, garder le carry et les lanes à counter pour la fin
+const PLAN_TURN={B:{size:[1,2,2],after:[5,3,1],before:[0,2,4],lab:["1er pick","Picks 2-3","Picks 4-5"]},R:{size:[2,1,1,1],after:[4,2,2,0],before:[1,3,3,5],lab:["Picks 1-2","Pick 3","Pick 4","Dernier pick"]}}, PLAN_LW={T:1.3,J:0.6,M:1.2,A:0.8,S:0.6};
+const _spl={}; function planSplits(sd){ if(_spl[sd]) return _spl[sd]; const rec=(L,z)=>{ if(!z.length) return [[]]; const o=[]; const pick=(k,cur,i)=>{ if(!k){ rec(L.filter(x=>!cur.includes(x)),z.slice(1)).forEach(r=>o.push([cur,...r])); return; } for(let j=i;j<L.length;j++) pick(k-1,[...cur,L[j]],j+1); }; pick(z[0],[],0); return o; }; return _spl[sd]=rec(ROLES,PLAN_TURN[sd].size); }
+function planOrder(cfg,B,L,sd){ const T=PLAN_TURN[sd], q=ROLES.map((r,i)=>{ const b=blindInfo(cfg,L[i],r).badge, p=PRO[L[i]]; return {risk:PLAN_LW[r]*(b==="C"?1.6:b==="B"?0.4:1)+(r==="A"?0.8:r==="T"?0.9:0),want:p?Math.min(1,(p.p+p.b)/450):0,b}; });
+  let best=null; planSplits(sd).forEach(t=>{ let v=0; t.forEach((g,k)=>{ g.forEach(r=>{ const x=q[ROLES.indexOf(r)]; v-=x.risk*T.after[k]/5+2*x.want*T.before[k]/5; }); if(g.length===2) v+=0.25*Math.max(0,compoPair(B,L[ROLES.indexOf(g[0])],g[0],L[ROLES.indexOf(g[1])],g[1])); }); if(!best||v>best.v) best={v,t}; });
+  return {...best,lab:T.lab,why:best.t.map((g,k)=>{ const x=g.map(r=>q[ROLES.indexOf(r)]), n=g.map(r=>L[ROLES.indexOf(r)]), duo=g.length===2&&compoPair(B,n[0],g[0],n[1],g[1])>=1.5; return !T.after[k]?"counter possible, ils ne répondent plus":duo?"duo pris d'un coup":k===0&&x.every(y=>y.b!=="C")?(x.some(y=>y.want>=0.6)?"très demandé, sûr en blind":"peu de counters"):g.includes("A")&&k>=T.size.length-2?"carry montré tard":x.some(y=>y.want>=0.6)?"très demandé":"on voit d'abord leurs picks"; })}; }
+// Deux plans : le meilleur, et le meilleur avec un autre style. Chaque compo type est adaptée champion par champion ; garder ses titulaires rapporte un peu (choix de Bastien)
+function gamePlans(cfg,P0,lineup,sd,un,bans){ const B=compoBase(lineup), P=P0.filter(p=>p.role).map(p=>({...p,list:p.list.filter(x=>!un.has(x.c)&&!bans.includes(x.c))})), W=teamWeak(P), no=new Set([...un,...bans]), vs={}, V=(c,r)=>vs[c+r]=vs[c+r]||champVs(cfg,c,r,P);
+  const pool=ROLES.map(r=>B.pool[r].filter(c=>!no.has(c)&&((B.one[c+"|"+r]||[0])[0]>=3||COMPOS.some(C=>C.picks[r].includes(c)))));
+  const val=(C,L)=>{ const pr=compProfile(L).p; return compoVal(B,L)+2*L.reduce((t,c,i)=>t+V(c,ROLES[i]).v,0)+W.reduce((t,w)=>t+(1-w.ratio)*20*(pr[w.use]/(AXIS_AVG[w.use]*5)-1),0)+planOrder(cfg,B,L,sd).v+1.5*L.filter((c,i)=>C.picks[ROLES[i]][0]===c).length-(planRead(L).main===C.plan?0:8); };
+  return COMPOS.filter(C=>!C.test).map(C=>{ const L=[]; ROLES.forEach((r,i)=>{ L.push(C.picks[r].concat(pool[i]).find(c=>!no.has(c)&&!L.includes(c))||null); }); if(L.some(c=>!c)) return null; let v=val(C,L);
+    for(let k=0;k<3;k++){ let up=false; ROLES.forEach((r,i)=>pool[i].forEach(c=>{ if(L.includes(c)) return; const M=L.slice(); M[i]=c; const y=val(C,M); if(y>v+0.01){ L[i]=c; v=y; up=true; } })); if(!up) break; }
+    const alt=ROLES.map((r,i)=>pool[i].filter(c=>!L.includes(c)).map(c=>{ const M=L.slice(); M[i]=c; return [c,val(C,M)]; }).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]));
+    return {C,L,v,alt,W,order:planOrder(cfg,B,L,sd),vs:L.map((c,i)=>V(c,ROLES[i])),changed:ROLES.map((r,i)=>C.picks[r][0]!==L[i])}; }).filter(Boolean).sort((a,b)=>b.v-a.v).filter((x,i,A)=>!i||x.L.filter(c=>!A[0].L.includes(c)).length>=2).slice(0,2); }
+// Pourquoi chaque champion : les 2 raisons les plus parlantes
+function planWhy(cfg,G,lineup,i){ const r=ROLES[i], c=G.L[i], B=compoBase(lineup), a=affinity(cfg,lineup[r],r,c), out=[], w=G.W.find(x=>CHAMPS[c][x.use]>=3);
+  const b=G.vs[i].beats.slice(0,2); if(b.length) out.push("Bat "+b.map(x=>`${x[0]} (${String(Math.round(x[1]*10)/10).replace(".",",")}\u00a0%)`).join(", "));
+  if(w) out.push({engage:"Engage, ils protègent peu",poke:"Poke, ils engagent peu",early:"Fort tôt, eux non",scaling:"Fort tard, eux non",teamfight:"Teamfight, eux non"}[w.use]);
+  if(a.games>=3) out.push(`${a.games} games en équipe, ${a.wr} %`);
+  const d=G.L.map((x,j)=>j===i?null:[x,compoPair(B,c,r,x,ROLES[j])]).filter(Boolean).sort((a,b)=>b[1]-a[1])[0]; if(d&&d[1]>=1.5) out.push("Duo avec "+d[0]);
+  return out.slice(0,3); }
+const PLAN_HOW={F:L=>`Combattre de face, protéger ${L[3]}, ne pas chasser.`,E:L=>`${[L[1],L[4],L[0]].filter(c=>CHAMPS[c].engage>=2).slice(0,2).join(" ou ")||L[1]} engage, ${L[3]} finit. Grouper sur les objectifs.`,D:()=>"Plonger leurs carrys ensemble, tôt.",K:()=>"User de loin avant chaque objectif.",P:()=>"Attraper une cible, puis prendre l'objectif.",S:L=>`${L[0]} pousse seul, les autres tiennent.`};
 // Usure fearless : part du champion principal et ce qui reste derrière
 function poolWear(p){ const L=(p.list||[]).slice().sort((a,b)=>b.g-a.g), S=L.reduce((t,x)=>t+x.g,0); return S>=40&&L.length>1?{main:L[0],next:L[1],share:L[0].g/S}:null; }
 // Le ban de la compo prend la place du moins utile des 3 premiers bans prévus contre eux ; null s'il y est déjà

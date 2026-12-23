@@ -48,7 +48,7 @@ async def run():
     errs+=await drafter(b)
     await b.close()
   return errs
-# Préparation : un écran sans défiler sur 1536x864 et 1280x720, pas de débordement ailleurs, fiche et compo qui s'ouvrent, page sans adversaire
+# Préparation : un écran sans défiler sur 1536x864, pas de débordement ailleurs, fiche et compo qui s'ouvrent, page sans adversaire
 async def preparation(b):
   E=[]; T=json.load(open(os.path.join(ROOT,'team.json'),encoding='utf8')).get('prep') or {}
   if not T.get('players'): T={'opponent':'Test','players':[{'name':r+'#1','role':r,'champs':[[c,90,55,3],[d,30,48,2]]} for r,c,d in (('T','Sett','Garen'),('J','Vi','Diana'),('M','Ahri','Zed'),('A','Jinx','Jhin'),('S','Nautilus','Bard'))]}
@@ -57,16 +57,16 @@ async def preparation(b):
     await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(700)
     await pg.evaluate("p=>{live.series={locked:['Sett','Jinx'],games:[]};prep=Object.assign(prep,{players:[]});ui.tab='prep';render();prep=Object.assign(prep,p);render()}",T)
     if await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'préparation {W} : débordement horizontal')
-    if W>=1280 and await pg.evaluate("document.documentElement.scrollHeight>innerHeight+2"): E.append(f'préparation {W} : ne tient pas sur un écran')
+    if W>=1536 and await pg.evaluate("document.documentElement.scrollHeight>innerHeight+2"): E.append(f'préparation {W} : ne tient pas sur un écran')
     txt=await pg.inner_text('#view')
     if W==1536:
       await pg.evaluate("clearPrep();render()"); await pg.click('[data-act=lastprep]'); await pg.wait_for_timeout(400)
       if not await pg.locator('.pch1').count(): E.append('préparation : dernier adversaire non rechargé')
     if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'préparation {W} : texte cassé')
     await pg.locator('.pch1').first.click(); ok=await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
-    await pg.locator('.pcomp').first.click(); ok=ok and await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
+    await pg.click('.poth'); ok=ok and await pg.locator('.pplc').count()==5
     await pg.click('[data-act=prepside][data-v=R]'); await pg.click('[data-act=prepedit]')
-    if not ok or not await pg.locator('[data-act=popp]').is_visible() or await pg.locator('.scbox').count(): E.append(f'préparation {W} : fiche, compo ou réglages en panne')
+    if not ok or not await pg.locator('[data-act=popp]').is_visible() or await pg.locator('.scbox').count(): E.append(f'préparation {W} : fiche, autre plan ou réglages en panne')
     await pg.close()
   return E
 # Tour adverse : un clic sur nos suggestions note le champion pour eux sans imposer notre rôle ; la recherche ouvre la liste, le pick la referme

@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.35 (23/12)
+Aucune note ne change.
+- Préparation, bans : nos 3 bans expliqués (ce que le champion pèse pour lui, ce qui lui reste sans, qui il gêne chez nous, nos réponses), puis les 4 suivants.
+- Lane par lane : nos réponses à chacun de ses 3 champions les plus joués, parmi nos S/A et ce qu'on joue en équipe. Part de son champion principal toujours affichée, et son manque quand il est net (« Presque aucun enchanteur »).
+- Un seul plan, pour la prochaine game, à la place des compos game 1, 2 et 3. Il tient compte de leurs pools sans nos 3 bans, de leurs manques, du fearless et de notre côté, avec les raisons de chaque pick, deux remplaçants et une autre option.
+- « Picks surprise » : seulement des champions joués et gagnés en équipe, presque absents de notre solo Q.
+
 ## v3.34 (23/12)
 Aucune note ne change.
 - Préparation sans match prévu : bouton « Revoir le dernier adversaire ». « Effacer l'adversaire » est directement dans « Modifier ».
