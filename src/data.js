@@ -7,7 +7,7 @@ Akshan;M,A;AD;2,2,1,0,0,1
 Alistar;S;TK;2,1,3,3,3,0
 Ambessa;T,J,M;AD;3,1,2,2,0,0
 Anivia;M,T,S;AP;1,2,3,1,2,2
-Annie;M,S;AP;2,1,3,3,0,0
+Annie;M,S;AP;2,2,3,3,0,0
 Aphelios;A;AD;1,3,3,0,0,1
 Ashe;A,S;AD;2,2,3,2,1,2
 Aurora;M,T;AP;2,2,2,1,0,1
@@ -21,7 +21,7 @@ Cassiopeia;M,T,A;AP;2,3,3,1,1,1
 Cho'Gath;T,J,M;TK;1,3,2,2,2,0
 Corki;M,A;MIX;1,2,2,0,0,3
 Darius;T,J;AD;3,1,2,1,0,0
-Diana;J,M;AP;2,2,3,2,0,0
+Diana;J,M;AP;2,1,3,2,0,0
 Dr. Mundo;T,J;TK;1,3,2,1,0,0
 Draven;A;AD;3,1,1,0,0,0
 Ekko;J,M;AP;2,2,2,1,0,0
@@ -35,7 +35,7 @@ Gragas;T,J,S,M;AP;2,1,2,3,2,1
 Graves;J;AD;3,1,1,0,0,0
 Gwen;T,J,M;AP;1,3,2,1,0,0
 Hwei;M,S,A;AP;1,2,3,1,1,3
-Irelia;T,M;AD;3,2,2,2,0,0
+Irelia;T,M;AD;3,1,2,2,0,0
 Ivern;J;AP;1,2,2,1,3,0
 Janna;S;AP;1,2,2,0,3,1
 Jarvan IV;J;AD;3,1,3,3,0,0
@@ -67,7 +67,7 @@ Malphite;T,S,M;AP;1,2,3,3,1,0
 Malzahar;M,T;AP;1,2,2,1,1,1
 Maokai;J,S,T;TK;2,1,3,3,2,0
 Mel;M,A;AP;2,2,2,0,1,2
-Milio;S;AP;1,2,2,0,3,0
+Milio;S;AP;1,3,2,0,3,0
 Miss Fortune;A;AD;2,1,3,0,0,2
 Mordekaiser;T,J;AP;2,2,2,1,0,0
 Morgana;S;AP;1,1,2,2,2,0
@@ -93,14 +93,14 @@ Rek'Sai;J;AD;3,1,1,2,0,0
 Rell;S;TK;2,1,3,3,1,0
 Renata Glasc;S;AP;1,2,3,1,3,0
 Renekton;T;AD;3,0,1,2,0,0
-Rumble;T,M;AP;2,2,3,1,0,1
+Rumble;T,M;AP;2,3,3,1,0,1
 Ryze;M,T;AP;1,3,2,1,0,1
 Samira;A;AD;2,2,2,1,0,0
 Sejuani;J,T;TK;2,1,3,3,1,0
 Senna;S,A;AD;1,3,1,0,1,2
 Seraphine;S,M,A;AP;1,2,3,1,2,2
 Sett;T,S;AD;3,1,2,2,0,0
-Shaco;J,S;AD;3,0,0,0,0,0
+Shaco;J,S;AD;3,1,0,0,0,0
 Shen;T,S;TK;2,1,2,2,2,0
 Shyvana;J;MIX;1,2,2,1,0,0
 Sion;T,J;TK;1,2,2,3,1,0
@@ -123,11 +123,11 @@ Tryndamere;T,M;AD;2,2,0,0,0,0
 Twisted Fate;M,T;AP;1,2,2,2,0,0
 Twitch;A;MIX;1,3,3,0,0,1
 Udyr;J,T;MIX;2,2,1,1,0,0
-Varus;A,M,T;MIX;2,2,2,2,0,3
+Varus;A,M,T;MIX;2,1,2,2,0,3
 Vayne;A,T;AD;0,3,1,0,0,0
 Veigar;M,S,A;AP;0,3,2,2,1,1
 Vex;M;AP;2,2,2,2,1,1
-Vi;J;AD;3,1,2,3,0,0
+Vi;J;AD;3,2,2,3,0,0
 Viego;J;AD;2,2,2,1,0,0
 Viktor;M,A;AP;1,3,3,1,1,2
 Vladimir;M,T;AP;0,3,3,1,0,0
@@ -145,7 +145,7 @@ Zaahen;T,J;AD;2,2,2,1,0,0
 Zac;J,T;TK;2,1,3,3,1,0
 Zed;M,J,T;AD;3,1,1,0,0,0
 Zeri;A;AD;1,3,2,0,0,0
-Ziggs;A,M;AP;1,2,2,0,0,3
+Ziggs;A,M;AP;1,1,2,0,0,3
 Zilean;S,M;AP;1,2,2,0,3,1
 Zyra;S,J;AP;2,1,2,1,1,2
 Amumu;J,S;TK;1,2,3,3,1,0
@@ -165,12 +165,12 @@ Katarina;M,A;AP;2,2,2,0,0,0
 Locke;M,J;AD;2,2,1,1,0,0
 Master Yi;J;AD;1,3,1,0,0,0
 Quinn;T,J;AD;3,1,0,0,0,1
-Rengar;J;AD;2,2,1,1,0,0
-Riven;T,M;AD;2,2,1,1,0,0
+Rengar;J;AD;2,3,1,1,0,0
+Riven;T,M;AD;2,3,1,1,0,0
 Singed;T;AP;1,2,1,1,0,0
 Teemo;T,J;AP;2,2,0,0,0,1
 Urgot;T;AD;2,2,2,1,0,0
-Vel'Koz;S,M,A;AP;1,2,2,0,0,3
+Vel'Koz;S,M,A;AP;1,1,2,0,0,3
 Warwick;J,T;AD;3,1,1,2,0,0
 Zoe;M,S;AP;2,2,1,0,0,3`;
 

@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.15 (23/12)
+Touche le moteur d'équipe et l'adversaire auto. Aucun ban ne change.
+- Note de fin de partie vérifiée pour 160 champions sur 173 (13 ont trop peu de games mesurées). 12 corrigés d'un cran, parce que leur winrate selon la durée la contredit à tous leurs postes principaux. Montent : Milio, Rengar, Riven, Rumble (2 → 3), Annie, Vi (1 → 2), Shaco (0 → 1). Baissent : Irelia, Ziggs, Varus, Vel'Koz, Diana (2 → 1).
+- Effet : 5 listes de picks sur 210, aucun premier conseil changé, Ziggs ADC perd 7 points dans une draft. Adversaire auto : 2 choix sur 70.
+- À revoir : les notes de début de partie ne sont pas touchées, la même mesure compterait deux fois.
+
 ## v4.14 (23/12)
 Touche le moteur d'équipe et l'adversaire auto, qui lisent la même fiche des champions. Aucun ban ne change.
 - Force en fin de partie corrigée d'un cran pour 6 champions dont la note, remplie à la main, contredisait le winrate mesuré selon la durée (lolalytics, Diamant+, 30 jours) : Tryndamere, Anivia et Kog'Maw baissent (3 → 2) ; Rammus, Braum et Rakan montent (1 → 2).
