@@ -2,6 +2,15 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.36 (23/12)
+Aucune note ne change.
+- Préparation, atelier de bans : 10 candidats à égalité, avec la part de ses games, son winrate, qui il gêne chez nous et nos réponses. On clique nos 3 bans (ici ou dans leurs pools) ; ce qui reste ouvert montre alors nos réponses en grand.
+- Une fiche courte au survol de chaque champion, chez eux et chez nous.
+- Un vrai counter peu joué chez nous est de nouveau proposé, entouré en pointillés (Sylas contre Shyvana).
+- Plan de game modifiable : clic sur un champion pour voir 8 remplaçants. Synergie, points contre leurs pools, forces, faiblesses et ordre des picks se recalculent, avec les bans choisis.
+- Surprises : seulement des réponses à un champion qu'ils jouent et qu'on laisse ouvert.
+- Les duels à peu de games pèsent moins dans cet onglet.
+
 ## v3.35 (23/12)
 Aucune note ne change.
 - Préparation, bans : nos 3 bans expliqués (ce que le champion pèse pour lui, ce qui lui reste sans, qui il gêne chez nous, nos réponses), puis les 4 suivants.

@@ -65,6 +65,16 @@ async def preparation(b):
     if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'préparation {W} : texte cassé')
     await pg.locator('.pch1').first.click(); ok=await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
     await pg.click('.poth'); ok=ok and await pg.locator('.pplc').count()==5
+    # Atelier : 3 bans au clic, jamais 4, la fiche au survol, un pick du plan qu'on change puis qu'on annule
+    for k in range(3): await pg.locator('.bcp').first.click()
+    n=await pg.locator('.bslot.on').count(); await pg.locator('.bcp').first.click()
+    if n!=3 or await pg.locator('.bslot.on').count()!=3: E.append(f'préparation {W} : choix des bans en panne')
+    await pg.locator('.pcc').nth(1).hover(); await pg.wait_for_timeout(60)
+    if not await pg.locator('#tip .fch').is_visible(): E.append(f'préparation {W} : fiche au survol absente')
+    a=await pg.locator('.ppi b').first.inner_text(); await pg.locator('.ppi').first.click(); await pg.locator('.palts button').first.click()
+    if await pg.locator('[data-act=planreset]').count()!=1: E.append(f'préparation {W} : pick du plan non changé')
+    else: await pg.click('[data-act=planreset]')
+    if await pg.locator('.ppi b').first.inner_text()!=a: E.append(f'préparation {W} : retour à la proposition en panne')
     await pg.click('[data-act=prepside][data-v=R]'); await pg.click('[data-act=prepedit]')
     if not ok or not await pg.locator('[data-act=popp]').is_visible() or await pg.locator('.scbox').count(): E.append(f'préparation {W} : fiche, autre plan ou réglages en panne')
     await pg.close()

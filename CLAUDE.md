@@ -46,7 +46,7 @@ Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Boun
 | `src/gen4.js` | `LOLA_RAW` (matchups Δ2 lolalytics), ordre de pick pro, `PRO_DUO_RAW`, `RIOT_KEYS_RAW` | — |
 | `src/genbot.js` | `BOT_SYN_RAW` (897 duos bot), `CROSS_RAW` (counters entre rôles) | — |
 | `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · counters entre rôles `crossEdge` · compo `compTags` · plans `planRead` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · flex surprise `flexIdeas` · `recommendDuos`/`pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
-| `src/compos.js` | compos types, bandeau de compos en draft, plan de game de la Préparation | `COMPOS` · `compoIdeas` · `gamePlans` · `teamWeak` · `hiddenPicks` |
+| `src/compos.js` | compos types, bandeau de compos en draft, plan de game de la Préparation | `COMPOS` · `compoIdeas` · `gamePlans` · `teamWeak` · `surprisePicks` |
 | `src/builds.js` | builds adaptés (brouillon) | `draftBuilds` |
 | `src/ui.js` | interface | rôles des 10 picks **`resolveFlex`** (calcul `solveRoles` dans `engine.js`) · Drafter `applyDrafter` · `viewDraft` · `viewPrep` · `viewHistory` · fiche adverse `scoutModal` · Adversaire auto `simEnemyChoice` · chargement `team.json` `initSnapshot` · code du favori `RELAY_CODE` |
 | `src/template.html` | page, CSS, **numéro de version** | — |
