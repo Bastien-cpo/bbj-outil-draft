@@ -264,6 +264,9 @@ const archOnly=()=>{ const K=keysOf(history.series||[]); return (ARCH||[]).filte
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   const inP=keysOf(ARCH||[]); // déjà comptées dans TEAM_P
   for(const k in TEAM_H) delete TEAM_H[k]; (history.series||[]).forEach(se=>(se.games||[]).forEach(g=>{ if(inP.has(pickKey(g))) return; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||!a.role||STEPS[k][0]!=="pick"||STEPS[k][1]!==g.side) return; const pid=(se.lineup||DEF_LINEUP)[a.role]; if(!pid) return; const x=TEAM_H[pid+"|"+a.role+"|"+a.name]=TEAM_H[pid+"|"+a.role+"|"+a.name]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); }));
+  const avant=JSON.stringify(OUR_ROLE); for(const k in OUR_ROLE) delete OUR_ROLE[k]; const addR=(c,r,n)=>{ const o=OUR_ROLE[c]=OUR_ROLE[c]||{}; o[r]=(o[r]||0)+n; };
+  for(const p in TEAM_P) for(const r in TEAM_P[p]) for(const c in TEAM_P[p][r]) addR(c,r,TEAM_P[p][r][c].g); for(const k in TEAM_H){ const [,r,c]=k.split("|"); addR(c,r,TEAM_H[k].g); }
+  if(JSON.stringify(OUR_ROLE)!==avant){ _blAvg=null; for(const k in _lrRef) delete _lrRef[k]; } // moyennes de référence calculées avec force()
   (history.series||[]).concat(archOnly()).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
     us.forEach(([c,r])=>{ const o=th.find(x=>x[1]===r); if(!o||!r) return; const k=c+"|"+r+"|"+o[0], x=TEAM_VS[k]=TEAM_VS[k]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); })); const ban={}, play={}, open={}, took={};
   // par game : champion laissé ouvert (ni banni, ni pris en face, ni déjà joué dans la série) → l'avons-nous pris ? Archive exclue : bans inconnus

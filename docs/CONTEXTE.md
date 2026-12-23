@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.5)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.8)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -50,7 +50,7 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | 1er pick pro | 25 × 0,85 (B1) ou 0,65 (R1-R2) | premier pick | pické tôt, présence, winrate ; ×0,2 si le laner est connu ; complété par la solo Q sous 25 games pro |
 | Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses et forces de `compTags` ; les manques ne pénalisent qu'à partir du 4e |
 | Plan | 25 × 0,25 (adversaire auto 0,5) | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
-| Réponse | 25 × 0,15 × confiance (adversaire auto 0,35) | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
+| Réponse | adversaire auto seulement (25 × 0,35 × confiance), retiré de nos conseils en v4.8 | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
 
 ### Counters entre rôles (v3.14)
@@ -59,22 +59,22 @@ Même donnée dans les picks probables (0,04 par point), les bans 4-5 (danger 0,
 Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immobiles, le duel mesuré le sait.
 
 ### Échelle (v3.15, nos conseils)
-- La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + 3 par vrai argument (9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
+- La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + jusqu'à 3 par vrai argument, progressif (lane, synergie, cohérence, counters ; 9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
 - `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
 - **Mention « Exceptionnel »** (`excWhy`, v3.38) : elle dépend de cette draft, jamais des autres scores, et ne change pas la note. Il faut `x` ≥ 80, au moins un pick à nous, aucune alerte de counter ou de synergie, et un déclencheur : anti-dash contre 3 champions à dash ; sinon, avec un pick qui va avec les nôtres (synergie ≥ 0,6 ou cohérence ≥ 0,65), 2 de leurs picks battus hors de sa lane (somme ≥ 2,5) ou une lane à 54 % et plus. Seul l'anti-dash ajoute des points après l'échelle : 2 par dash, 98 au plus.
 - **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts. 6 points par point de winrate, × part des picks adverses à venir.
 - **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
-- **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, sens confirmé en solo Q Diamant+ (30 jours, 16.24) : contre un champion à dash, Poppy fait +1,2 ±0,5 point de mieux en support et +1,0 ±0,6 en top que contre les autres ; Janna +0,4 ±0,3. Le montant du bonus reste un choix.
+- **Anti-dash** (Poppy, Janna) : + 10 contre 3 champions à dash, + 14 contre 4, + 18 contre 5 (v4.8 : sa note vient de son kit, plus de ses bans pro). Règle de Bastien, sens confirmé en solo Q Diamant+ (30 jours, 16.24) : contre un champion à dash, Poppy fait +1,2 ±0,5 point de mieux en support et +1,0 ±0,6 en top que contre les autres ; Janna +0,4 ±0,3. Le montant du bonus reste un choix.
 - La méta pèse moins au fil de la draft : × 0,9 au 3e pick, × 0,7 au 4e, × 0,6 au 5e.
 - **Adversaire auto** : échelle d'avant (v3.8), × 170, plafond de 92, 93-100 si 3 critères réunis. Ni risque de réponse, ni anti-dash.
 
 ### Bonus et malus (compris dans `x`)
 | Règle | Effet sur `x` | |
 |---|---|---|
-| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +16, progressif selon le winrate lissé et le nombre de games | |
+| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +8, progressif selon le winrate lissé et le nombre de games | |
 | Notre réponse habituelle à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7 | |
 | Anti-AP / anti-AD contre une compo mono-dégâts | +4 | |
-| Top pris avant notre dernier pick, sauf sûr en blind, top adverse connu | −8 | |
+| Lane plus exposée que nos autres rôles ouverts, dès le 3e pick, s'il nous reste un tour de pick (v4.8, tous les rôles) | 0 à −8 | 4 × écart de `laneRisk` ; réduit si un flex adverse est peut-être déjà sur la lane. Adversaire auto : −8 au top seulement |
 | Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
 | Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
@@ -93,8 +93,8 @@ Mots affichés : ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Corre
 
 ### Détail des briques
 - **Méta solo Q** (`metaInfo`) : 60 % winrate, 40 % présence ; ×0,7 si le rôle n'est pas le sien.
-- **Pro** (`proScore`) : présence surtout, un peu de winrate, corrigé par l'évolution solo Q depuis les Worlds (`sinceDelta`, ±0,12 au plus).
-- **Blind** : 40 % absence de counters fréquents, 35 % position de pick pro, 25 % méta. Badge « sûr » ≥ 0,63, « risqué » ≤ 0,37.
+- **Pro** (`proScore`) : présence au rôle surtout (picks et bans × part de ses picks pro à ce poste, `PRO_ROLE_RAW`, relevée par nos propres games au poste, poids games / (games + 5), `OUR_ROLE` ; adversaire auto : présence totale), un peu de winrate, corrigé par l'évolution solo Q depuis les Worlds (`sinceDelta`, ±0,12 au plus).
+- **Blind** : 40 % absence de counters, 35 % position de pick pro (0 aux premiers picks, où « 1er pick pro » la compte déjà), 25 % méta. Dans nos conseils, l'absence de counters vient de `laneRisk` (v4.8) : 75 % réponse probable + 25 % pire cas, sur les champions encore disponibles, selon le pool du joueur adverse (sinon la méta), avec un plancher pour les champions populaires (plein à 15 %) ; ils évitent les lanes perdantes ; les 2 pires counters comptent moitié si une phase de bans suit. Le badge garde le calcul général. Badge « sûr » ≥ 0,63, « risqué » ≤ 0,37.
 - **Rôle adverse incertain** : chaque adversaire à 15 % ou plus sur cette lane compte à hauteur de sa probabilité, 30 % pire cas + 70 % espérance (v3.31).
 
 ## 4. Plans de jeu (familles, `src/fams.js`)

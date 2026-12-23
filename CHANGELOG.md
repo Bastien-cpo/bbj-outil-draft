@@ -2,6 +2,16 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.8 (23/12)
+Des notes changent : nos conseils de picks seulement. Les bans ne bougent pas.
+- Réponse adverse : avant leur laner, un champion est jugé sur les counters que l'adversaire peut encore sortir (ni bannis, ni pris, ni grillés en fearless), selon le pool du joueur en face, sinon la méta. Affiché au survol : « Réponses probables ».
+- Le −8 fixe du top est remplacé par un malus de 0 à 8 selon le vrai risque de la lane, pour tous les rôles.
+- Méta pro comptée au bon poste : les 401 bans pro de Poppy ne gonflent plus sa note de top, où elle ne joue que 21 % du temps. Pareil pour tous les champions flex, sauf si nous les jouons ailleurs : nos parties comptent alors autant que les pros dès 5 games (Trundle top, Sion jungle, Swain support).
+- Doublons retirés : ordre de pick pro (compté 3 fois au premier pick, maintenant 2), duos solo Q (comptés 2 fois), réponse au plan adverse (sans effet).
+- Lane connue : 30 % de poids en plus. Bonus « premier pick de confiance » : 8 points au plus au lieu de 16. Bonus d'arguments progressifs, sans saut de 3 points.
+- Anti-dash (Poppy, Janna) : bonus plus fort, 10 points contre 3 dashs. À revoir : le montant est un choix.
+- Adversaire auto : sa note de blind ne dépend plus de l'ordre des calculs (1 pick sur 70 change dans nos drafts de référence).
+
 ## v4.7 (23/12)
 Aucune note ne change.
 - Historique : les bans contre nous portent sur 50 games au lieu de 16 (vraies drafts de l'archive). Séparés en 3 premiers bans et 2 derniers ; le pourcentage ne compte que les games où le champion était encore disponible en fearless.

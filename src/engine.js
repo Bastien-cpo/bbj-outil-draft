@@ -115,14 +115,19 @@ function metaInfo(c,role){
   v=clamp01(v+PATCH_V(c)); const wrP=wr+PATCH_WR(c);
   return {v, wr:Math.round(wrP*10)/10, pres:Math.round(pres*10)/10, off:!!d.off};
 }
-function proScore(c){ const p=PRO[c]; if(!p) return 0.15; const pres=clamp01(Math.sqrt((p.p+p.b)/PRO_MAX)); const wr=p.p>=10?p.w/p.p:0.5; return clamp01(0.85*pres+0.15+0.5*(wr-0.5)); }
+// Présence pro au rôle : picks et bans comptés selon la part de ses picks pro à ce poste (Poppy : 401 bans, mais top 21 % du temps seulement). L'adversaire auto garde la présence totale
+const PRO_ROLE={}; PRO_ROLE_RAW.split(";").forEach(t=>{ const [n,v]=t.split(":"); PRO_ROLE[n]=v.split(",").map(x=>x/100); });
+// Chez nous un champion peut se jouer ailleurs (Trundle : jungle en pro, top chez nous) : nos postes remplacent peu à peu ceux des pros (moitié-moitié à 5 games), sans jamais baisser la part. On compte où il est joué, pas nos résultats
+const OUR_ROLE={}; // champion → {rôle: games}, rempli par refreshTeamFP
+const proPart=(c,role)=>{ if(SIMW||!role||!PRO_ROLE[c]) return 1; const p=PRO_ROLE[c]["TJMAS".indexOf(role)], o=OUR_ROLE[c]; if(!o) return p; const n=ROLES.reduce((t,r)=>t+(o[r]||0),0), w=n/(n+5); return Math.max(p,w*(o[role]||0)/n+(1-w)*p); };
+function proScore(c,role){ const p=PRO[c]; if(!p) return 0.15; const pres=clamp01(Math.sqrt((p.p+p.b)*proPart(c,role)/PRO_MAX)); const wr=p.p>=10?p.w/p.p:0.5; return clamp01(0.85*pres+0.15+0.5*(wr-0.5)); }
 const SINCE_PRO={}; (typeof PATCHES_SINCE_PRO!=="undefined"?PATCHES_SINCE_PRO:[]).forEach(p=>{ p.buff.split(",").filter(Boolean).forEach(n=>{ const c=findChamp(n.trim())||n.trim(); SINCE_PRO[c]=(SINCE_PRO[c]||0)+1; }); p.nerf.split(",").filter(Boolean).forEach(n=>{ const c=findChamp(n.trim())||n.trim(); SINCE_PRO[c]=(SINCE_PRO[c]||0)-1; }); });
 // Correction mesurée : évolution du winrate solo Q (Maître+) entre le patch des Worlds et aujourd'hui, pondérée par le volume de games ;
 // les buffs/nerfs ne comptent seuls que pour un champion sans assez de données
 const SINCE_WR={}; (typeof SINCE_PRO_WR_RAW!=="undefined"?SINCE_PRO_WR_RAW:"").split(";").forEach(t=>{ const [rc,d,g]=t.split(":"); if(!rc) return; const [r,n]=rc.split("|"); const c=findChamp(n)||n; SINCE_WR[c+"|"+r]={d:+d,g:+g}; });
 function sinceDelta(c,role){ let x=role?SINCE_WR[c+"|"+role]:null; if(!x){ let best=null; for(const r of ["T","J","M","A","S"]){ const y=SINCE_WR[c+"|"+r]; if(y&&(!best||y.g>best.g)) best=y; } x=best; }
   if(x){ const w=x.g/(x.g+4000); return {d:x.d*w, pts:x.d, measured:true}; } const n=SINCE_PRO[c]||0; return {d:0.8*Math.max(-2,Math.min(2,n)), pts:null, measured:false}; }
-const proAdj=(c,role)=>clamp01(proScore(c)+Math.max(-0.12,Math.min(0.12,0.035*sinceDelta(c,role).d)));
+const proAdj=(c,role)=>clamp01(proScore(c,role)+Math.max(-0.12,Math.min(0.12,0.035*sinceDelta(c,role).d)));
 let SIMW=false; // v3.4 : vrai seulement pendant les calculs de l'adversaire auto (ui.js) → ces réglages ne touchent pas nos conseils
 // v3.6 : plus de games pro depuis ~2 mois (4 patchs) → le pro pèse moins ; encore moins si le champion a changé depuis (buff/nerf ou winrate solo Q qui a bougé)
 function proWeight(c,role){ const sd=sinceDelta(c,role), changed=c in SINCE_PRO||(sd.measured&&Math.abs(sd.pts)>=1.5); return SIMW?(changed?0.4:0.5):(changed?0.45:0.58); }
@@ -208,7 +213,7 @@ function synergy(cfg,c,role,allies){
   allies.forEach(a=>{ const x=synVal(cfg,c,role,a.name,a.role);
     const d=provenDuo(cfg,c,role,a.name,a.role);
     const w=synRoleW(role,a.role);
-    if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?duoAdj(pd):3; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
+    if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?duoAdj(pd):d==="solo Q"&&!SIMW?0:3 /* duo solo Q : sa synergie mesurée est déjà ajoutée plus bas, la même statistique ne compte pas deux fois */; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
     s+=teamDuoAdj(c,role,a.name,a.role)*w; // duo déjà joué par l'équipe : compte dans le score, sans affichage
     if(!x) return;
     s+=x.v*w; if(Math.abs(x.v)>=1&&w>=0.6) (x.v>0?why:bad).push(a.name+" "+(x.v>0?"+":"")+x.v+"%"); });
@@ -246,7 +251,7 @@ function blindInfo(cfg,c,role){
   return _blindCache[k]={v,safety,counterness,pos,badge,hard:hard.slice(0,3).map(x=>x.n+" "+x.wr+"%"),preys:preys.slice(0,3).map(x=>x.n)};
 }
 // v3.8 : blind moyen des 20 champions les plus forts du rôle (top 0,41 … support 0,59) → la note de blind se lit par rapport à son rôle ; badges et alertes gardent la valeur absolue
-let _blAvg=null; function blindRel(cfg,v,role){ if(!_blAvg){ _blAvg={}; ROLES.forEach(r=>{ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(r)).map(c=>[force(cfg,c,r),blindability(cfg,c,r)]).sort((a,b)=>b[0]-a[0]).slice(0,20); _blAvg[r]=cs.reduce((t,x)=>t+x[1],0)/Math.max(1,cs.length); }); }
+let _blAvg=null, _blSim=null; function blindRel(cfg,v,role){ if(!_blAvg||_blSim!==SIMW){ _blAvg={}; _blSim=SIMW; ROLES.forEach(r=>{ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(r)).map(c=>[force(cfg,c,r),blindability(cfg,c,r)]).sort((a,b)=>b[0]-a[0]).slice(0,20); _blAvg[r]=cs.reduce((t,x)=>t+x[1],0)/Math.max(1,cs.length); }); }
   return clamp01(0.5+(v-_blAvg[role])); }
 function blindability(cfg,c,role){ return blindInfo(cfg,c,role).v; }
 function pickBadge(c,role){ return blindInfo(null,c,role||(CHAMPS[c]?CHAMPS[c].roles[0]:"M")).badge; }
@@ -327,8 +332,23 @@ function crossRisk(c,role,ctx){ const after=ctx.enemyAfter||0; if(!after) return
   if(!_crAvg[role]){ const cs=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(role)&&(metaInfo(n,role).pres||0)>=5), A=_crAvg[role]={}; cs.forEach(n=>crossRiskList(n,role).forEach(x=>A[x[1]]=(A[x[1]]||0)+x[2]/cs.length)); }
   const open=ctx.theirOpen||ROLES, L=crossRiskList(c,role).filter(x=>open.includes(x[1])&&!(ctx.un&&ctx.un.has(x[0])));
   return {v:(L.reduce((a,x)=>a+x[2],0)-open.reduce((a,q)=>a+(_crAvg[role][q]||0),0))*Math.min(1,after/5)}; }
+// Réponse adverse de lane (T12, idées de Bastien) : ce que leur joueur peut encore sortir contre ce champion. Remplace, dans nos conseils, l'absence de counters « en général » du critère Blind.
+// Probabilité d'une réponse = picks probables (son pool, sinon la méta) × matchup : ils évitent une lane perdante en réponse (racine carrée : réglage qui prédit le mieux 103 vraies réponses de nos drafts). Risque = 75 % réponse probable + 25 % pire cas plausible, en points de winrate
+function laneRisk(cfg,c,role,list,bansAfter){ const I=ctrIndex(cfg);
+  const L=list.map(x=>{ const w=laneWR(I,x.name,c,role), e=w==null?0:w-50, pop=clamp01((metaInfo(x.name,role).pres||0)/15); return {n:x.name,e,p:Math.max(x.s,0.2*pop)*Math.sqrt(e<0?Math.max(0.15,1+e):Math.min(3,1+e/2))}; }).filter(x=>x.p>0);
+  const S=L.reduce((t,x)=>t+x.p,0); if(!S) return null;
+  const T=L.map(x=>({n:x.n,p:x.p/S,e:Math.max(0,x.e)})).sort((a,b)=>b.p*b.e-a.p*a.e), k=i=>bansAfter&&i<2?0.5:1; // une phase de bans suit : on peut encore bannir ses 2 pires counters
+  return {v:0.75*T.reduce((t,x,i)=>t+x.p*x.e*k(i),0)+0.25*T.reduce((m,x,i)=>Math.max(m,Math.min(1,x.p/0.08)*x.e*k(i)),0), top:T.filter(x=>x.e>=1&&x.p>=0.05).slice(0,2)}; }
+// Référence : même calcul sans adversaire connu ni champion parti, moyenne et dispersion des 20 champions les plus forts du rôle → l'échelle du critère Blind ne bouge pas
+const _lrRef={};
+function laneRiskRef(cfg,role,bansAfter){ const key=role+(bansAfter?1:0); if(_lrRef[key]) return _lrRef[key];
+  const list=enemyCandidates(cfg,{locked:[],games:[]},{side:"B",actions:Array(20).fill(null)},{players:[]},DEF_LINEUP).find(x=>x.role===role).list;
+  const R=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(role)).sort((a,b)=>force(cfg,b,role)-force(cfg,a,role)).slice(0,20).map(c=>[laneRisk(cfg,c,role,list,bansAfter).v,blindInfo(cfg,c,role).safety]);
+  const sd=k=>{ const m=R.reduce((t,x)=>t+x[k],0)/R.length; return [m,Math.sqrt(R.reduce((t,x)=>t+(x[k]-m)**2,0)/R.length)]; }, [m,d]=sd(0), [sm,sd2]=sd(1);
+  return _lrRef[key]={m,sm,k:sd2/Math.max(0.05,d)}; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
+  if(!SIMW&&ctx.enemyAfter&&ctx.src&&!ctx.foes) addFoes(cfg,ctx);
   const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
   const duo=(role==="A"||role==="S")&&ctx.alliesRoles.includes(role==="A"?"S":"A");
   // Poids ajustés selon le côté et le moment de la draft
@@ -383,16 +403,17 @@ function scorePick(cfg,c,role,ctx){
     else fpv=0.15;
     { const mv=metaInfo(c,role).v, ng=ps?ps.n:0, wP=Math.min(1,ng/25); fpv=wP*fpv+(1-wP)*Math.max(fpv,0.2+0.6*mv); } // v3.5 : peu de games pro au rôle = donnée absente, pas preuve de faiblesse → on complète avec la solo Q (poids du pro : games/25)
     parts.push(["1er pick pro",fpv,W.force*(ctx.firstPick?0.85:0.65)*ansK]); }
-  let expo=0; const topK={T:1.35,M:1.35,S:1.35,A:1.2,J:1.2}[role]||1; // v3.7 (Bastien) : à notre niveau on pick au ressenti du matchup → top/mid/support ×1,35, ADC/jungle ×1,2
+  let expo=0, lr=null; const topK={T:1.35,M:1.35,S:1.35,A:1.2,J:1.2}[role]||1; // v3.7 (Bastien) : à notre niveau on pick au ressenti du matchup → top/mid/support ×1,35, ADC/jungle ×1,2
   // Une seule unité « Matchup / Blind » (poids 25) : son laner adverse est connu → 100 % counter ; pas encore connu → 100 % blindabilité
-  if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK]);
+  if(mu.mode==="lane") parts.push(["Matchup",mu.v,W.matchup*topK*(SIMW?1:1.3)]);
   else {
     const open=ctx.theirOpen||ROLES; expo=open.includes(role)?Math.min(1,(ctx.enemyAfter||0)/Math.max(1,open.length)):0;
-    if(expo>0) parts.push(["Blind",blindRel(cfg,mu.v,role),W.matchup*topK]); // v3.8 : blind noté par rapport à la moyenne du rôle (le top est structurellement plus counterable)
+    if(expo>0&&ctx.foes&&ctx.foes[role]){ lr=laneRisk(cfg,c,role,ctx.foes[role],ctx.bansAfter); if(lr){ const f=laneRiskRef(cfg,role,ctx.bansAfter), bi=blindInfo(cfg,c,role), sf=clamp01(f.sm+(f.m-lr.v)*f.k); lr.d=0.4*(sf-bi.safety)*(mu.mode==="blind"&&mu.v!==mu.blind?0:1); } }
+    if(expo>0) parts.push(["Blind",blindRel(cfg,clamp01(mu.v+(lr?lr.d:0)-(!SIMW&&fpv!=null?0.35*(blindInfo(cfg,c,role).pos-0.5):0)),role),W.matchup*topK]); // v3.8 : blind noté par rapport à la moyenne du rôle (le top est structurellement plus counterable)
   }
   // Réponse à leur plan (familles v2, dès leur 2e pick, pondérée par la confiance de la lecture) : bonus si ce pick bat leur plan, malus s'il perd
   const resp=(ctx.enemies||[]).length>=2?exploitOf(c,ctx.enemies.map(x=>x.name)):null, exploit=resp&&resp.v>=0.4?resp:null;
-  if(resp) parts.push(["Réponse",clamp01(0.5+0.5*resp.v),W.synergie*(SIMW?0.35:0.15)*resp.conf]);
+  if(SIMW&&resp) parts.push(["Réponse",clamp01(0.5+0.5*resp.v),W.synergie*(SIMW?0.35:0.15)*resp.conf]);
   const tw=parts.reduce((s,p)=>s+p[2],0)||1;
   const raw=parts.reduce((s,p)=>s+p[1]*p[2],0)/tw;
   const synBest=!ctx.allies.length?0:(coh==null?sy.v:(sy.v+coh)/2);
@@ -417,7 +438,9 @@ function scorePick(cfg,c,role,ctx){
   // v3.15 (nos conseils) : la note reste une échelle libre (x) jusqu'à la fin, bonus et malus compris, puis `noteOf` la ramène sur 100. L'adversaire auto garde l'échelle v3.8
   const xf=SIMW?0:crossRisk(c,role,ctx);
   const dashN=!SIMW&&ANTIDASH.has(c)?(ctx.enemies||[]).filter(e=>DASHERS.has(e.name)).length:0;
-  let score=!SIMW?55+(raw-0.5)*170+Math.min(9,nArg+(cx.v>=1.5?3:0))+2.5*cx.v+6*xf.v+(dashN>=3?2*dashN-3:0):elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*170+nArg+2.5*cx.v);
+  // Bonus d'arguments (nos conseils) : progressif autour de l'ancien seuil, sans saut de 3 points
+  const rmp=(v,m,d)=>3*clamp01((v-m+d)/(2*d)), argS=Math.min(9,(mu.mode==="lane"?rmp(mu.v,0.65,0.15):0)+rmp(sy.v,0.62,0.12)+(coh==null?0:rmp(coh,0.65,0.1))+rmp(cx.v,1.5,1));
+  let score=!SIMW?55+(raw-0.5)*170+argS+2.5*cx.v+6*xf.v+(dashN>=3?4*dashN-2:0):elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*170+nArg+2.5*cx.v);
   const why=[];
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
   why.push(ex.length?"Expérience : "+ex.join(" + "):"Peu joué"+(af.tier!=="-"?` (tier ${af.tier})`:""));
@@ -429,7 +452,8 @@ function scorePick(cfg,c,role,ctx){
   if(mu.mode==="lane"){ if(mu.good.length) why.push("Bat "+mu.good.join(", ")); if(mu.bad.length) why.push("⚠ Perd vs "+mu.bad.join(", ")); if(!mu.good.length&&!mu.bad.length) why.push("Matchup équilibré ou sans données"); }
   else { const bi=blindInfo(cfg,c,role);
     why.push(bi.badge==="B"?"Blindable : pas de gros counter courant":bi.badge==="C"?"⚠ Plutôt en réponse"+(bi.preys.length?" (punit "+bi.preys.join(", ")+")":""):"Blind : moyen");
-    if(bi.hard.length&&bi.badge!=="B") why.push("Craint "+bi.hard.join(", ")); }
+    if(lr){ if(lr.top.length) why.push("Réponses probables : "+lr.top.map(x=>x.n+" "+(50+x.e).toFixed(1).replace(".",",")+" %").join(", ")); }
+    else if(bi.hard.length&&bi.badge!=="B") why.push("Craint "+bi.hard.join(", ")); }
   if(duoPart) why.push("Duo avéré possible avec "+duoPart+" au pick suivant");
   if(mu.mode!=="lane"&&expo>0&&side==="B"&&n>=4) why.push("⚠ Exposé au dernier pick adverse");
   if(mu.mode==="lane"&&ctx.enemyAfter===0) why.push("Dernier pick : ils ne peuvent plus répondre");
@@ -450,7 +474,7 @@ function scorePick(cfg,c,role,ctx){
   let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
   if(antiDmg) score=SIMW?Math.min(100,score+4):score+4;
   // Premier pick : léger bonus pour nos premiers picks de confiance (sans dépasser un pick réellement meilleur : +4 au plus)
-  const tfp=!SIMW&&(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score+=16*tfp.v; // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
+  const tfp=!SIMW&&(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score+=8*tfp.v; // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
@@ -464,7 +488,7 @@ function scorePick(cfg,c,role,ctx){
       if(fixd.length) key.push([Math.max(im,0.02)+0.01*fixd.length,"Comble : "+fixd.join(", ").toLowerCase()]); else if(im<0&&aw.length&&ctx.allies.length>=3) warn.push([im,"Compo : "+aw[0].toLowerCase()]); }
     else if(lab==="Réponse"){ if(im>0) key.push([im*1.3,resp.why[0].toUpperCase()+resp.why.slice(1)]); else warn.push([im,resp.why[0].toUpperCase()+resp.why.slice(1)]); }
     else if(lab==="Plan"){ if(plan.mono) warn.push([Math.min(im,-0.02),"Mono-plan"]); else if(plan.add) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.add].s]); else if(plan.fill) key.push([Math.max(im,0.02),"Apporte : "+FAMS[plan.fill].s]); else if(plan.rein) key.push([Math.max(im,0.02),"Renforce : "+FAMS[plan.rein].s]); }
-    else if(lab==="Méta"){ if(v>=0.72) key.push([im*0.7,"Très fort en ce moment"+(p&&p.p+p.b>=80?` (${p.p+p.b} drafts pro)`:"")]); else if(v<=0.3) warn.push([im,"Faible dans la méta actuelle"]); }
+    else if(lab==="Méta"){ if(v>=0.72) key.push([im*0.7,"Très fort en ce moment"+(p&&(p.p+p.b)*proPart(c,role)>=80?` (${Math.round((p.p+p.b)*proPart(c,role))} drafts pro)`:"")]); else if(v<=0.3) warn.push([im,"Faible dans la méta actuelle"]); }
     else if(lab==="1er pick pro"&&v>=0.6){ const bi=blindInfo(cfg,c,role); if(bi.badge!=="C") key.push([im+0.02,"1er pick prouvé en pro"]); }
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
@@ -476,8 +500,10 @@ function scorePick(cfg,c,role,ctx){
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
   if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
-  // Top avant notre dernier pick : en pro (et chez nous), le top se garde pour le counter en dernier → léger retrait, sauf top vraiment sûr en blind
-  if(role==="T"&&(ctx.after!=null?ctx.after>0:(ctx.open||[]).length>=2)&&(ctx.allies||[]).length>=2&&!strong&&!(ctx.enemies||[]).some(e=>e.roles.length===1&&e.roles[0]==="T")){ /* top adverse déjà connu : plus rien à garder */ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
+  // Lane à garder pour plus tard : l'adversaire auto garde l'ancienne règle (top seulement, −8)
+  if(SIMW&&role==="T"&&(ctx.after!=null?ctx.after>0:(ctx.open||[]).length>=2)&&(ctx.allies||[]).length>=2&&!strong&&!(ctx.enemies||[]).some(e=>e.roles.length===1&&e.roles[0]==="T")){ /* top adverse déjà connu : plus rien à garder */ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
+  // Nos conseils (T12) : la lane la plus exposée se garde, quel que soit le rôle. Malus fluide selon l'écart avec le risque de nos autres rôles ouverts, réduit si un flex adverse occupe peut-être déjà la lane
+  if(lr&&ctx.after>0&&(ctx.allies||[]).length>=2){ const o=ctx.open.filter(r=>r!==role&&ctx.poolRisk&&ctx.poolRisk[r]!=null); if(o.length){ const known=(ctx.enemies||[]).reduce((t,e)=>t+(e.p&&e.p[role]||0),0), pen=Math.min(8,4*Math.max(0,lr.v-o.reduce((t,r)=>t+ctx.poolRisk[r],0)/o.length))*(1-Math.min(1,known)); if(pen>=0.5){ score-=pen; if(pen>=3) warn.push([-0.5,"Lane exposée : à garder pour plus tard"]); } } }
   // Notre réponse habituelle à leur laner : popularité (nombre de games) + réussite (winrate lissé) dans nos scrims/compétitions
   let habit=null; if(!SIMW&&mu.mode==="lane"){ // SIMW : nos résultats ne profitent pas à l'adversaire auto
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
@@ -492,7 +518,7 @@ function scorePick(cfg,c,role,ctx){
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), 
     // Alertes (v3.15, Bastien) : seulement ce qui vient des champions déjà pickés ou bannis. Jamais une faiblesse générale sur nos 3 premiers picks (on la connaît) ; jusqu'à 2 alertes aux picks 4-5, où il reste peu de place pour corriger
-    GEN=/^(Risqué en blind|Rarement pické|Faible dans la méta|Top : à garder)/, AW=warn.filter(k=>k[0]<-0.006&&(SIMW||n>=4||!GEN.test(k[1]))), alert=AW.length?AW.slice(0,!SIMW&&n>=4?2:1).map(k=>k[1]).join(" · "):null;
+    GEN=/^(Risqué en blind|Rarement pické|Faible dans la méta|Top : à garder|Lane exposée)/, AW=warn.filter(k=>k[0]<-0.006&&(SIMW||n>=4||!GEN.test(k[1]))), alert=AW.length?AW.slice(0,!SIMW&&n>=4?2:1).map(k=>k[1]).join(" · "):null;
   const x=score, exc=excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,x,alert); if(!SIMW) score=noteOf(x);
   if(exc&&dashN>=3) score=Math.min(98,score+2*dashN); // la mécanique vaut plus que ses duels pris un par un : +6 pour 3 dashs, +8 pour 4, +10 pour 5
   if(exc) args.unshift("★ Exceptionnel : "+exc), args.splice(3);
@@ -502,7 +528,7 @@ function scorePick(cfg,c,role,ctx){
     if(mate){ const q=synVal(cfg,c,role,mate.name||mate,pr); const pd=proDuoInfo(c,role,mate.name||mate,pr), pt=pd&&pd.raw>=20?` · pro ${pd.raw} g. ${Math.round(pd.w/pd.n*100)} %`:"";
       botl.push(q?`Avec notre ${mate.name||mate} : ${q.v>0?"+":""}${q.v} %${q.v>=1.5?" (bon duo)":q.v<=-1.5?" (duo à éviter)":""}${pt}`:`Avec notre ${mate.name||mate} : ≈ neutre${pt}`); }
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); if(opp){ const w=laneWR(ctrIndex(cfg),c,opp.name,role); botl.push(w!=null?`Face à leur ${opp.name} : ${String(w).replace(".",",")} %`:`Face à leur ${opp.name} : ≈ 50 %`); } }
-  return {name:c, role, score, x, exc:!!exc, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
+  return {name:c, role, score, x, lr, exc:!!exc, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
 }
 // Habitudes de l'équipe : jungle/mid/ADC en premier, top en pick 4-5, support après l'ADC
 function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5)?cfg.roleOrder:["J","A","S","M","T"]; return o; }
@@ -537,8 +563,12 @@ function pickContext(draft,lineup,series){
   const pickNo=allies.length+1, grp=pickGroup(us,pickNo), eDmg=enemiesRaw.length>=3?teamDmg(enemiesRaw.map(e=>({name:e.name,role:e.flex?null:e.role})),[]):null;
   return {eDmg, allies:allies.map(a=>a.name), alliesObj:allies.map(a=>({name:a.name,role:a.flex?null:a.role})), alliesRoles:allies.filter(a=>!a.flex).map(a=>a.role), enemies, lineup, pickNo, pickGrp:grp.end, after:grp.after, open:openRoles(allies),
     side:us, enemyAfter, theirOpen, firstPick:us==="B"&&pickNo===1, lastPick:us==="R"&&pickNo===5, redDuo:us==="R"&&pickNo<=2,
-    un:series?unavailable(series,draft):new Set()};
+    un:series?unavailable(series,draft):new Set(), src:series?{series,draft}:null};
 }
+// Réponses adverses possibles par rôle encore ouvert chez eux, et risque moyen de nos rôles ouverts (5 meilleurs champions disponibles du joueur ; 0 si leur laner est déjà connu)
+function addFoes(cfg,ctx){ const {series,draft}=ctx.src, lineup=ctx.lineup, i=draft.actions.findIndex(a=>!a);
+  ctx.foes={}; enemyCandidates(cfg,series,draft,prep,lineup).forEach(x=>ctx.foes[x.role]=x.list); ctx.bansAfter=i>=0&&i<12;
+  ctx.poolRisk={}; ctx.open.forEach(r=>{ if(!ctx.foes[r]){ ctx.poolRisk[r]=0; return; } const L=poolOf(cfg,lineup[r],r).filter(c=>!ctx.un.has(c)).sort((a,b)=>affinity(cfg,lineup[r],r,b).v-affinity(cfg,lineup[r],r,a).v).slice(0,5).map(c=>laneRisk(cfg,c,r,ctx.foes[r],ctx.bansAfter)).filter(Boolean); if(L.length) ctx.poolRisk[r]=L.reduce((t,x)=>t+x.v,0)/L.length; }); }
 function recommendPicks(cfg,series,draft,lineup,per=5){
   const un=unavailable(series,draft); const ctx=pickContext(draft,lineup,series); ctx.cfg=cfg; const out={};
   const prio=rolePriority(ctx.pickNo,ctx.alliesRoles,cfg,(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]));
