@@ -414,9 +414,9 @@ function compoRow(){ const B=compoBase(prep.lineup), I=memo("compos",()=>compoId
   const at=compoAttr(L), menu=alt.length?`<span class="cpm">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</span>`:"";
   return `<div class="rrow cpb"><div class="rl"><b>Compos <em>${k+1}/${I.length}</em></b><span>Tirées de nos victoires</span></div>
     <button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente">‹</button>
-    <div class="cpat"><b>${esc(at.plan)}</b><span>${esc(at.sub)}</span></div>
+    <div class="cpat"><b>${esc(at.plan)}${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}</b><span>${at.forces.map(f=>`<i>${f}</i>`).join("")}</span></div>
     <div class="cph">${L.map((c,i)=>`<span class="cpw"><button class="cpc${x.fix[i]?" got":i===sel?" now":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}" aria-expanded="${i===sel}"`} aria-label="${esc(c)}">${av(c)}</button>${i===sel?menu:""}</span>`).join("")}</div>
-    ${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}<button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante">›</button></div>`; }
+    <button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante">›</button></div>`; }
 function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">

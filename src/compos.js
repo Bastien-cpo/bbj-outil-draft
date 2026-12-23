@@ -49,6 +49,7 @@ function surprisePicks(cfg,P,lineup){ const I=ctrIndex(cfg); return P.filter(p=>
 function poolWear(p){ const L=(p.list||[]).slice().sort((a,b)=>b.g-a.g), S=L.reduce((t,x)=>t+x.g,0); return S>=40&&L.length>1?{main:L[0],next:L[1],share:L[0].g/S}:null; }
 // Le ban de la compo prend la place du moins utile des 3 premiers bans prévus contre eux ; null s'il y est déjà
 function compoSwap(C,plan){ if(!C.ban) return null; const T=(plan||[]).slice(0,3).map(x=>x.name); return T.includes(C.ban)?null:{ban:C.ban,out:T.length===3?T[2]:null}; }
-// Ce que la compo cherche à faire : son plan, puis ses dégâts et son tempo (affichage seulement)
-function compoAttr(L){ const R=planRead(L), a=FAM2[L[3]], s=FAM2[L[4]]; let m=0, w=0; L.forEach((c,i)=>{ const d=dmgOf(c,ROLES[i]); m+=d.m*d.w; w+=d.w; }); const ap=m/w, t=compTempo(L);
-  return {plan:a&&(a.plan.F||0)>=2&&s&&(s.tool.r||0)>=2?"Protéger "+L[3]:FAMS[R.main].fr.replace(" / teamfight",""), sub:[ap<0.38?"Plutôt AD":ap>0.58?"Plutôt AP":"AD et AP",t==="early"?"fort tôt":t==="late"?"fort tard":""].filter(Boolean).join(" · ")}; }
+// Identité de la compo (plan lu dans les familles des 5 champions) et ses 2 forces les plus au-dessus de la moyenne, sans répéter le plan (affichage seulement)
+const FORCE_FR={early:"Early",scaling:"Late",teamfight:"Teamfight",engage:"Engage",peel:"Protection",poke:"Poke"};
+function compoAttr(L){ const R=planRead(L), a=FAM2[L[3]], s=FAM2[L[4]], prot=s&&(s.tool.r||0)>=2&&(R.main==="F"||(a&&(a.plan.F||0)>=2)), p=compProfile(L).p, no=prot?"peel":{E:"engage",K:"poke"}[R.main];
+  return {plan:prot?"Protéger "+L[3]:FAMS[R.main].fr.replace(" / teamfight","").replace(" / siège",""), forces:AXES.filter(x=>x!==no).map(x=>[x,p[x]/(AXIS_AVG[x]*5)]).filter(x=>x[1]>=1.1).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>FORCE_FR[x[0]])}; }

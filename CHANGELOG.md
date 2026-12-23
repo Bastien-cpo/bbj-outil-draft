@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.26 (23/12)
+- Bandeau de compos : l'identité de la compo et ses deux forces (« Early », « Teamfight »…) remplacent AD / AP. Le rectangle prend juste la largeur utile, centré.
+
 ## v3.25 (23/12)
 - Bandeau de compos : le plan de la compo (« Protéger Jinx », « Engage »…), ses dégâts et son tempo s'affichent à gauche, les 5 champions passent à droite.
 
