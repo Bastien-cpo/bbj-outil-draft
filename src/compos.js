@@ -124,7 +124,7 @@ function gamePlan(ours,theirs,lanes){
   const early=[], mid=[], late=[];
   // Early : pour qui joue le jungler, quel objectif (les familles décident), quelle lane tient seule
   const obj=sp||es; if(side==="B") early.push(`${uj} joue pour ${ua} : ganks bot${obj?"":", puis les premiers drakes"}.`); else if(side==="T") early.push(`${uj} joue pour ${ut} : ganks top${obj?"":", puis les larves"}.`); else if(st("M")>0) early.push(`${um} a le mid : bouger en premier avec ${uj}.`);
-  const spLow=sp&&st(sp===ut?"T":"M")<0; if(sp) early.push(spLow?`${sp} tient sa lane sans aide, puis se rattrape sur les tours : larves et Héraut avant les drakes.`:`Larves et Héraut avant les drakes : ${sp} s'en sert pour prendre les tours.`); else if(es) early.push(`Ne pas donner larves et Héraut : ${es} prend les tours avec.`);
+  const spLow=sp&&st(sp===ut?"T":"M")<0; if(sp) early.push(spLow?`${sp} tient sa lane sans aide, puis se rattrape sur les tours : larves avant les drakes.`:`Larves avant les drakes : ${sp} s'en sert pour prendre les tours.`); else if(es) early.push(`Ne pas donner les larves : ${es} prend les tours avec.`);
   if(side!=="T"&&st("T")<0&&sp!==ut) early.push(`${ut} tient sa lane seul contre ${tt} : ne pas l'aider à perte.`); else if(side!=="B"&&st("B")<0) early.push(`${bot} jouent sous tour : laisser le premier drake si besoin.`); else if(st("M")<0&&sp!==um) early.push(`${um} subit ${tm} : ${uj} passe au mid avant de partir en side.`);
   // Mid : d'abord notre plan (split, sinon la famille principale), puis la réponse au leur
   const uE=eng(us).filter(c=>c!==C.late.name&&c!==sp), tE=eng(th), soft=[ta,tm].find(c=>NODASH.has(c))||[ta,tm].find(c=>NODASH_SPEED.has(c)), prey=soft||K.late.name, mine=k=>fam(us,k).filter(c=>c!==sp), nd=NODASH.has(prey)?" (pas de dash)":"";
@@ -137,6 +137,7 @@ function gamePlan(ours,theirs,lanes){
   const pl=us.filter(c=>c!==C.late.name&&c!==sp&&CHAMPS[c].peel>=2), dv=fam(th,"D"), pk=fam(th,"P"), po=fam(th,"K"); let prot=false;
   if(es) mid.push(sp?`${es} poussera aussi : ${sp} se met en face s'il menace nos tours.`:`${es} poussera seul : ${es===tm?um:ut} reste en face${uE.length?`, ou ${et(uE)} ${v(uE,"engage","engagent")} à 5 contre 4 quand il est loin`:""}.`);
   if(RT==="D"&&dv.length){ mid.push(`${et(dv)} ${v(dv,"plonge","plongent")} : ${pl.length?et(pl)+" "+v(pl,"reste","restent"):"rester groupés"} sur ${C.late.name}.`); prot=true; } else if(RT==="P"&&pk.length) mid.push(`${et(pk)} ${v(pk,"cherche","cherchent")} un joueur seul : ${sp?`${sp} pousse avec la vision posée`:"bouger à deux"}.`); else if(RT==="K"&&po.length) mid.push(`${et(po)} ${v(po,"use","usent")} de loin : ${uE.length&&!sp?et(uE)+" "+v(uE,"engage","engagent")+" tôt":"les contourner"}, pas de siège.`);
+  if(sp&&mid.length<3) mid.unshift(`Le Héraut (15 min) peut aider ${sp} à ouvrir une side.`); // un plus, pas une priorité : il cède la place aux autres consignes
   // Late : notre façon de jouer, puis ce que disent les winrates selon la durée, puis la protection s'ils ont de quoi venir
   if(sp) late.push(`Éviter le 5 contre 5 : ${sp} pousse seul, Baron dès que 2 joueurs partent en side.`);
   const Z=lateRead(us,th), moins=L=>L.length?`${et(L)} ${v(L,"baisse","baissent")}`:"", plus=L=>L.length?`${et(L)} ${v(L,"monte","montent")}`:"";
