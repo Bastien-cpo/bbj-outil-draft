@@ -9,14 +9,33 @@ const COMPOS=[
  duo:"Ezreal + Leona · Lee Sin + Leona",how:"Ezreal use de loin, Leona ou l'ult d'Ornn engage, Lee Sin isole un carry, Sylas vole le meilleur ult. Grouper sur les objectifs."},
 {n:"Ashe-Seraphine",test:true,plan:"P",carry:"A",picks:{T:["K'Sante"],J:["Xin Zhao"],M:["Annie"],A:["Ashe"],S:["Seraphine"]},B:["M","AS","JT"],R:["AS","J","T","M"],why:"Ashe et Seraphine toujours ensemble.",
  duo:"Ashe + Seraphine · Xin Zhao + Ashe",how:"Ashe et Seraphine attrapent de loin, Xin Zhao et Annie suivent. La base la plus jouée chez les pros cette année."}];
-// État d'une compo dans la draft en cours : à chaque rôle, notre pick, sinon le premier champion encore disponible
-function compoState(C,un,mine){ const us=new Set(mine.map(p=>p.name)); let hit=0, out=0, main=0;
-  const slots=ROLES.map(r=>{ const p=mine.find(x=>x.role===r), L=C.picks[r]; if(p){ const ok=L.includes(p.name); ok?hit++:out++; if(p.name===L[0]) main++; return {r,name:p.name,got:true,ok}; }
-    if(!un.has(L[0])) main++; const n=L.find(c=>!un.has(c)&&!us.has(c)); return {r,name:n||null,sub:!!n&&n!==L[0]}; });
-  return {C,slots,hit,out,main,dead:slots.some(s=>!s.name)}; }
-// Compos encore jouables, la plus proche de nos picks d'abord, puis dans l'ordre des games. Dernier pick rouge = counter-pick : au choix parmi nos options, la mieux notée par l'outil
-function compoList(series,draft){ const un=unavailable(series,draft), mine=teamPicks(draft,draft.side).filter(p=>p.role);
-  return COMPOS.filter(C=>!C.test).map(C=>compoState(C,un,mine)).filter(s=>!s.dead&&s.main>=3&&s.out<=(mine.length>2?1:0)).sort((a,b)=>b.hit-a.hit||a.C.g-b.C.g); }
+// ---- Bandeau de compos en draft (Bastien, 23/12) : compos vraiment jouées et gagnées, réparées selon les bans, les picks et le fearless. Score de synergie à part, jamais mélangé aux notes.
+// Nos games : bilan par champion et joueur, bilan par duo, compos gagnées
+let _cb=null; function compoBase(lineup){ const H=(history.series||[]).concat(archOnly()), k=JSON.stringify(lineup)+H.reduce((t,s)=>t+s.games.length,0)+JSON.stringify(cfg); if(_cb&&_cb.k===k) return _cb;
+  const B=_cb={k,one:{},duo:{},wins:[],pair:{},ref:0}, inc=(o,x,w)=>{ const y=o[x]=o[x]||[0,0]; y[0]++; y[1]+=w; };
+  H.forEach(s=>s.games.forEach(g=>{ if(g.result!=="W"&&g.result!=="L") return; const w=g.result==="W"?1:0, L={...DEF_LINEUP,...(s.lineup||{})}, us=teamPicks(g,g.side).filter(p=>p.role); if(us.length<5) return;
+    us.forEach((p,i)=>{ if(L[p.role]===lineup[p.role]) inc(B.one,p.name+"|"+p.role,w); us.slice(i+1).forEach(q=>inc(B.duo,[p.name+"|"+p.role,q.name+"|"+q.role].sort().join("+"),w)); });
+    if(w) B.wins.push({id:s.date+"|"+us.map(p=>p.name).sort().join(),date:s.date,c:ROLES.map(r=>(us.find(p=>p.role===r)||{}).name||null)}); }));
+  B.pool=Object.fromEntries(ROLES.map(r=>[r,CHAMP_NAMES.filter(c=>["S","A","B"].includes(tierFor(cfg,lineup[r],r,c)))]));
+  B.ref=Math.max(0,...B.wins.map(x=>compoVal(B,x.c))); return B; }
+// Synergie d'un duo : solo Q Diamant+ (selon les rôles) + nos résultats ensemble + l'habitude de le jouer
+function compoPair(B,a,ra,b,rb){ const k=[a+"|"+ra,b+"|"+rb].sort().join("+"); if(k in B.pair) return B.pair[k]; const s=synVal(cfg,a,ra,b,rb), o=B.duo[k];
+  return B.pair[k]=Math.max(0.35,synRoleW(ra,rb))*(s?Math.max(-4,Math.min(4,s.v)):0)+(o?5*(o[1]-0.55*o[0])/(o[0]+2)+0.5*Math.min(4,o[0]):0); }
+const compoOne=(B,c,r)=>{ const o=B.one[c+"|"+r]||[0,0]; return 25*((o[1]+3.6)/(o[0]+6)-0.6)+Math.log2(1+o[0])-(o[0]?0:2); };
+// Synergie des 5 + aisance de chacun, moins les compos bancales (faiblesses, outil manquant, dégâts d'un seul type)
+function compoVal(B,L){ let v=0, m=0, w=0; const n=L.filter(Boolean); L.forEach((c,i)=>{ if(!c) return; const r=ROLES[i], d=dmgOf(c,r); v+=compoOne(B,c,r); m+=d.m*d.w; w+=d.w; for(let j=i+1;j<5;j++) if(L[j]) v+=compoPair(B,c,r,L[j],ROLES[j]); });
+  return v-3*compTags(n).weak.length-2*familyGaps(n).length-(m/w<0.25||m/w>0.7?4:0); }
+const compoScore=(B,v)=>Math.round(Math.max(30,Math.min(95,95-(B.ref-v)*1.1)));
+// Champions possibles à un rôle, du mieux au moins bien assorti aux quatre autres
+function compoOpts(B,L,i,un){ const o=new Set(L.filter((c,k)=>c&&k!==i)); return B.pool[ROLES[i]].filter(c=>c!==L[i]&&!un.has(c)&&!o.has(c)).map(c=>{ const M=L.slice(); M[i]=c; return {c,v:compoVal(B,M)}; }).sort((a,b)=>b.v-a.v); }
+// Jusqu'à 8 compos : nos victoires d'abord, aucun champion en commun dans les 4 premières, puis 2 fois au plus (la 2e coûte 8 points). Nos picks déjà faits sont gardés
+function compoIdeas(series,draft,lineup){ const B=compoBase(lineup), un=unavailable(series,draft), mine=teamPicks(draft,draft.side).filter(p=>p.role&&!p.flex), fix=ROLES.map(r=>(mine.find(p=>p.role===r)||{}).name||null);
+  const ideas=B.wins.map(x=>{ const L=x.c.map((c,i)=>fix[i]||(c&&!un.has(c)&&!fix.includes(c)&&B.pool[ROLES[i]].includes(c)?c:null)), kept=L.filter((c,i)=>c&&c===x.c[i]).length;
+      for(let k=0;k<2;k++) L.forEach((c,i)=>{ if(fix[i]||(c&&c===x.c[i])) return; const o=compoOpts(B,L,i,un)[0]; if(o&&(!c||o.v>compoVal(B,L))) L[i]=o.c; });
+      return {id:x.id,date:x.date,L,kept,fix,from:x.c}; }).filter(x=>x.L.every(Boolean)).map(x=>({...x,v:compoVal(B,x.L)+1.5*x.kept}));
+  const out=[], n={}; while(out.length<8){ let best=null, bv=-1e9; ideas.forEach(x=>{ if(out.some(y=>y.L.join()===x.L.join())) return; const free=x.L.filter((c,i)=>!fix[i]); if(free.some(c=>(n[c]||0)>=(out.length<4?1:2))) return; const s=x.v-8*free.reduce((t,c)=>t+(n[c]||0),0); if(s>bv){ bv=s; best=x; } });
+    if(!best) break; out.push(best); best.L.forEach(c=>n[c]=(n[c]||0)+1); }
+  return out; }
 // Ce que vaut une compo contre leurs champions habituels : duel de lane + counters entre rôles, en points de winrate, pondéré par leurs games
 function compoVs(cfg,C,P){ const I=ctrIndex(cfg); let tot=0; P.filter(p=>p.role).forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1;
     L.forEach(x=>{ const v=ROLES.reduce((t,r)=>{ const c=C.picks[r][0]; if(r!==p.role) return t+crossVal(c,r,x.c,p.role); const w=laneWR(I,c,x.c,r); return t+(w==null?0:0.8*(w-50)); },0); tot+=v*x.g/S; }); });

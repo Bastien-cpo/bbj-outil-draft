@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.21 (23/12)
+Aucune note ne change.
+- Draft : bandeau de compos au-dessus des bans et des picks conseillés. Il part de nos compos jouées et gagnées, avec des champions variés à chaque rôle. Flèches pour défiler, clic sur un champion pour voir 3 remplaçants. Un champion banni, pris ou grillé en fearless est remplacé tout seul. Remplace le bouton « Idées de compo ».
+
 ## v3.20 (23/12)
 Aucune note ne change.
 - Compos types : les listes de bans sont retirées, les bans visent l'adversaire. Seule exception : si on joue Jinx, Jarvan IV remplace le ban le moins utile des trois premiers.
