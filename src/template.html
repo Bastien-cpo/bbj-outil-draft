@@ -282,15 +282,8 @@ body.prepping main{max-width:1500px;padding:6px 10px}
 @media(max-width:1000px){.pch1 span{display:none}.pcp{grid-template-columns:repeat(4,1fr)}.pcc.l{grid-column:1/-1}.pcp .pcc:nth-child(n+8){display:none}.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.pturns{flex-wrap:wrap}.pturn{flex:1 1 40%!important}}
 @media(max-width:760px){.pch1 span{display:inline}.bgrid{grid-template-columns:1fr 1fr}.bslots{flex-wrap:wrap}.bsl{width:100%;text-align:center;margin:0}.bslot{width:100%}.pcols{grid-template-columns:1fr}.pcp{grid-template-columns:repeat(12,1fr)}.pcc,.pcc.m,.pcc.l{grid-column:span 2}.pcp .pcc:nth-child(n+7){display:none}.pcc .av,.pcc.m .av,.pcc.l .av{--d:44px}.pturn{flex:1 1 100%!important}}
 .few{opacity:.5}
-/* ===== Maquettes (?design=1 / 2 / 3) : tout est sous body.neo, rien ne touche l'outil normal. Les repères de l'outil (contours, notes, mots-clés, forces et manques) gardent leurs couleurs ===== */
-#skins{position:fixed;right:6px;bottom:8px;z-index:40;display:flex;align-items:center;gap:2px;background:#0b0c0ff0;border:1px solid #ffffff2e;border-radius:8px;padding:5px 8px;font:600 12px Inter;color:#b5b8c0}#skins button{background:none;border:1px solid transparent;color:#b5b8c0;border-radius:6px;padding:4px 7px;font:inherit;cursor:pointer}#skins button.on{border-color:#ddae6c;color:#fff}
-body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--th:#a56cc0;--tht:#dcbdec;--r:8px;--ink:#0a0b0d}
-/* 1 Noir et or : fond noir neutre, presque aucun rectangle, traits fins */
-body.neo-1{--bg:#0a0b0d;--card:#0f1013;--card2:#0a0b0d;--line:#ffffff1f;--pan:transparent;--bd:#ffffff17;--chip:#23252b;background:#0a0b0d}
-/* 2 Verre : fond gris nuit, panneaux blancs à très faible opacité, coins ronds */
-body.neo-2{--bg:#101318;--card:#191c22;--card2:#13161b;--line:#ffffff24;--pan:#ffffff0d;--bd:#ffffff1c;--chip:#2b2f38;--r:14px;--ink:#0d1014;background:linear-gradient(180deg,#171b22,#0d0f13 60%);background-attachment:fixed}
-/* 3 Bleu nuit et or : le bleu du logo, filets dorés comme le client LoL */
-body.neo-3{--bg:#080b16;--card:#0e1326;--card2:#0a0e1c;--line:#2b3352;--pan:#0e1326;--bd:#ddae6c59;--chip:#1f2745;--r:2px;--ink:#070a14;background:linear-gradient(180deg,#0f1530,#080b16 45%);background-attachment:fixed}
+/* ===== Design v4 (choisi par Bastien le 23/12) : gris nuit, panneaux blancs à très faible opacité, vert = nous, violet = eux. Les repères (contours, notes, mots-clés, forces et manques) gardent leurs couleurs ===== */
+body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--th:#a56cc0;--tht:#dcbdec;--bg:#101318;--card:#191c22;--card2:#13161b;--line:#ffffff24;--pan:#ffffff0d;--bd:#ffffff1c;--chip:#2b2f38;--r:14px;--ink:#0d1014;background:linear-gradient(180deg,#171b22,#0d0f13 60%);background-attachment:fixed}
 .neo header{background:var(--bg);border-bottom:1px solid var(--line)}.neo .tabs button{text-transform:uppercase;letter-spacing:1.5px;font:700 15px Rajdhani,sans-serif}
 .neo.drafting .arena{grid-template-columns:272px minmax(0,1fr) 272px;gap:14px}
 .neo .col,.neo .turn{--tc:var(--th);--tt:var(--tht)}.neo .col.us,.neo .turn.ours{--tc:var(--us);--tt:var(--ust)}
@@ -313,16 +306,20 @@ body.neo-3{--bg:#080b16;--card:#0e1326;--card2:#0a0e1c;--line:#2b3352;--pan:#0e1
 /* fiches adverses : contour doré */
 .neo .scout{gap:6px;margin:8px 0}.neo .scb{background:var(--card2);border:1px solid var(--gold);border-radius:6px;color:#f0cd97;padding:5px}.neo .scb:hover{background:var(--gold);color:#15110a}
 .neo .turn{border:0;border-radius:0;background:none;box-shadow:none;border-bottom:2px solid var(--tc);padding:4px 12px;letter-spacing:4px;color:#fff}.neo .turn .ta{background:none;color:var(--tt);padding:0}.neo .tlogo{height:40px;width:40px}
-.neo .rrow{background:var(--pan);border:1px solid var(--bd);border-radius:var(--r)}.neo-1 .rrow{border-width:0 0 1px}.neo .rl b{display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:1px}.neo .sugg .rl{width:104px}.neo-2 .rl b{color:#fff}
+.neo .rrow{background:var(--pan);border:1px solid var(--bd);border-radius:var(--r)}.neo .rl b{display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:1px}.neo .sugg .rl{width:104px}.neo .rl b{color:#fff}
 .neo .bub .sc{background:var(--chip);color:#fff}.neo .bub .sc.md{background:#6b5a2a}.neo .bub .sc.hi{background:var(--gold);color:#111}.neo .bub .sc.top1{background:#3ecf8e;color:#08130d}
 .neo .gridbox{background:var(--card2);border:0;border-top:1px solid var(--line);border-radius:0}.neo .btn{background:var(--chip);border-color:var(--line);color:#fff}.neo .btn.pri{background:var(--gold);border-color:var(--gold);color:#15110a}
-.neo-3 .turn,.neo-3 .pk:not(.empty){border-color:#ddae6c70}.neo-3 .turn{border-bottom-color:var(--tc)}
+/* fin de draft : les couleurs des camps, comme sur les côtés */
+.neo .wbar{background:#6d437f}.neo .wbar i{background:#4f8230}.neo .wl{color:var(--ust);width:165px}.neo .wl.th{color:var(--tht)}.neo .ds.us i{background:var(--us)}.neo .ds.th i{background:var(--th)}
+.neo .acard{border-top:2px solid var(--th)}.neo .acard.us{border-top-color:var(--us)}.neo .acard em{color:var(--tht);font-weight:700}.neo .acard.us em{color:var(--ust)}.neo .acard .muted{color:#c6c9d0;font-size:13px}.neo .lane{font-size:13px}
+.neo .msr.us b{color:var(--ust)}.neo .msr.them b{color:var(--tht)}.neo .mstrip{background:var(--card2)}.neo .hopp{width:22ch}
 @media(prefers-reduced-motion:reduce){.neo *,.neo *:before,.neo *:after{animation:none!important}}
-@media(max-width:1000px){.neo.drafting .arena{grid-template-columns:1fr 1fr}.neo .pk{height:78px;min-height:78px}.neo .pk .nm{font-size:17px}.neo .sugg .rl{width:78px}.neo .ban{width:30px;height:30px}.neo .ban .av{--d:28px!important}}
+@media(max-width:1000px){.neo.drafting .arena{grid-template-columns:1fr 1fr}.neo .pk{height:78px;min-height:78px}.neo .pk .nm{font-size:17px}.neo .sugg .rl{width:78px}.neo .ban{width:30px;height:30px}.neo .ban .av{--d:28px!important}.neo .gridbox:not(.open){flex-wrap:wrap}.neo .gridbox:not(.open) .gtools{flex:1 1 100%}.neo .gridbox:not(.open) .cbar{flex:1 1 100%;justify-content:flex-end}.neo .tname{font-size:18px;letter-spacing:1px}.neo .wl{width:80px;font-size:15px}}
+@media(min-width:1001px) and (max-height:780px){.neo .pk{height:76px;min-height:76px}.neo .pk.empty{min-height:56px}}
 </style>
 </head>
-<body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.43 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<body class="neo">
+<header><h1>BBJ OUTIL DRAFT <small>v4.0 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>

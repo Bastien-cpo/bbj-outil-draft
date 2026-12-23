@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.0 (23/12)
+Aucune note ne change. Nouveau design pour tout l'outil, choisi parmi plusieurs maquettes.
+- Draft : splash art fondu dans chaque case de pick, bans carrés et bien visibles, vert pour nous et violet pour l'adversaire quel que soit le côté, fiches adverses entourées d'or.
+- Fin de draft : les barres et les deux compos prennent la couleur des camps ; textes plus clairs, nom adverse entier.
+- Historique : le nom de l'adversaire n'est plus coupé. Téléphone : « Confirmer » ne sort plus de l'écran.
+- Les contours, notes, mots-clés, forces et manques gardent leurs couleurs. Sans réseau, les portraits remplacent les splash arts.
+
 ## v3.43 (23/12)
 Aucune note ne change.
 - Préparation : le nombre de games des champions qu'on bannit n'est plus rogné.
