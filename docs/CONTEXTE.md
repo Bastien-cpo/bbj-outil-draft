@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.8)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.9)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -37,13 +37,13 @@ Après import, `fixRoles` (`src/ui.js`) remplace les rôles de la draft par ceux
 La note est une moyenne pondérée de critères notés de 0 à 1 (0,5 = neutre), puis étirée sur 100, puis corrigée par des bonus et malus.
 
 ### Critères et poids
-Base : affinité, force, synergie et matchup à 25 chacun.
+Base : affinité, force et matchup à 25 chacun, synergie à 15.
 
 | Critère | Poids | Quand | Calcul |
 |---|---|---|---|
 | Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : pente continue. Zone du tier (S 0,80-1 · A 0,64-0,90 · B 0,42-0,74 · C 0,22-0,52 · D 0,05-0,30), zones indicatives (elles se chevauchent, et bonus et malus peuvent en faire sortir), position selon l'expérience (games en équipe ×4 + solo Q) et les résultats |
 | Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · puis ×0,9, ×0,7, ×0,6) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
-| Synergie | 25 (picks 1-3 ×1,2 · duo bot ×1,2) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
+| Synergie | 15 (picks 1-3 ×1,2 · duo bot ×1,2) ; adversaire auto : 25 (v4.9) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
 | Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
 | Blind | même poids | laner inconnu et encore à venir | `blindInfo`, lu par rapport à la moyenne du rôle (`blindRel`) |
 | Timing | 25 × (1 · 0,7 · 0,4 · 0,15 · 0) selon le pick | début de draft | `timingScore` : ordre pro ; plancher 0,75 (S) et 0,5 (A) |
@@ -71,15 +71,19 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 ### Bonus et malus (compris dans `x`)
 | Règle | Effet sur `x` | |
 |---|---|---|
-| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous, ou souvent banni contre nous) | jusqu'à +8, progressif selon le winrate lissé et le nombre de games | |
-| Notre réponse habituelle à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7 | |
+| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous ; être souvent pris ou banni ne compte plus, v4.9) | jusqu'à +8, progressif selon le winrate lissé et le nombre de games | |
+| Notre réponse gagnante à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7, seulement au-dessus de 50 % de victoires lissé (v4.9 : la répétition ne rapporte plus rien) | |
 | Anti-AP / anti-AD contre une compo mono-dégâts | +4 | |
 | Lane plus exposée que nos autres rôles ouverts, dès le 3e pick, s'il nous reste un tour de pick (v4.8, tous les rôles) | 0 à −8 | 4 × écart de `laneRisk` ; réduit si un flex adverse est peut-être déjà sur la lane. Adversaire auto : −8 au top seulement |
+| Duel exact perdu à chaque fois chez nous (`lessonPen`, v4.9) : 2 games ou plus, titulaire, lane à −500 or ou pire à 15 min | jusqu'à −5 | moitié en jungle et en bot ; dépend de l'ampleur, du nombre de games et de leur ancienneté |
+| Jarvan IV avant leurs carries (`j4Pen`, v4.9) | −4 par carry adverse inconnu (mid, ADC) | 0 dès qu'un carry sans dash est montré. Choix, pas une mesure |
 | Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
 | Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
 
 `TEAM_FP` et `TEAM_VS` se calculent sur l'historique et l'archive Parthénon, chargée au démarrage (`loadArchive`), à chaque affichage.
+
+**Anciens résultats** (`resW`, `PATCH_LOG`, v4.9) : le poids d'une de nos games dépend de ce que les patchs ont changé depuis, d'après les notes officielles (26.13 à 26.24, + buff, - nerf, 1 petit, 2 net, `~` refonte, `:J` un seul poste). Victoire avant un nerf ou défaite avant un buff : moitié moins pour 3 points de changement net ; le reste compte en entier. Refonte : divisé par 2. En duel, on prend l'écart entre les deux champions. Ancienneté seule : moitié en un an. Concerne l'affinité (résultats seulement, l'expérience reste entière), `TEAM_FP`, `TEAM_VS` et `lessonPen` ; pas `TEAM_DUO`, sans date. Contrôle sur les patchs 26.21 à 26.24 : winrate solo Q −0,7 pour un changement net de −1 ou −2, +0,1 sans changement, +1,1 pour +1 ou +2. Les objets n'y sont pas. Taille des changements et vitesse de baisse : jugement.
 
 Une game présente dans l'archive et dans l'historique (17/11) ne compte qu'une fois.
 
@@ -88,6 +92,8 @@ Mots affichés : ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Corre
 ### Autour de la note
 - `flexIdeas` (v3.17) : aux picks 4-5, déplace un champion déjà pris vers un rôle ouvert et cherche le meilleur pick pour sa lane. Proposé si la somme des deux `x` gagne au moins 6 points (`FLEX_MIN`) et si la fin de draft (`analyzeFinal`, compos du moment) ne baisse pas (v3.18). Aucun bonus de « surprise » : jouer un rôle inhabituel ne gagne pas plus chez les pros.
 - `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque.
+- Premier pick : la ligne ADC s'affiche avant la jungle (`rolePriority`, v4.9), sans effet sur les notes.
+- Top en blind (v4.9), dès le 3e pick : alerte si un counter à 54 % ou plus est encore possible, ou à 52,5 % s'il est un pick probable de leur joueur.
 - Picks simultanés (`pickGroup`) : B2-B3, B4-B5, R1-R2 ont les mêmes bonus de timing.
 - `recommendDuos` : duos pro avérés seulement. `pickIdeas` : idées pendant les bans 1-3 (first pick en bleu, paires en rouge).
 

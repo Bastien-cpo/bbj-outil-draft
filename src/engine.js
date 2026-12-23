@@ -132,9 +132,9 @@ let SIMW=false; // v3.4 : vrai seulement pendant les calculs de l'adversaire aut
 // v3.6 : plus de games pro depuis ~2 mois (4 patchs) → le pro pèse moins ; encore moins si le champion a changé depuis (buff/nerf ou winrate solo Q qui a bougé)
 function proWeight(c,role){ const sd=sinceDelta(c,role), changed=c in SINCE_PRO||(sd.measured&&Math.abs(sd.pts)>=1.5); return SIMW?(changed?0.4:0.5):(changed?0.45:0.58); }
 function force(cfg,c,role){ const w=proWeight(c,role); return clamp01(w*proAdj(c,role)+(1-w)*metaInfo(c,role).v); } // nos conseils : 58 % pro / 42 % solo Q (45/55 si le champion a changé) ; adversaire auto : 50/50 (40/60)
-// Premiers picks bleus en pro 2026 : champion → [games, victoires], sert au critère « 1er pick pro »
-const B1_PRO={"Lee Sin":[58,30],"Camille":[18,7],"Bard":[25,8],"Varus":[41,22],"Jarvan IV":[131,57],"Ryze":[105,50],"Vi":[127,71],"Karma":[56,24],"Jayce":[46,18],"Rumble":[76,41],"Orianna":[127,69],"Nocturne":[83,38],"Ezreal":[95,55],"Naafiri":[22,11],"Viktor":[24,14],"Seraphine":[34,20],"Cassiopeia":[100,63],"Lulu":[18,11],"Lucian":[40,19],"Pantheon":[37,16],"Olaf":[23,13],"Syndra":[25,7],"Annie":[34,16],"Ashe":[21,13]};
-// Nos premiers picks de confiance (rempli par l'interface) : champion → {why, v} — mains S qui gagnent chez nous, ou toujours bannis contre nous
+// Premiers picks bleus en pro 2026 (8 202 games, toutes ligues, au 20/12) : champion → [games, victoires sans l'avantage du côté bleu], sert au critère « 1er pick pro »
+const B1_PRO={"Orianna":[665,342],"Ryze":[567,268],"Jarvan IV":[494,256],"Rumble":[439,227],"Varus":[335,163],"Vi":[333,182],"Cassiopeia":[317,183],"Nocturne":[304,155],"Karma":[292,153],"Pantheon":[289,129],"Syndra":[248,119],"Ambessa":[242,121],"Lee Sin":[206,104],"Yunara":[202,109],"Ezreal":[202,100],"Viktor":[184,98],"Xin Zhao":[161,77],"Jayce":[160,68],"Azir":[128,68],"Seraphine":[128,59],"Ashe":[126,68],"Bard":[109,65],"Lulu":[105,50],"Caitlyn":[97,47],"Wukong":[93,45],"Lucian":[93,53],"Sion":[91,42],"Aurora":[91,44],"Locke":[85,43],"Neeko":[81,37],"Qiyana":[65,39],"Naafiri":[62,21],"Corki":[56,33],"Camille":[55,27],"Ziggs":[51,21],"Ahri":[51,25],"K'Sante":[51,23],"Taliyah":[48,22],"Annie":[47,20],"Olaf":[46,24],"Nautilus":[42,24],"Zaahen":[39,18],"Dr. Mundo":[37,19],"Aatrox":[33,13],"Gnar":[33,14],"Milio":[31,20],"Anivia":[30,17],"Nami":[29,14],"Malphite":[27,10],"Akali":[26,14],"Ornn":[24,9],"Renekton":[22,7],"Gwen":[21,4],"Aphelios":[16,6],"Skarner":[16,9],"Rell":[15,8],"Jhin":[15,6],"Cho'Gath":[15,5]};
+// Nos premiers picks de confiance (rempli par l'interface) : champion → {why, v} — mains S ou A qui gagnent chez nous
 const TEAM_FP={};
 // Nos réponses habituelles : TEAM_VS[notreChamp|rôle|leurChamp] = {g,w} (scrims, compétitions, archive)
 const TEAM_VS={};
@@ -174,13 +174,15 @@ function tierFor(cfg,pid,role,c){
 // Affinité (v3.16) : une pente continue de D à S. Le tier donne la zone, l'expérience et les résultats placent le champion dans la zone.
 // Les zones se chevauchent : un B très joué dépasse un A jamais joué. Expérience = games en équipe (× 4) + solo Q au bon rôle.
 const TIER_ZONE={S:[0.80,1],A:[0.64,0.90],B:[0.42,0.74],C:[0.22,0.52],D:[0.05,0.30]}, EXP_K=45;
+const TEAM_R={}; // mêmes clés, toutes nos games, résultats pondérés par leur ancienneté (rempli par refreshTeamFP)
 const TEAM_H={}; // nos séries importées après l'archive : joueur|rôle|champion → {g,w} (rempli par refreshTeamFP)
 function affinity(cfg,pid,role,c){
   const t=tierFor(cfg,pid,role,c), a=((TEAM_P[pid]||{})[role]||{})[c], h=TEAM_H[pid+"|"+role+"|"+c];
   const tg=(a?a.g:0)+(h?h.g:0), tw=(a?a.w:0)+(h?h.w:0), sq=sqCounts(c,role)?(OUR_SQ[pid]||{})[c]:null, sg=sq?sq.g:0, eff=tg*4+sg;
+  const rec=TEAM_R[pid+"|"+role+"|"+c]||{g:tg,w:tw}; // l'expérience reste entière, seuls les résultats vieillissent
   const exp=1-Math.exp(-eff/EXP_K), [lo,hi]=TIER_ZONE[t]||[0.12,0.60];
   // résultats lissés : peu de games → presque neutre ; ±0,06 au plus en équipe, ±0,04 en solo Q
-  const res=0.4*Math.max(-0.15,Math.min(0.15,(tw+3)/(tg+6)-0.5))+(sg?0.4*Math.max(-0.1,Math.min(0.1,(sg*sq.wr/100+10)/(sg+20)-0.5)):0);
+  const res=0.4*Math.max(-0.15,Math.min(0.15,(rec.w+3)/(rec.g+6)-0.5))+(sg?0.4*Math.max(-0.1,Math.min(0.1,(sg*sq.wr/100+10)/(sg+20)-0.5)):0);
   return {v:clamp01(lo+(hi-lo)*exp+res), tier:t||"-", games:tg, wr:tg?Math.round(100*tw/tg):null, sq:sq||null};
 }
 
@@ -346,6 +348,13 @@ function laneRiskRef(cfg,role,bansAfter){ const key=role+(bansAfter?1:0); if(_lr
   const R=CHAMP_NAMES.filter(n=>CHAMPS[n].roles.includes(role)).sort((a,b)=>force(cfg,b,role)-force(cfg,a,role)).slice(0,20).map(c=>[laneRisk(cfg,c,role,list,bansAfter).v,blindInfo(cfg,c,role).safety]);
   const sd=k=>{ const m=R.reduce((t,x)=>t+x[k],0)/R.length; return [m,Math.sqrt(R.reduce((t,x)=>t+(x[k]-m)**2,0)/R.length)]; }, [m,d]=sd(0), [sm,sd2]=sd(1);
   return _lrRef[key]={m,sm,k:sd2/Math.max(0.05,d)}; }
+// Leçons de nos scrims : duel exact perdu à chaque fois (2 games ou plus, titulaire) avec la lane perdue de 500 or ou plus à 15 min. 5 points au plus, moitié en jungle et en bot
+const lessonPen=(h,role)=>h.sg>=2&&!h.sw&&h.gd/h.sg<=-500?5*Math.min(1,h.sr/3)*Math.min(1,-h.gd/h.sg/1500)*(role==="T"||role==="M"?1:0.5):0;
+// Jarvan IV (règle de Bastien) : il perd en valeur tant que leurs carries peuvent encore prendre un dash, plus rien dès qu'un carry sans dash est montré
+const J4_PEN=4, TOP_ALERT=4; // écart de winrate du counter qui déclenche l'alerte de top en blind (2,5 s'il est un pick probable de leur joueur)
+function j4Pen(c,role,ctx){ if(SIMW||c!=="Jarvan IV"||role!=="J") return 0;
+  if((ctx.enemies||[]).some(e=>e.roles.every(r=>r==="M"||r==="A")&&(NODASH.has(e.name)||NODASH_SPEED.has(e.name)))) return 0;
+  return J4_PEN*(ctx.theirOpen||[]).filter(r=>r==="M"||r==="A").length; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   if(!SIMW&&ctx.enemyAfter&&ctx.src&&!ctx.foes) addFoes(cfg,ctx);
@@ -358,7 +367,7 @@ function scorePick(cfg,c,role,ctx){
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
   // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
   const parts=ctx.noAff?[["Méta",fo,W.force*mMeta]]:[["Affinité",af.v,W.affinite*(isSub?1.6:1)],["Méta",fo,W.force*mMeta]];
-  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(duo?1.2:1)*(n<=3?1.2:1)]);
+  if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(SIMW?1:0.6)*(duo?1.2:1)*(n<=3?1.2:1)]);
   const tW=[1,0.7,0.4,0.15,0][Math.min(4,n-1)]*(ctx.firstPick?1.2:1);
   let tim=null; if(tW>0){ tim=timingScore(cfg,c,role,ctx); /* un confort S/A du joueur peut sortir tôt : le timing pro ne doit pas l'enterrer */ const tt=af.tier; if(tt==="S") tim=Math.max(tim,0.75); else if(tt==="A") tim=Math.max(tim,0.5); parts.push(["Timing",tim,W.force*tW]); }
   let duoPart=null;
@@ -439,9 +448,10 @@ function scorePick(cfg,c,role,ctx){
   const xf=SIMW?0:crossRisk(c,role,ctx);
   const dashN=!SIMW&&ANTIDASH.has(c)?(ctx.enemies||[]).filter(e=>DASHERS.has(e.name)).length:0;
   // Bonus d'arguments (nos conseils) : progressif autour de l'ancien seuil, sans saut de 3 points
-  const rmp=(v,m,d)=>3*clamp01((v-m+d)/(2*d)), argS=Math.min(9,(mu.mode==="lane"?rmp(mu.v,0.65,0.15):0)+rmp(sy.v,0.62,0.12)+(coh==null?0:rmp(coh,0.65,0.1))+rmp(cx.v,1.5,1));
+  const rmp=(v,m,d)=>3*clamp01((v-m+d)/(2*d)), argS=Math.min(9,(mu.mode==="lane"?rmp(mu.v,0.65,0.15):0)+0.6*rmp(sy.v,0.62,0.12)+(coh==null?0:rmp(coh,0.65,0.1))+rmp(cx.v,1.5,1));
   let score=!SIMW?55+(raw-0.5)*170+argS+2.5*cx.v+6*xf.v+(dashN>=3?4*dashN-2:0):elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*170+nArg+2.5*cx.v);
-  const why=[];
+  const j4=j4Pen(c,role,ctx); score-=j4;
+  const why=[]; if(j4) why.push("⚠ Leurs carries peuvent encore prendre un dash");
   const ex=[]; if(af.games) ex.push(`${af.games} g. en équipe`); if(af.sq) ex.push(`${af.sq.g} g. en solo Q`);
   why.push(ex.length?"Expérience : "+ex.join(" + "):"Peu joué"+(af.tier!=="-"?` (tier ${af.tier})`:""));
   const m=metaInfo(c,role), p=PRO[c];
@@ -481,7 +491,7 @@ function scorePick(cfg,c,role,ctx){
   parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
     if(lab==="Matchup"&&mu.swap){ const [A,a]=mu.swap.a,[B,b]=mu.swap.b; const t=`Échange possible : ${A} ${a} % · ${B} ${b} %`; if(Math.min(a,b)>=51) key.push([im+0.01,"Bat les deux : "+t.replace("Échange possible : ","")]); else if(Math.min(a,b)<49) warn.push([Math.min(im,-0.01),t]); else if(a>=51||b>=51) key.push([im,t]); }
     else if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
-    else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role); if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
+    else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role), ct=!SIMW&&role==="T"&&lr&&n>=3?lr.top.filter(x=>x.e>=(x.p>=0.15?2.5:TOP_ALERT)):[]; if(ct.length) warn.push([-0.3,"Top en blind : "+ct.map(x=>x.n).join(", ")+" encore possible"+(ct.length>1?"s":"")]); else if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
     else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+fx(sy.bad[0])]); }
     else if(lab==="Dégâts"&&dmgB){ const t=dmgB.b0>=0.5?"physiques":"magiques"; if(v>=0.62) key.push([im+0.02,`Équilibre les dégâts : apporte des dégâts ${t}`]); else if(v<=0.38) warn.push([im,`Dégâts déséquilibrés : il manque des dégâts ${t}`]); }
     else if(lab==="Compo"&&ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), bw=compTags(names).weak, aw=compTags(names.concat([c])).weak, fixd=bw.filter(x=>!aw.includes(x));
@@ -504,10 +514,11 @@ function scorePick(cfg,c,role,ctx){
   if(SIMW&&role==="T"&&(ctx.after!=null?ctx.after>0:(ctx.open||[]).length>=2)&&(ctx.allies||[]).length>=2&&!strong&&!(ctx.enemies||[]).some(e=>e.roles.length===1&&e.roles[0]==="T")){ /* top adverse déjà connu : plus rien à garder */ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
   // Nos conseils (T12) : la lane la plus exposée se garde, quel que soit le rôle. Malus fluide selon l'écart avec le risque de nos autres rôles ouverts, réduit si un flex adverse occupe peut-être déjà la lane
   if(lr&&ctx.after>0&&(ctx.allies||[]).length>=2){ const o=ctx.open.filter(r=>r!==role&&ctx.poolRisk&&ctx.poolRisk[r]!=null); if(o.length){ const known=(ctx.enemies||[]).reduce((t,e)=>t+(e.p&&e.p[role]||0),0), pen=Math.min(8,4*Math.max(0,lr.v-o.reduce((t,r)=>t+ctx.poolRisk[r],0)/o.length))*(1-Math.min(1,known)); if(pen>=0.5){ score-=pen; if(pen>=3) warn.push([-0.5,"Lane exposée : à garder pour plus tard"]); } } }
-  // Notre réponse habituelle à leur laner : popularité (nombre de games) + réussite (winrate lissé) dans nos scrims/compétitions
+  // Notre réponse à leur laner : réussite (winrate lissé au-dessus de 50 %) dans nos scrims/compétitions, plus sûre avec le nombre de games. L'avoir souvent jouée ne rapporte rien
   let habit=null; if(!SIMW&&mu.mode==="lane"){ // SIMW : nos résultats ne profitent pas à l'adversaire auto
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
-    if(h&&h.g>=2){ const pop=Math.min(1,h.g/5), wr=(h.w+1)/(h.g+2), v=clamp01(pop*(0.5+(wr-0.5)*1.6)); if(v>0.1){ const add=Math.round(7*v); score+=add; habit={opp:opp.name,...h,add}; } } }
+    if(h&&h.g>=2){ const pop=Math.min(1,h.gr/5), wr=(h.wr+1)/(h.gr+2), v=clamp01(pop*2*(wr-0.5)); if(v>0.1){ const add=Math.round(7*v); score+=add; habit={opp:opp.name,...h,add}; } }
+    const pen=h?lessonPen(h,role):0; if(pen>=0.5){ score-=pen; warn.push([-0.4,`Déjà perdu contre ${opp.name} : 0 V / ${h.sg} games, lane −${(-h.gd/h.sg/1000).toFixed(1).replace(".",",")}k`]); } }
   // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
   { const fd=fixedDuos(c,role); if(fd){ const L=fd.strong.concat(fd.weak), pen=fd.strong.length?7:3, ally=(ctx.allies||[]).length&&(ctx.alliesObj||[]).find(a=>a.role===fd.role);
       if(ally&&!L.includes(ally.name)){ score=Math.max(1,score-pen); warn.unshift([-98,`Duo inhabituel : ${c} se joue surtout avec ${L.slice(0,2).join(" / ")}`]); }
@@ -537,7 +548,8 @@ function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5
 // end = dernier pick du groupe (sert au timing), after = nos picks encore à venir APRÈS ce groupe (sert aux « à garder pour plus tard »).
 function pickGroup(side,n){ const G=side==="B"?[[1],[2,3],[4,5]]:[[1,2],[3],[4],[5]]; const g=G.find(x=>x.includes(n))||[n]; return {end:g[g.length-1], after:5-g[g.length-1]}; }
 function rolePriority(pickNo,alliesRoles,cfg,enemyRoles){
-  const o=roleOrderOf(cfg), out={};
+  const o=roleOrderOf(cfg).slice(), out={};
+  if(!SIMW&&pickNo===1&&o.indexOf("A")>o.indexOf("J")){ o.splice(o.indexOf("A"),1); o.splice(o.indexOf("J"),0,"A"); } // premier pick : l'ADC s'affiche avant la jungle (ordre seulement, aucune note)
   ROLES.forEach(r=>{ let slot=o.indexOf(r)+1; if(r==="S"&&alliesRoles.includes("A")) slot=Math.min(slot,pickNo); out[r]=1-0.15*Math.max(0,slot-1);
     if((enemyRoles||[]).includes(r)) out[r]+=1; }); // rôle déjà pické en face : on connaît leur champion, on répond en priorité
   return out;

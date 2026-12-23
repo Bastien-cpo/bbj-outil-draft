@@ -260,28 +260,29 @@ let ARCH=null;
 // Le 17/11 est à la fois dans l'archive et dans l'historique : une partie (mêmes 10 picks) ne s'affiche qu'une fois
 const pickKey=g=>(g.actions||[]).filter((a,k)=>a&&a.name&&STEPS[k][0]==="pick").map(a=>a.name).sort().join(), keysOf=L=>new Set(L.flatMap(s=>(s.games||[]).map(pickKey)));
 const archOnly=()=>{ const K=keysOf(history.series||[]); return (ARCH||[]).filter(s=>!s.games.every(g=>K.has(pickKey(g)))); };
-// Nos premiers picks de confiance : main S d'un joueur qui gagne chez nous (games Parthénon + séries), ou champion S presque toujours banni contre nous
+// Nos premiers picks de confiance : main S ou A d'un joueur qui gagne chez nous (games Parthénon + séries). Être souvent pris ou banni ne compte pas : le score juge des résultats, pas des habitudes
+// Poids d'un de nos anciens résultats selon ce que les patchs ont changé depuis : une victoire compte moins si le champion a été nerfé, une défaite moins s'il a été buffé
+// (moitié pour 3 points de changement net) ; une refonte divise les deux par 2. Ancienneté seule : très légère, moitié en un an, comptée depuis notre dernière série.
+const dayOf=s=>{ const [d,m,y]=String(s.date||"").split("/"); return Date.UTC(+y,m-1,+d)/864e5; };
+const patchNet=(c,r,day)=>(PATCH_IDX[c]||[]).filter(x=>x.day>day&&(!x.r||x.r===r)).reduce((t,x)=>({s:t.s+x.s,re:t.re||x.re}),{s:0,re:false});
+const resW=(win,c,r,day,last,foe)=>{ if(!Number.isFinite(day)) return 1; const a=patchNet(c,r,day), b=foe?patchNet(foe,r,day):{s:0,re:false}, net=a.s-b.s; return 0.5**((last-day)/365)*(a.re||b.re?0.5:1)*2**(Math.min(0,win?net:-net)/3); };
 function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k in TEAM_VS) delete TEAM_VS[k];
   const inP=keysOf(ARCH||[]); // déjà comptées dans TEAM_P
   for(const k in TEAM_H) delete TEAM_H[k]; (history.series||[]).forEach(se=>(se.games||[]).forEach(g=>{ if(inP.has(pickKey(g))) return; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||!a.role||STEPS[k][0]!=="pick"||STEPS[k][1]!==g.side) return; const pid=(se.lineup||DEF_LINEUP)[a.role]; if(!pid) return; const x=TEAM_H[pid+"|"+a.role+"|"+a.name]=TEAM_H[pid+"|"+a.role+"|"+a.name]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); }));
+  const ALL=(history.series||[]).concat(archOnly()), last=Math.max(...ALL.map(dayOf).filter(Number.isFinite));
+  for(const k in TEAM_R) delete TEAM_R[k]; ALL.forEach(se=>(se.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||!a.role||STEPS[k][0]!=="pick"||STEPS[k][1]!==g.side) return; const key=(se.lineup||DEF_LINEUP)[a.role]+"|"+a.role+"|"+a.name, x=TEAM_R[key]=TEAM_R[key]||{g:0,w:0}, win=g.result==="W", w=resW(win,a.name,a.role,dayOf(se),last); x.g+=w; if(win) x.w+=w; })));
   const avant=JSON.stringify(OUR_ROLE); for(const k in OUR_ROLE) delete OUR_ROLE[k]; const addR=(c,r,n)=>{ const o=OUR_ROLE[c]=OUR_ROLE[c]||{}; o[r]=(o[r]||0)+n; };
   for(const p in TEAM_P) for(const r in TEAM_P[p]) for(const c in TEAM_P[p][r]) addR(c,r,TEAM_P[p][r][c].g); for(const k in TEAM_H){ const [,r,c]=k.split("|"); addR(c,r,TEAM_H[k].g); }
   if(JSON.stringify(OUR_ROLE)!==avant){ _blAvg=null; for(const k in _lrRef) delete _lrRef[k]; } // moyennes de référence calculées avec force()
-  (history.series||[]).concat(archOnly()).forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
-    us.forEach(([c,r])=>{ const o=th.find(x=>x[1]===r); if(!o||!r) return; const k=c+"|"+r+"|"+o[0], x=TEAM_VS[k]=TEAM_VS[k]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; }); })); const ban={}, play={}, open={}, took={};
-  // par game : champion laissé ouvert (ni banni, ni pris en face, ni déjà joué dans la série) → l'avons-nous pris ? Archive exclue : bans inconnus
-  (history.series||[]).forEach(se=>{ const lk=new Set(); (se.games||[]).forEach(g=>{ const A=(g.actions||[]).filter(Boolean), banned=new Set(), ours=new Set(), theirs=new Set();
-    (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return; if(STEPS[k][0]==="ban") banned.add(a.name); else (STEPS[k][1]===g.side?ours:theirs).add(a.name); });
-    if(!A.length) return; CHAMP_NAMES.forEach(c=>{ if(banned.has(c)||theirs.has(c)||lk.has(c)) return; open[c]=(open[c]||0)+1; if(ours.has(c)) took[c]=(took[c]||0)+1; }); ours.forEach(c=>lk.add(c)); theirs.forEach(c=>lk.add(c)); }); });
+  ALL.forEach(se=>(se.games||[]).forEach(g=>{ const us=[], th=[]; (g.actions||[]).forEach((a,k)=>{ if(!a||!a.name||STEPS[k][0]!=="pick") return; const r=a.role||(CHAMPS[a.name]?CHAMPS[a.name].roles[0]:null); (STEPS[k][1]===g.side?us:th).push([a.name,r]); });
+    us.forEach(([c,r])=>{ const o=th.find(x=>x[1]===r); if(!o||!r) return; const k=c+"|"+r+"|"+o[0], x=TEAM_VS[k]=TEAM_VS[k]||{g:0,w:0,gr:0,wr:0,sg:0,sw:0,sr:0,gd:0}, win=g.result==="W", pw=resW(win,c,r,dayOf(se),last,o[0]); x.g++; x.gr+=pw; if(win){ x.w++; x.wr+=pw; }
+      if((se.lineup||DEF_LINEUP)[r]!==prep.lineup[r]) return; const T=g.stats&&g.stats.tl, or=(sd,n)=>{ const i=T&&T.p&&T.g?T.p.findIndex(p=>p[0]===sd&&(_RK[String(p[1])]||String(p[1]))===n):-1; return i<0?null:T.g[i][15]; }, u=or(0,c), t=or(1,o[0]); if(u==null||t==null) return;
+      x.sg++; x.sr+=pw; if(win) x.sw++; x.gd+=u-t; }); })); const play={};
   (history.series||[]).concat(archOnly()).forEach(se=>(se.games||[]).forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(!a||!a.name) return;
-    if(STEPS[k][0]==="ban"&&STEPS[k][1]!==g.side) ban[a.name]=(ban[a.name]||0)+1;
-    else if(STEPS[k][0]==="pick"&&STEPS[k][1]===g.side&&a.role&&!se.arch&&!inP.has(pickKey(g))){ const x=play[a.name+"|"+a.role]=play[a.name+"|"+a.role]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; } })));
+    if(STEPS[k][0]==="pick"&&STEPS[k][1]===g.side&&a.role&&!se.arch&&!inP.has(pickKey(g))){ const x=play[a.name+"|"+a.role]=play[a.name+"|"+a.role]||{g:0,w:0}; x.g++; if(g.result==="W") x.w++; } })));
   ROLES.forEach(r=>{ const pid=prep.lineup[r]; CHAMP_NAMES.forEach(c=>{ const tr=tierFor(cfg,pid,r,c); if(!CHAMPS[c].roles.includes(r)||(tr!=="S"&&tr!=="A")) return;
-    const tp=((TEAM_P[pid]||{})[r]||{})[c]||{g:0,w:0}, h=play[c+"|"+r]||{g:0,w:0}, g=tp.g+h.g, w=tp.w+h.w, b=ban[c]||0; let v=0, why=null;
-    const ws=(w+3)/(g+6); /* winrate lissé : le bonus monte peu à peu, sans saut à 55 % */ if(g>=4&&ws>=0.54){ v=clamp01((ws-0.5)*5)*Math.min(1,g/8); why=`Main qui gagne chez nous : ${w} V / ${g} games`; }
-    // Souvent banni contre nous : ne compte que si on le prend vraiment quand il est ouvert (≥ 30 % des games) et qu'il ne perd pas (≥ 50 % sur 3 games ou plus)
-    const op=open[c]||0, tk=took[c]||0, rate=op?tk/op:0, wrOk=g<3||w/g>=0.5;
-    if(b>=4&&op>=3&&rate>=0.3&&wrOk){ v=Math.max(v,0.5+0.3*Math.min(1,rate/0.6)); why=why||`Souvent banni contre nous (${b}×), pris ${tk}/${op} fois quand ouvert${g>=3?`, ${Math.round(w/g*100)} % de victoires`:""}`; }
+    const tp=((TEAM_P[pid]||{})[r]||{})[c]||{g:0,w:0}, h=play[c+"|"+r]||{g:0,w:0}, g=tp.g+h.g, w=tp.w+h.w; let v=0, why=null;
+    const rec=TEAM_R[pid+"|"+r+"|"+c]||{g,w}, ws=(rec.w+3)/(rec.g+6); /* winrate lissé : le bonus monte peu à peu, sans saut à 55 % */ if(g>=4&&ws>=0.54){ v=clamp01((ws-0.5)*5)*Math.min(1,rec.g/8); why=`Main qui gagne chez nous : ${w} V / ${g} games`; }
     if(why) TEAM_FP[c]={v,why,roles:[r]}; }); }); }
 // Chargée au démarrage (v3.10) : elle compte dans les notes (1er pick de confiance, réponse habituelle), qui changeaient selon que l'Historique avait été ouvert ou non
 function loadArchive(){

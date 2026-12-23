@@ -2,6 +2,19 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.9 (23/12)
+Réglages tirés du rejeu de nos 50 drafts. Des notes changent dans nos conseils de picks. Les bans ne bougent pas ; l'adversaire auto n'est touché que par la mise à jour des données pro.
+- Synergie : 40 % de poids en moins dans nos conseils. Elle pesait presque autant que la lane, pour un effet mesuré plus faible.
+- Premiers picks pro : 8 202 games au lieu de 1 366, sans l'avantage du côté bleu.
+- Nos anciens résultats suivent les patchs : une victoire avant un nerf, ou une défaite avant un buff, compte moins. 12 patchs relevés, de 26.13 à 26.24. L'ancienneté seule joue très peu (moitié en un an) et l'expérience d'un joueur ne baisse pas. À revoir : petit ou gros changement est un jugement.
+- La liste des buffs et nerfs est unique : elle sert aussi au score pro, où Taric, Twisted Fate, Vel'Koz et Ivern manquaient.
+- Leçons de nos scrims : 5 points de moins au plus sur un duel perdu à chaque fois avec la lane perdue (Ornn contre Olaf, Garen contre Gwen, Corki contre Ashe).
+- Plus de bonus d'habitude : être souvent banni contre nous (Lee Sin, 6 points) ou souvent joué en réponse sans gagner ne rapporte plus rien. Seules les victoires comptent.
+- Jarvan IV : 4 points de moins par carry adverse encore inconnu, plus rien dès qu'un carry sans dash est montré. À revoir : le montant est un choix.
+- Top en blind : une alerte cite le vrai counter encore possible.
+- Premier pick : l'ADC s'affiche avant la jungle.
+- `tools/rejeu.js` : rejoue nos drafts et compare nos picks aux conseils.
+
 ## v4.8 (23/12)
 Des notes changent : nos conseils de picks seulement. Les bans ne bougent pas.
 - Réponse adverse : avant leur laner, un champion est jugé sur les counters que l'adversaire peut encore sortir (ni bannis, ni pris, ni grillés en fearless), selon le pool du joueur en face, sinon la méta. Affiché au survol : « Réponses probables ».
