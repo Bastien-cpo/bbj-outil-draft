@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.14 (23/12)
+Touche le moteur d'équipe et l'adversaire auto, qui lisent la même fiche des champions. Aucun ban ne change.
+- Force en fin de partie corrigée d'un cran pour 6 champions dont la note, remplie à la main, contredisait le winrate mesuré selon la durée (lolalytics, Diamant+, 30 jours) : Tryndamere, Anivia et Kog'Maw baissent (3 → 2) ; Rammus, Braum et Rakan montent (1 → 2).
+- Effet : 9 listes de picks sur 210, aucun premier conseil changé. Le plus gros écart : Poppy et Trundle, +11 avec Braum dans une draft, parce que l'alerte « scaling limité » y était fausse. Adversaire auto : 2 choix sur 70.
+- À revoir : cette alerte est un seuil, un petit changement peut donc coûter ou rendre 11 points d'un coup.
+
 ## v4.13 (23/12)
 - Sion jungle : micro-patch du 16/12 pris en compte (dégâts du A sur les monstres 165 % → 125 %). Winrate de l'outil 55,0 → 52,5 %, relevé lolalytics Diamant+ des 7 derniers jours (27 035 games). Il perd 1 à 2 points dans nos conseils ; aucun 1er conseil, aucun ban et aucun choix de l'adversaire auto ne change sur les drafts de contrôle. Il reste le remplaçant de Nocturne.
 

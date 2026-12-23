@@ -6,7 +6,7 @@ Akali;M,T;AP;2,2,1,1,0,0
 Akshan;M,A;AD;2,2,1,0,0,1
 Alistar;S;TK;2,1,3,3,3,0
 Ambessa;T,J,M;AD;3,1,2,2,0,0
-Anivia;M,T,S;AP;1,3,3,1,2,2
+Anivia;M,T,S;AP;1,2,3,1,2,2
 Annie;M,S;AP;2,1,3,3,0,0
 Aphelios;A;AD;1,3,3,0,0,1
 Ashe;A,S;AD;2,2,3,2,1,2
@@ -14,7 +14,7 @@ Aurora;M,T;AP;2,2,2,1,0,1
 Azir;M,T;AP;1,3,3,2,2,2
 Bard;S;AP;2,2,2,2,2,1
 Blitzcrank;S;TK;3,0,1,3,1,0
-Braum;S;TK;2,1,2,1,3,0
+Braum;S;TK;2,2,2,1,3,0
 Caitlyn;A;AD;3,1,1,0,0,3
 Camille;T,S,J;AD;2,2,1,2,0,0
 Cassiopeia;M,T,A;AP;2,3,3,1,1,1
@@ -54,7 +54,7 @@ Kennen;T,M,A;AP;2,1,3,3,0,0
 Kha'Zix;J;AD;2,2,1,0,0,0
 Kindred;J;AD;2,3,1,0,0,0
 Kled;T;AD;3,1,2,3,0,0
-Kog'Maw;A,S,M;MIX;0,3,3,0,0,2
+Kog'Maw;A,S,M;MIX;0,2,3,0,0,2
 LeBlanc;M,S;AP;3,1,1,1,0,1
 Lee Sin;J;AD;3,1,2,2,1,0
 Leona;S;TK;3,1,3,3,1,0
@@ -87,8 +87,8 @@ Pantheon;J,T,S,M;AD;3,0,1,2,0,1
 Poppy;S,T,J;TK;2,1,2,2,3,0
 Pyke;S;AD;3,0,1,2,0,0
 Qiyana;J,M;AD;3,1,3,2,0,0
-Rakan;S;AP;2,1,3,3,1,0
-Rammus;J;TK;2,1,2,3,1,0
+Rakan;S;AP;2,2,3,3,1,0
+Rammus;J;TK;2,2,2,3,1,0
 Rek'Sai;J;AD;3,1,1,2,0,0
 Rell;S;TK;2,1,3,3,1,0
 Renata Glasc;S;AP;1,2,3,1,3,0
@@ -119,7 +119,7 @@ Taric;S;AP;1,2,3,2,3,0
 Thresh;S;AP;2,1,2,3,2,0
 Tristana;A,M,T;AD;2,3,1,0,0,0
 Trundle;J,T;AD;3,1,1,1,1,0
-Tryndamere;T,M;AD;2,3,0,0,0,0
+Tryndamere;T,M;AD;2,2,0,0,0,0
 Twisted Fate;M,T;AP;1,2,2,2,0,0
 Twitch;A;MIX;1,3,3,0,0,1
 Udyr;J,T;MIX;2,2,1,1,0,0
