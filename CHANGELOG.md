@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.27 (23/12)
+- Bandeau de compos : l'icône du ban de Jarvan IV est bien à côté du titre, son trait rouge ne déborde plus.
+
 ## v3.26 (23/12)
 - Bandeau de compos : l'identité de la compo et ses deux forces (« Early », « Teamfight »…) remplacent AD / AP. Le rectangle prend juste la largeur utile, centré.
 
