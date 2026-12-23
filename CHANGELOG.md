@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.13 (23/12)
+- Sion jungle : micro-patch du 16/12 pris en compte (dégâts du A sur les monstres 165 % → 125 %). Winrate de l'outil 55,0 → 52,5 %, relevé lolalytics Diamant+ des 7 derniers jours (27 035 games). Il perd 1 à 2 points dans nos conseils ; aucun 1er conseil, aucun ban et aucun choix de l'adversaire auto ne change sur les drafts de contrôle. Il reste le remplaçant de Nocturne.
+
 ## v4.12 (23/12)
 Aucune note ne change, ni les bans, ni l'adversaire auto.
 - « À travailler en scrim » : un remplaçant pour les champions souvent bannis contre nous sur nos 50 drafts connues. Nocturne (39 fois) → Sion, 55 % en solo Q ; Tristana (13) → Jinx, 8 victoires sur 10 en équipe ; Twisted Fate (8) → Swain, 2 victoires sur 2. Aucun des trois n'a été banni contre nous sur ces drafts.
