@@ -44,7 +44,7 @@ function render(){ try{ resolveFlex(); refreshTeamFP(); }catch(e){} // avant tou
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&(ae.id==="gq"||ae.id==="misslk")?[ae.selectionStart,ae.selectionEnd]:null;
-  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); document.body.classList.toggle("prepping",ui.tab==="prep"); renderSync(); saveLocal(); fitRows();
+  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } applySkin(); const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); document.body.classList.toggle("prepping",ui.tab==="prep"); renderSync(); saveLocal(); fitRows();
 }
 // Rafraîchissement ciblé de l'écran de draft (grille, barre de confirmation, cases, sélection) sans recalculer les suggestions
 function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&&!ui.tuto&&!ui.bld?$("#view .arena"):null; if(!ar) return render();
@@ -393,7 +393,7 @@ function pickBubbles(wait){
   { let bx=null; Object.values(r).forEach(R=>R.list.forEach(x=>{ if(!x.offpool&&(!bx||x.score>bx.score)) bx=x; })); if(bx) bx.top1=true; }
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
   const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
-  return banner+Object.keys(r).map(role=>`<div class="rrow"><div class="rl"><b>${ROLE_NAMES[role]}</b></div>
+  return banner+Object.keys(r).map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${skin?roleIcon(role,18):""}${ROLE_NAMES[role]}</b></div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false,wait)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 // Flex surprise : clic = le champion déjà pris change de rôle, le nouveau pick est prêt à confirmer
@@ -567,9 +567,9 @@ function boardCol(team,d,ro){
       return `<div class="pk empty pred ${x.k===i?"cur":""}"><div class="prl">${ROLE_NAMES[q.role]}${q.player?` · ${esc(q.player)}`:""}</div><div class="prb">${q.list.length?q.list.map(c=>`<span class="prc${c.danger?" dgr":""}" title="${esc((c.danger?"⚠ Très dangereux pour votre compo · ":"")+c.name+" · "+(c.why||[]).slice(0,3).join(" · "))}">${av(c.name,"md")}</span>`).join(""):'<span class="muted">pool épuisé</span>'}</div></div>`; }
     if(!a&&!p) return `<div class="pk empty ${x.k===i?"cur":""}"></div>`;
     if(a&&a.miss&&!p) return `<div class="pk miss ${x.k===i?"cur":""}" ${ro?"":`data-act="editslot" data-k="${x.k}" title="Clique pour indiquer le champion"`}><span class="miss">∅</span><div class="pki"><span class="muted">Pick raté : clique pour corriger</span></div></div>`;
-    if(p) return `<div class="pk cur pv${hv(x.k)?" hov":""}">${av(p,"xl")}<div class="pki"><span class="nm">${esc(p)}</span><span class="muted">${hv(x.k)?"survolé sur Drafter":"à confirmer"}</span></div></div>`;
+    if(p) return `<div class="pk cur pv${hv(x.k)?" hov":""}">${splash(p)}${av(p,"xl")}<div class="pki"><span class="nm">${esc(p)}</span><span class="muted">${hv(x.k)?"survolé sur Drafter":"à confirmer"}</span></div></div>`;
     const bk=full&&team===d.side;
-    return `<div class="pk ${x.k===i?"cur":""}${bk?" bk":""}"><button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}</span>
+    return `<div class="pk rl-${a.role||""} ${x.k===i?"cur":""}${bk?" bk":""}">${splash(a.name)}<button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}</span>
       <div class="pkrow">${ro?`<span class="muted">${ROLE_NAMES[a.role]||""}</span>`:`<select data-act="role" data-k="${x.k}" ${!a.lock&&a.p?`title="${esc(`${ROLE_NAMES[a.role]} : ${pct(a.p[a.role])} de chances. Change-le s'il est faux.`)}"`:""}>${ROLES.map(r=>`<option value="${r}" ${a.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select>`}${famIcons(a.name)}</div>${a.flex&&a.p?`<div class="fxl" title="${esc(flexWho(a)||"D'après la solo Q, les pros et leurs autres picks")}">${flexTxt(a)}</div>`:""}</div>
       ${ro?"":`<button class="flex ${a.flex?"on":""}" data-act="flex" data-k="${x.k}" title="${a.flex?"Rôle incertain : clique pour garder "+ROLE_NAMES[a.role]:"Marquer ce rôle comme incertain"}">*</button>`}</div>`;};
   const name=d.side===team?ourName():theirName();
@@ -578,6 +578,13 @@ function boardCol(team,d,ro){
   return `<div class="colw"><div class="tname ${team}">${esc(name)}${bp.length?`<span class="tbp" title="Nos bans préparés">${bp.map((c,k)=>`<span class="${gone.has(c)?"off":""}"><i>${k+1}</i>${av(c,"sm")}</span>`).join("")}</span>`:""}</div><div class="col ${team}${d.side===team?" us":""}${active?" active":""}">
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${famSummary(teamPicksNames(d,team),team===d.side)}</div></div>`;
 }
+// ---- Maquettes de design (v3.39) : visibles seulement avec ?design=a ou ?design=b dans l'adresse. Splash arts officiels chargés depuis CommunityDragon ; sans réseau, le portrait habituel reste
+const DESIGN=(()=>{ try{ return (new URLSearchParams(location.search).get("design")||"").toLowerCase(); }catch(e){ return ""; } })(), SKIN=["a","b","0"].includes(DESIGN);
+const RIOT_ID={}; Object.keys(RIOT_KEY).forEach(k=>RIOT_ID[RIOT_KEY[k]]=k);
+let skin=SKIN&&DESIGN!=="0"?DESIGN:"";
+const splash=c=>skin&&RIOT_ID[c]?`<img class="spl" alt="" src="https://cdn.communitydragon.org/latest/champion/${RIOT_ID[c]}/splash-art/centered" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
+function applySkin(){ if(!SKIN) return; document.body.classList.toggle("neo",!!skin); document.body.classList.toggle("neo-b",skin==="b"); let b=$("#skins"); if(!b){ b=document.createElement("div"); b.id="skins"; document.body.appendChild(b); }
+  b.innerHTML=`<span>Maquette</span>${[["","Actuel"],["a","A"],["b","B"]].map(([v,t])=>`<button data-act="skin" data-v="${v}" class="${skin===v?"on":""}">${t}</button>`).join("")}`; }
 // Familles de jeu : icônes à côté de chaque pick + bilan de la compo (présent / manquant)
 function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}</span>`:""; }
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
@@ -990,6 +997,7 @@ document.addEventListener("click",e=>{
   else if(act==="addpool"){ const n=findChamp($("#addpool").value); if(!n) return flash("Champion inconnu"); (cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{})[n]="B"; saveLocal(); render(); }
   else if(act==="applymanual"){ const pl=parseManual($("#manual").value); prep.players=pl.map(p=>({name:p.name,champs:p.champs})); prep.updatedAt=new Date().toLocaleString("fr-FR"); ui.manual=false; saveLocal(); render(); }
   else if(act==="lastprep"){ fetch("team.json",{cache:"no-store"}).then(r=>r.json()).then(s=>{ if(!(s.prep&&(s.prep.players||[]).length)) return flash("Aucun adversaire enregistré"); const {opponent,link,players,updatedAt}=s.prep; Object.assign(prep,{opponent,link,players,updatedAt}); saveLocal(); render(); flash("Pour l'enlever : Modifier → Effacer l'adversaire"); }).catch(()=>flash("Chargement impossible")); }
+  else if(act==="skin"){ skin=b.dataset.v; render(); }
   else if(act==="prepedit"){ ui.prepEdit=!ui.prepEdit; render(); }
   else if(act==="prepside"){ ui.prepSide=b.dataset.v; ui.planK=0; ui.planSel=null; render(); }
   else if(act==="prepplan"){ ui.planK=+b.dataset.k; ui.planSel=null; render(); }

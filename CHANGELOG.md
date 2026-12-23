@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.39 (23/12)
+Aucune note ne change. Rien ne change dans l'outil normal.
+- Deux maquettes de design pour l'onglet Draft, visibles seulement en ajoutant `?design=a` ou `?design=b` à l'adresse.
+- Draft : les numéros des 3 bans préparés ne sont plus coupés.
+
 ## v3.38 (23/12)
 Des notes changent : moteur d'équipe, bans, et un peu l'adversaire auto.
 - Counters : un duel mesuré sur peu de games est ramené vers 50 % (100 games comptaient autant que 5 000). Un duel sur cinq était dans ce cas. 194 lignes de conseils sur 210 bougent, surtout d'un ou deux points ; 13 premiers conseils changent.
