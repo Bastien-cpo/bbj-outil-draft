@@ -178,14 +178,6 @@ Zoe;M,S;AP;2,2,1,0,0,3`;
 // picks = picks connus ; bans = bans connus (seulement le top 5 publié)
 
 // ===== Votre équipe (Parthenon, captures du 16/11/2026) =====
-const TEAM_SUMMARY = {games:74, wr:59.5, blue:[45,25], red:[29,19], gd15:730, duree:"30m36s"}; // export Parthénon 30/11 (11/06 → 26/11/2026), [games, victoires]
-// Export Parthénon (timelines minute par minute) : ce qui fait gagner l'équipe. [games, victoires]
-const TEAM_EARLY = {
-  gd10:{ahead:[26,25], even:[34,17], behind:[14,2]},   // or d'équipe à 10 min : +1000 / ±1000 / −1000
-  gd15:{ahead:[34,29], even:[20,11], behind:[20,4]},
-  first:{blood:[[38,29],[36,15]], drake:[[39,29],[35,15]], tower:[[49,37],[25,7]], baron:[[37,31],[34,10]]}, // [pris, perdu]
-  game3:[19,15] // 3e game d'une série de scrims
-};
 // Nos champions en scrim/compétition : rôle|champion|games|or d'équipe moyen à 15 min (≥ 3 games)
 const SCRIM_EARLY_RAW = `A|Ashe|5|-39;A|Corki|13|1680;A|Ezreal|4|-92;A|Jhin|5|1343;A|Jinx|9|361;A|Kai'Sa|6|1336;A|Miss Fortune|3|1674;A|Sivir|6|803;A|Tristana|9|1653;A|Xayah|4|-472;J|Jarvan IV|5|836;J|Lee Sin|10|1522;J|Nunu|3|1776;J|Sion|5|-250;J|Skarner|5|-403;J|Vi|6|2518;J|Wukong|7|2367;J|Xin Zhao|4|194;M|Ahri|4|360;M|Akali|5|457;M|Anivia|7|1600;M|Annie|5|-84;M|Kassadin|3|2383;M|Orianna|7|637;M|Ryze|4|1711;M|Sylas|4|2774;M|Syndra|7|1586;M|Taliyah|4|-1161;M|Viktor|8|1506;S|Blitzcrank|6|966;S|Braum|3|-1193;S|Karma|3|1917;S|Kog'Maw|3|2001;S|Leona|7|124;S|Lulu|7|-431;S|Milio|7|-415;S|Nautilus|13|810;S|Seraphine|4|2085;S|Swain|4|2855;S|Zilean|3|744;T|Ambessa|10|880;T|Darius|7|410;T|Garen|9|1081;T|K'Sante|5|183;T|Olaf|7|1489;T|Ornn|10|-191;T|Renekton|3|198;T|Trundle|9|938;T|Zaahen|3|-656`;
 // Champions adverses affrontés : rôle|champion|games|nos victoires (≥ 3 games)

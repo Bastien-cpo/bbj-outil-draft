@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.1 (23/12)
+Aucune note ne change.
+- Bilan de la prépa sous chaque série : leurs picks annoncés (5 champions les plus joués encore disponibles), nos bans qui touchaient leurs pools, leur main laissé ouvert, bans préparés vraiment joués. « Fin de série » garde pour ça les champions adverses, sans pseudo. Premier bilan : 11/12.
+- Historique refait : bilan, côté, or à 15 min, premiers objectifs, nos champions par poste, ce qui nous bat, ce qu'ils bannissent, puis les séries. Clic sur un champion = ses games. L'archive est comprise.
+- Fiches des joueurs : bandeau avec son champion principal, tous les champions en couleur, les sorties rares à part.
+- Rôles adverses : le pourcentage ne s'affiche plus dès qu'un rôle est à 75 % ou plus.
+- Import : une série importée deux fois est de nouveau reconnue.
+
 ## v4.0 (23/12)
 Aucune note ne change. Nouveau design pour tout l'outil, choisi parmi plusieurs maquettes.
 - Draft : splash art fondu dans chaque case de pick, bans carrés et bien visibles, vert pour nous et violet pour l'adversaire quel que soit le côté, fiches adverses entourées d'or.

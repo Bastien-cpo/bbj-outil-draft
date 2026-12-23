@@ -46,8 +46,22 @@ async def run():
     errs+=await attente(b)
     errs+=await preparation(b)
     errs+=await drafter(b)
+    errs+=await historique(b)
     await b.close()
   return errs
+# Historique : l'onglet, un filtre, chaque type de game ouverte, le contrôle de l'outil
+async def historique(b):
+  E=[]
+  for W in (1536,1280,390):
+    pg=await b.new_page(viewport={'width':W,'height':864}); pg.on('pageerror',lambda e,w=W:E.append(f'historique {w} pageerror {e}'))
+    await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(1200)
+    for nom,js in (('onglet',"ui.tab='hist';render()"),('filtre',"document.querySelector('.phist .pcc').click()"),('compétition',"ui.hf={};document.querySelector('[data-act=htypef][data-v=Compétition]').click()"),('outil',"ui.hf={};ui.toolChk=true;ui.archOpen=true;render()"),('game',"document.querySelector('.hgm').click()"),('archive',"ui.hist={s:histAll().length-1,g:0};render()")):
+      await pg.evaluate(js); await pg.wait_for_timeout(200); txt=await pg.evaluate("document.querySelector('#view').innerText")
+      if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'historique {W} {nom} : texte cassé')
+      if len(txt)<200: E.append(f'historique {W} {nom} : vide')
+      if await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'historique {W} {nom} : débordement')
+    await pg.close()
+  return E
 # Préparation : un écran sans défiler sur 1536x864, pas de débordement ailleurs, fiche et compo qui s'ouvrent, page sans adversaire
 async def preparation(b):
   E=[]; T=json.load(open(os.path.join(ROOT,'team.json'),encoding='utf8')).get('prep') or {}

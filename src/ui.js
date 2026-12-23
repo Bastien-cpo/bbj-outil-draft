@@ -44,7 +44,7 @@ function render(){ try{ resolveFlex(); refreshTeamFP(); }catch(e){} // avant tou
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&(ae.id==="gq"||ae.id==="misslk")?[ae.selectionStart,ae.selectionEnd]:null;
-  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); document.body.classList.toggle("prepping",ui.tab==="prep"); renderSync(); saveLocal(); fitRows();
+  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); document.body.classList.toggle("prepping",ui.tab==="prep"||ui.tab==="hist"); renderSync(); saveLocal(); fitRows();
 }
 // Rafraîchissement ciblé de l'écran de draft (grille, barre de confirmation, cases, sélection) sans recalculer les suggestions
 function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&&!ui.tuto&&!ui.bld?$("#view .arena"):null; if(!ar) return render();
@@ -177,7 +177,7 @@ function archiveSeries(keepPrep){
   if(!games.length) return;
   const opp=prep.opponent||(prep.players||[]).map(p=>String(p.name||"").split("#")[0]).filter(Boolean).slice(0,3).join(", ")||"Adversaire";
   history.series.unshift({date:new Date().toLocaleDateString("fr-FR"), opponent:opp, type:"Scrim", lineup:{...prep.lineup}, games,
-    scouting:{link:prep.link||"", players:prep.players||[]}}); // op.gg de l'adversaire gardé pour les futurs profils
+    scouting:{link:prep.link||"", players:prep.players||[], ...((prep.players||[]).length?{prof:packProf(prepPlayers(prep)),bans:prep.myb&&prep.myb.k===banKey()?prep.myb.L.slice():[]}:{})}}); // op.gg de l'adversaire gardé pour les futurs profils
   saveLocal(); if(keepPrep){ flash("Série précédente enregistrée dans l'historique"); return; } clearPrep(); flash("Série enregistrée dans l'historique, préparation remise à zéro");
 }
 // Série terminée : la préparation de l'adversaire (op.gg, bans) est vidée, on garde notre nom et notre line-up
@@ -236,7 +236,7 @@ function gdSvg(a){ const W=600,H=110,n=a.gdc.length, mx=Math.max(1500,...a.gdc.m
   const marks=a.obj.map(o=>`<text x="${x(o.t/60).toFixed(1)}" y="${o.sd===0?12:H-3}" font-size="10" text-anchor="middle">${IC[o.ty]||"•"}</text>`).join("");
   return `<svg class="gdsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${band(0,15,"rgba(255,255,255,.03)")}${band(25,999,"rgba(255,255,255,.03)")}
     <line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#3a4352" stroke-dasharray="3 3"/>${[10,15,20,25,30,35].filter(m=>m<n).map(m=>`<text x="${x(m)}" y="${H/2+11}" font-size="9" fill="#6b7587" text-anchor="middle">${m}'</text>`).join("")}
-    <polyline points="${pts}" fill="none" stroke="#4da3ff" stroke-width="2"/>${marks}</svg>`; }
+    <polyline points="${pts}" fill="none" stroke="#ddae6c" stroke-width="2"/>${marks}</svg>`; }
 function analysisHtml(s,gi){ let a; try{ a=gameAnalysis(cfg,s,gi,prepFor(s)); }catch(e){ return ""; } if(!a) return "";
   const k=v=>v==null?"–":Math.abs(v)<150?"≈ 0":(v>0?"+":"")+(v/1000).toFixed(1)+"k", c=v=>v==null?"":v>=150?"w":v<=-150?"l":"", n0=v=>v==null?"–":(v>0?"+":"")+v;
   const mm=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`, ON={D:"Drake",H:"Héraut",B:"Baron",V:"Larves",A:"Atakhan"};
@@ -248,32 +248,12 @@ function analysisHtml(s,gi){ let a; try{ a=gameAnalysis(cfg,s,gi,prepFor(s)); }c
     <table class="rvt"><tr><th>Phase</th><th>Or gagné</th><th>Kills</th><th>Objectifs</th></tr>${a.phases.map(p=>`<tr><td><b>${p.name}</b> <span class="muted">${p.label}'</span></td><td class="${c(p.delta)}">${k(p.delta)}</td><td>${p.kills[0]} – ${p.kills[1]}</td><td>${p.obj[0]} – ${p.obj[1]}</td></tr>`).join("")}</table>
     <table class="rvt"><tr><th>Lanes</th><th>Or 10'</th><th>Or 15'</th><th>CS 15'</th><th>XP 15'</th></tr>${lanes.map(l=>`<tr><td><b>${RVN(l.role)}</b> <span class="muted">${esc(l.ours)} vs ${esc(l.theirs)}</span></td><td class="${c(l.gd10)}">${k(l.gd10)}</td><td class="${c(l.gd15)}">${k(l.gd15)}</td><td class="${l.cs15>=8?"w":l.cs15<=-8?"l":""}">${n0(l.cs15)}</td><td class="${l.xp15>=300?"w":l.xp15<=-300?"l":""}">${n0(l.xp15)}</td></tr>`).join("")}</table>
     <p class="sm">${a.fb?`First blood : <b class="${a.fb.sd===0?"w":"l"}">${a.fb.sd===0?"nous":"eux"}</b> (${mm(a.fb.t)})`:""}${a.ft?` · Première tour : <b class="${a.ft.sd===0?"w":"l"}">${a.ft.sd===0?"nous":"eux"}</b> (${mm(a.ft.t)})`:""}</p>
-    ${a.obj.length?`<div class="objl">${a.obj.reduce((L,o)=>{ const p=L[L.length-1]; if(p&&p.ty===o.ty&&p.sd===o.sd&&o.ty==="V"&&o.t-p.t<=120){ p.n=(p.n||1)+1; return L; } L.push({...o}); return L; },[]).map(o=>`<span class="${o.sd===0?"w":"l"}">${mm(o.t)} ${ON[o.ty]||o.ty}${o.n>1?" ×"+o.n:""}${o.ty==="D"&&o.x?" "+esc(o.x.toLowerCase()):""}</span>`).join("")}</div>`:""}
+    ${a.obj.length?`<div class="objl">${a.obj.reduce((L,o)=>{ const p=L[L.length-1]; if(p&&p.ty===o.ty&&p.sd===o.sd&&o.ty==="V"&&o.t-p.t<=120){ p.n=(p.n||1)+1; return L; } L.push({...o}); return L; },[]).map(o=>`<span class="${o.sd===0?"w":"l"}">${mm(o.t)} ${ON[o.ty]||o.ty}${o.n>1?" ×"+o.n:""}${o.ty==="D"&&o.x?" "+esc(({water:"océan",fire:"infernal",earth:"montagne",air:"nuages",hextech:"hextech",chemtech:"techno-chimique",elder:"ancestral"})[o.x.toLowerCase()]||o.x.toLowerCase()):""}</span>`).join("")}</div>`:""}
     ${a.notes.length?`<div class="rvnotes">${a.notes.map(x=>`<div>• ${esc(x)}</div>`).join("")}</div>`:""}
     <p class="muted sm">Lecture automatique à partir des chiffres : elle ne voit ni la communication ni les décisions, à confronter avec la VOD.</p></div>`; }
-// Ce qui fait gagner l'équipe (export Parthénon, 74 games) : carte fixe, aucun calcul
-function teamEarlyHtml(){ if(typeof TEAM_EARLY==="undefined") return ""; const E=TEAM_EARLY, f=x=>`${x[1]}/${x[0]} (${Math.round(100*x[1]/x[0])} %)`;
-  return `<section class="card rvsum"><h3>Ce qui fait gagner BBJ <span class="muted">Parthénon, ${TEAM_SUMMARY.games} games (juin → 26/11)</span></h3>
-    <div class="rvgrid">
-      <div><b>Or d'équipe à 15 min</b><span>Devant (+1 000) : ${f(E.gd15.ahead)}</span><span>Égal : ${f(E.gd15.even)}</span><span>Derrière (−1 000) : ${f(E.gd15.behind)}</span><span class="muted">À 10 min, devant : ${f(E.gd10.ahead)} · derrière : ${f(E.gd10.behind)}</span></div>
-      <div><b>Premiers objectifs (pris / perdus)</b><span>First blood : ${f(E.first.blood[0])} / ${f(E.first.blood[1])}</span><span>1er drake : ${f(E.first.drake[0])} / ${f(E.first.drake[1])}</span><span>1re tour : ${f(E.first.tower[0])} / ${f(E.first.tower[1])}</span><span>1er Baron : ${f(E.first.baron[0])} / ${f(E.first.baron[1])}</span></div>
-      <div><b>À retenir en draft</b><span>On convertit presque toujours une avance, on revient rarement : viser des compos qui gagnent l'early.</span><span>Côté rouge ${TEAM_SUMMARY.red[1]}/${TEAM_SUMMARY.red[0]} · bleu ${TEAM_SUMMARY.blue[1]}/${TEAM_SUMMARY.blue[0]} · 3e game de série ${f(E.game3)}</span></div>
-    </div></section>`; }
 let _revCache=null;
 // Séries de démonstration (s.demo) : visibles dans l'historique, exclues du bilan, des stats et de l'export
 const realSeries=()=>(history.series||[]).filter(s=>!s.demo);
-function reviewSummaryHtml(){ const S=realSeries(); const key=JSON.stringify(S.map(s=>[s.date,s.opponent,s.games.map(g=>g.result+(g.stats?1:0))]))+JSON.stringify(cfg.tiers||{}).length;
-  if(!_revCache||_revCache.key!==key){ let v=null; try{ v=reviewSummary(cfg,S,prepFor,reviewOf); }catch(e){} _revCache={key,v}; }
-  const v=_revCache.v; if(!v||!v.games) return "";
-  const pc=(a,b)=>b?Math.round(100*a/b)+" %":"–", wr=g=>g.n?`${g.w}/${g.n} (${pc(g.w,g.n)})`:"–";
-  return `<section class="card rvsum"><h3>Bilan des drafts <span class="muted">${v.games} games</span></h3>
-    <div class="rvgrid">
-      <div><b>L'outil voit juste ?</b><span>Draft favorable (≥ 53 %) : ${wr(v.fav)} gagnées</span><span>Équilibrée : ${wr(v.neu)}</span><span>Défavorable (≤ 47 %) : ${wr(v.unf)}</span>
-        <span>Lanes prévues gagnantes : ${v.laneFav.ok}/${v.laneFav.n} finies avec plus d'or</span><span>Lanes prévues perdantes : ${v.laneUnf.ok}/${v.laneUnf.n} finies avec moins d'or</span></div>
-      <div><b>Suivons-nous les conseils ?</b><span>Picks dans le top 3 de l'outil : ${v.top3}/${v.picks} (${pc(v.top3,v.picks)})</span>
-        <span>Games où ≥ 60 % des picks étaient dans le top 3 : ${wr(v.followed)}</span><span>Autres games : ${wr(v.notFollowed)}</span></div>
-      <div><b>Par série</b>${v.series.map(s=>`<span>${esc(s.date)} vs ${esc(s.opp||"?")} : ${s.w}/${s.n} · draft ${s.win} % · top 3 ${s.t3} %</span>`).join("")}</div>
-    </div><p class="muted">Ouvre une game pour sa revue détaillée. Peu de games pour l'instant : à lire comme une tendance, pas comme une vérité.</p></section>`; }
 // Archive Parthénon (db/archive-parthenon.json) : 72 games de juin au 17/11, chargées juste après l'affichage,
 // en lecture seule, jamais enregistrées dans le navigateur ni dans team.json, et exclues du bilan des drafts (picks sans ordre ni bans)
 let ARCH=null;
@@ -303,22 +283,6 @@ function refreshTeamFP(){ for(const k in TEAM_FP) delete TEAM_FP[k]; for(const k
 // Chargée au démarrage (v3.10) : elle compte dans les notes (1er pick de confiance, réponse habituelle), qui changeaient selon que l'Historique avait été ouvert ou non
 function loadArchive(){
   return fetch("db/archive-parthenon.json").then(r=>r.ok?r.json():null).then(d=>{ ARCH=(d&&d.series||[]).map(x=>Object.assign(x,{arch:true})); _mk=""; render(); }).catch(()=>{ ARCH=[]; }); }
-const histAll=()=>(history.series||[]).concat(ui.archOpen?archOnly():[]);
-function viewHistory(){
-  const S=histAll(), nLive=(history.series||[]).length;
-  if(ui.hist&&S[ui.hist.s]&&S[ui.hist.s].games[ui.hist.g]){ const s=S[ui.hist.s], g=s.games[ui.hist.g];
-    return `<div class="dtop"><button class="btn sm" data-act="hclose">← Historique</button><b>${esc(s.date)} · ${esc(s.type||"Scrim")} vs ${esc(s.opponent)} · Game ${ui.hist.g+1} ${g.result==="W"?"(victoire)":g.result==="L"?"(défaite)":""}</b></div>
-      ${(()=>{ ui.histOpp=s.opponent||""; const h=`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,"hist")}${s.arch?`<p class="muted sm">Archive Parthénon : picks sans ordre ni bans (non enregistrés), rôles déduits automatiquement.</p>`:""}${analysisHtml(s,ui.hist.g)}${s.arch?"":reviewHtml(s,ui.hist.g)}${statsHtml(g.stats)}</div>${boardCol("R",g,true)}</section>`; ui.histOpp=null; return h; })()}`; }
-  if(!S.length) return teamEarlyHtml()+`<section class="card"><h3>Historique</h3><p class="muted">Aucune série enregistrée.</p></section>`+archHead();
-  return teamEarlyHtml()+reviewSummaryHtml()+S.map((s,si)=>(si===nLive?archHead():"")+`<section class="card hs"><h3>${esc(s.date)} · vs ${s.arch?`<span class="muted">${esc(s.opponent)}</span>`:`<input class="hopp" data-act="hopp" data-s="${si}" value="${esc(s.opponent)}">`} <span class="tag ${seriesScore(s.games).split("-")[0]>seriesScore(s.games).split("-")[1]?"ok":"ko"}">${seriesScore(s.games)}</span>
-    ${s.arch?`<span class="tag">Parthénon · ${s.games.length} games</span>`:`<button class="btn sm" data-act="htype" data-s="${si}" title="Changer le type">${esc(s.type||"Scrim")}${(s.type||"Scrim")==="Scrim"?` · ${s.games.length} games`:""}</button>`}${s.note?` <span class="muted">${esc(s.note)}</span>`:""}${!s.arch&&si<nLive&&!s.games.some(g=>g.stats)?(ui.delS===si?` <button class="btn sm l" data-act="hdel" data-s="${si}">Confirmer la suppression</button><button class="btn sm" data-act="hdelno">Non</button>`:` <button class="btn sm" data-act="hdel" data-s="${si}" title="Supprimer cette série (test, erreur). Les séries avec stats importées ne sont pas supprimables.">Supprimer</button>`):""}</h3>
-    ${s.games.map((g,gi)=>{ const us=g.side, them=us==="B"?"R":"B", P=t=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===t).sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)); // top → support
-      return `<div class="hg" data-act="hview" data-s="${si}" data-g="${gi}"><b class="${g.result==="W"?"w":g.result==="L"?"l":""}">G${gi+1} ${g.result==="W"?"✓":g.result==="L"?"✗":"·"}</b><span class="muted">${us==="B"?"Blue":"Red"}</span>
-        <span class="hp">${P(us).map(a=>av(a.name,"sm")).join("")}</span><span class="muted">vs</span><span class="hp">${P(them).map(a=>av(a.name,"sm")).join("")}</span>${g.note?`<span class="muted">${esc(g.note)}</span>`:""}</div>`; }).join("")}</section>`).join("")+(ui.archOpen&&ARCH&&ARCH.length?"":archHead());
-}
-function archHead(){ const n=ARCH?ARCH.reduce((t,s)=>t+s.games.length,0):0;
-  return `<section class="card"><h3>Archive Parthénon <span class="muted">${ARCH?`${n} games, ${ARCH.length} soirées (juin → 17/11)`:"chargement…"}</span></h3><p class="muted">Toutes nos parties enregistrées avant l'outil : compos, stats, courbe d'or et objectifs. Pas d'ordre de draft ni de bans (le Parthénon ne les garde pas).</p>${ARCH&&ARCH.length?`<button class="btn sm" data-act="harch">${ui.archOpen?"Masquer l'archive":"Afficher l'archive"}</button>`:""}</section>`; }
-
 // ---------- Draft ----------
 function targetIndex(){ return ui.edit!=null? ui.edit : curStep(); }
 const ourName=()=>prep.team||"BBJ", theirName=()=>(ui.histOpp!=null?ui.histOpp:prep.opponent)||"Adversaire";
@@ -371,11 +335,13 @@ function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; let pl=[]; t
     A.forEach((a,i)=>{ const P=R.p[i], r=R.roles[i], L=ROLES.filter(x=>P[x]>=0.1).sort((x,y)=>P[y]-P[x]); a.role=r; ["fx","fxr","p","swap","swapP","swapStats"].forEach(k=>delete a[k]);
       a.flex=!full&&!a.lock&&(!!a.fm||(!us&&P[r]<FLEX_SURE&&L.length>1)); if(a.lock||us) { if(!a.flex) return; }
       a.p=P; if(a.flex) a.fxr=L.length>1?L:ROLES.filter(x=>x===r||(CHAMPS[a.name]&&CHAMPS[a.name].roles.includes(x))); }); }); }
+// À l'écran, un rôle à 75 % ou plus est tranché : aucune mention (le calcul des notes garde la vraie probabilité)
+const FLEX_SHOW=0.75, showFlex=a=>a.flex&&!!a.p&&(!!a.fm||(a.p[a.role]||0)<FLEX_SHOW);
 const pct=x=>Math.round(100*x)+"\u00a0%";
 // Qui le joue chez eux : seulement si au moins deux de leurs joueurs le jouent vraiment
 function flexWho(a){ let P=[]; try{ P=prepPlayers(prep); }catch(e){} const L=(a.fxr||[]).map(r=>{ const p=P.find(q=>q.role===r), x=p&&(p.all||p.list).find(y=>y.c===a.name); return x&&x.g>=5?`${String(p.name).split("#")[0]} ${x.g} games`:null; }).filter(Boolean); return L.length>1?L.join(" · "):""; }
 const flexTxt=a=>(a.fxr||[]).slice(0,3).map(r=>`${ROLE_NAMES[r]} ${a.p?pct(a.p[r]):""}`.trim()).join(" · ");
-function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(a=>a.flex&&flexWho(a)).map(a=>`<div class="flexw"><b>⚠ ${esc(a.name)} flex : ${flexTxt(a)}</b> <span>${esc(flexWho(a))}</span></div>`).join(""); }
+function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(a=>showFlex(a)&&flexWho(a)).map(a=>`<div class="flexw"><b>⚠ ${esc(a.name)} flex : ${flexTxt(a)}</b> <span>${esc(flexWho(a))}</span></div>`).join(""); }
 function pickBubbles(wait){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24));
   // Conseils affichés à ce pick, gardés avec la game : la revue compare à ce que l'équipe a vu, pas à un recalcul fait plus tard
@@ -570,7 +536,7 @@ function boardCol(team,d,ro){
     if(p) return `<div class="pk cur pv${hv(x.k)?" hov":""}">${splash(p)}${av(p,"xl")}<div class="pki"><span class="nm">${esc(p)}</span><span class="muted">${hv(x.k)?"survolé sur Drafter":"à confirmer"}</span></div></div>`;
     const bk=full&&team===d.side;
     return `<div class="pk rl-${a.role||""} ${x.k===i?"cur":""}${bk?" bk":""}">${splash(a.name)}<button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}</span>
-      <div class="pkrow">${ro?`<span class="muted">${ROLE_NAMES[a.role]||""}</span>`:`<select data-act="role" data-k="${x.k}" ${!a.lock&&a.p?`title="${esc(`${ROLE_NAMES[a.role]} : ${pct(a.p[a.role])} de chances. Change-le s'il est faux.`)}"`:""}>${ROLES.map(r=>`<option value="${r}" ${a.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select>`}${famIcons(a.name)}</div>${a.flex&&a.p?`<div class="fxl" title="${esc(flexWho(a)||"D'après la solo Q, les pros et leurs autres picks")}">${flexTxt(a)}</div>`:""}</div>
+      <div class="pkrow">${ro?`<span class="muted">${ROLE_NAMES[a.role]||""}</span>`:`<select data-act="role" data-k="${x.k}" ${!a.lock&&a.p?`title="${esc(`${ROLE_NAMES[a.role]} : ${pct(a.p[a.role])} de chances. Change-le s'il est faux.`)}"`:""}>${ROLES.map(r=>`<option value="${r}" ${a.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select>`}${famIcons(a.name)}</div>${showFlex(a)?`<div class="fxl" title="${esc(flexWho(a)||"D'après la solo Q, les pros et leurs autres picks")}">${flexTxt(a)}</div>`:""}</div>
       ${ro?"":`<button class="flex ${a.flex?"on":""}" data-act="flex" data-k="${x.k}" title="${a.flex?"Rôle incertain : clique pour garder "+ROLE_NAMES[a.role]:"Marquer ce rôle comme incertain"}">*</button>`}</div>`;};
   const name=d.side===team?ourName():theirName();
   // Nos 3 bans préparés, en petit à côté de notre nom, pendant la première phase de bans ; barré = déjà fait ou pris
@@ -633,7 +599,7 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <p class="muted">Réglé sur 12 781 games pro 2026. Le pourcentage y tombe juste : 58 % ou plus annoncé, 60 % de victoires ; 42 % ou moins, 39 %. À champions de même force, le plan de jeu change très peu le résultat. Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
   <h3>Adversaire auto (simulation sans Drafter)</h3><p>Bouton <b>Adversaire auto</b> : l'outil joue les bans et picks adverses à leur tour, avec le même moteur que nos conseils (matchups contre nos picks, synergies, familles, blind, ordre de pick pro). Avec un adversaire préparé, il drafte dans le pool de ses joueurs ; sinon, méta solo Q Diamant+ et pro. ↶ Retour met la simulation en pause.</p>
   <table>${R("▾ Famille assumée","Seulement des champions du plan réellement joués à ce rôle, le meilleur selon le moteur. Split : le top seulement. Sans famille : les meilleurs picks. Chaque tirage a ses goûts : drafts variées")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
-  <h3>Les onglets</h3><table>${R("Préparation","Tableau de bord d'avant-match. À lire avant la série. Clique nos 3 bans et range-les dans l'ordre : ce qui reste ouvert montre nos réponses, et le plan se recalcule. Survole un champion pour sa fiche, clique un joueur pour la sienne. Dans le plan, clique un champion pour le changer, ‹ › ou glisse-le pour changer l'ordre des picks. Pointillés = réponse peu jouée chez nous. Grisé = déjà joué (fearless)")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}</table>
+  <h3>Les onglets</h3><table>${R("Préparation","Tableau de bord d'avant-match. À lire avant la série. Clique nos 3 bans et range-les dans l'ordre : ce qui reste ouvert montre nos réponses, et le plan se recalcule. Survole un champion pour sa fiche, clique un joueur pour la sienne. Dans le plan, clique un champion pour le changer, ‹ › ou glisse-le pour changer l'ordre des picks. Pointillés = réponse peu jouée chez nous. Grisé = déjà joué (fearless)")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Bilan de l'équipe, champions joués, séries. Clique un champion pour voir ses games, une game pour sa draft et ses stats. Sous une série préparée : combien de leurs picks la prépa annonçait et quels bans touchaient leurs pools")}</table>
   <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
   ${bookmarkCard()}
   <p class="muted">Ce tuto se rouvre avec le bouton <b>Tuto</b> en haut.</p></div></div>`; }
@@ -662,15 +628,17 @@ function scoutModal(){
   const duel=(o,t,wr,mine)=>mine
     ?`<div class="scduel mine" title="${esc(o)} contre ${esc(t)}"><span class="us">${av(o,"sm")}</span><i>vs</i><span class="${st(t)?"off":""}">${av(t,"sm")}</span><em title="Winrate de notre ${esc(o)}">${Math.round(wr*10)/10} %</em></div>`
     :`<div class="scduel" title="${esc(t)} contre ${esc(o)}"><span class="${st(t)?"off":""}">${av(t,"sm")}</span><i>vs</i><span class="us">${av(o,"sm")}</span><em title="Winrate de notre ${esc(o)}">${Math.round((100-wr)*10)/10} %</em></div>`;
+  const pool=(p.all||p.list).filter(x=>!un.has(x.c)), faceC=(p.list[0]||pool[0]||{}).c;
+  const poolGrid=(L,rare)=>L.length?`<div class="scpool grid${rare?" rare":""}" style="--n:${rare?Math.min(12,L.length):Math.min(6,L.length)}">${L.map(x=>{ const m=myPick&&ctrGet(I,x.c,myPick.name,r), v=m?Math.round((100-m[2])*10)/10:null; return chip(x.c,`<em>${x.g} g${x.wr!=null?` · <i class="${x.g>=10?wrCls(x.wr):""}">${x.wr} %</i>`:""}</em>${myPick&&!rare?`<em class="${v==null?"":v>=51?"vsg":v<=49?"vsb":""}" title="Winrate de notre ${esc(myPick.name)} contre ${esc(x.c)} (Diamant+)">${v==null?"≈ 50 %":v+" %"}</em>`:""}`); }).join("")}</div>`:"";
   return `<div class="scmodal" data-act="scoutclose"><div class="scbox" data-act="none">
-   <div class="schead"><span class="scno r${me.rank}" title="Place dans leur cinq (LP et pic, puis rendement, puis pool méta)">#${me.rank}</span>${roleIcon(r,26)}<div><b>${esc(p.name.split("#")[0])}</b><span class="muted"> · ${ROLE_NAMES[r]}</span></div><button class="btn sm" data-act="scoutclose">✕</button></div>
-   <div class="scstats">${p.rank?`<span><em>Rang</em>${esc(p.rank)}</span>`:""}${p.peak?`<span><em>Pic</em>${esc(p.peak)}</span>`:""}${S.games?`<span><em>Games</em>${S.games}</span>`:""}${S.wr!=null?`<span><em>WR</em>${S.wr} %</span>`:""}</div>
+   <div class="scban">${faceC?splash(faceC)+av(faceC,"xl"):""}<button class="btn sm" data-act="scoutclose">✕</button><div class="schead">${roleIcon(r,26)}<div><b>${esc(p.name.split("#")[0])}</b><span>${ROLE_NAMES[r]} · <span title="Place dans leur cinq (LP et pic, puis rendement, puis pool méta)">${me.rank===1?"leur meilleur joueur":`${me.rank}e de leur équipe`}</span></span></div></div>
+   <div class="scstats">${p.rank?`<span><em>Rang</em>${esc(p.rank)}</span>`:""}${p.peak?`<span><em>Pic</em>${esc(p.peak)}</span>`:""}${S.games?`<span><em>Games</em>${S.games}</span>`:""}${S.wr!=null?`<span><em>Victoires</em>${S.wr} %</span>`:""}</div></div>
 
-   <h4>Profil</h4><ul>${p.note?`<li class="flx">${esc(p.note)}</li>`:""}${(()=>{ const F=p.list.filter(x=>x.g>=10).map(x=>{ const o=P.filter(q=>q!==p&&q.list.some(y=>y.c===x.c&&y.g>=10)).map(q=>ROLE_NAMES[q.role].toLowerCase()); return o.length?`${x.c} (${o.join(", ")})`:null; }).filter(Boolean).slice(0,4); return F.length?`<li>Flex : ${esc(F.join(" · "))}</li>`:""; })()}${scoutProfile({...p,list:p.list.filter(x=>!un.has(x.c))},P.map(q=>({...q,list:q.list.filter(x=>!un.has(x.c))}))).map(l=>`<li>${esc(l)}</li>`).join("")}${(()=>{ if(!live.series.locked.length) return "";
+   <h4>Profil</h4><ul>${p.note?`<li class="flx">${esc(p.note)}</li>`:""}${(()=>{ const F=p.list.filter(x=>x.g>=10).map(x=>{ const o=P.filter(q=>q!==p&&q.list.some(y=>y.c===x.c&&y.g>=10)).map(q=>ROLE_NAMES[q.role].toLowerCase()); return o.length?`${x.c} (${o.join(", ")})`:null; }).filter(Boolean).slice(0,4); return F.length?`<li>Flex : ${esc(F.join(" · "))}</li>`:""; })()}${scoutProfile({...p,list:p.list.filter(x=>!un.has(x.c))},P.map(q=>({...q,list:q.list.filter(x=>!un.has(x.c))}))).filter(l=>!/^(One-trick|Pool réduit)/.test(l)||!/one-trick|pool réduit/i.test(p.note||"")).map(l=>`<li>${esc(l)}</li>`).join("")}${(()=>{ if(!live.series.locked.length) return "";
       const top=p.list.slice(0,6), used=top.filter(x=>live.series.locked.includes(x.c)), left=top.filter(x=>!un.has(x.c)).slice(0,4);
       return `<li class="flx">Fearless : ${used.length?`déjà joués ${used.map(x=>x.c).join(", ")}`:"aucun de ses conforts joué"}${left.length?` · il lui reste ${left.map(x=>x.c).join(", ")}`:" · plus aucun confort disponible"}</li>`; })()}</ul>
    <h4>Champion pool${myPick?` <span class="muted" style="text-transform:none;font-weight:400">· 2e ligne : winrate de notre ${esc(myPick.name)} contre chacun</span>`:""}</h4>
-   ${theirPick?`<p class="flx">A pické <b>${esc(theirPick.name)}</b>.</p>`:""}<div class="scpool grid" style="--n:${(n=>n<=8?n:Math.ceil(n/2))(Math.min(12,(p.all||p.list).filter(x=>!un.has(x.c)).length))}">${(p.all||p.list).filter(x=>!un.has(x.c)).map(x=>{ const m=myPick&&ctrGet(I,x.c,myPick.name,r); const v=m?Math.round((100-m[2])*10)/10:null; return (x.g<5?'<span class="few" title="Moins de 5 games cette saison : sortie rare">':"")+chip(x.c,`<em>${x.g} g${x.wr!=null?` · ${x.wr} %`:""}</em>${myPick?`<em class="${v==null?"":v>=51?"vsg":v<=49?"vsb":""}" title="Winrate de notre ${esc(myPick.name)} contre ${esc(x.c)} (Diamant+)">${v==null?"≈ 50 %":v+" %"}</em>`:""}`)+(x.g<5?"</span>":""); }).join("")}</div>
+   ${theirPick?`<p class="flx">A pické <b>${esc(theirPick.name)}</b>.</p>`:""}${poolGrid(pool.filter(x=>x.g>=5))}${pool.some(x=>x.g<5)?`<h5>Sorties rares, moins de 5 games</h5>${poolGrid(pool.filter(x=>x.g<5),true)}`:""}
    ${myPick?`<h4>Ce qu'il joue d'habitude contre ${esc(myPick.name)} (solo Q)</h4>${habits.length?`<div class="scpool grid" style="--n:${habits.length}">${habits.map(x=>chip(x.c,`<em>${x.g} g · ${x.wr} %</em>`)).join("")}</div>`:`<p class="muted">Pas d'habitude repérée contre ${esc(myPick.name)}.</p>`}`:""}
    ${theirPick?"":`<h4>${myPick?`Ses champions qui contrent notre ${esc(myPick.name)}`:`Ses champions qui contrent nos meilleurs (${esc(our||"?")})`}</h4>`}
    ${theirPick?"":threats.length?`<div class="scduels">${threats.map(t=>duel(t.o,t.c,t.wr,false)).join("")}</div>`:`<p class="muted">Aucun counter net dans les données de matchups.</p>`}
@@ -962,12 +930,12 @@ document.addEventListener("click",e=>{
   else if(act==="endseries"){ const n=live.series.games.length+(live.draft.actions.every(Boolean)?1:0); archiveSeries(true);
     const S0=history.series[0]; if(S0){ S0.id=S0.id||Date.now(); S0.pendingExport={n, at:Date.now()}; }
     // La série voyage avec le lien : le script du PC l'ajoute (avec les stats) à team.json sur GitHub pour toute l'équipe
-    let sp=""; try{ const c=JSON.parse(JSON.stringify(S0||{})); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
+    let sp=""; try{ const c=JSON.parse(JSON.stringify(S0||{})); delete c.pendingExport; if(c.scouting) delete c.scouting.players;
       sp="&s="+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c)))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"); }catch(e){}
     ui.viewGame=null; ui.edit=null; ui.pending=null; live={series:{locked:[],games:[]},draft:{side:live.draft.side,actions:Array(20).fill(null)}}; saveLocal(); saveLocal();
     // Fichier « bbj-serie-<id>.json » dans Téléchargements : « Importer les series.bat » (bbj-importer.ps1, lancé à la main) le récupère, retrouve dans l'historique LoL
     // les parties dont les 10 champions correspondent à chaque draft (les autres parties perso sont ignorées) et publie sur GitHub
-    try{ const c=JSON.parse(JSON.stringify(S0)); delete c.pendingExport; if(c.scouting) c.scouting={link:c.scouting.link||""};
+    try{ const c={id:S0.id,...JSON.parse(JSON.stringify(S0))}; delete c.pendingExport; if(c.scouting) delete c.scouting.players;
       const KEY={}; Object.keys(RIOT_KEY).forEach(k=>KEY[RIOT_KEY[k]]=+k);
       c.games=c.games.filter((g,i,A)=>g.actions.some(Boolean)&&!A.slice(0,i).some(h=>JSON.stringify(h.actions)===JSON.stringify(g.actions))); c.cids=c.games.map(g=>g.actions.filter((x,i)=>x&&x.name&&STEPS[i][0]==="pick").map(x=>KEY[x.name]||0));
       const bl=new Blob([JSON.stringify({v:1,serie:c})],{type:"application/json"}), a=document.createElement("a");
@@ -983,6 +951,9 @@ document.addEventListener("click",e=>{
   else if(act==="result"){ const g=ui.viewGame!=null?live.series.games[ui.viewGame]:live.draft; g.result=g.result===b.dataset.v?null:b.dataset.v; saveLocal(); render(); }
   else if(act==="hview"){ ui.hist={s:+b.dataset.s,g:+b.dataset.g}; render(); }
   else if(act==="hclose"){ ui.hist=null; ui.bld=null; render(); }
+  else if(act==="hfilter"){ const n=b.dataset.n, f=ui.hf||{}, u=!!b.dataset.u, r=b.dataset.r||""; ui.hf={type:f.type,...(n&&!(f.c===n&&!!f.us===u&&(f.r||"")===r)?{c:n,us:u,r}:{})}; render(); if(ui.hf.c){ const e=$("#view .hsh"); if(e) e.scrollIntoView({block:"start",behavior:"smooth"}); } }
+  else if(act==="htypef"){ ui.hf={...(ui.hf||{}),type:b.dataset.v}; render(); }
+  else if(act==="htool"){ ui.toolChk=!ui.toolChk; render(); }
   else if(act==="harch"){ ui.archOpen=!ui.archOpen; ui.hist=null; render(); }
   else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; saveLocal(); render(); }
   else if(act==="goprep"){ ui.tab="prep"; render(); }

@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.0)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.1)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -6,7 +6,7 @@ Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et phil
 ## 1. Onglets
 - **Draft** : la draft en direct, avec bans, picks, prédiction adverse, analyse finale et builds.
 - **Préparation** : adversaire, lineup, plan de bans, cartes de leurs joueurs, saisie manuelle, bouton « Nos pools » (tiers et fiches).
-- **Historique** : séries, revue de draft, analyse de game, bilan des drafts, archive Parthénon.
+- **Historique** (`src/histo.js`) : bilan de l'équipe, champions par poste, séries (archive Parthénon comprise), bilan de la prépa (`prepReview`), puis revue et analyse de chaque game.
 - **Tuto** (bouton en haut) : installation, lecture des notes, favori Drafter.
 
 ## 2. Drafter et fin de série
