@@ -879,7 +879,7 @@ const FLEX_SURE=0.9; // mesuré sur 170 équipes de nos games : à 90 % ou plus,
 function banHits(cfg,c,open,ours,lineup,un){ const I=ctrIndex(cfg), H=[]; realRoles(c).filter(r=>open.includes(r)).forEach(r=>{ const p=ours.find(o=>!o.flex&&o.role===r);
     (p?[p.name]:CHAMP_NAMES.filter(o=>!un.has(o)&&CHAMPS[o].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,o)))).forEach(o=>{ const g=o!==c&&ctrGet(I,c,o,r); if(g&&g[2]>=51.5) H.push([o,g[2],r]); }); });
   return H.sort((a,b)=>b[1]-a[1]); }
-const hitsWhy=H=>`Contre nos ${H.slice(0,3).map(h=>`${h[0]} ${h[2]==="A"?"ADC":ROLE_NAMES[h[2]].toLowerCase()} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`;
+const hitsWhy=(H,one)=>`Contre nos ${H.slice(0,3).map(h=>`${h[0]}${one?"":" "+(h[2]==="A"?"ADC":ROLE_NAMES[h[2]].toLowerCase())} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`;
 function recommendBans(cfg,series,draft,prep,lineup,n=10){
   const us=draft.side, them=us==="B"?"R":"B";
   const ours=teamPicks(draft,us), theirs=teamPicks(draft,them);
@@ -993,8 +993,8 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
   const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; });
-  // Survol : qui il contre chez nous, aux postes qui leur restent (affichage seulement)
-  { const open=ECands.map(R=>R.role); Object.values(best).forEach(x=>{ if(x.why.some(w=>/^Counter de votre|le contre \(/.test(w))) return; const H=banHits(cfg,x.name,open,ours,lineup,un); if(H.length) x.why.push(hitsWhy(H)); }); }
+  // Survol : qui il contre chez nous, en vis-à-vis au poste pour lequel on le bannit (v3.37, Bastien : un jungler n'est pas le counter d'un top). Affichage seulement
+  { Object.values(best).forEach(x=>{ if(x.why.some(w=>/^Counter de votre|le contre \(/.test(w))) return; const H=banHits(cfg,x.name,[x.role],ours,lineup,un); if(H.length) x.why.push(hitsWhy(H,true)); }); }
   const list=Object.values(best).sort((a,b)=>b.s-a.s);
   // Alerte : un pick peu probable mais qui casserait votre compo reste visible
   const top=list.slice(0,n), alerts=list.slice(n).filter(x=>x.danger>=0.9).sort((a,b)=>b.danger-a.danger).slice(0,2);

@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.37 (23/12)
+Aucune note ne change.
+- Bans 4-5, au survol : « Contre nos… » ne cite que des vis-à-vis, au poste pour lequel on bannit. Un jungler n'est plus présenté comme le counter d'un top.
+- Préparation : « Nos bans » au centre, numérotés 1, 2, 3. L'ordre se change avec ‹ › ou en les glissant. Pour les bans 2 et 3, le signal à guetter chez l'adversaire.
+- Préparation : l'ordre des picks du plan se change de la même façon ; l'outil dit le risque de l'ordre choisi. Le plan modifié est gardé, un par côté.
+- Fiches : « Il bat nos », « On le bat avec », « Si on le ban, il joue ». Le style passe à côté du poste.
+
 ## v3.36 (23/12)
 Aucune note ne change.
 - Préparation, atelier de bans : 10 candidats à égalité, avec la part de ses games, son winrate, qui il gêne chez nous et nos réponses. On clique nos 3 bans (ici ou dans leurs pools) ; ce qui reste ouvert montre alors nos réponses en grand.
