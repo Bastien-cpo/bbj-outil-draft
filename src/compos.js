@@ -97,11 +97,19 @@ function compoSwap(C,plan){ if(!C.ban) return null; const T=(plan||[]).slice(0,3
 const FORCE_FR={early:"Early",scaling:"Late",teamfight:"Teamfight",engage:"Engage",peel:"Protection",poke:"Poke"};
 function compoAttr(L){ const R=planRead(L), a=FAM2[L[3]], s=FAM2[L[4]], prot=s&&(s.tool.r||0)>=2&&(R.main==="F"||(a&&(a.plan.F||0)>=2)), p=compProfile(L).p, no=prot?"peel":{E:"engage",K:"poke"}[R.main];
   return {plan:prot?"Protéger "+L[3]:FAMS[R.main].fr.replace(" / teamfight","").replace(" / siège",""), forces:AXES.filter(x=>x!==no).map(x=>[x,p[x]/(AXIS_AVG[x]*5)]).filter(x=>x[1]>=1.1).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>FORCE_FR[x[0]])}; }
-// Plan de jeu de la game (v4.3, affichage seul : jamais dans les notes) : quel côté jouer, qui sont les carries tôt et tard, puis des consignes qui nomment les champions
+// Plan de jeu de la game (v4.4, affichage seul : jamais dans les notes) : quel côté jouer, qui sont les carries tôt et tard, puis des consignes qui nomment les champions
 // Une lane penche à partir de 51,5 %, mesurée ou estimée : même seuil partout
 const laneState=l=>l.wr>=51.5?1:l.wr<=48.5?-1:0;
-// Carry tôt : sa lane d'abord, puis sa force au début et ses dégâts. Carry tard : sa montée en puissance et ses dégâts. Un support ne compte pas
-function carriesOf(P,lanes,us){ const sg=us?1:-1, e=r=>{ const l=lanes.find(x=>x.role===(r==="A"?"B":r)); return l?sg*(l.wr-50)*(l.est?0.6:1):0; }, D=P.filter(p=>p.role&&p.role!=="S"&&CHAMPS[p.name]).map(p=>{ const c=CHAMPS[p.name], w=dmgOf(p.name,p.role).w; return {name:p.name,role:p.role,edge:e(p.role),early:e(p.role)+0.7*c.early+1.5*w-(p.role==="J"?0.8:0),late:c.scaling+3.2*w-(p.role==="J"||p.role==="T"?1.2:0)}; });
+// Montée en puissance d'un champion, de 0,5 à 4 : mesurée (winrate selon la durée), sinon l'échelle remplie à la main
+const lateOf=(c,r)=>{ const g=lateGain(c,r); return g==null?CHAMPS[c].scaling:Math.max(0.5,Math.min(4,2+g/3)); };
+const earlyOf=(c,r)=>{ const g=lateGain(c,r); return g==null?0.7*CHAMPS[c].early:Math.max(0.3,Math.min(2.4,1.4-g/6)); };
+// Split-pusher d'une compo (top ou mid) : le split est son plan principal
+const splitOf=L=>[L[0],L[2]].find(c=>{ const p=FAM2[c]&&FAM2[c].plan, s=p&&p.S||0; return s>=3||(s===2&&Object.keys(p).every(k=>k==="S"||p[k]<2)); })||null;
+// Qui gagne quand la partie dure : écart moyen des deux compos. Moins de 2,5 points : on ne dit rien (environ 6 games sur 10)
+function lateRead(us,th){ const R="TJMAS", f=L=>L.map((c,i)=>[c,lateGain(c,R[i])]).filter(x=>x[1]!=null), a=f(us), b=f(th), m=L=>L.reduce((t,x)=>t+x[1],0)/L.length, up=L=>L.filter(x=>x[1]>=2.5).sort((x,y)=>y[1]-x[1]).map(x=>x[0]), dn=L=>L.filter(x=>x[1]<=-2.5).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+  if(a.length<4||b.length<4) return null; const d=m(a)-m(b), top=L=>L.slice().sort((x,y)=>y[1]-x[1])[0]; return {d,who:d>0?[up(a),dn(b)]:[up(b),dn(a)],ours:top(a),theirs:top(b),st:Math.abs(d)>=2.5?Math.sign(d):0}; }
+// Carry tôt : sa lane d'abord, puis son winrate dans les parties courtes et ses dégâts. Carry tard : sa montée en puissance et ses dégâts. Un support ne compte pas
+function carriesOf(P,lanes,us){ const sg=us?1:-1, e=r=>{ const l=lanes.find(x=>x.role===(r==="A"?"B":r)); return l?sg*(l.wr-50)*(l.est?0.6:1):0; }, D=P.filter(p=>p.role&&p.role!=="S"&&CHAMPS[p.name]).map(p=>{ const c=CHAMPS[p.name], w=dmgOf(p.name,p.role).w; return {name:p.name,role:p.role,edge:e(p.role),early:e(p.role)+earlyOf(p.name,p.role)+1.5*w-(p.role==="J"?0.8:0),late:lateOf(p.name,p.role)+3.2*w-(p.role==="J"||p.role==="T"?1.2:0)}; });
   const best=k=>D.slice().sort((a,b)=>b[k]-a[k])[0]; return D.length?{early:best("early"),late:best("late")}:null; }
 function gamePlan(ours,theirs,lanes){
   const by=(L,r)=>(L.find(p=>p.role===r&&!p.flex)||L.find(p=>p.role===r)||{}).name, us=["T","J","M","A","S"].map(r=>by(ours,r)), th=["T","J","M","A","S"].map(r=>by(theirs,r));
@@ -109,18 +117,30 @@ function gamePlan(ours,theirs,lanes){
   const pu=compProfile(us).p, pt=compProfile(th).p, d=a=>pu[a]-pt[a], how=planRead(us).main, RT=planRead(th).main, [ut,uj,um,ua,up]=us, [tt,tj,tm,ta]=th, C=carriesOf(ours,lanes,true), K=carriesOf(theirs,lanes,false);
   if(compoAttr(us).plan.startsWith("Protéger")) C.late={name:ua,role:"A"}; // compo faite pour protéger l'ADC : c'est lui le carry de fin de partie
   const edge=r=>{ const l=lanes.find(x=>x.role===r); return l?(l.wr-50)*(l.est?0.6:1):0; }, st=r=>{ const l=lanes.find(x=>x.role===r); return l?laneState(l):0; }, fam=(L,k)=>L.filter(c=>FAM2[c]&&(FAM2[c].plan[k]||0)>=2), et=L=>L.slice(0,2).join(" et "), eng=L=>L.filter(c=>CHAMPS[c].engage>=3), v=(L,a,b)=>L.length>1?b:a;
-  // Le côté : celui de notre carry de début de partie ; sinon la meilleure des deux lanes. Aucun écart : on le dit
-  const gap=edge("T")-edge("B"), side=C.early.role==="T"&&edge("T")>=edge("B")-0.5?"T":C.early.role==="A"&&edge("B")>=edge("T")-0.5?"B":Math.abs(gap)<1?null:gap>0?"T":"B", bot=`${ua} et ${up}`;
-  const lw=r=>{ const l=lanes.find(x=>x.role===r); return l?String(l.wr).replace(".",",")+" %":""; }, sideWhy=side?st(side)>0?`${side==="T"?`${ut} est favorable`:`${bot} sont favorables`} (${lw(side)})`:`${side==="T"?ut:ua} est notre carry du début`:st("M")>0?`${um} est favorable (${lw("M")})`:"Top et bot se valent";
+  const sp=splitOf(us), es=splitOf(th), W1=x=>x.toFixed(1).replace(".",",")+" %";
+  // Le côté : celui de notre carry de début de partie ; sinon la meilleure des deux lanes, un split-pusher au top départage. Aucun écart : on le dit
+  const gap=edge("T")-edge("B")+(sp===ut?1:0), side=C.early.role==="T"&&edge("T")>=edge("B")-0.5?"T":C.early.role==="A"&&edge("B")>=edge("T")-0.5?"B":Math.abs(gap)<1||(gap>0&&st("T")<0)?null:gap>0?"T":"B", bot=`${ua} et ${up}`;
+  const lw=r=>{ const l=lanes.find(x=>x.role===r); return l?String(l.wr).replace(".",",")+" %":""; }, sideWhy=side?st(side)>0?`${side==="T"?`${ut} est favorable`:`${bot} sont favorables`} (${lw(side)})`:side==="T"&&sp===ut?`${ut} prend les tours seul`:`${side==="T"?ut:ua} est notre carry du début`:st("M")>0?`${um} est favorable (${lw("M")})`:"Top et bot se valent";
   const early=[], mid=[], late=[];
-  if(side==="B") early.push(`${uj} joue pour ${ua} : ganks bot, puis les premiers drakes.`); else if(side==="T") early.push(`${uj} joue pour ${ut} : ganks top, puis les larves.`); else if(st("M")>0) early.push(`${um} a le mid : bouger en premier avec ${uj}, vers l'objectif du moment.`); else early.push(`Pas de côté fort : ${uj} suit la lane qui prend l'avantage.`);
-  if(side!=="T"&&st("T")<0) early.push(`${ut} tient sa lane seul contre ${tt} : ne pas l'aider à perte.`); else if(side!=="B"&&st("B")<0) early.push(`${bot} jouent sous tour : laisser le premier drake si besoin.`); else if(st("M")<0) early.push(`${um} subit ${tm} : ${uj} passe au mid avant de partir en side.`);
-  const ts=K.early.role==="T"?"top":K.early.role==="A"?"bot":K.early.role==="M"?"mid":null; if(ts) early.push(`${tj} jouera sûrement ${ts}, pour ${K.early.name} : warder là en premier.`);
-  // Mid game : qui lance le combat, sur qui ; et la réponse à leur plan
-  const uE=eng(us).filter(c=>c!==C.late.name), tE=eng(th), soft=[ta,tm].find(c=>NODASH.has(c))||[ta,tm].find(c=>NODASH_SPEED.has(c)), prey=soft||K.late.name;
-  if(d("teamfight")<=-3) mid.push(`À 5 contre 5 ils gagnent : attraper ${prey} avant l'objectif, ou jouer deux côtés à la fois.`); else if(uE.length) mid.push(`${et(uE)} ${v(uE,"engage","engagent")} sur ${prey}${NODASH.has(prey)?" (pas de dash)":""}, ${C.late.name===uE[0]?ua:C.late.name} suit.`); else mid.push(`Peu d'engage chez nous : laisser venir ${tE.length?et(tE):"leur équipe"} et punir.`);
-  const pl=us.filter(c=>c!==C.late.name&&CHAMPS[c].peel>=2), dv=fam(th,"D"), pk=fam(th,"P"), po=fam(th,"K");
-  if(RT==="D"&&dv.length) mid.push(`${et(dv)} ${v(dv,"plonge","plongent")} : ${pl.length?et(pl)+" "+v(pl,"reste","restent"):"rester groupés"} sur ${C.late.name}.`); else if(RT==="P"&&pk.length) mid.push(`${et(pk)} ${v(pk,"cherche","cherchent")} un joueur seul : bouger à deux dès 14 min.`); else if(RT==="K"&&po.length) mid.push(`${et(po)} ${v(po,"use","usent")} de loin : ${uE.length?et(uE)+" "+v(uE,"engage","engagent")+" tôt":"contourner"}, pas de siège.`); else if(tE.length) mid.push(`${et(tE)} ${v(tE,"engage","engagent")} : ne pas se coller, ${C.late.name} loin derrière.`);
-  if(d("scaling")<=-3) late.push(`${K.late.name} devient plus fort que nous : Baron et fin de game avant 30 min.`); else if(d("scaling")>=3) late.push(`${C.late.name} nous fait gagner tard : pas de pari avant ses 3 objets.`);
-  late.push(pl.length?`${et(pl)} ${v(pl,"reste","restent")} sur ${C.late.name} à chaque combat.`:`Personne ne protège ${C.late.name} : engager les premiers plutôt que subir.`);
-  return {early:early.slice(0,3),mid,late,how,us,side:side||(st("M")>0?"M":null),sideWhy,carry:C,threat:K}; }
+  // Early : pour qui joue le jungler, quel objectif (les familles décident), quelle lane tient seule
+  const obj=sp||es; if(side==="B") early.push(`${uj} joue pour ${ua} : ganks bot${obj?"":", puis les premiers drakes"}.`); else if(side==="T") early.push(`${uj} joue pour ${ut} : ganks top${obj?"":", puis les larves"}.`); else if(st("M")>0) early.push(`${um} a le mid : bouger en premier avec ${uj}.`);
+  const spLow=sp&&st(sp===ut?"T":"M")<0; if(sp) early.push(spLow?`${sp} tient sa lane sans aide, puis se rattrape sur les tours : larves et Héraut avant les drakes.`:`Larves et Héraut avant les drakes : ${sp} s'en sert pour prendre les tours.`); else if(es) early.push(`Ne pas donner larves et Héraut : ${es} prend les tours avec.`);
+  if(side!=="T"&&st("T")<0&&sp!==ut) early.push(`${ut} tient sa lane seul contre ${tt} : ne pas l'aider à perte.`); else if(side!=="B"&&st("B")<0) early.push(`${bot} jouent sous tour : laisser le premier drake si besoin.`); else if(st("M")<0&&sp!==um) early.push(`${um} subit ${tm} : ${uj} passe au mid avant de partir en side.`);
+  // Mid : d'abord notre plan (split, sinon la famille principale), puis la réponse au leur
+  const uE=eng(us).filter(c=>c!==C.late.name&&c!==sp), tE=eng(th), soft=[ta,tm].find(c=>NODASH.has(c))||[ta,tm].find(c=>NODASH_SPEED.has(c)), prey=soft||K.late.name, mine=k=>fam(us,k).filter(c=>c!==sp), nd=NODASH.has(prey)?" (pas de dash)":"";
+  if(sp){ mid.push(`${sp} pousse la side opposée à l'objectif. ${uE.length?`${et(uE)} ${v(uE,"engage","engagent")} seulement`:"Combattre seulement"} si 2 joueurs partent sur ${sp}.`); }
+  else if(how==="D"&&mine("D").length>1) mid.push(`${et(mine("D"))} plongent ensemble sur ${prey}${nd}.`);
+  else if(how==="P"&&mine("P").length) mid.push(`Vision d'abord, puis ${et(mine("P"))} ${v(mine("P"),"attrape","attrapent")} ${prey}${nd} avant l'objectif.`);
+  else if(how==="K"&&mine("K").length) mid.push(`Arriver tôt sur l'objectif : ${et(mine("K"))} ${v(mine("K"),"use","usent")} avant le combat.`);
+  else if(d("teamfight")<=-3) mid.push(`Leur compo est meilleure à 5 contre 5 : attraper ${prey}${nd} avant l'objectif.`);
+  else if(uE.length) mid.push(`${et(uE)} ${v(uE,"engage","engagent")} sur ${prey}${nd}, ${C.late.name===uE[0]?ua:C.late.name} suit.`);
+  const pl=us.filter(c=>c!==C.late.name&&c!==sp&&CHAMPS[c].peel>=2), dv=fam(th,"D"), pk=fam(th,"P"), po=fam(th,"K"); let prot=false;
+  if(es) mid.push(sp?`${es} poussera aussi : ${sp} se met en face s'il menace nos tours.`:`${es} poussera seul : ${es===tm?um:ut} reste en face${uE.length?`, ou ${et(uE)} ${v(uE,"engage","engagent")} à 5 contre 4 quand il est loin`:""}.`);
+  if(RT==="D"&&dv.length){ mid.push(`${et(dv)} ${v(dv,"plonge","plongent")} : ${pl.length?et(pl)+" "+v(pl,"reste","restent"):"rester groupés"} sur ${C.late.name}.`); prot=true; } else if(RT==="P"&&pk.length) mid.push(`${et(pk)} ${v(pk,"cherche","cherchent")} un joueur seul : ${sp?`${sp} pousse avec la vision posée`:"bouger à deux"}.`); else if(RT==="K"&&po.length) mid.push(`${et(po)} ${v(po,"use","usent")} de loin : ${uE.length&&!sp?et(uE)+" "+v(uE,"engage","engagent")+" tôt":"les contourner"}, pas de siège.`);
+  // Late : notre façon de jouer, puis ce que disent les winrates selon la durée, puis la protection s'ils ont de quoi venir
+  if(sp) late.push(`Éviter le 5 contre 5 : ${sp} pousse seul, Baron dès que 2 joueurs partent en side.`);
+  const Z=lateRead(us,th), moins=L=>L.length?`${et(L)} ${v(L,"baisse","baissent")}`:"", plus=L=>L.length?`${et(L)} ${v(L,"monte","montent")}`:"";
+  if(Z&&Z.st){ const w=[plus(Z.who[0]),moins(Z.who[1])].filter(Boolean).join(", "); late.push(Z.st>0?`La durée est pour nous : ${w}. Pas de combat forcé.`:`La durée est pour eux : ${w}. Baron et fin de game avant 35 min.`); }
+  else if(Z&&Z.theirs[1]>=8) late.push(`${Z.theirs[0]} est leur champion de fin de partie (${W1(DUREE[Z.theirs[0]+"|"+"TJMAS"[th.indexOf(Z.theirs[0])]][2])} après 35 min).`); else if(Z&&Z.ours[1]>=8) late.push(`${Z.ours[0]} est notre champion de fin de partie (${W1(DUREE[Z.ours[0]+"|"+"TJMAS"[us.indexOf(Z.ours[0])]][2])} après 35 min).`);
+  if(!prot&&tE.length&&pl.length) late.push(`${et(pl)} ${v(pl,"reste","restent")} sur ${C.late.name} quand ${et(tE)} ${v(tE,"engage","engagent")}.`);
+  return {early,mid:mid.slice(0,3),late,how,us,split:sp,side:side||(st("M")>0?"M":null),sideWhy,carry:C,threat:K}; }

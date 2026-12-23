@@ -47,20 +47,21 @@ Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Boun
 | `src/genbot.js` | `BOT_SYN_RAW` (897 duos bot), `CROSS_RAW` (counters entre rôles) | — |
 | `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · counters entre rôles `crossEdge` · compo `compTags` · plans `planRead` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · flex surprise `flexIdeas` · `recommendDuos`/`pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
 | `src/compos.js` | compos types, bandeau de compos en draft, plan de game de la Préparation | `COMPOS` · `compoIdeas` · `gamePlans` · `gamePlan` (fin de draft) · `teamWeak` · `surprisePicks` |
+| `src/duree.js` | winrate selon la durée de la partie | `lateGain` |
 | `src/builds.js` | builds adaptés (brouillon) | `draftBuilds` |
 | `src/histo.js` | onglet Historique, bilan de la prépa après une série | `viewHistory` · `histStats` · `prepReview` · `packProf` |
 | `src/ui.js` | interface | rôles des 10 picks **`resolveFlex`** (calcul `solveRoles` dans `engine.js`) · Drafter `applyDrafter` · `viewDraft` · `viewPrep` · fiche adverse `scoutModal` · Adversaire auto `simEnemyChoice` · chargement `team.json` `initSnapshot` · code du favori `RELAY_CODE` |
 | `src/template.html` | page, CSS, **numéro de version** | — |
 | `build.py` | assemble `src/` → `index.html` (racine) | — |
-| `splash/` | splash arts centrés, 720 × 405, nom = clé de `ICON_KEYS`. Nouveau champion : l'ajouter | — |
+| `splash/` | splash arts 720 × 405, nom = clé de `ICON_KEYS`. Nouveau champion : l'ajouter | — |
 | `team.json` | `config` (tiers), `prep` (préparation adverse), `history.series` (nos séries + stats) | — |
-| `relay/overlay.js` | script chargé par le favori sur la page Drafter | — |
+| `relay/overlay.js` | script du favori | — |
 | `tests/` | `harnais.js` (charge le vrai code), `engine_fuzz.js`, `cas.js` (bugs déjà corrigés), `notes.js`, `controle.js`, `ui_scenarios.py` | — |
-| `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js`, `maj_patch.py`, `croise.py`, `lola-collect.js`, `compos.js` (vérifier les compos types), `pro-calib.js`, `pro-etude.js` (mesurer une idée sur 12 781 games pro) | — |
+| `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js`, `maj_patch.py`, `croise.py`, `lola-collect.js`, `duree-collect.js`, `compos.js` (vérifier les compos types), `pro-calib.js`, `pro-etude.js` (mesurer une idée sur 12 781 games pro) | — |
 | `scripts/` | copies des scripts du PC (export/import des séries), `build_archive.py` | — |
 | `db/` | `archive-parthenon.json` (72 games), `raw/*.json.gz` (parties brutes) — voir `db/README.md` | — |
 | `docs/` | `CONTEXTE.md` (notes), `METHODE.md` (travail), `EQUIPE.md`, `analyses/`, `archive/` | — |
-| `archive/` | sources brutes déjà converties (lolalytics, metabot, gol.gg, Parthénon…) | — |
+| `archive/` | sources brutes déjà converties | — |
 
 ## Lire le code sans gaspiller
 - Trouver une fonction : `grep -n "function nom" src/engine.js src/ui.js | cut -c1-160`, puis lire seulement ses lignes.

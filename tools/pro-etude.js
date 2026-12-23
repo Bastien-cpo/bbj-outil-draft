@@ -1,6 +1,17 @@
 // Étude des games pro archivées (archive/sources/pro-games-2026.txt.gz) avec les vraies fonctions de l'outil. Usage : node tools/pro-etude.js
 // Chaque groupe : winrate réel, winrate attendu d'après la force des champions (sans compter la game jugée) et le côté, écart et marge à 95 %.
 const fs=require("fs"), zlib=require("zlib"), path=require("path"); const {run}=require("../tests/harnais")();
+// Attributs des compos : retirés de l'outil en v4.2, gardés ici pour les mesures
+run(`const ATTRS=[
+  ["Longue portée",_set("Caitlyn,Ashe,Varus,Senna,Kog'Maw,Ezreal,Jhin,Corki,Ziggs,Xerath,Vel'Koz,Lux,Jayce,Hwei,Nidalee,Zoe,Mel,Seraphine")], // attaque à 600 ou plus, ou sort de dégâts à 1000 ou plus
+  ["Global",_set("Ashe,Draven,Ezreal,Jinx,Senna,Gangplank,Karthus,Soraka,Shen,Twisted Fate,Nocturne,Galio,Pantheon,Taliyah,Briar,Xerath,Ziggs")], // agit à 4000 ou plus
+  ["Zones au sol",_set("Anivia,Caitlyn,Zyra,Jhin,Heimerdinger,Teemo,Maokai,Shaco,Gangplank,Viktor,Rumble,Veigar")],
+  ["Vision",_set("Fiddlesticks,Ashe,Twisted Fate,Quinn,Kalista,Maokai,Teemo")]];
+function attrsOf(L){ const out=[], nd=L.filter(p=>(p.role==="A"||p.role==="M")&&(NODASH.has(p.name)||NODASH_SPEED.has(p.name)));
+  if(nd.length) out.push(["Carry sans dash",nd.map(p=>p.name+(NODASH_SPEED.has(p.name)?" (vitesse)":""))]);
+  ATTRS.forEach(([k,S])=>{ const l=L.filter(p=>S.has(p.name)).map(p=>p.name); if(l.length) out.push([k,l]); });
+  if(L.length>=5&&!out.some(x=>x[0]==="Longue portée")&&compTags(L.map(p=>p.name)).weak.includes("Peu d'engage")) out.push(["⚠ Ni portée ni engage",[]]);
+  return out; }`);
 const RAW=zlib.gunzipSync(fs.readFileSync(path.join(__dirname,"../archive/sources/pro-games-2026.txt.gz"))).toString().split("\n").filter(l=>l&&l[0]!=="#");
 const T1=/^(LCK 2026|LCK Cup|LPL 2026|LEC 2026|LCS 2026|LCP 2026|CBLOL 2026|First Stand|MSI|Worlds 2026|EWC|Esports World Cup)/;
 const names=[...new Set(RAW.flatMap(l=>l.split("|").slice(4,6).join(",").split(",")))];

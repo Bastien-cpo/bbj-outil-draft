@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.4 (23/12)
+Aucune note ne change.
+- Fin de draft : les familles décident des consignes. Un split-pusher (Trundle, Fiora, Camille…) : larves et Héraut avant les drakes, side opposée à l'objectif, pas de 5 contre 5 tard. Idem pour le contrer chez eux. Dive, pick, poke et engage ont chacun leur consigne.
+- « Qui gagne si la partie dure » vient des winrates mesurés selon la durée (lolalytics, 268 champions-rôles, avant 25 min et après 35 min), plus d'une échelle remplie à la main. Écart trop faible : l'outil ne dit rien. Les carries early et late s'en servent aussi.
+- « D'où vient notre % » : seulement les critères qui font une différence, le plus important en premier. Phrases passe-partout retirées.
+
 ## v4.3 (23/12)
 Aucune note ne change.
 - Fin de draft : côté de la map à jouer, nos carries et les leurs (early et late), et des consignes qui nomment qui fait quoi. Les duels forts sont retirés.
