@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.18)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.19)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -134,6 +134,12 @@ Règles de classement de Bastien :
 **Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9 (vus des deux camps puis moyennés), cohérence, plans ±2,4. Ces points passent ensuite par le × 0,6 : un counter entre rôles d'un point vaut 0,9 × 0,6 = 0,54 % de victoire. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
 
 ## 7. Fiches adverses et préparation
+
+- **Compos types** (`src/compos.js`, liste `COMPOS`) : un plan et un noyau de synergies par compo, puis des remplaçants qui gardent ce plan. `node tools/compos.js` les vérifie : nos games d'abord (résultats et habitude, par champion et par duo), puis synergie solo Q, un peu de présence pro, plan tenu, faiblesses, remplaçants classés. À relancer après un patch ou un changement de tiers.
+- Une aide à part, derrière le bouton « Idées de compo » : `src/engine.js` ne les utilise jamais, un test le vérifie. `compoList` garde celles qui restent jouables.
+- **Ordre des picks** (`tools/compos.js`) : toutes les répartitions en 1-2-2 (bleu) et 2-1-1-1 (rouge), notées sur 4 points. Risque de perdre le champion avant ce tour, d'après nos 54 drafts complètes ; réponses adverses possibles après ce tour ; carry montré tôt ; duo pris le même tour. Puis choix de Bastien : top en counter-pick. Les poids sont un jugement, pas une mesure.
+- **Bans de la compo** : champions courants qui gênent les cinq, le carry comptant double. `compoVs` la compare à leurs champions habituels (duel de lane + counters entre rôles). `surprisePicks` : 1 game en équipe au plus, bon contre leur laner. Aucun effet sur les notes.
+- Limite : chez les pros, la synergie seule n'annonce pas la victoire (`docs/analyses/pro-2026-criteres.md`). Ces compos servent à avoir un plan clair et répété.
 
 - **Fiche (modal, clic sur un joueur adverse)** :
   - rang, pic, games, WR ;

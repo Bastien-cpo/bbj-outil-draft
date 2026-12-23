@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.19 (23/12)
+Aucune note ne change.
+- Préparation : trois compos types, une par game, chacune avec son plan, ses duos, ses remplaçants et l'ordre des picks en bleu et en rouge. Une quatrième à essayer en scrim.
+- Avec les profils adverses : résumé « En bref », bans à faire selon la compo choisie, compo la mieux placée contre eux, picks surprise.
+- Chaque compo a son ordre de picks (duo pris le même tour, carry caché, top en counter-pick) et ses propres bans.
+- Draft : bouton « Idées de compo » pendant les bans et les picks. Une aide à part : elle ne change ni les notes ni les conseils.
+- `tools/compos.js` : vérifie les compos et classe les remplaçants (nos games d'abord, puis solo Q, un peu de pro).
+
 ## v3.18 (22/12)
 Corrections après un audit extérieur. Nos conseils seulement, l'adversaire auto ne change pas.
 - Fin de draft : les counters entre rôles donnent les mêmes points vus des deux camps.
