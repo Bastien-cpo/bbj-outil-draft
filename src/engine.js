@@ -313,7 +313,7 @@ function fixedDuos(c,role){ if(role!=="A"&&role!=="S") return null; const k=c+"|
   return _fix[k]=(strong.length||weak.length)?{role:role==="A"?"S":"A",strong,weak}:null; }
 // Note affichée : exacte jusqu'à 80, puis de plus en plus serrée vers 94. 95 et plus = pick exceptionnel (markExceptional) : vrai counter sans perdre sa lane, bon dans notre compo, et loin devant le 2e choix du rôle
 const noteOf=x=>Math.max(1,Math.round(x<=80?x:80+14*(1-Math.exp((80-x)/28))));
-function markExceptional(list){ const L=list.filter(y=>!y.offpool); if(SIMW||L.length<2) return; const a=L[0], gap=a.x-L[1].x; if(a.x>=90&&gap>=8&&a.counter&&a.fits){ a.score=Math.min(100,95+Math.floor((gap-8)/3)); a.exc=true; a.verdict="Exceptionnel"; a.args=[a.few?"★ Exceptionnel, à entraîner : peu joué":"★ Exceptionnel : loin devant le 2e choix",...a.args].slice(0,3); } }
+function markExceptional(list){ const L=list.filter(y=>!y.offpool); if(SIMW||L.length<2) return; const a=L[0], gap=a.x-L[1].x; if(a.x>=90&&gap>=8&&a.counter&&a.fits){ a.score=Math.min(a.alert?98:100,95+Math.floor((gap-8)/3)); a.exc=true; a.verdict="Exceptionnel"; a.args=[a.few?"★ Exceptionnel, à entraîner : peu joué":"★ Exceptionnel : loin devant le 2e choix",...a.args].slice(0,3); } }
 // Risque de réponse (v3.15, idée de Bastien) : champions courants des autres rôles, encore disponibles, qui le gênent. Comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts, × part des picks adverses à venir
 const _crk={}, _crAvg={};
 function crossRiskList(c,role){ const k=c+"|"+role; if(_crk[k]) return _crk[k]; const L=[]; ROLES.forEach(q=>{ if(q===role) return; const P=CHAMP_NAMES.filter(e=>CHAMPS[e].roles.includes(q)).map(e=>[e,metaInfo(e,q).pres||0]).filter(x=>x[1]>=3), s=P.reduce((t,x)=>t+x[1],0)||1;
@@ -354,7 +354,7 @@ function scorePick(cfg,c,role,ctx){
   let plan=null; if(ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), R=planRead(names), R2=planRead(names.concat([c])), g=gapFill(c,familyGaps(names));
     // v2.7 (avis de Bastien, games pro) : dive et poke s'assument en famille (poke+poke ×1,12 en pro, ex. Ambessa/Vi/Ahri/Kai'Sa) → pas de malus mono-plan, petit bonus de cohérence, si la compo a ses outils
     const nm2=names.concat([c]), commit=(COMMIT_PLANS.includes(R2.main)||R2.main===ctx.commitPlan)&&!familyGaps(nm2).length, rein=commit&&R.main===R2.main&&famW(c,R2.main)>=2?R2.main:null;
-    const add=R2.nf>R.nf?familiesOf(c).find(k=>!names.some(n=>famW(n,k)>=2)):null, mono=!commit&&R2.share>=50&&R2.share>R.share+2;
+    const add=R2.nf>R.nf?familiesOf(c).find(k=>!names.some(n=>famW(n,k)>=2)):null, mono=nm2.length>=4&&!commit&&R2.share>=50&&R2.share>R.share+2;
     plan={main:R.main,fill:g,add,mono,rein,v:clamp01(0.5+(add?0.25:0)+(g?0.12:0)+(rein?0.2:0)-(mono?0.3:0)-(commit?0:(R2.share-R.share)/100))};
     if(add||g||mono||rein) parts.push(["Plan",plan.v,W.synergie*(SIMW?0.5:0.25)]); }
   // Équilibre des dégâts (profils mesurés lolalytics D+) : à partir de notre 4e pick, une équipe sans vraie source physique ou magique se contre avec un seul type de résistance
@@ -859,6 +859,14 @@ function weaknesses(names){
   if(p.peel<0.8*n) out.push("peel"); if(p.engage<0.9*n) out.push("engage"); if(p.early<1.2*n) out.push("early"); if(p.scaling<1.2*n) out.push("scaling");
   return out;
 }
+// Postes où un champion est vraiment joué : 10 % de ses games ou plus, en solo Q ou chez les pros (Lucian : ADC seulement ; Jayce : top et jungle, mid 7 %). Sert aux bans
+const _rr={}; function realRoles(c){ if(_rr[c]) return _rr[c]; const sq=r=>{ const o=(OPGG[c]||{})[r]; return o?(o.m||o.e)[1]:0; }, pn=r=>(PRO_SLOT[c+"|"+r]||{n:0}).n, sum=f=>ROLES.reduce((t,r)=>t+f(r),0), S=sum(sq), P=sum(pn);
+  const L=ROLES.filter(r=>(S&&sq(r)/S>=0.1)||(P>=15&&pn(r)/P>=0.1)); return _rr[c]=L.length?L:[CHAMPS[c].roles[0]]; }
+// Nos champions qu'il contre (nos picks, sinon nos S/A encore disponibles), seulement aux postes que l'adversaire peut encore pick
+function banHits(cfg,c,open,ours,lineup,un){ const I=ctrIndex(cfg), H=[]; realRoles(c).filter(r=>open.includes(r)).forEach(r=>{ const p=ours.find(o=>!o.flex&&o.role===r);
+    (p?[p.name]:CHAMP_NAMES.filter(o=>!un.has(o)&&CHAMPS[o].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,o)))).forEach(o=>{ const g=o!==c&&ctrGet(I,c,o,r); if(g&&g[2]>=51.5) H.push([o,g[2],r]); }); });
+  return H.sort((a,b)=>b[1]-a[1]); }
+const hitsWhy=H=>`Contre nos ${H.slice(0,3).map(h=>`${h[0]} ${h[2]==="A"?"ADC":ROLE_NAMES[h[2]].toLowerCase()} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`;
 function recommendBans(cfg,series,draft,prep,lineup,n=10){
   const us=draft.side, them=us==="B"?"R":"B";
   const ours=teamPicks(draft,us), theirs=teamPicks(draft,them);
@@ -878,9 +886,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     const inPlan=new Set(plan.map(x=>x.name));
     // Bans « pro / méta » : 45 % présence pro (picks + bans), 25 % force solo Q, 30 % danger pour nos champions S/A ; côté rouge +25 % blindable
     const PMAX=Math.max(...CHAMP_NAMES.map(c=>PRO[c]?PRO[c].p+PRO[c].b:0))||1;
-    const oursSA={}; ROLES.forEach(r=>{ oursSA[r]=CHAMP_NAMES.filter(o=>{ if(un.has(o)) return false; /* déjà joué ou banni : rien à protéger */ const t=tierFor(cfg,lineup[r],r,o); return (t==="S"||t==="A")&&CHAMPS[o].roles.includes(r); }); });
-    const dangerFor=c=>{ let s=0, hits=[]; CHAMPS[c].roles.forEach(r=>(oursSA[r]||[]).forEach(o=>{ const g=ctrGet(I,c,o,r); if(g&&g[2]>=51.5){ s+=clamp01((g[2]-50)/8); hits.push([o,g[2]]); } }));
-      hits.sort((a,b)=>b[1]-a[1]); return {v:clamp01(s/3), hits}; };
+    const dangerFor=c=>{ const hits=banHits(cfg,c,ROLES,[],lineup,un); return {v:clamp01(hits.reduce((t,h)=>t+clamp01((h[1]-50)/8),0)/3), hits}; };
     const ourT=c=>ROLES.map(r=>tierFor(cfg,lineup[r],r,c)).find(t=>t==="S"||t==="A");
     const pro=CHAMP_NAMES.filter(c=>!un.has(c)&&!inPlan.has(c)).map(c=>{ const p=PRO[c], pres=p?(p.p+p.b)/PMAX:0, m=metaInfo(c,null), dg=dangerFor(c);
       const pl=played[c], mine=ourT(c); let s=0.45*pres+0.25*m.v+0.3*dg.v+(pl?0.25:0)-(mine?0.15:0);
@@ -888,7 +894,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
       const why=["Suggestion pro / méta"]; if(mine) why.push(`Dans nos tiers ${mine} : on préfère le garder pour nous`);
       if(us==="R"){ const bi=blindInfo(cfg,c,CHAMPS[c].roles[0]); s+=0.25*bi.v; if(bi.badge==="B") why.push("Blindable : un first pick de moins pour le côté bleu"); }
       if(p&&p.p+p.b>=150) why.push(`Présent dans ${p.p+p.b} drafts pro (${p.b} bans, ${p.p} picks)`);
-      if(dg.hits.length) why.push(`Contre nos ${dg.hits.slice(0,3).map(h=>`${h[0]} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`);
+      if(dg.hits.length) why.push(hitsWhy(dg.hits));
       if(m.v>=0.6&&m.wr) why.push(`Fort en solo Q Master+ (${m.wr} %)`);
       if(pl) why.push(`Joué par ${pl.name} (${pl.g} games)`);
       if(th) why.push(`Nous a souvent battus en scrim (${th.w} V / ${th.g} games contre)`);
@@ -974,6 +980,8 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
   const best={}; out.forEach(x=>{ if(!best[x.name]||best[x.name].s<x.s) best[x.name]=x; });
+  // Survol : qui il contre chez nous, aux postes qui leur restent (affichage seulement)
+  { const open=ECands.map(R=>R.role); Object.values(best).forEach(x=>{ if(x.why.some(w=>/^Counter de votre|le contre \(/.test(w))) return; const H=banHits(cfg,x.name,open,ours,lineup,un); if(H.length) x.why.push(hitsWhy(H)); }); }
   const list=Object.values(best).sort((a,b)=>b.s-a.s);
   // Alerte : un pick peu probable mais qui casserait votre compo reste visible
   const top=list.slice(0,n), alerts=list.slice(n).filter(x=>x.danger>=0.9).sort((a,b)=>b.danger-a.danger).slice(0,2);

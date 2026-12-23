@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.29 (23/12)
+- Bans : un champion ne compte comme counter qu'aux postes où il fait 10 % de ses games ou plus, en solo Q ou chez les pros (fini Lucian mid).
+- Bans, au survol : les champions qu'il contre chez nous, avec leur poste, seulement aux postes que l'adversaire peut encore pick.
+- Alerte et malus « mono-plan » : aux picks 4 et 5 seulement.
+- Un pick exceptionnel avec une alerte est noté 98 au plus. Son libellé ne dépasse plus.
+- Bandeau de compos : seulement des compos gagnées qui contiennent tous nos picks ; quand il n'y en a plus, il disparaît. Il indique la date de la victoire et le nombre de champions changés (bannis, pris ou grillés).
+
 ## v3.28 (23/12)
 - Bandeau de compos : l'icône du ban de Jarvan IV est remontée, elle ne touche plus les forces de la compo.
 

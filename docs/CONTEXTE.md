@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.22)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.29)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -119,6 +119,8 @@ Règles de classement de Bastien :
 - Un champion déjà joué ou banni ne justifie jamais un ban.
 - **Bans 1-3** (`banPlan`) : confort du compte (volume, winrate, KDA, part de ses games). Montent : one-trick, bat nos conforts (≥ 15 games et ≥ 58 %), flex de deux joueurs, meilleur joueur, préparé par leurs bans. Descendent : contrable par nous.
 - **Bans 4-5** (`recommendBans`) : probabilité du pick × danger pour nous. Danger = counters de nos picks, duos à casser, outil qui leur manque (`banStrategy`), enfermement en un type de dégâts. Nos conforts S/A sont réduits, sauf duo adverse très fort.
+- **Postes d'un ban** (`realRoles`, v3.29) : 10 % de ses games ou plus au poste, en solo Q ou chez les pros. Au survol, `banHits` montre qui il contre chez nous (nos picks, sinon nos S/A disponibles) aux postes encore ouverts en face ; sans effet sur la note aux bans 4-5.
+- **Mono-plan** (v3.29) : alerte et malus à partir du 4e pick (1 792 compos pro alertées au 3e pick : +1,7 % ±2,3 contre l'attendu, aucun effet négatif). Exceptionnel avec alerte : 98 au plus.
 - **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
 
 ## 6. Adversaire auto et analyse finale
@@ -136,7 +138,7 @@ Règles de classement de Bastien :
 ## 7. Fiches adverses et préparation
 
 - **Compos types** (`src/compos.js`, liste `COMPOS`) : un plan et un noyau de synergies par compo, puis des remplaçants qui gardent ce plan. `node tools/compos.js` les vérifie : nos games d'abord (résultats et habitude, par champion et par duo), puis synergie solo Q, un peu de présence pro, plan tenu, faiblesses, remplaçants classés. À relancer après un patch ou un changement de tiers.
-- **Bandeau de compos** en draft (`compoIdeas`) : une aide à part, `src/engine.js` ne l'utilise jamais, un test le vérifie. Il part de nos compos gagnées. Un champion banni, pris, grillé en fearless ou hors des tiers S-A-B du joueur est remplacé par le mieux assorti aux quatre autres ; nos picks déjà faits sont gardés. 7 compos au plus, la plus forte d'abord ; un champion revient 3 fois au plus, et deux compos ont au moins 2 champions différents.
+- **Bandeau de compos** en draft (`compoIdeas`) : une aide à part, `src/engine.js` ne l'utilise jamais, un test le vérifie. Il part de nos compos gagnées qui contiennent tous nos picks (v3.29) ; s'il n'y en a plus, le bandeau disparaît, en général au 3e ou 4e pick. Un champion banni, pris, grillé en fearless ou hors des tiers S-A-B du joueur est remplacé par le mieux assorti aux quatre autres ; nos picks déjà faits sont gardés. 7 compos au plus, la plus forte d'abord ; un champion revient 3 fois au plus, et deux compos ont au moins 2 champions différents.
 - **Synergie des remplaçants** (`compoVal`) : synergie solo Q de chaque duo selon les rôles, nos résultats ensemble et l'habitude, aisance de chaque joueur, moins 3 par faiblesse de compo, 2 par outil manquant et 4 si les dégâts sont d'un seul type. 95 = notre meilleure compo gagnée. Barème choisi, pas mesuré.
 - **Ordre des picks** (`tools/compos.js`) : toutes les répartitions en 1-2-2 (bleu) et 2-1-1-1 (rouge), notées sur 4 points. Risque de perdre le champion avant ce tour, d'après nos 54 drafts complètes ; réponses adverses possibles après ce tour ; carry montré tôt ; duo pris le même tour. Puis choix de Bastien : top en counter-pick. Les poids sont un jugement, pas une mesure.
 - **Bans** : ils visent l'adversaire (`banPlan`). Une compo n'en change qu'un, contre un champion qui détruit son carry : Jarvan IV si on joue Jinx, à la place du 3e ban prévu (`compoSwap`). `compoVs` la compare à leurs champions habituels (duel de lane + counters entre rôles). `surprisePicks` : 1 game en équipe au plus, bon contre leur laner. Aucun effet sur les notes.

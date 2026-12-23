@@ -28,9 +28,9 @@ function compoVal(B,L){ let v=0, m=0, w=0; const n=L.filter(Boolean); L.forEach(
 const compoScore=(B,v)=>Math.round(Math.max(30,Math.min(95,95-(B.ref-v)*1.1)));
 // Champions possibles à un rôle, du mieux au moins bien assorti aux quatre autres
 function compoOpts(B,L,i,un){ const o=new Set(L.filter((c,k)=>c&&k!==i)); return B.pool[ROLES[i]].filter(c=>c!==L[i]&&!un.has(c)&&!o.has(c)).map(c=>{ const M=L.slice(); M[i]=c; return {c,v:compoVal(B,M)}; }).sort((a,b)=>b.v-a.v); }
-// 7 compos au plus, tirées de nos victoires, la plus forte d'abord. Nos meilleurs champions peuvent revenir, dans 3 compos au plus ; deux compos ont au moins 2 champions différents. Nos picks déjà faits sont gardés
+// 7 compos au plus, tirées de nos victoires, la plus forte d'abord. Nos meilleurs champions peuvent revenir, dans 3 compos au plus ; deux compos ont au moins 2 champions différents. Seules restent les victoires qui contiennent tous nos picks ; sinon rien, le bandeau disparaît (Bastien, 23/12)
 function compoIdeas(series,draft,lineup){ const B=compoBase(lineup), un=unavailable(series,draft), mine=teamPicks(draft,draft.side).filter(p=>p.role&&!p.flex), fix=ROLES.map(r=>(mine.find(p=>p.role===r)||{}).name||null);
-  const ideas=B.wins.map(x=>{ const L=x.c.map((c,i)=>fix[i]||(c&&!un.has(c)&&!fix.includes(c)&&B.pool[ROLES[i]].includes(c)?c:null)), kept=L.filter((c,i)=>c&&c===x.c[i]).length;
+  const names=teamPicks(draft,draft.side).map(p=>p.name), ideas=B.wins.filter(x=>names.every(n=>x.c.includes(n))&&fix.every((c,i)=>!c||c===x.c[i])).map(x=>{ const L=x.c.map((c,i)=>fix[i]||(c&&!un.has(c)&&!fix.includes(c)&&B.pool[ROLES[i]].includes(c)?c:null)), kept=L.filter((c,i)=>c&&c===x.c[i]).length;
       for(let k=0;k<2;k++) L.forEach((c,i)=>{ if(fix[i]||(c&&c===x.c[i])) return; const o=compoOpts(B,L,i,un)[0]; if(o&&(!c||o.v>compoVal(B,L))) L[i]=o.c; });
       return {id:x.id,date:x.date,L,kept,fix,from:x.c}; }).filter(x=>x.L.every(Boolean)).map(x=>({...x,v:compoVal(B,x.L)+1.5*x.kept}));
   const out=[], n={}; ideas.sort((a,b)=>b.v-a.v).forEach(x=>{ const free=x.L.filter((c,i)=>!fix[i]); if(out.length>=7||free.some(c=>(n[c]||0)>=3)||out.some(y=>free.filter(c=>!y.L.includes(c)).length<Math.min(2,free.length))) return; out.push(x); free.forEach(c=>n[c]=(n[c]||0)+1); });
