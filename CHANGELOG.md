@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.3 (23/12)
+Aucune note ne change.
+- Fin de draft : côté de la map à jouer, nos carries et les leurs (early et late), et des consignes qui nomment qui fait quoi. Les duels forts sont retirés.
+- Lanes : chaque camp de son côté, son winrate dessous, et une barre qui penche vers celui qui gagne. Même seuil pour toutes : avant, un duel estimé à 52,3 % restait « Équilibré ».
+- Le détail du pourcentage est visible, juste au-dessus d'une barre fixe : Victoire, Défaite, Partie suivante, Fin de série, Retour.
+
 ## v4.2 (23/12)
 Aucune note ne change.
 - Fin de draft refaite pour préparer la game : le pourcentage sur une ligne, comment on gagne, les lanes, un tableau early / mid / late avec des consignes par champion, puis les duels forts entre rôles. Synergies, attributs et liste des builds retirés ; le détail du pourcentage est replié.
