@@ -709,6 +709,11 @@ function prepPlan(P){ const sd=planSide(), un=new Set(live.series.locked), n=liv
      <div class="psc">${likely.length?`<div><b>Leurs picks probables</b><div class="plk">${likely.map(([c,r])=>`<span data-f="t|${esc(c)}|${r}">${av(c,"sm")}</span>`).join("")}</div></div>`:""}
      ${P.length?`<div><b>Surprises</b>${sup.length?sup.slice(0,3).map(h=>`<div class="psu" data-f="u|${esc(h.c)}|${h.r}">${av(h.c,"sm")}<span>${esc(h.c)}</span><u>›</u>${h.vs.slice(0,1).map(x=>`${av(x[0],"sm")}<em class="good">${wr1(x[1])}</em>`).join("")}</div>`).join(""):"<p>Rien d'assez fort contre ce qui reste ouvert.</p>"}</div>`:""}
 </div></div></div></section>`; }
+// Compo à travailler en scrim : des champions de nos pools qu'on prend peu, avec ses preuves. Affichage seul, indépendant de l'adversaire
+function prepTrain(){ const C=COMPOS.find(x=>x.test), sd=planSide(); if(!C) return "";
+  return `<section class="pbox"><div class="pbh"><h3>À travailler en scrim</h3><span class="muted">bien notés par l'outil, peu joués chez nous</span></div><div class="pplan"><div class="pleft"><div class="pturns">${C[sd].map((t,q)=>`<div class="pturn" style="flex:${t.length}"><div class="ptl"><b>${PLAN_TURN[sd].lab[q]}</b></div><div class="ptc">${[...t].map(r=>{ const [c,...alt]=C.picks[r], pid=prep.lineup[r], g=affinity(cfg,pid,r,c).games||0, q=((OUR_SQ[pid]||{})[c]||{}).g||0;
+    return `<div class="pplc"><div class="ppi" data-f="u|${esc(c)}|${r}">${av(c,"xl")}<span class="ppt"><b>${esc(c)}</b><span>${roleIcon(r,12)} ${esc(pid)}</span></span></div><ul><li>${g} en équipe, ${q} en solo Q</li>${alt.length?`<li>Sinon ${esc(alt.join(", "))}</li>`:""}</ul></div>`; }).join("")}</div></div>`).join("")}</div></div>
+    <div class="pside"><div class="psc"><div><b>Comment la jouer</b><p>${esc(C.how)}</p><p>${esc(C.why)}</p></div></div><div class="psc"><div><b>Preuves</b>${C.proof.map(x=>`<p>${nb(x)}</p>`).join("")}<p class="muted">${nb(C.risk)}</p></div></div></div></div></section>`; }
 function prepSettings(P){ return `<section class="card prephero"><div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px">${P.length?`<button class="btn sm" data-act="clearprep">Effacer l'adversaire</button>`:""}</div>
      <div class="lineup">${ROLES.map(r=>`<label><em>${ROLE_NAMES[r]}</em><select data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div>
      ${P.length?`<div class="lineup">${P.map((p,k)=>`<label><em>${esc(String(p.name).split("#")[0])}</em><select data-act="prole" data-k="${k}">${ROLES.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select></label>`).join("")}</div>`:""}
@@ -718,8 +723,8 @@ function prepSettings(P){ return `<section class="card prephero"><div class="row
      <div class="row"><button class="btn" data-act="applymanual">Appliquer</button></div></details></section>`; }
 function viewPrep(){ const P=prepPlayers(prep), plan=banPlan(cfg,prep,prep.lineup), best=(rankPlayers(P)[0]||{}).p;
   return `<div class="pdash"><div class="pbar"><h2>${esc(prep.team||"BBJ")} <small>contre</small> ${esc(prep.opponent||"…")}</h2>${prep.updatedAt?`<span class="muted">Profils du ${esc(String(prep.updatedAt).split(" ")[0])}</span>`:""}<span class="sp"></span>
-     ${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">op.gg ↗</a>`:""}<button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs">Nos pools</button><button class="btn sm${ui.prepEdit?" pri":""}" data-act="prepedit">Modifier</button></div>
-   ${dupWarn()}${ui.prepEdit?prepSettings(P):""}
+     ${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">op.gg ↗</a>`:""}<button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs">Nos pools</button><button class="btn sm${ui.train?" pri":""}" data-act="preptrain" title="Une compo de champions qu'on joue peu, avec ses preuves">À travailler en scrim</button><button class="btn sm${ui.prepEdit?" pri":""}" data-act="prepedit">Modifier</button></div>
+   ${dupWarn()}${ui.prepEdit?prepSettings(P):""}${ui.train?prepTrain():""}
    ${P.length?`${prepBans(P,plan)}
    <section class="pbox"><div class="pcols">${ROLES.map(r=>prepDuel(r,P,best)).join("")}</div></section>`
    :`<section class="pbox pnone">Pas encore d'adversaire préparé. Les bans et les lanes apparaîtront ici.<br><br><button class="btn" data-act="lastprep">Revoir le dernier adversaire</button></section>`}
@@ -966,6 +971,7 @@ document.addEventListener("click",e=>{
   else if(act==="addpool"){ const n=findChamp($("#addpool").value); if(!n) return flash("Champion inconnu"); (cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{})[n]="B"; saveLocal(); render(); }
   else if(act==="applymanual"){ const pl=parseManual($("#manual").value); prep.players=pl.map(p=>({name:p.name,champs:p.champs})); prep.updatedAt=new Date().toLocaleString("fr-FR"); ui.manual=false; saveLocal(); render(); }
   else if(act==="lastprep"){ fetch("team.json",{cache:"no-store"}).then(r=>r.json()).then(s=>{ if(!(s.prep&&(s.prep.players||[]).length)) return flash("Aucun adversaire enregistré"); const {opponent,link,players,updatedAt}=s.prep; Object.assign(prep,{opponent,link,players,updatedAt}); saveLocal(); render(); flash("Pour l'enlever : Modifier → Effacer l'adversaire"); }).catch(()=>flash("Chargement impossible")); }
+  else if(act==="preptrain"){ ui.train=!ui.train; render(); }
   else if(act==="prepedit"){ ui.prepEdit=!ui.prepEdit; render(); }
   else if(act==="prepside"){ ui.prepSide=b.dataset.v; ui.planK=0; ui.planSel=null; render(); }
   else if(act==="prepplan"){ ui.planK=+b.dataset.k; ui.planSel=null; render(); }

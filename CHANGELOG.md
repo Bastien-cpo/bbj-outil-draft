@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.10 (23/12)
+Aucune note ne change, ni les bans, ni l'adversaire auto.
+- Préparation : bouton « À travailler en scrim ». Une compo de champions qu'on joue peu (5 games en équipe au plus) : Zaahen, Xin Zhao, Ryze, Ashe, Seraphine, avec l'ordre de pick par côté, les remplaçants, la façon de la jouer et ses preuves.
+- Choisie parmi toutes les compos possibles avec ces champions : elle reste première en doublant le poids des synergies. Xin Zhao + Ashe + Seraphine : 61 % de victoires sur 240 games pro. À revoir : Zaahen, 6 games pro seulement avec ce trio.
+- Aucun titulaire de nos trois compos types : elle reste jouable en fearless après elles. Elle remplace la version avec K'Sante et Annie, jamais affichée.
+- Le plan de game ne peut plus piocher dans une compo encore à travailler.
+
 ## v4.9 (23/12)
 Réglages tirés du rejeu de nos 50 drafts. Des notes changent dans nos conseils de picks. Les bans ne bougent pas ; l'adversaire auto n'est touché que par la mise à jour des données pro.
 - Synergie : 40 % de poids en moins dans nos conseils. Elle pesait presque autant que la lane, pour un effet mesuré plus faible.
