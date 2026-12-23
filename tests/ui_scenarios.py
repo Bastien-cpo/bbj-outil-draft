@@ -59,6 +59,9 @@ async def preparation(b):
     if await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'préparation {W} : débordement horizontal')
     if W>=1280 and await pg.evaluate("document.documentElement.scrollHeight>innerHeight+2"): E.append(f'préparation {W} : ne tient pas sur un écran')
     txt=await pg.inner_text('#view')
+    if W==1536:
+      await pg.evaluate("clearPrep();render()"); await pg.click('[data-act=lastprep]'); await pg.wait_for_timeout(400)
+      if not await pg.locator('.pch1').count(): E.append('préparation : dernier adversaire non rechargé')
     if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'préparation {W} : texte cassé')
     await pg.locator('.pch1').first.click(); ok=await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
     await pg.locator('.pcomp').first.click(); ok=ok and await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')

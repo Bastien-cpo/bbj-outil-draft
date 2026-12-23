@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.34 (23/12)
+Aucune note ne change.
+- Préparation sans match prévu : bouton « Revoir le dernier adversaire ». « Effacer l'adversaire » est directement dans « Modifier ».
+
 ## v3.33 (23/12)
 - Préparation refaite en tableau de bord, sur un seul écran : bans en portraits, lane par lane (leur pool, puis nos réponses contre tout ce pool et les picks surprise), compos dans l'ordre des picks, en bleu ou en rouge.
 - Le détail passe au survol, dans la fiche du joueur et dans celle de la compo. Les champs de saisie sont derrière « Modifier ». Champions déjà joués en fearless : grisés.

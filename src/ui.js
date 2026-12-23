@@ -700,20 +700,20 @@ function prepCompoModal(){ const C=COMPOS[ui.prepCompo]; if(!C) return "";
   return `<div class="scmodal" data-act="prepcompo" data-k="-1"><div class="scbox" data-act="none"><div class="schead"><div><b>${esc(C.n)}</b></div><button class="btn sm" data-act="prepcompo" data-k="-1">✕</button></div>
     <div class="cpg">${ROLES.map(r=>`<div>${av(C.picks[r][0],"lg")}<b>${esc(C.picks[r][0])}</b><span class="muted">${C.picks[r].slice(1).map(esc).join(", ")}</span></div>`).join("")}</div>
     <h4>Plan</h4><p>${esc(C.how)}</p><h4>Ordre des picks</h4><p>${esc(C.why)}</p><h4>Duos</h4><p>${esc(C.duo)}</p></div></div>`; }
-function prepSettings(P){ return `<section class="card prephero"><div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px"></div>
+function prepSettings(P){ return `<section class="card prephero"><div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px">${P.length?`<button class="btn sm" data-act="clearprep">Effacer l'adversaire</button>`:""}</div>
      <div class="lineup">${ROLES.map(r=>`<label><em>${ROLE_NAMES[r]}</em><select data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div>
      ${P.length?`<div class="lineup">${P.map((p,k)=>`<label><em>${esc(String(p.name).split("#")[0])}</em><select data-act="prole" data-k="${k}">${ROLES.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select></label>`).join("")}</div>`:""}
      <details ${ui.manual?"open":""}><summary>Saisie manuelle des profils adverses</summary>
      <p class="muted">Une ligne par joueur : <b>Pseudo : Champion games WR, …</b> (ex. <i>Adv : Ornn 182 53, Garen 60 59</i>).</p>
      <textarea id="manual" rows="5">${esc(P.map(p=>p.name+" : "+p.list.map(x=>`${x.c} ${x.g} ${x.wr??""}`.trim()).join(", ")).join("\n"))}</textarea>
-     <div class="row"><button class="btn" data-act="applymanual">Appliquer</button><button class="btn" data-act="clearprep">Effacer l'adversaire</button></div></details></section>`; }
+     <div class="row"><button class="btn" data-act="applymanual">Appliquer</button></div></details></section>`; }
 function viewPrep(){ const P=prepPlayers(prep), plan=banPlan(cfg,prep,prep.lineup), sup=P.length?surprisePicks(cfg,P,prep.lineup):[], best=(rankPlayers(P)[0]||{}).p;
   return `<div class="pdash"><div class="pbar"><h2>${esc(prep.team||"BBJ")} <small>contre</small> ${esc(prep.opponent||"…")}</h2>${prep.updatedAt?`<span class="muted">Profils du ${esc(String(prep.updatedAt).split(" ")[0])}</span>`:""}<span class="sp"></span>
      ${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">op.gg ↗</a>`:""}<button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs">Nos pools</button><button class="btn sm${ui.prepEdit?" pri":""}" data-act="prepedit">Modifier</button></div>
    ${dupWarn()}${ui.prepEdit?prepSettings(P):""}
    ${P.length?`<section class="pbox"><div class="pbh"><h3>Bans</h3><span class="muted">par priorité</span></div>${prepBans(P,plan)}</section>
    <section class="pbox"><div class="pbh"><h3>Lane par lane</h3><span class="muted">leur pool, puis nos réponses contre tout ce pool</span></div><div class="pcols">${ROLES.map(r=>prepDuel(r,P,sup.find(x=>x.r===r),best)).join("")}</div></section>`
-   :`<section class="pbox pnone">Pas encore d'adversaire préparé. Les bans et les lanes apparaîtront ici.</section>`}
+   :`<section class="pbox pnone">Pas encore d'adversaire préparé. Les bans et les lanes apparaîtront ici.<br><br><button class="btn" data-act="lastprep">Revoir le dernier adversaire</button></section>`}
    ${prepCompos(P,plan)}</div>${ui.scout?scoutModal():""}${ui.prepCompo!=null?prepCompoModal():""}`; }
 function dupWarn(){ const v=ROLES.map(r=>prep.lineup[r]); const d=v.filter((p,k)=>v.indexOf(p)!==k); return d.length?`<div class="warn">⚠ ${esc(d.join(", "))} est placé sur deux rôles.</div>`:""; }
 
@@ -953,6 +953,7 @@ document.addEventListener("click",e=>{
     if(t==="-") delete T[c]; else if(t!=="x") T[c]=t; ui.tierPop=null; if(t!=="x") saveLocal(); render(); }
   else if(act==="addpool"){ const n=findChamp($("#addpool").value); if(!n) return flash("Champion inconnu"); (cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{})[n]="B"; saveLocal(); render(); }
   else if(act==="applymanual"){ const pl=parseManual($("#manual").value); prep.players=pl.map(p=>({name:p.name,champs:p.champs})); prep.updatedAt=new Date().toLocaleString("fr-FR"); ui.manual=false; saveLocal(); render(); }
+  else if(act==="lastprep"){ fetch("team.json",{cache:"no-store"}).then(r=>r.json()).then(s=>{ if(!(s.prep&&(s.prep.players||[]).length)) return flash("Aucun adversaire enregistré"); const {opponent,link,players,updatedAt}=s.prep; Object.assign(prep,{opponent,link,players,updatedAt}); saveLocal(); render(); flash("Pour l'enlever : Modifier → Effacer l'adversaire"); }).catch(()=>flash("Chargement impossible")); }
   else if(act==="prepedit"){ ui.prepEdit=!ui.prepEdit; render(); }
   else if(act==="prepside"){ ui.prepSide=b.dataset.v; render(); }
   else if(act==="prepcompo"){ const k=+b.dataset.k; ui.prepCompo=k<0?null:k; render(); }
