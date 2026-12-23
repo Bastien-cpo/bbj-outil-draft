@@ -578,13 +578,13 @@ function boardCol(team,d,ro){
   return `<div class="colw"><div class="tname ${team}">${esc(name)}${bp.length?`<span class="tbp" title="Nos bans préparés">${bp.map((c,k)=>`<span class="${gone.has(c)?"off":""}"><i>${k+1}</i>${av(c,"sm")}</span>`).join("")}</span>`:""}</div><div class="col ${team}${d.side===team?" us":""}${active?" active":""}">
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${famSummary(teamPicksNames(d,team),team===d.side)}</div></div>`;
 }
-// ---- Maquettes de design (v3.39) : visibles seulement avec ?design=a, b ou c dans l'adresse. Splash arts officiels chargés depuis CommunityDragon ; sans réseau, le portrait habituel reste
-const DESIGN=(()=>{ try{ return (new URLSearchParams(location.search).get("design")||"").toLowerCase(); }catch(e){ return ""; } })(), SKIN=["a","b","c","0"].includes(DESIGN);
+// ---- Maquettes de design (v3.39) : visibles seulement avec ?design=1, 2 ou 3 dans l'adresse. Splash arts officiels chargés depuis CommunityDragon ; sans réseau, le portrait habituel reste
+const DESIGN=(()=>{ try{ const v=(new URLSearchParams(location.search).get("design")||"").toLowerCase(); return {a:"1",b:"2",c:"3"}[v]||v; }catch(e){ return ""; } })(), SKIN=["1","2","3","0"].includes(DESIGN);
 const RIOT_ID={}; Object.keys(RIOT_KEY).forEach(k=>RIOT_ID[RIOT_KEY[k]]=k);
 let skin=SKIN&&DESIGN!=="0"?DESIGN:"";
 const splash=c=>skin&&RIOT_ID[c]?`<img class="spl" alt="" src="https://cdn.communitydragon.org/latest/champion/${RIOT_ID[c]}/splash-art/centered" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
-function applySkin(){ if(!SKIN) return; document.body.classList.toggle("neo",!!skin); document.body.classList.toggle("neo-b",skin==="b"); document.body.classList.toggle("neo-c",skin==="c"); let b=$("#skins"); if(!b){ b=document.createElement("div"); b.id="skins"; document.body.appendChild(b); }
-  b.innerHTML=`<span>Maquette</span>${[["","Actuel"],["a","A"],["b","B"],["c","C · BBJ"]].map(([v,t])=>`<button data-act="skin" data-v="${v}" class="${skin===v?"on":""}">${t}</button>`).join("")}`; }
+function applySkin(){ if(!SKIN) return; document.body.classList.toggle("neo",!!skin); ["1","2","3"].forEach(v=>document.body.classList.toggle("neo-"+v,skin===v)); let b=$("#skins"); if(!b){ b=document.createElement("div"); b.id="skins"; document.body.appendChild(b); }
+  b.innerHTML=`${[["","Actuel"],["1","1 Noir"],["2","2 Verre"],["3","3 Bleu"]].map(([v,t])=>`<button data-act="skin" data-v="${v}" class="${skin===v?"on":""}">${t}</button>`).join("")}`; }
 // Familles de jeu : icônes à côté de chaque pick + bilan de la compo (présent / manquant)
 function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}</span>`:""; }
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }

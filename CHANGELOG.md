@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.43 (23/12)
+Aucune note ne change.
+- Préparation : le nombre de games des champions qu'on bannit n'est plus rogné.
+- Trois nouvelles maquettes remplacent A, B et C : `?design=1` (noir et or), `2` (verre), `3` (bleu nuit et or). Plus de marron, bans carrés et mieux visibles, fiches adverses entourées d'or, rôles jamais coupés. Les contours, notes, mots-clés, forces et manques gardent les couleurs de l'outil.
+
 ## v3.42 (23/12)
 Aucune note ne change. Rien ne change dans l'outil normal.
 - Maquette C calmée : plus de filtre de couleur sur les champions, plus de halos, fond brun neutre. Le vert et le violet ne servent plus que de repères fins pour les deux camps.
