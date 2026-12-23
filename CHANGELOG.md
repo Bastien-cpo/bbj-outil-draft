@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.28 (23/12)
+- Bandeau de compos : l'icône du ban de Jarvan IV est remontée, elle ne touche plus les forces de la compo.
+
 ## v3.27 (23/12)
 - Bandeau de compos : l'icône du ban de Jarvan IV est bien à côté du titre, son trait rouge ne déborde plus.
 
