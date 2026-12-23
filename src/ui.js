@@ -411,11 +411,12 @@ function compoRow(){ const B=compoBase(prep.lineup), I=memo("compos",()=>compoId
   let k=I.findIndex(x=>x.id===ui.compoId); if(k<0) k=Math.min(ui.compoK||0,I.length-1); ui.compoK=k; const x=I[k], un=unavailable(live.series,live.draft), L=x.L.slice();
   if(ui.compoOv&&ui.compoOv.id===x.id) ROLES.forEach((r,i)=>{ const c=ui.compoOv[r]; if(c&&!x.fix[i]&&!un.has(c)&&!L.some((y,j)=>y===c&&j!==i)) L[i]=c; });
   const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[], jinx=L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV");
-  return `<div class="cpb"><div class="cpx">${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}</div>
-    <div class="cph"><button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente" title="Compo ${k+1} sur ${I.length}">‹</button>
+  return `<div class="rrow cpb"><div class="rl"><b>Compos</b><span>Idées tirées de nos victoires</span></div>
+    <div class="cph"><button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente">‹</button>
      ${L.map((c,i)=>`<button class="cpc${x.fix[i]?" got":i===sel?" now":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}"`} aria-label="${esc(c)}">${av(c)}</button>`).join("")}
-     <button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante" title="Compo ${k+1} sur ${I.length}">›</button></div>
-    <div class="cpx">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</div></div>`; }
+     <button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante">›</button></div>
+    <div class="cpx">${alt.length?alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")
+      :`<span class="cpt"><span class="cpd" aria-label="Compo ${k+1} sur ${I.length}">${I.map((_,j)=>`<i${j===k?' class="on"':""}></i>`).join("")}</span>Clic sur un champion : remplaçants</span>${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}`}</div></div>`; }
 function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">
