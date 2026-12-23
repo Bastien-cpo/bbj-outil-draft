@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.25 (23/12)
+- Bandeau de compos : le plan de la compo (« Protéger Jinx », « Engage »…), ses dégâts et son tempo s'affichent à gauche, les 5 champions passent à droite.
+
 ## v3.24 (23/12)
 - Bandeau de compos : les 5 champions sont plus grands et occupent toute la ligne. Les remplaçants s'ouvrent dans un petit menu sous le champion cliqué.
 

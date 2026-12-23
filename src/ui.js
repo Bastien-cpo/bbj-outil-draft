@@ -411,9 +411,10 @@ function compoRow(){ const B=compoBase(prep.lineup), I=memo("compos",()=>compoId
   let k=I.findIndex(x=>x.id===ui.compoId); if(k<0) k=Math.min(ui.compoK||0,I.length-1); ui.compoK=k; const x=I[k], un=unavailable(live.series,live.draft), L=x.L.slice();
   if(ui.compoOv&&ui.compoOv.id===x.id) ROLES.forEach((r,i)=>{ const c=ui.compoOv[r]; if(c&&!x.fix[i]&&!un.has(c)&&!L.some((y,j)=>y===c&&j!==i)) L[i]=c; });
   const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[], jinx=L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV");
-  const menu=alt.length?`<span class="cpm">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</span>`:"";
-  return `<div class="rrow cpb"><div class="rl"><b>Compos <em>${k+1}/${I.length}</em></b><span>Idées tirées de nos victoires</span></div>
+  const at=compoAttr(L), menu=alt.length?`<span class="cpm">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</span>`:"";
+  return `<div class="rrow cpb"><div class="rl"><b>Compos <em>${k+1}/${I.length}</em></b><span>Tirées de nos victoires</span></div>
     <button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente">‹</button>
+    <div class="cpat"><b>${esc(at.plan)}</b><span>${esc(at.sub)}</span></div>
     <div class="cph">${L.map((c,i)=>`<span class="cpw"><button class="cpc${x.fix[i]?" got":i===sel?" now":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}" aria-expanded="${i===sel}"`} aria-label="${esc(c)}">${av(c)}</button>${i===sel?menu:""}</span>`).join("")}</div>
     ${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}<button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante">›</button></div>`; }
 function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
