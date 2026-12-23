@@ -44,7 +44,7 @@ function render(){ try{ resolveFlex(); refreshTeamFP(); }catch(e){} // avant tou
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===(ui.tab==="pools"?"prep":ui.tab)));
   const v={draft:viewDraft,prep:viewPrep,pools:viewPools,hist:viewHistory}[ui.tab]||viewDraft;
   const ae=document.activeElement, keep=ae&&(ae.id==="gq"||ae.id==="misslk")?[ae.selectionStart,ae.selectionEnd]:null;
-  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); renderSync(); saveLocal(); fitRows();
+  $("#view").innerHTML=v()+(ui.tuto?tutoModal():"")+(ui.bld?buildModal():""); if(ui.sim) setTimeout(simTick,0); if(keep){ const g=$("#"+ae.id); if(g){ if(ae.id==="misslk") g.value=ae.value; g.focus({preventScroll:true}); try{ g.setSelectionRange(keep[0],keep[1]); }catch(e){} } } const tp=$("#tip"); if(tp) tp.classList.remove("on"); document.body.classList.toggle("drafting",ui.tab==="draft"); document.body.classList.toggle("prepping",ui.tab==="prep"); renderSync(); saveLocal(); fitRows();
 }
 // Rafraîchissement ciblé de l'écran de draft (grille, barre de confirmation, cases, sélection) sans recalculer les suggestions
 function patchDraft(o){ const ar=ui.tab==="draft"&&ui.viewGame==null&&!ui.scout&&!ui.tuto&&!ui.bld?$("#view .arena"):null; if(!ar) return render();
@@ -628,7 +628,7 @@ function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>
   <p class="muted">Réglé sur 12 781 games pro 2026. Le pourcentage y tombe juste : 58 % ou plus annoncé, 60 % de victoires ; 42 % ou moins, 39 %. À champions de même force, le plan de jeu change très peu le résultat. Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
   <h3>Adversaire auto (simulation sans Drafter)</h3><p>Bouton <b>Adversaire auto</b> : l'outil joue les bans et picks adverses à leur tour, avec le même moteur que nos conseils (matchups contre nos picks, synergies, familles, blind, ordre de pick pro). Avec un adversaire préparé, il drafte dans le pool de ses joueurs ; sinon, méta solo Q Diamant+ et pro. ↶ Retour met la simulation en pause.</p>
   <table>${R("▾ Famille assumée","Seulement des champions du plan réellement joués à ce rôle, le meilleur selon le moteur. Split : le top seulement. Sans famille : les meilleurs picks. Chaque tirage a ses goûts : drafts variées")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
-  <h3>Les onglets</h3><table>${R("Préparation","Avant-match : plan de bans expliqué et profils de leurs joueurs")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}</table>
+  <h3>Les onglets</h3><table>${R("Préparation","Tableau de bord d'avant-match. Survole un champion pour le détail, clique un joueur pour sa fiche, une compo pour son plan. « Lane par lane » : +2,2 = 2,2 % de victoires de plus que 50 % contre tout son pool. Grisé = déjà joué (fearless)")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Séries, résultats et stats des games")}</table>
   <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
   ${bookmarkCard()}
   <p class="muted">Ce tuto se rouvre avec le bouton <b>Tuto</b> en haut.</p></div></div>`; }
@@ -674,47 +674,47 @@ function scoutModal(){
   </div></div>`;
 }
 
-// ---------- Préparation ----------
-function compoCards(P,plan){ const best=compoBest(cfg,P);
-  const ord=(C,s)=>C[s].map(t=>[...t].map(r=>esc(C.picks[r][0])).join(" + ")).join(" → ");
-  return `<section class="card"><h3>Nos compos</h3><p class="muted">Des idées quand vous en manquez, ou pour vous reprendre après une défaite. Elles ne changent ni les notes ni les conseils de l'outil. Aucun titulaire en commun entre les trois.</p><div class="pcards">${COMPOS.map(C=>{ const w=compoSwap(C,plan);
-    return `<div class="pcard"><div class="phead"><b>${C.test?"À essayer en scrim":"Game "+C.g} · ${esc(C.n)}</b>${C===best?'<span class="tag ok">la plus forte contre eux</span>':""}</div>
-     <div class="cpg">${ROLES.map(r=>`<div>${av(C.picks[r][0],"md")}<b>${esc(C.picks[r][0])}</b><span class="muted">${C.picks[r].slice(1).map(esc).join(", ")}</span></div>`).join("")}</div>
-     <p><b>Plan</b> ${esc(C.how)}</p><p class="muted">Duos : ${esc(C.duo)}</p><p class="muted"><b>Bleu</b> ${ord(C,"B")}<br><b>Rouge</b> ${ord(C,"R")}<br>${esc(C.why)}</p>${w?`<p><b>Ban à changer</b> ${esc(w.ban)} à la place de ${w.out?esc(w.out):"votre ban le moins utile"}</p>`:""}</div>`; }).join("")}</div></section>`; }
-function prepBrief(P,plan){ if(!P.length) return ""; const w=P.map(p=>({p,w:poolWear(p)})).filter(x=>x.w).sort((a,b)=>b.w.share-a.w.share)[0];
-  return `<section class="card"><h3>En bref</h3><ul class="brief">${w&&w.w.share>=0.3?`<li><b>Joueur à viser :</b> ${esc(w.p.name.split("#")[0])} (${ROLE_NAMES[w.p.role].toLowerCase()}), ${Math.round(100*w.w.share)} % de ses games sur ${esc(w.w.main.c)}. Une fois ${esc(w.w.main.c)} joué ou banni, il lui reste surtout ${esc(w.w.next.c)} (${w.w.next.g} games).</li>`:""}
-    ${plan.length?`<li><b>Bans prioritaires :</b> ${plan.slice(0,3).map(x=>esc(x.name)).join(", ")}.</li>`:""}<li><b>Notre game 1 :</b> compo ${esc(COMPOS[0].n)} (${esc(COMPOS[0].duo)}).${(b=>b&&b!==COMPOS[0]?` La compo ${esc(b.n)} est mieux placée contre eux : à jouer dès la game 1.`:"")(compoBest(cfg,P))}</li></ul></section>`; }
-function surpriseCard(P){ const L=P.length?surprisePicks(cfg,P,prep.lineup):[]; return L.length?`<section class="card"><h3>Picks surprise</h3><p class="muted">Peu joués chez nous, forts contre leurs champions habituels. À essayer en scrim avant le match.</p><div class="pcards">${L.map(x=>`<div class="pcard sup">${av(x.c,"lg")}<div><b>${esc(x.c)}</b> <span class="muted">${ROLE_NAMES[x.r].toLowerCase()} · ${esc(prep.lineup[x.r])}</span><br>Bat ${x.beats.map(esc).join(", ")}</div></div>`).join("")}</div></section>`:""; }
-function viewPrep(){
-  const plan=banPlan(cfg,prep,prep.lineup), P=prepPlayers(prep);
-  const pg=(p,c)=>(p&&(p.all||p.list||[]).find(y=>y.c===c))||null;
-  const wrc=w=>w==null?"":w>=55?"good":w<=47?"bad":"";
-  const banRows=plan.slice(0,7).map((x,k)=>{ const pl=P.find(q=>q.name===x.player), g=pg(pl,x.name);
-    return `<tr><td class="rk">${k+1}</td><td class="bc">${av(x.name,"md")}<b>${esc(x.name)}</b></td>
-     <td>${roleIcon(x.role,16)} ${esc(String(x.player).split("#")[0])}</td>
-     <td class="num">${g?`${g.g} g`:"—"}${g&&g.wr!=null?` <span class="${wrc(g.wr)}">${g.wr} %</span>`:""}</td>
-     <td><div class="btags">${x.tags.map(t=>`<span class="tag ${t==="Meilleur joueur"?"star":"ok"}" ${t.startsWith("Contrable par nous")&&x.counters.length?`title="${esc(x.counters.slice(0,3).map(o=>`${o.champ} (${o.player}, ${o.wr} %)`).join(", "))}"`:""}>${esc(t)}</span>`).join("")}</div>
-     <div class="muted bwhy1">${esc(x.why.join(" · "))}</div></td></tr>`; }).join("");
-  const card=p=>{ const L=(p.list||[]).filter(x=>x.g>=5).slice(0,12), mx=Math.max(1,...L.map(x=>x.g));
-    return `<div class="pcard"><div class="phead">${roleIcon(p.role,22)}<b>${esc(String(p.name).split("#")[0])}</b><span class="muted">${esc(p.rank||"")}${p.peak?` · pic ${esc(p.peak)}`:""}</span>
-      <select data-act="prole" data-k="${P.indexOf(p)}">${ROLES.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select></div>
-     ${p.note?`<p class="pnote">${esc(p.note)}</p>`:""}
-     <div class="pchamps">${L.map(x=>`<div class="pch" title="${esc(`${x.c} : ${x.g} games${x.wr!=null?`, ${x.wr} %`:""}`)}">${av(x.c,"md")}<span class="pg">${x.g}</span><i class="bar"><s style="width:${Math.round(100*x.g/mx)}%"></s></i><em class="${wrc(x.wr)}">${x.wr!=null?x.wr+" %":""}</em></div>`).join("")||'<span class="muted">Moins de 5 games sur chaque champion.</span>'}</div></div>`; };
-  return `<section class="card prephero"><div class="row" style="justify-content:space-between"><h3>Avant-match${prep.opponent?` : BBJ contre ${esc(prep.opponent)}`:""}</h3><button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs (scrims, solo Q)">Nos pools</button></div>
-     <div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px">${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">Leurs op.gg ↗</a>`:""}</div>
+// ---------- Préparation : tableau de bord sur un écran (v3.33). Le détail est au survol, dans les fiches et derrière « Modifier » ----------
+const wrCls=w=>w==null?"":w>=55?"good":w<=47?"bad":"";
+const shortRank=t=>String(t||"").replace(/\s*\(.*$/,"").replace(/^(\S+)\s+(\d)\s+.*$/,"$1 $2"); // « Diamant 2 22 LP » → « Diamant 2 » ; « Maître 350 LP » reste entier
+// Nos champions (tiers S à B) les mieux placés contre tout le pool d'un joueur : winrate de lane pondéré par ses games
+function prepAnswers(p,sup){ const r=p.role, L=p.list.filter(x=>x.g>=5).slice(0,8), S=L.reduce((t,x)=>t+x.g,0), I=ctrIndex(cfg); if(!S) return [];
+  return CHAMP_NAMES.filter(c=>["S","A","B"].includes(tierFor(cfg,prep.lineup[r],r,c))&&!live.series.locked.includes(c)&&!(sup&&sup.c===c)).map(c=>{ let v=0,k=0; const b=[]; L.forEach(x=>{ const w=x.c===c?null:laneWR(I,c,x.c,r); if(w==null) return; k+=x.g; v+=x.g*(w-50); if(w>=51) b.push(x.c); }); return k>=0.5*S?{c,v:v/k,b}:null; })
+    .filter(x=>x&&x.v>0.2).sort((a,b)=>b.v-a.v).slice(0,sup?3:4); }
+function prepBans(P,plan){ return `<div class="pbans">${plan.slice(0,7).map((x,k)=>{ const pl=P.find(q=>q.name===x.player), g=pl&&(pl.all||pl.list).find(y=>y.c===x.name), tag=x.tags.find(t=>!/^Contrable|^Meilleur/.test(t));
+    return `<div class="pban${k<3?" top":""}${live.series.locked.includes(x.name)?" off":""}" title="${esc(`${x.name} · ${x.why.join(" · ")}`)}"><span class="pbi">${av(x.name,"lg")}<i>${k+1}</i></span><div><b>${esc(x.name)}</b><span>${roleIcon(x.role,13)} ${esc(String(x.player).split("#")[0])}</span>
+      <span>${g?`${g.g} g${g.wr!=null?` · <em class="${wrCls(g.wr)}">${g.wr} %</em>`:""}`:""}</span>${tag?`<span class="pbt">${esc(tag)}</span>`:""}</div>${x.counters.length?`<span class="pbc" title="${esc("Nos counters : "+x.counters.slice(0,2).map(o=>`${o.champ} (${o.player}, ${o.wr} %)`).join(", "))}">${x.counters.slice(0,2).map(o=>av(o.champ,"sm")).join("")}</span>`:""}</div>`; }).join("")}</div>`; }
+function prepDuel(r,P,sup,best){ const p=P.find(x=>x.role===r), us=prep.lineup[r], lk=live.series.locked; if(!p) return `<div class="pcol"><div class="pch1">${roleIcon(r,20)}<b>${ROLE_NAMES[r]}</b></div><span class="muted">Pas de profil</span></div>`;
+  const L=(p.list||[]).filter(x=>x.g>=5).slice(0,9), S=(p.list||[]).reduce((t,x)=>t+x.g,0)||1, w=L[0]?L[0].g/S:0, A=prepAnswers(p,sup);
+  const ch=(x,k)=>`<span class="pcc${k?k<3?" m":" s":" l"}${lk.includes(x.c)?" off":""}" title="${esc(`${x.c} : ${x.g} games${x.wr!=null?`, ${x.wr} %`:""}${lk.includes(x.c)?" · déjà joué (fearless)":""}`)}">${av(x.c)}<b>${x.g}</b><em class="${wrCls(x.wr)}">${x.wr!=null?x.wr+" %":""}</em></span>`;
+  return `<div class="pcol"><button class="pch1" data-act="scout" data-r="${r}" title="${esc(p.note||"Voir sa fiche")}">${roleIcon(r,20)}<b>${esc(String(p.name).split("#")[0])}</b>${best===p?'<i title="Leur meilleur joueur">★</i>':""}<span>${esc(shortRank(p.rank))}</span></button>
+    <div class="pcp">${L.map(ch).join("")||'<span class="muted">Moins de 5 games par champion</span>'}</div>
+    ${w>=0.3?`<div class="pwear" title="Une fois ${esc(L[0].c)} joué ou banni, il perd ${Math.round(100*w)} % de ses games"><i style="width:${Math.round(100*w)}%"></i><span>${Math.round(100*w)} % sur ${esc(L[0].c)}</span></div>`:""}
+    <div class="pus"><div class="pusn">${esc(us)}</div><div class="pusa">${A.map(x=>`<span title="${esc(`${x.c} contre son pool : ${(50+x.v).toFixed(1)} %${x.b.length?` · bat ${x.b.slice(0,4).join(", ")}`:""}`)}">${av(x.c,"md")}<em class="good">+${x.v.toFixed(1).replace(".",",")}</em></span>`).join("")}${sup?`<span class="sup1" title="${esc(`Pick surprise, à essayer en scrim : ${sup.c} bat ${sup.beats.join(", ")}`)}">${av(sup.c,"md")}<em>surprise</em></span>`:""}${A.length||sup?"":'<span class="muted">Pas de réponse nette</span>'}</div></div></div>`; }
+function prepCompos(P,plan){ const best=compoBest(cfg,P), sd=ui.prepSide||"B", lk=live.series.locked;
+  return `<section class="pbox"><div class="pbh"><h3>Nos compos</h3><span class="muted">dans l'ordre des picks</span><div class="seg">${["B","R"].map(s=>`<button data-act="prepside" data-v="${s}" class="${s===sd?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div></div>
+   <div class="pcomps">${COMPOS.map((C,k)=>{ const w=compoSwap(C,plan), a=compoAttr(ROLES.map(r=>C.picks[r][0]));
+    return `<button class="pcomp${C===best?" best":""}" data-act="prepcompo" data-k="${k}" title="Voir le plan de jeu"><span class="pcn"><b>${C.test?"Scrim":"G"+C.g} · ${esc(C.n)}</b>${C===best?'<i class="ok">meilleure contre eux</i>':a.forces.map(f=>`<i>${esc(f)}</i>`).join("")}${w?`<span class="ban sm" title="Ban à changer : ${esc(w.ban)}${w.out?" à la place de "+esc(w.out):""}">${av(w.ban,"sm")}</span>`:""}</span>
+     <span class="pcf">${C[sd].map(t=>`<span class="pcg">${[...t].map(r=>{ const [c,...o]=C.picks[r]; return `<span class="${lk.includes(c)?"off":""}">${av(c,"lg")}<span class="pcr">${o.map(x=>av(x,"xs")).join("")}</span></span>`; }).join("")}</span>`).join('<u>›</u>')}</span></button>`; }).join("")}</div></section>`; }
+function prepCompoModal(){ const C=COMPOS[ui.prepCompo]; if(!C) return "";
+  return `<div class="scmodal" data-act="prepcompo" data-k="-1"><div class="scbox" data-act="none"><div class="schead"><div><b>${esc(C.n)}</b></div><button class="btn sm" data-act="prepcompo" data-k="-1">✕</button></div>
+    <div class="cpg">${ROLES.map(r=>`<div>${av(C.picks[r][0],"lg")}<b>${esc(C.picks[r][0])}</b><span class="muted">${C.picks[r].slice(1).map(esc).join(", ")}</span></div>`).join("")}</div>
+    <h4>Plan</h4><p>${esc(C.how)}</p><h4>Ordre des picks</h4><p>${esc(C.why)}</p><h4>Duos</h4><p>${esc(C.duo)}</p></div></div>`; }
+function prepSettings(P){ return `<section class="card prephero"><div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px"></div>
      <div class="lineup">${ROLES.map(r=>`<label><em>${ROLE_NAMES[r]}</em><select data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div>
-     ${dupWarn()}${prep.updatedAt?`<p class="muted">Profils adverses du ${esc(prep.updatedAt)}.</p>`:""}</section>
-   ${prepBrief(P,plan)}${compoCards(P,plan)}${surpriseCard(P)}
-   <section class="card"><h3>Plan de bans</h3>
-     ${plan.length?`<p class="muted">Classés par priorité. À discuter ensemble avant la série : en fearless, chaque ban écarté peut être pické contre nous.</p>
-     <table class="bantab"><thead><tr><th>#</th><th>Champion</th><th>Joueur</th><th>Son pool</th><th>Pourquoi</th></tr></thead><tbody>${banRows}</tbody></table>`
-     :`<div class="muted">Pas encore de profils adverses.</div>`}</section>
-   ${P.length?`<section class="card"><h3>Leurs joueurs</h3><div class="pcards">${ROLES.map(r=>P.find(p=>p.role===r)).filter(Boolean).concat(P.filter(p=>!p.role)).map(card).join("")}</div></section>`:""}
-   <details class="card" ${ui.manual?"open":""}><summary><h3>Saisie manuelle des profils</h3></summary>
+     ${P.length?`<div class="lineup">${P.map((p,k)=>`<label><em>${esc(String(p.name).split("#")[0])}</em><select data-act="prole" data-k="${k}">${ROLES.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select></label>`).join("")}</div>`:""}
+     <details ${ui.manual?"open":""}><summary>Saisie manuelle des profils adverses</summary>
      <p class="muted">Une ligne par joueur : <b>Pseudo : Champion games WR, …</b> (ex. <i>Adv : Ornn 182 53, Garen 60 59</i>).</p>
      <textarea id="manual" rows="5">${esc(P.map(p=>p.name+" : "+p.list.map(x=>`${x.c} ${x.g} ${x.wr??""}`.trim()).join(", ")).join("\n"))}</textarea>
-     <div class="row"><button class="btn" data-act="applymanual">Appliquer</button><button class="btn" data-act="clearprep">Effacer l'adversaire</button></div></details>`;
-}
+     <div class="row"><button class="btn" data-act="applymanual">Appliquer</button><button class="btn" data-act="clearprep">Effacer l'adversaire</button></div></details></section>`; }
+function viewPrep(){ const P=prepPlayers(prep), plan=banPlan(cfg,prep,prep.lineup), sup=P.length?surprisePicks(cfg,P,prep.lineup):[], best=(rankPlayers(P)[0]||{}).p;
+  return `<div class="pdash"><div class="pbar"><h2>${esc(prep.team||"BBJ")} <small>contre</small> ${esc(prep.opponent||"…")}</h2>${prep.updatedAt?`<span class="muted">Profils du ${esc(String(prep.updatedAt).split(" ")[0])}</span>`:""}<span class="sp"></span>
+     ${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">op.gg ↗</a>`:""}<button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs">Nos pools</button><button class="btn sm${ui.prepEdit?" pri":""}" data-act="prepedit">Modifier</button></div>
+   ${dupWarn()}${ui.prepEdit?prepSettings(P):""}
+   ${P.length?`<section class="pbox"><div class="pbh"><h3>Bans</h3><span class="muted">par priorité</span></div>${prepBans(P,plan)}</section>
+   <section class="pbox"><div class="pbh"><h3>Lane par lane</h3><span class="muted">leur pool, puis nos réponses contre tout ce pool</span></div><div class="pcols">${ROLES.map(r=>prepDuel(r,P,sup.find(x=>x.r===r),best)).join("")}</div></section>`
+   :`<section class="pbox pnone">Pas encore d'adversaire préparé. Les bans et les lanes apparaîtront ici.</section>`}
+   ${prepCompos(P,plan)}</div>${ui.scout?scoutModal():""}${ui.prepCompo!=null?prepCompoModal():""}`; }
 function dupWarn(){ const v=ROLES.map(r=>prep.lineup[r]); const d=v.filter((p,k)=>v.indexOf(p)!==k); return d.length?`<div class="warn">⚠ ${esc(d.join(", "))} est placé sur deux rôles.</div>`:""; }
 
 // ---------- Pools ----------
@@ -953,6 +953,9 @@ document.addEventListener("click",e=>{
     if(t==="-") delete T[c]; else if(t!=="x") T[c]=t; ui.tierPop=null; if(t!=="x") saveLocal(); render(); }
   else if(act==="addpool"){ const n=findChamp($("#addpool").value); if(!n) return flash("Champion inconnu"); (cfg.tiers[ui.poolPlayer]=cfg.tiers[ui.poolPlayer]||{})[n]="B"; saveLocal(); render(); }
   else if(act==="applymanual"){ const pl=parseManual($("#manual").value); prep.players=pl.map(p=>({name:p.name,champs:p.champs})); prep.updatedAt=new Date().toLocaleString("fr-FR"); ui.manual=false; saveLocal(); render(); }
+  else if(act==="prepedit"){ ui.prepEdit=!ui.prepEdit; render(); }
+  else if(act==="prepside"){ ui.prepSide=b.dataset.v; render(); }
+  else if(act==="prepcompo"){ const k=+b.dataset.k; ui.prepCompo=k<0?null:k; render(); }
   else if(act==="gopools"){ ui.tab="pools"; render(); }
 });
 document.addEventListener("change",e=>{
@@ -991,6 +994,7 @@ document.addEventListener("input",e=>{ if(e.target.id==="gq"){ ui.gridQ=e.target
   for(const b of cg.children){ const h=!!q&&!(b.dataset.q||"").includes(q); if(b.hidden!==h) b.hidden=h; } } });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&ui.scout){ ui.scout=null; render(); return; }
+  if(e.key==="Escape"&&ui.prepCompo!=null){ ui.prepCompo=null; render(); return; }
   if(e.key==="Escape"&&ui.bld){ ui.bld=null; render(); return; }
   if(ui.tab!=="draft") return;
   if(e.key==="Enter"){ if(ui.pending){ addChamp(ui.pending.name,ui.pending.role); e.preventDefault(); }

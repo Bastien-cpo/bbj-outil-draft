@@ -44,9 +44,28 @@ async def run():
           await pg.evaluate(f"live.draft.actions[{i}]={json.dumps(a)};render()")
         await pg.close()
     errs+=await attente(b)
+    errs+=await preparation(b)
     errs+=await drafter(b)
     await b.close()
   return errs
+# Préparation : un écran sans défiler sur 1536x864 et 1280x720, pas de débordement ailleurs, fiche et compo qui s'ouvrent, page sans adversaire
+async def preparation(b):
+  E=[]; T=json.load(open(os.path.join(ROOT,'team.json'),encoding='utf8')).get('prep') or {}
+  if not T.get('players'): T={'opponent':'Test','players':[{'name':r+'#1','role':r,'champs':[[c,90,55,3],[d,30,48,2]]} for r,c,d in (('T','Sett','Garen'),('J','Vi','Diana'),('M','Ahri','Zed'),('A','Jinx','Jhin'),('S','Nautilus','Bard'))]}
+  for W,H in ((1536,864),(1280,720),(900,1000),(390,844)):
+    pg=await b.new_page(viewport={'width':W,'height':H}); pg.on('pageerror',lambda e,w=W:E.append(f'préparation {w} pageerror {e}'))
+    await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(700)
+    await pg.evaluate("p=>{live.series={locked:['Sett','Jinx'],games:[]};prep=Object.assign(prep,{players:[]});ui.tab='prep';render();prep=Object.assign(prep,p);render()}",T)
+    if await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'préparation {W} : débordement horizontal')
+    if W>=1280 and await pg.evaluate("document.documentElement.scrollHeight>innerHeight+2"): E.append(f'préparation {W} : ne tient pas sur un écran')
+    txt=await pg.inner_text('#view')
+    if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'préparation {W} : texte cassé')
+    await pg.locator('.pch1').first.click(); ok=await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
+    await pg.locator('.pcomp').first.click(); ok=ok and await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
+    await pg.click('[data-act=prepside][data-v=R]'); await pg.click('[data-act=prepedit]')
+    if not ok or not await pg.locator('[data-act=popp]').is_visible() or await pg.locator('.scbox').count(): E.append(f'préparation {W} : fiche, compo ou réglages en panne')
+    await pg.close()
+  return E
 # Tour adverse : un clic sur nos suggestions note le champion pour eux sans imposer notre rôle ; la recherche ouvre la liste, le pick la referme
 async def attente(b):
   E=[]; pg=await b.new_page(viewport={'width':1536,'height':864}); await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(800)

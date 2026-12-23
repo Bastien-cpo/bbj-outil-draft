@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.33 (23/12)
+- Préparation refaite en tableau de bord, sur un seul écran : bans en portraits, lane par lane (leur pool, puis nos réponses contre tout ce pool et les picks surprise), compos dans l'ordre des picks, en bleu ou en rouge.
+- Le détail passe au survol, dans la fiche du joueur et dans celle de la compo. Les champs de saisie sont derrière « Modifier ». Champions déjà joués en fearless : grisés.
+- 42 champions reçoivent leurs postes manquants (10 % de leurs games ou plus, solo Q ou pros) : Viktor ADC, Sion jungle, Zyra jungle… Nos notes bougent d'un point au plus, aucun premier conseil ne change ; aucun ban ne change ; 3 choix de l'adversaire auto sur 70 changent.
+
 ## v3.32 (23/12)
 - Naafiri et Jayce sont prévus en jungle chez l'adversaire. 28 lignes de picks conseillés sur 210 bougent d'un point au plus ou échangent deux places, le premier conseil ne change jamais ; 9 lignes de bans sur 70 bougent, surtout la place de Naafiri.
 

@@ -1,23 +1,23 @@
 // ===== Base champions =====
 // Nom;rôles (T J M A S, le 1er = principal);dégâts (AD AP MIX TK);early,scaling,teamfight,engage,peel,poke (0-3)
-const CHAMP_RAW = `Aatrox;T;AD;3,1,2,1,0,1
+const CHAMP_RAW = `Aatrox;T,J;AD;3,1,2,1,0,1
 Ahri;M;AP;2,2,2,1,0,1
 Akali;M,T;AP;2,2,1,1,0,0
 Akshan;M,A;AD;2,2,1,0,0,1
 Alistar;S;TK;2,1,3,3,3,0
 Ambessa;T,J,M;AD;3,1,2,2,0,0
-Anivia;M;AP;1,3,3,1,2,2
+Anivia;M,T,S;AP;1,3,3,1,2,2
 Annie;M,S;AP;2,1,3,3,0,0
 Aphelios;A;AD;1,3,3,0,0,1
 Ashe;A,S;AD;2,2,3,2,1,2
 Aurora;M,T;AP;2,2,2,1,0,1
-Azir;M;AP;1,3,3,2,2,2
+Azir;M,T;AP;1,3,3,2,2,2
 Bard;S;AP;2,2,2,2,2,1
 Blitzcrank;S;TK;3,0,1,3,1,0
 Braum;S;TK;2,1,2,1,3,0
 Caitlyn;A;AD;3,1,1,0,0,3
 Camille;T,S,J;AD;2,2,1,2,0,0
-Cassiopeia;M,T;AP;2,3,3,1,1,1
+Cassiopeia;M,T,A;AP;2,3,3,1,1,1
 Cho'Gath;T,J,M;TK;1,3,2,2,2,0
 Corki;M,A;MIX;1,2,2,0,0,3
 Darius;T,J;AD;3,1,2,1,0,0
@@ -25,16 +25,16 @@ Diana;J,M;AP;2,2,3,2,0,0
 Dr. Mundo;T,J;TK;1,3,2,1,0,0
 Draven;A;AD;3,1,1,0,0,0
 Ekko;J,M;AP;2,2,2,1,0,0
-Elise;J;AP;3,0,1,2,0,0
-Ezreal;A;AD;2,2,1,0,0,3
-Galio;M,S;AP;2,1,3,3,2,0
+Elise;J,S;AP;3,0,1,2,0,0
+Ezreal;A,M;AD;2,2,1,0,0,3
+Galio;M,S,T;AP;2,1,3,3,2,0
 Gangplank;T;AD;1,3,2,0,0,2
 Garen;T;AD;2,1,1,1,0,0
 Gnar;T;AD;2,2,3,2,1,1
-Gragas;T,J,S;AP;2,1,2,3,2,1
+Gragas;T,J,S,M;AP;2,1,2,3,2,1
 Graves;J;AD;3,1,1,0,0,0
-Gwen;T,J;AP;1,3,2,1,0,0
-Hwei;M,S;AP;1,2,3,1,1,3
+Gwen;T,J,M;AP;1,3,2,1,0,0
+Hwei;M,S,A;AP;1,2,3,1,1,3
 Irelia;T,M;AD;3,2,2,2,0,0
 Ivern;J;AP;1,2,2,1,3,0
 Janna;S;AP;1,2,2,0,3,1
@@ -48,23 +48,23 @@ Kai'Sa;A;MIX;1,3,2,1,0,0
 Kalista;A;AD;3,0,2,2,0,0
 Karma;S,M;AP;3,1,2,0,2,2
 Kassadin;M;AP;0,3,1,1,0,0
-Kayle;T;AP;0,3,2,0,0,1
+Kayle;T,M;AP;0,3,2,0,0,1
 Kayn;J;AD;2,2,1,1,0,0
-Kennen;T,M;AP;2,1,3,3,0,0
+Kennen;T,M,A;AP;2,1,3,3,0,0
 Kha'Zix;J;AD;2,2,1,0,0,0
 Kindred;J;AD;2,3,1,0,0,0
 Kled;T;AD;3,1,2,3,0,0
-Kog'Maw;A,S;MIX;0,3,3,0,0,2
-LeBlanc;M;AP;3,1,1,1,0,1
+Kog'Maw;A,S,M;MIX;0,3,3,0,0,2
+LeBlanc;M,S;AP;3,1,1,1,0,1
 Lee Sin;J;AD;3,1,2,2,1,0
 Leona;S;TK;3,1,3,3,1,0
 Lillia;J;AP;1,2,3,2,0,0
 Lissandra;M;AP;1,2,3,3,2,0
 Lucian;A,M;AD;3,1,1,0,0,1
 Lulu;S;AP;2,2,2,0,3,1
-Lux;S,M;AP;1,2,2,1,2,3
+Lux;S,M,A;AP;1,2,2,1,2,3
 Malphite;T,S,M;AP;1,2,3,3,1,0
-Malzahar;M;AP;1,2,2,1,1,1
+Malzahar;M,T;AP;1,2,2,1,1,1
 Maokai;J,S,T;TK;2,1,3,3,2,0
 Mel;M,A;AP;2,2,2,0,1,2
 Milio;S;AP;1,2,2,0,3,0
@@ -73,13 +73,13 @@ Mordekaiser;T,J;AP;2,2,2,1,0,0
 Morgana;S;AP;1,1,2,2,2,0
 Naafiri;J,M;AD;3,1,1,1,0,0
 Nami;S;AP;2,2,2,2,3,1
-Nasus;T;AD;1,3,1,0,0,0
+Nasus;T,M;AD;1,3,1,0,0,0
 Nautilus;S;TK;3,1,3,3,1,0
 Neeko;M,S;AP;2,2,3,3,0,1
 Nidalee;J;AP;3,0,0,0,0,2
 Nilah;A;AD;1,2,2,1,0,0
 Nocturne;J;AD;2,2,2,3,0,0
-Nunu;J;AP;2,1,2,3,1,0
+Nunu;J,M;AP;2,1,2,3,1,0
 Olaf;T,J;AD;3,1,2,1,0,0
 Orianna;M;AP;1,2,3,2,2,1
 Ornn;T;TK;1,3,3,3,1,0
@@ -96,83 +96,83 @@ Renekton;T;AD;3,0,1,2,0,0
 Rumble;T,M;AP;2,2,3,1,0,1
 Ryze;M,T;AP;1,3,2,1,0,1
 Samira;A;AD;2,2,2,1,0,0
-Sejuani;J;TK;2,1,3,3,1,0
+Sejuani;J,T;TK;2,1,3,3,1,0
 Senna;S,A;AD;1,3,1,0,1,2
 Seraphine;S,M,A;AP;1,2,3,1,2,2
 Sett;T,S;AD;3,1,2,2,0,0
 Shaco;J,S;AD;3,0,0,0,0,0
 Shen;T,S;TK;2,1,2,2,2,0
 Shyvana;J;MIX;1,2,2,1,0,0
-Sion;T;TK;1,2,2,3,1,0
+Sion;T,J;TK;1,2,2,3,1,0
 Sivir;A;AD;1,2,3,1,0,1
 Skarner;J,T;TK;2,1,2,3,1,0
 Smolder;A,M;MIX;0,3,2,0,0,2
 Sona;S;AP;1,3,3,1,2,1
 Soraka;S;AP;1,2,1,0,3,1
-Swain;S,M,T;AP;2,2,3,2,1,1
+Swain;S,M,T,A;AP;2,2,3,2,1,1
 Sylas;M,J,T;AP;2,2,2,2,0,0
 Syndra;M,A;AP;2,2,2,1,1,2
 Tahm Kench;T,S;TK;2,1,1,1,3,0
-Taliyah;M,J;AP;2,1,2,2,0,2
+Taliyah;M,J,A;AP;2,1,2,2,0,2
 Talon;J,M;AD;3,1,1,0,0,0
 Taric;S;AP;1,2,3,2,3,0
 Thresh;S;AP;2,1,2,3,2,0
-Tristana;A,M;AD;2,3,1,0,0,0
+Tristana;A,M,T;AD;2,3,1,0,0,0
 Trundle;J,T;AD;3,1,1,1,1,0
-Tryndamere;T;AD;2,3,0,0,0,0
-Twisted Fate;M;AP;1,2,2,2,0,0
+Tryndamere;T,M;AD;2,3,0,0,0,0
+Twisted Fate;M,T;AP;1,2,2,2,0,0
 Twitch;A;MIX;1,3,3,0,0,1
 Udyr;J,T;MIX;2,2,1,1,0,0
-Varus;A,M;MIX;2,2,2,2,0,3
+Varus;A,M,T;MIX;2,2,2,2,0,3
 Vayne;A,T;AD;0,3,1,0,0,0
-Veigar;M,S;AP;0,3,2,2,1,1
+Veigar;M,S,A;AP;0,3,2,2,1,1
 Vex;M;AP;2,2,2,2,1,1
 Vi;J;AD;3,1,2,3,0,0
 Viego;J;AD;2,2,2,1,0,0
-Viktor;M;AP;1,3,3,1,1,2
+Viktor;M,A;AP;1,3,3,1,1,2
 Vladimir;M,T;AP;0,3,3,1,0,0
 Volibear;J,T;MIX;3,1,2,2,0,0
 Wukong;J,T;AD;2,2,3,3,0,0
 Xayah;A;AD;1,2,2,0,1,0
-Xerath;S,M;AP;1,2,1,0,0,3
+Xerath;S,M,A;AP;1,2,1,0,0,3
 Xin Zhao;J;AD;3,1,2,2,0,0
 Yasuo;M,T,A;AD;1,3,2,1,0,0
 Yone;M,T;MIX;1,3,2,2,0,0
 Yorick;T;AD;2,2,0,0,0,0
 Yunara;A;AD;1,3,2,0,0,0
 Yuumi;S;AP;0,3,2,0,3,0
-Zaahen;T;AD;2,2,2,1,0,0
+Zaahen;T,J;AD;2,2,2,1,0,0
 Zac;J,T;TK;2,1,3,3,1,0
-Zed;M,J;AD;3,1,1,0,0,0
+Zed;M,J,T;AD;3,1,1,0,0,0
 Zeri;A;AD;1,3,2,0,0,0
 Ziggs;A,M;AP;1,2,2,0,0,3
 Zilean;S,M;AP;1,2,2,0,3,1
-Zyra;S;AP;2,1,2,1,1,2
+Zyra;S,J;AP;2,1,2,1,1,2
 Amumu;J,S;TK;1,2,3,3,1,0
 Aurelion Sol;M,A;AP;0,3,2,1,0,2
 Bel'Veth;J;AD;2,3,1,0,0,0
-Brand;S,M,J;AP;2,1,3,0,0,2
+Brand;S,M,J,A;AP;2,1,3,0,0,2
 Briar;J;AD;3,1,1,2,0,0
 Evelynn;J;AP;2,2,1,0,0,0
 Fiddlesticks;J,S;AP;1,2,3,3,0,0
 Fiora;T;AD;2,3,0,0,0,0
-Fizz;M;AP;2,2,1,1,0,0
+Fizz;M,J;AP;2,2,1,1,0,0
 Hecarim;J;AD;2,2,2,3,0,0
 Heimerdinger;M,T,S;AP;2,1,2,0,1,2
 Illaoi;T;AD;2,2,1,0,0,0
-Karthus;J,M;AP;1,3,2,0,0,1
-Katarina;M;AP;2,2,2,0,0,0
-Locke;M;AD;2,2,1,1,0,0
+Karthus;J,M,A;AP;1,3,2,0,0,1
+Katarina;M,A;AP;2,2,2,0,0,0
+Locke;M,J;AD;2,2,1,1,0,0
 Master Yi;J;AD;1,3,1,0,0,0
-Quinn;T;AD;3,1,0,0,0,1
+Quinn;T,J;AD;3,1,0,0,0,1
 Rengar;J;AD;2,2,1,1,0,0
-Riven;T;AD;2,2,1,1,0,0
+Riven;T,M;AD;2,2,1,1,0,0
 Singed;T;AP;1,2,1,1,0,0
-Teemo;T;AP;2,2,0,0,0,1
+Teemo;T,J;AP;2,2,0,0,0,1
 Urgot;T;AD;2,2,2,1,0,0
-Vel'Koz;S,M;AP;1,2,2,0,0,3
+Vel'Koz;S,M,A;AP;1,2,2,0,0,3
 Warwick;J,T;AD;3,1,1,2,0,0
-Zoe;M;AP;2,2,1,0,0,3`;
+Zoe;M,S;AP;2,2,1,0,0,3`;
 
 // ===== Worlds 2026 (sources : gamerant.com, lolworlds2026.com, nov. 2026) =====
 // picks = picks connus ; bans = bans connus (seulement le top 5 publié)
