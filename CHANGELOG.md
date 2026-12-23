@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.30 (23/12)
+Aucune note ne change.
+- Draft : nos scores restent affichés tout le long, y compris quand l'adversaire pick ou ban. Pendant les bans, ils sont sous les bans conseillés.
+- La liste complète des champions est repliée. Elle s'ouvre en cherchant un nom, en cliquant un rôle ou « Tous », ou pour corriger un pick.
+
 ## v3.29 (23/12)
 - Bans : un champion ne compte comme counter qu'aux postes où il fait 10 % de ses games ou plus, en solo Q ou chez les pros (fini Lucian mid).
 - Bans, au survol : les champions qu'il contre chez nous, avec leur poste, seulement aux postes que l'adversaire peut encore pick.

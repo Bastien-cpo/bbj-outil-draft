@@ -37,13 +37,29 @@ async def run():
                 const atRole=live.draft.actions.filter((a,k)=>a&&a.name&&STEPS[k][0]==='pick'&&a.role==='{r}').map(a=>a.name); const bad=names.filter(n=>un.has(n)&&!atRole.includes(n)); const me=(m.querySelector('.schead b')||{{}}).innerText||''; if(me&&m.innerText.includes('et '+me+' aussi')) bad.push('flex avec lui-même'); ui.scout=null; render(); return bad.length?bad:null; }})()""")
               if res: errs.append(f'{side} étape {i} fiche {r}: indisponibles affichés {res}')
           if i==20: break
+          # v3.30 : nos scores restent affichés à chaque étape, la liste complète reste repliée
+          if not (side=='B' and i==19) and await pg.evaluate("!document.querySelector('.sugg .bub .sc')||!!document.querySelector('.gridbox.open')"): errs.append(f'{side}{W} étape {i}: scores absents ou liste ouverte')
           a={'name':SEQ[i]}
           if i in ROLE: a.update(role=ROLE[i],flex=False)
           await pg.evaluate(f"live.draft.actions[{i}]={json.dumps(a)};render()")
         await pg.close()
+    errs+=await attente(b)
     errs+=await drafter(b)
     await b.close()
   return errs
+# Tour adverse : un clic sur nos suggestions note le champion pour eux sans imposer notre rôle ; la recherche ouvre la liste, le pick la referme
+async def attente(b):
+  E=[]; pg=await b.new_page(viewport={'width':1536,'height':864}); await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(800)
+  await pg.evaluate("live.series={locked:[],games:[]};live.draft={side:'B',actions:Array(20).fill(null)};live.sideManual=curGameNo();['Zed','Fizz','Teemo','Yuumi','Shaco','Zoe'].forEach((n,i)=>live.draft.actions[i]={name:n});live.draft.actions[6]={name:'Vi',role:'J'};render()")
+  n=await pg.locator('.sugg .bub').first.get_attribute('data-n'); await pg.locator('.sugg .bub').first.click()
+  if await pg.evaluate("ui.pending.role!==null"): E.append('attente : notre rôle imposé à un pick adverse')
+  await pg.click('[data-act=confirm]')
+  if await pg.evaluate("live.draft.actions[7].name")!=n: E.append('attente : clic sur une suggestion non pris')
+  await pg.fill('#gq','garen')
+  if not await pg.locator('.gc[data-n=Garen]').is_visible(): E.append('recherche : la liste ne s\'ouvre pas')
+  await pg.press('#gq','Enter'); await pg.keyboard.press('Enter')
+  if await pg.evaluate("(live.draft.actions[8]||{}).name!=='Garen'||!!document.querySelector('.gridbox.open')"): E.append('recherche : pick au clavier ou fermeture en panne')
+  await pg.close(); return E
 # Vrai favori, vrai relay/overlay.js, fausse page Drafter : 2 bans et 1 pick doivent arriver dans l'outil.
 # (Le 15/12, relay/overlay.js a été déplacé : le favori est resté muet une semaine sans qu'aucun test ne le voie.)
 SITE="https://bastien-cpo.github.io/bbj-outil-draft/"
