@@ -28,13 +28,12 @@ function compoVal(B,L){ let v=0, m=0, w=0; const n=L.filter(Boolean); L.forEach(
 const compoScore=(B,v)=>Math.round(Math.max(30,Math.min(95,95-(B.ref-v)*1.1)));
 // Champions possibles à un rôle, du mieux au moins bien assorti aux quatre autres
 function compoOpts(B,L,i,un){ const o=new Set(L.filter((c,k)=>c&&k!==i)); return B.pool[ROLES[i]].filter(c=>c!==L[i]&&!un.has(c)&&!o.has(c)).map(c=>{ const M=L.slice(); M[i]=c; return {c,v:compoVal(B,M)}; }).sort((a,b)=>b.v-a.v); }
-// Jusqu'à 8 compos : nos victoires d'abord, aucun champion en commun dans les 4 premières, puis 2 fois au plus (la 2e coûte 8 points). Nos picks déjà faits sont gardés
+// 7 compos au plus, tirées de nos victoires, la plus forte d'abord. Nos meilleurs champions peuvent revenir, dans 3 compos au plus ; deux compos ont au moins 2 champions différents. Nos picks déjà faits sont gardés
 function compoIdeas(series,draft,lineup){ const B=compoBase(lineup), un=unavailable(series,draft), mine=teamPicks(draft,draft.side).filter(p=>p.role&&!p.flex), fix=ROLES.map(r=>(mine.find(p=>p.role===r)||{}).name||null);
   const ideas=B.wins.map(x=>{ const L=x.c.map((c,i)=>fix[i]||(c&&!un.has(c)&&!fix.includes(c)&&B.pool[ROLES[i]].includes(c)?c:null)), kept=L.filter((c,i)=>c&&c===x.c[i]).length;
       for(let k=0;k<2;k++) L.forEach((c,i)=>{ if(fix[i]||(c&&c===x.c[i])) return; const o=compoOpts(B,L,i,un)[0]; if(o&&(!c||o.v>compoVal(B,L))) L[i]=o.c; });
       return {id:x.id,date:x.date,L,kept,fix,from:x.c}; }).filter(x=>x.L.every(Boolean)).map(x=>({...x,v:compoVal(B,x.L)+1.5*x.kept}));
-  const out=[], n={}; while(out.length<8){ let best=null, bv=-1e9; ideas.forEach(x=>{ if(out.some(y=>y.L.join()===x.L.join())) return; const free=x.L.filter((c,i)=>!fix[i]); if(free.some(c=>(n[c]||0)>=(out.length<4?1:2))) return; const s=x.v-8*free.reduce((t,c)=>t+(n[c]||0),0); if(s>bv){ bv=s; best=x; } });
-    if(!best) break; out.push(best); best.L.forEach(c=>n[c]=(n[c]||0)+1); }
+  const out=[], n={}; ideas.sort((a,b)=>b.v-a.v).forEach(x=>{ const free=x.L.filter((c,i)=>!fix[i]); if(out.length>=7||free.some(c=>(n[c]||0)>=3)||out.some(y=>free.filter(c=>!y.L.includes(c)).length<Math.min(2,free.length))) return; out.push(x); free.forEach(c=>n[c]=(n[c]||0)+1); });
   return out; }
 // Ce que vaut une compo contre leurs champions habituels : duel de lane + counters entre rôles, en points de winrate, pondéré par leurs games
 function compoVs(cfg,C,P){ const I=ctrIndex(cfg); let tot=0; P.filter(p=>p.role).forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1;

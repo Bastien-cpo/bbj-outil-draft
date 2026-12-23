@@ -406,17 +406,16 @@ function pickBubbles(){
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 // Flex surprise : clic = le champion déjà pris change de rôle, le nouveau pick est prêt à confirmer
-// Bandeau de compos : ‹ › pour défiler, clic sur un champion = 3 remplaçants. Une aide à part, sans effet sur les notes
-function compoRow(){ if(ui.compos===false) return '<div class="cpl"><button class="lnk" data-act="compos">Idées de compo</button></div>';
-  const B=compoBase(prep.lineup), I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)); if(!I.length) return "";
+// Bandeau de compos : ‹ › pour défiler, clic sur un champion = 3 remplaçants et leur score. Images seules (Bastien, 23/12), noms au survol. Une aide à part, sans effet sur les notes
+function compoRow(){ const B=compoBase(prep.lineup), I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)); if(!I.length) return "";
   let k=I.findIndex(x=>x.id===ui.compoId); if(k<0) k=Math.min(ui.compoK||0,I.length-1); ui.compoK=k; const x=I[k], un=unavailable(live.series,live.draft), L=x.L.slice();
   if(ui.compoOv&&ui.compoOv.id===x.id) ROLES.forEach((r,i)=>{ const c=ui.compoOv[r]; if(c&&!x.fix[i]&&!un.has(c)&&!L.some((y,j)=>y===c&&j!==i)) L[i]=c; });
-  const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[];
-  return `<div class="cpb"><div class="cph"><button data-act="compogo" data-k="-1" aria-label="Compo précédente">‹</button><b title="Synergie entre les cinq et résultats chez nous. Séparé des notes de l'outil.">Synergie ${compoScore(B,compoVal(B,L))}</b>
-     ${L.map((c,i)=>`<button class="cps${x.fix[i]?" got":i===sel?" now":c!==x.from[i]?" sw":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}"`} title="${ROLE_NAMES[ROLES[i]]}${c!==x.from[i]&&!x.fix[i]&&x.from[i]?` · à la place de ${esc(x.from[i])}`:""}">${av(c)}<span>${esc(c)}</span></button>`).join("")}
-     <button data-act="compogo" data-k="1" aria-label="Compo suivante">›</button></div>
-    <div class="cpf">${alt.length?`${ROLE_NAMES[ROLES[sel]]} : ${alt.map((o,n)=>`<button class="cps" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}">${n+1}. ${av(o.c)}${esc(o.c)} ${compoScore(B,o.v)}</button>`).join("")}`
-      :`${k+1}/${I.length} · ${(m=>m>2?"construite avec ce qui reste":m?`d'après la victoire du ${esc(x.date.slice(0,5))}, ${m} changement${m>1?"s":""}`:`gagnée le ${esc(x.date.slice(0,5))}`)(L.filter((c,i)=>c!==x.from[i]).length)}${L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV")?" · avec Jinx, bannir Jarvan IV à la place du moins utile":""}`} <button class="lnk" data-act="compos">Masquer</button></div></div>`; }
+  const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[], jinx=L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV");
+  return `<div class="cpb"><div class="cpx">${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}</div>
+    <div class="cph"><button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente" title="Compo ${k+1} sur ${I.length}">‹</button>
+     ${L.map((c,i)=>`<button class="cpc${x.fix[i]?" got":i===sel?" now":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}"`} aria-label="${esc(c)}">${av(c)}</button>`).join("")}
+     <button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante" title="Compo ${k+1} sur ${I.length}">›</button></div>
+    <div class="cpx">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</div></div>`; }
 function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">
@@ -913,7 +912,6 @@ document.addEventListener("click",e=>{
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
   if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","duo","flexi","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
   if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; saveLocal(); render(); }
-  else if(act==="compos"){ ui.compos=ui.compos===false; render(); }
   else if(act==="compogo"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), n=I.length; ui.compoK=((ui.compoK||0)+ +b.dataset.k+n)%n; ui.compoId=I[ui.compoK].id; ui.compoSel=null; render(); }
   else if(act==="composel"){ ui.compoSel=ui.compoSel===b.dataset.r?null:b.dataset.r; render(); }
   else if(act==="composet"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), id=I[ui.compoK].id; ui.compoId=id; ui.compoOv={...(ui.compoOv&&ui.compoOv.id===id?ui.compoOv:{}),id,[b.dataset.r]:b.dataset.n}; ui.compoSel=null; render(); }

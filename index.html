@@ -240,15 +240,17 @@ body.embed header h1 small,body.embed #sync{display:none}body.embed .dtop .sl2{d
 .tutob{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid #3a4558;color:#d4ad52;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;margin-left:8px}.tutob:hover{border-color:#d4ad52}
 .tutobox{max-width:720px;max-height:86vh;overflow:auto;line-height:1.45;font-size:13.5px}.tutobox h2{margin:0 0 6px;color:#d4ad52;font-size:18px}.tutobox h3{margin:14px 0 4px;font-size:14px;color:#e9d9a8}.tutobox ol,.tutobox ul{margin:4px 0;padding-left:20px}.tutobox li{margin:2px 0}.tutobox table{border-collapse:collapse;width:100%;margin:4px 0}.tutobox td,.tutobox th{border-bottom:1px solid #262e3c;padding:3px 6px;text-align:left;vertical-align:top}.tutobox code{font-size:11px;word-break:break-all;background:#0b0e14;padding:4px;display:block;border-radius:6px}
 .bantab{width:100%;border-collapse:collapse}.bantab th{text-align:left;font-size:12px;color:var(--mut,#9aa);padding:4px 6px;border-bottom:1px solid #ffffff22}.bantab td{padding:6px;border-bottom:1px solid #ffffff11;vertical-align:middle}.bantab .rk{color:#e8b84a;font-weight:700;font-size:18px;width:24px}.bantab .bc{white-space:nowrap}.bantab .bc b{margin-left:6px}.bantab .num{white-space:nowrap}.bwhy1{font-size:12px;margin-top:3px}.good{color:#5ec27a}.bad{color:#e06c6c}
-.cpl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin:0 0 8px;font-size:12px}.cps{display:inline-flex;align-items:center;gap:4px;border:1px solid #ffffff22;border-radius:14px;padding:2px 8px 2px 3px;background:#ffffff08;color:inherit;font:inherit}.cps.now{border-color:var(--gold)}.cps.got{border-color:#2f6b46;background:#12301f}.cps.sw{border-style:dashed}
-.cpb{border:1px solid #ffffff18;border-radius:10px;background:#ffffff06;padding:5px 6px;margin:0 0 8px;font-size:12px}.cph{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}.cph>button[data-act=compogo]{background:none;border:1px solid #ffffff22;border-radius:8px;color:inherit;font-size:16px;line-height:1;padding:4px 10px;cursor:pointer}.cph .cps,.cpf .cps{cursor:pointer}.cpf{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:2px;color:var(--mu);min-height:20px}.cpb .cps .av{--d:24px}
+.cpb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff06;padding:6px 8px;margin:0 0 8px}.cph,.cpx{display:flex;align-items:center;gap:7px}.cpx:first-child{justify-content:flex-end}
+.cpa{background:none;border:1px solid #ffffff22;border-radius:8px;color:inherit;font-size:20px;line-height:1;padding:9px 11px;cursor:pointer}.cpc{position:relative;padding:0;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;line-height:0}.cpc .av{--d:46px}.cpc.now{border-color:var(--gold)}.cpc.got{border-color:#3ecf8e;cursor:default}.cpc.alt .av{--d:38px}
+.cpc i{position:absolute;right:-7px;bottom:-4px;min-width:24px;border-radius:10px;padding:0 4px;font:700 13px/19px system-ui;text-align:center;border:2px solid #0b0f16;color:#0b0f16}.cpc i.hi{background:#3ecf8e}.cpc i.md{background:var(--gold)}.cpc i.lo{background:#9aa4b5}.cpban{position:relative;line-height:0;opacity:.9}.cpban .av{--d:32px;box-shadow:0 0 0 2px #e0453c}.cpban:after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:3px;background:#e0453c;transform:rotate(-45deg)}
+@media(max-width:700px){.cpb{grid-template-columns:1fr;justify-items:center}.cpx:empty{display:none}.cpc .av,.cpc.alt .av{--d:38px}.cph{gap:4px}}
 .cpg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:12px;margin:8px 0}.cpg div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}.pcard p{margin:6px 0}.brief{margin:0;padding-left:18px;line-height:1.6}.sup{display:flex;gap:10px;align-items:center}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.pcard{border:1px solid #ffffff18;border-radius:10px;padding:10px;background:#ffffff06}.phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.phead select{margin-left:auto}.pnote{font-size:13px;margin:6px 0;color:#cfd6dc}.pchamps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}.pch{position:relative;display:flex;flex-direction:column;align-items:center;font-size:11px}.pch .pg{position:absolute;top:0;right:2px;background:#000c;border-radius:6px;padding:0 4px;font-weight:700}.pch .bar{display:block;width:100%;height:3px;background:#ffffff14;margin-top:2px}.pch .bar s{display:block;height:3px;background:#e8b84a}.pch em{font-style:normal}
 .few{opacity:.5}
 </style>
 </head>
 <body>
-<header><h1>BBJ OUTIL DRAFT <small>v3.21 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v3.22 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -607,13 +609,12 @@ function compoVal(B,L){ let v=0, m=0, w=0; const n=L.filter(Boolean); L.forEach(
 const compoScore=(B,v)=>Math.round(Math.max(30,Math.min(95,95-(B.ref-v)*1.1)));
 // Champions possibles à un rôle, du mieux au moins bien assorti aux quatre autres
 function compoOpts(B,L,i,un){ const o=new Set(L.filter((c,k)=>c&&k!==i)); return B.pool[ROLES[i]].filter(c=>c!==L[i]&&!un.has(c)&&!o.has(c)).map(c=>{ const M=L.slice(); M[i]=c; return {c,v:compoVal(B,M)}; }).sort((a,b)=>b.v-a.v); }
-// Jusqu'à 8 compos : nos victoires d'abord, aucun champion en commun dans les 4 premières, puis 2 fois au plus (la 2e coûte 8 points). Nos picks déjà faits sont gardés
+// 7 compos au plus, tirées de nos victoires, la plus forte d'abord. Nos meilleurs champions peuvent revenir, dans 3 compos au plus ; deux compos ont au moins 2 champions différents. Nos picks déjà faits sont gardés
 function compoIdeas(series,draft,lineup){ const B=compoBase(lineup), un=unavailable(series,draft), mine=teamPicks(draft,draft.side).filter(p=>p.role&&!p.flex), fix=ROLES.map(r=>(mine.find(p=>p.role===r)||{}).name||null);
   const ideas=B.wins.map(x=>{ const L=x.c.map((c,i)=>fix[i]||(c&&!un.has(c)&&!fix.includes(c)&&B.pool[ROLES[i]].includes(c)?c:null)), kept=L.filter((c,i)=>c&&c===x.c[i]).length;
       for(let k=0;k<2;k++) L.forEach((c,i)=>{ if(fix[i]||(c&&c===x.c[i])) return; const o=compoOpts(B,L,i,un)[0]; if(o&&(!c||o.v>compoVal(B,L))) L[i]=o.c; });
       return {id:x.id,date:x.date,L,kept,fix,from:x.c}; }).filter(x=>x.L.every(Boolean)).map(x=>({...x,v:compoVal(B,x.L)+1.5*x.kept}));
-  const out=[], n={}; while(out.length<8){ let best=null, bv=-1e9; ideas.forEach(x=>{ if(out.some(y=>y.L.join()===x.L.join())) return; const free=x.L.filter((c,i)=>!fix[i]); if(free.some(c=>(n[c]||0)>=(out.length<4?1:2))) return; const s=x.v-8*free.reduce((t,c)=>t+(n[c]||0),0); if(s>bv){ bv=s; best=x; } });
-    if(!best) break; out.push(best); best.L.forEach(c=>n[c]=(n[c]||0)+1); }
+  const out=[], n={}; ideas.sort((a,b)=>b.v-a.v).forEach(x=>{ const free=x.L.filter((c,i)=>!fix[i]); if(out.length>=7||free.some(c=>(n[c]||0)>=3)||out.some(y=>free.filter(c=>!y.L.includes(c)).length<Math.min(2,free.length))) return; out.push(x); free.forEach(c=>n[c]=(n[c]||0)+1); });
   return out; }
 // Ce que vaut une compo contre leurs champions habituels : duel de lane + counters entre rôles, en points de winrate, pondéré par leurs games
 function compoVs(cfg,C,P){ const I=ctrIndex(cfg); let tot=0; P.filter(p=>p.role).forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1;
@@ -2453,17 +2454,16 @@ function pickBubbles(){
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 // Flex surprise : clic = le champion déjà pris change de rôle, le nouveau pick est prêt à confirmer
-// Bandeau de compos : ‹ › pour défiler, clic sur un champion = 3 remplaçants. Une aide à part, sans effet sur les notes
-function compoRow(){ if(ui.compos===false) return '<div class="cpl"><button class="lnk" data-act="compos">Idées de compo</button></div>';
-  const B=compoBase(prep.lineup), I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)); if(!I.length) return "";
+// Bandeau de compos : ‹ › pour défiler, clic sur un champion = 3 remplaçants et leur score. Images seules (Bastien, 23/12), noms au survol. Une aide à part, sans effet sur les notes
+function compoRow(){ const B=compoBase(prep.lineup), I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)); if(!I.length) return "";
   let k=I.findIndex(x=>x.id===ui.compoId); if(k<0) k=Math.min(ui.compoK||0,I.length-1); ui.compoK=k; const x=I[k], un=unavailable(live.series,live.draft), L=x.L.slice();
   if(ui.compoOv&&ui.compoOv.id===x.id) ROLES.forEach((r,i)=>{ const c=ui.compoOv[r]; if(c&&!x.fix[i]&&!un.has(c)&&!L.some((y,j)=>y===c&&j!==i)) L[i]=c; });
-  const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[];
-  return `<div class="cpb"><div class="cph"><button data-act="compogo" data-k="-1" aria-label="Compo précédente">‹</button><b title="Synergie entre les cinq et résultats chez nous. Séparé des notes de l'outil.">Synergie ${compoScore(B,compoVal(B,L))}</b>
-     ${L.map((c,i)=>`<button class="cps${x.fix[i]?" got":i===sel?" now":c!==x.from[i]?" sw":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}"`} title="${ROLE_NAMES[ROLES[i]]}${c!==x.from[i]&&!x.fix[i]&&x.from[i]?` · à la place de ${esc(x.from[i])}`:""}">${av(c)}<span>${esc(c)}</span></button>`).join("")}
-     <button data-act="compogo" data-k="1" aria-label="Compo suivante">›</button></div>
-    <div class="cpf">${alt.length?`${ROLE_NAMES[ROLES[sel]]} : ${alt.map((o,n)=>`<button class="cps" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}">${n+1}. ${av(o.c)}${esc(o.c)} ${compoScore(B,o.v)}</button>`).join("")}`
-      :`${k+1}/${I.length} · ${(m=>m>2?"construite avec ce qui reste":m?`d'après la victoire du ${esc(x.date.slice(0,5))}, ${m} changement${m>1?"s":""}`:`gagnée le ${esc(x.date.slice(0,5))}`)(L.filter((c,i)=>c!==x.from[i]).length)}${L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV")?" · avec Jinx, bannir Jarvan IV à la place du moins utile":""}`} <button class="lnk" data-act="compos">Masquer</button></div></div>`; }
+  const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[], jinx=L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV");
+  return `<div class="cpb"><div class="cpx">${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}</div>
+    <div class="cph"><button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente" title="Compo ${k+1} sur ${I.length}">‹</button>
+     ${L.map((c,i)=>`<button class="cpc${x.fix[i]?" got":i===sel?" now":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}"`} aria-label="${esc(c)}">${av(c)}</button>`).join("")}
+     <button class="cpa" data-act="compogo" data-k="1" aria-label="Compo suivante" title="Compo ${k+1} sur ${I.length}">›</button></div>
+    <div class="cpx">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</div></div>`; }
 function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">
@@ -2960,7 +2960,6 @@ document.addEventListener("click",e=>{
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
   if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","duo","flexi","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
   if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; saveLocal(); render(); }
-  else if(act==="compos"){ ui.compos=ui.compos===false; render(); }
   else if(act==="compogo"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), n=I.length; ui.compoK=((ui.compoK||0)+ +b.dataset.k+n)%n; ui.compoId=I[ui.compoK].id; ui.compoSel=null; render(); }
   else if(act==="composel"){ ui.compoSel=ui.compoSel===b.dataset.r?null:b.dataset.r; render(); }
   else if(act==="composet"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), id=I[ui.compoK].id; ui.compoId=id; ui.compoOv={...(ui.compoOv&&ui.compoOv.id===id?ui.compoOv:{}),id,[b.dataset.r]:b.dataset.n}; ui.compoSel=null; render(); }
