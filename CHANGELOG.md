@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.24 (23/12)
+- Bandeau de compos : les 5 champions sont plus grands et occupent toute la ligne. Les remplaçants s'ouvrent dans un petit menu sous le champion cliqué.
+
 ## v3.23 (23/12)
 - Bandeau de compos : même style que les lignes « Duos » et « Bans », plus fin, avec un titre à gauche, la position dans la liste et le mode d'emploi à droite.
 
