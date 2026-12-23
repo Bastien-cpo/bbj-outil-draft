@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.6 (23/12)
+Aucune note ne change.
+- Fin de draft : les larves ne sont conseillées qu'avec un split-pusher (chez nous ou chez eux). « Ganks top, puis les larves » devient « ganks top ».
+- Contre leur split-pusher : c'est un joueur avec TP qui répond, le top d'abord, puis le mid.
+
 ## v4.5 (23/12)
 Aucune note ne change.
 - Fin de draft avec un split-pusher : les larves restent la priorité en early ; le Héraut (15 min) passe en mid game, comme une aide possible.
