@@ -74,6 +74,12 @@ async def preparation(b):
     p1=await pg.locator('.ppi b').first.inner_text(); await pg.locator('.pmv button').first.click()
     if await pg.locator('.ppi b').first.inner_text()==p1: E.append(f'préparation {W} : ordre des picks en panne')
     await pg.click('[data-act=planreset]')
+    seq=await pg.locator('.ppi b').all_inner_texts()
+    for k in range(4): # le 1er pick avance d'une place à la fois jusqu'au dernier
+      await pg.locator('.pplc').nth(k).locator('.pmv button').last.click(); got=await pg.locator('.ppi b').all_inner_texts()
+      if got!=seq[1:k+2]+[seq[0]]+seq[k+2:]: E.append(f'préparation {W} : flèche {k+1} saute une place')
+    await pg.click('[data-act=planreset]')
+    if await pg.evaluate("[...document.querySelectorAll('.bslot.on')].some(e=>e.scrollHeight>e.clientHeight+1)"): E.append(f'préparation {W} : texte hors du cadre des bans')
     if await pg.locator('.ppi b').first.inner_text()!=p1: E.append(f'préparation {W} : ordre proposé non retrouvé')
     await pg.locator('.pcc').nth(1).hover(); await pg.wait_for_timeout(60)
     if not await pg.locator('#tip .fch').is_visible(): E.append(f'préparation {W} : fiche au survol absente')

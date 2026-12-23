@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.38 (23/12)
+Des notes changent : moteur d'équipe, bans, et un peu l'adversaire auto.
+- Counters : un duel mesuré sur peu de games est ramené vers 50 % (100 games comptaient autant que 5 000). Un duel sur cinq était dans ce cas. 194 lignes de conseils sur 210 bougent, surtout d'un ou deux points ; 13 premiers conseils changent.
+- « Exceptionnel » devient une mention avec un déclencheur : bloquer 3 dashs, être fort contre 2 de leurs picks, ou une lane à 54 % et plus. Les notes ne sautent plus à 95 et ne dépendent plus du 2e choix.
+- Draft : nos 3 bans préparés, en petit à côté de notre nom, pendant la première phase de bans.
+- Préparation : les flèches échangent avec le pick voisin, un par un. Le signal des bans tient sur une ligne.
+
 ## v3.37 (23/12)
 Aucune note ne change.
 - Bans 4-5, au survol : « Contre nos… » ne cite que des vis-à-vis, au poste pour lequel on bannit. Un jungler n'est plus présenté comme le counter d'un top.

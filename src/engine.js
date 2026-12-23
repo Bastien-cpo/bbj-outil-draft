@@ -13,7 +13,7 @@ const NAME_BY_NORM = {}; CHAMP_NAMES.forEach(n=>NAME_BY_NORM[normName(n)]=n);
 Object.assign(NAME_BY_NORM,{maitreyi:"Master Yi",monkeyking:"Wukong",renata:"Renata Glasc",nunuwillump:"Nunu",nunuetwillump:"Nunu",mundo:"Dr. Mundo",j4:"Jarvan IV",tf:"Twisted Fate",mf:"Miss Fortune",ksante:"K'Sante"});
 function findChamp(s){ const k=normName(s); return NAME_BY_NORM[k]||CHAMP_NAMES.find(n=>normName(n).startsWith(k)&&k.length>=3)||null; }
 // ---- Matchups lolalytics Diamant+ (30 derniers jours, relevé du 02/12/2026) : « Δ2 » = écart propre au matchup, force générale des deux champions retirée.
-//      Les deux sens fusionnés, puis ramenés vers 50 % selon l'échantillon (n/(n+250)) ----
+//      Les deux sens fusionnés ; ramenés ici vers 50 % selon l'échantillon, n/(n+250) (v3.38 : annoncé depuis longtemps, jamais fait ; 100 games comptaient autant que 5 000) ----
 const LOLA_N=LOLA_NAMES.split("|").map(n=>findChamp(n)||n);
 const NEXT_DELTA={}; if(!PATCH_NEXT.from||new Date().toISOString().slice(0,10)>=PATCH_NEXT.from) PATCH_NEXT.buff.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=1); if(!PATCH_NEXT.from||new Date().toISOString().slice(0,10)>=PATCH_NEXT.from) PATCH_NEXT.nerf.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=-1);
 // Ajustement patch : buff = +0,07 de force méta et +0,6 % de WR (matchups compris), nerf = -0,09 et -0,8 %
@@ -22,8 +22,8 @@ const BOTX={}; // ADC>support -> WR de l'ADC (matchups croisés en bot)
 const CTR_ALL=(()=>{ const out=[], seen=new Set();
   for(const L in LOLA_RAW){ LOLA_RAW[L].split(";").forEach(t=>{ const [ia,ib,d,n]=t.split(".").map(Number); const a=LOLA_N[ia], b=LOLA_N[ib]; if(!a||!b) return;
     const dd=d+10*(PATCH_WR(a)-PATCH_WR(b));
-    if(L==="AS"){ BOTX[a+">"+b]={wr:50+dd/10,n:n*100}; return; }
-    const wr=Math.round((50+Math.abs(dd)/10)*10)/10; if(Math.abs(dd)<10) return; out.push(dd>0?[a,b,wr,n*100,L]:[b,a,wr,n*100,L]); seen.add([a,b].sort().join("+")+"|"+L); }); }
+    if(L==="AS"){ BOTX[a+">"+b]={wr:50+dd*n*100/(n*100+250)/10,n:n*100}; return; }
+    const de=dd*n*100/(n*100+250), wr=Math.round((50+Math.abs(de)/10)*10)/10; if(Math.abs(de)<10) return; out.push(dd>0?[a,b,wr,n*100,L]:[b,a,wr,n*100,L]); seen.add([a,b].sort().join("+")+"|"+L); }); }
   // (anciennes données lolstats retirées : matchups recroisés lolalytics Maître+ et Émeraude+, petits échantillons ramenés vers 50 %)
   return out; })();
 // Counters entre rôles différents (v3.14) : écart propre au duel, en points de winrate (ex. Jarvan IV jungle contre Jinx ADC +1,7)
@@ -311,9 +311,14 @@ function fixedDuos(c,role){ if(role!=="A"&&role!=="S") return null; const k=c+"|
   Object.values(PRO_DUOS).forEach(d=>{ if(d.n<20||[d.ra,d.rb].sort().join("")!=="AS") return; const mine=d.a===c&&d.ra===role?d.b:d.b===c&&d.rb===role?d.a:null; if(!mine||(PRO[c]||{p:0}).p<20||(PRO[mine]||{p:0}).p<20) return;
     if(d.px>=0.6&&d.co>=4) strong.push(mine); else if(d.px>=0.45&&d.co>=3) weak.push(mine); });
   return _fix[k]=(strong.length||weak.length)?{role:role==="A"?"S":"A",strong,weak}:null; }
-// Note affichée : exacte jusqu'à 80, puis de plus en plus serrée vers 94. 95 et plus = pick exceptionnel (markExceptional) : vrai counter sans perdre sa lane, bon dans notre compo, et loin devant le 2e choix du rôle
+// Note affichée : exacte jusqu'à 80, puis de plus en plus serrée vers 94. la mention « Exceptionnel » est à part (excWhy)
 const noteOf=x=>Math.max(1,Math.round(x<=80?x:80+14*(1-Math.exp((80-x)/28))));
-function markExceptional(list){ const L=list.filter(y=>!y.offpool); if(SIMW||L.length<2) return; const a=L[0], gap=a.x-L[1].x; if(a.x>=90&&gap>=8&&a.counter&&a.fits){ a.score=Math.min(a.alert?98:100,95+Math.floor((gap-8)/3)); a.exc=true; a.verdict="Exceptionnel"; a.args=[a.few?"★ Exceptionnel, à entraîner : peu joué":"★ Exceptionnel : loin devant le 2e choix",...a.args].slice(0,3); } }
+// « Exceptionnel » (règle de Bastien, 23/12) : une simple mention, qui dépend de cette draft précise et jamais des autres scores. Il faut un déclencheur contre leurs picks, un pick qui va avec les nôtres, et aucune alerte.
+// Déclencheurs : la mécanique (anti-dash contre 3 champions à dash ou plus), deux de leurs picks battus en dehors de sa lane, ou une lane gagnée à 54 % et plus
+function excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,x,alert){ if(SIMW||!(ctx.allies||[]).length||x<80||sy.v<0.5||/Perd contre|Anti-synergie|Craint|Sans |Duo inhabituel/.test(alert||"")) return null;
+  if(dashN>=3) return `bloque leurs ${dashN} dashs`; const fit=sy.v>=0.6||(coh!=null&&coh>=0.65); if(!fit) return null;
+  const h=cx.hits.filter(y=>y.v>=1); if(h.length>=2&&cx.v>=2.5) return "fort contre "+h.slice(0,2).map(y=>y.name).join(" et ");
+  if(mu.mode==="lane"&&!mu.swap&&mu.laner){ const w=laneWR(ctrIndex(cfg),c,mu.laner,role); if(w>=54) return `écrase ${mu.laner} (${String(w).replace(".",",")} %)`; } return null; }
 // Risque de réponse (v3.15, idée de Bastien) : champions courants des autres rôles, encore disponibles, qui le gênent. Comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts, × part des picks adverses à venir
 const _crk={}, _crAvg={};
 function crossRiskList(c,role){ const k=c+"|"+role; if(_crk[k]) return _crk[k]; const L=[]; ROLES.forEach(q=>{ if(q===role) return; const P=CHAMP_NAMES.filter(e=>CHAMPS[e].roles.includes(q)).map(e=>[e,metaInfo(e,q).pres||0]).filter(x=>x[1]>=3), s=P.reduce((t,x)=>t+x[1],0)||1;
@@ -488,14 +493,16 @@ function scorePick(cfg,c,role,ctx){
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), 
     // Alertes (v3.15, Bastien) : seulement ce qui vient des champions déjà pickés ou bannis. Jamais une faiblesse générale sur nos 3 premiers picks (on la connaît) ; jusqu'à 2 alertes aux picks 4-5, où il reste peu de place pour corriger
     GEN=/^(Risqué en blind|Rarement pické|Faible dans la méta|Top : à garder)/, AW=warn.filter(k=>k[0]<-0.006&&(SIMW||n>=4||!GEN.test(k[1]))), alert=AW.length?AW.slice(0,!SIMW&&n>=4?2:1).map(k=>k[1]).join(" · "):null;
-  const x=score; if(!SIMW) score=noteOf(x);
-  const verdict=score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
+  const x=score, exc=excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,x,alert); if(!SIMW) score=noteOf(x);
+  if(exc&&dashN>=3) score=Math.min(98,score+2*dashN); // la mécanique vaut plus que ses duels pris un par un : +6 pour 3 dashs, +8 pour 4, +10 pour 5
+  if(exc) args.unshift("★ Exceptionnel : "+exc), args.splice(3);
+  const verdict=exc?"Exceptionnel":score>=85?"Excellent":score>=75?"Très bon":score>=62?"Correct":"À éviter";
   // Botlane : synergie avec notre partenaire de lane déjà pické + duel face à leur laner (ADC ↔ support), toujours affichés
   const botl=[]; if(role==="A"||role==="S"){ const pr=role==="A"?"S":"A", mate=(ctx.alliesObj||[]).find(a=>a.role===pr);
     if(mate){ const q=synVal(cfg,c,role,mate.name||mate,pr); const pd=proDuoInfo(c,role,mate.name||mate,pr), pt=pd&&pd.raw>=20?` · pro ${pd.raw} g. ${Math.round(pd.w/pd.n*100)} %`:"";
       botl.push(q?`Avec notre ${mate.name||mate} : ${q.v>0?"+":""}${q.v} %${q.v>=1.5?" (bon duo)":q.v<=-1.5?" (duo à éviter)":""}${pt}`:`Avec notre ${mate.name||mate} : ≈ neutre${pt}`); }
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); if(opp){ const w=laneWR(ctrIndex(cfg),c,opp.name,role); botl.push(w!=null?`Face à leur ${opp.name} : ${String(w).replace(".",",")} %`:`Face à leur ${opp.name} : ≈ 50 %`); } }
-  return {name:c, role, score, x, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
+  return {name:c, role, score, x, exc:!!exc, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
 }
 // Habitudes de l'équipe : jungle/mid/ADC en premier, top en pick 4-5, support après l'ADC
 function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5)?cfg.roleOrder:["J","A","S","M","T"]; return o; }
@@ -538,7 +545,7 @@ function recommendPicks(cfg,series,draft,lineup,per=5){
   ctx.open.slice().sort((a,b)=>prio[b]-prio[a]||roleOrderOf(cfg).indexOf(a)-roleOrderOf(cfg).indexOf(b)).forEach(role=>{
     const pid=lineup[role];
     const list=poolOf(cfg,pid,role).filter(c=>!un.has(c)).filter(c=>!(cfg.excludeD&&tierFor(cfg,pid,role,c)==="D"))
-      .map(c=>scorePick(cfg,c,role,ctx)).sort((a,b)=>SIMW?b.score-a.score:b.x-a.x).slice(0,per); markExceptional(list);
+      .map(c=>scorePick(cfg,c,role,ctx)).sort((a,b)=>SIMW?b.score-a.score:b.x-a.x).slice(0,per);
     // Picks 4-5 : ce qui comblerait les faiblesses de NOTRE compo (anneau bleu), y compris 2 champions hors de son pool mais très bons dans la draft actuelle
     const gaps=ctx.allies.length>=3?familyGaps(ctx.allies.map(a=>a.name||a)):[];
     if(gaps.length){ list.forEach(x=>{ const f=gapFill(x.name,gaps); if(f) x.fill=f; });

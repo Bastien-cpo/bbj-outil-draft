@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.37)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.38)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -61,7 +61,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 ### Échelle (v3.15, nos conseils)
 - La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + 3 par vrai argument (9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
 - `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
-- **95 et plus** (`markExceptional`) : `x` ≥ 90, au moins 8 points de plus que le 2e choix du rôle, vrai counter (lane ≥ 51,8 %, ou 2 points sur les autres rôles, ou anti-dash) sans perdre sa lane, et bon dans notre compo. Sur nos 16 dernières drafts : 6 fois sur 240 conseils.
+- **Mention « Exceptionnel »** (`excWhy`, v3.38) : elle dépend de cette draft, jamais des autres scores, et ne change pas la note. Il faut `x` ≥ 80, au moins un pick à nous, aucune alerte de counter ou de synergie, et un déclencheur : anti-dash contre 3 champions à dash ; sinon, avec un pick qui va avec les nôtres (synergie ≥ 0,6 ou cohérence ≥ 0,65), 2 de leurs picks battus hors de sa lane (somme ≥ 2,5) ou une lane à 54 % et plus. Seul l'anti-dash ajoute des points après l'échelle : 2 par dash, 98 au plus.
 - **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts. 6 points par point de winrate, × part des picks adverses à venir.
 - **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
 - **Anti-dash** (Poppy, Janna) : + 3 contre 3 champions à dash, + 5 contre 4, + 7 contre 5. Règle de Bastien, sens confirmé en solo Q Diamant+ (30 jours, 16.24) : contre un champion à dash, Poppy fait +1,2 ±0,5 point de mieux en support et +1,0 ±0,6 en top que contre les autres ; Janna +0,4 ±0,3. Le montant du bonus reste un choix.
@@ -83,7 +83,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 
 Une game présente dans l'archive et dans l'historique (17/11) ne compte qu'une fois.
 
-Mots affichés : ≥ 95 « Exceptionnel », ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
+Mots affichés : ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Correct », sinon « À éviter ».
 
 ### Autour de la note
 - `flexIdeas` (v3.17) : aux picks 4-5, déplace un champion déjà pris vers un rôle ouvert et cherche le meilleur pick pour sa lane. Proposé si la somme des deux `x` gagne au moins 6 points (`FLEX_MIN`) et si la fin de draft (`analyzeFinal`, compos du moment) ne baisse pas (v3.18). Aucun bonus de « surprise » : jouer un rôle inhabituel ne gagne pas plus chez les pros.
@@ -120,7 +120,7 @@ Règles de classement de Bastien :
 - **Bans 1-3** (`banPlan`) : confort du compte (volume, winrate, KDA, part de ses games). Montent : one-trick, bat nos conforts (≥ 15 games et ≥ 58 %), flex de deux joueurs, meilleur joueur, préparé par leurs bans. Descendent : contrable par nous.
 - **Bans 4-5** (`recommendBans`) : probabilité du pick × danger pour nous. Danger = counters de nos picks, duos à casser, outil qui leur manque (`banStrategy`), enfermement en un type de dégâts. Nos conforts S/A sont réduits, sauf duo adverse très fort.
 - **Postes d'un ban** (`realRoles`, v3.29) : 10 % de ses games ou plus au poste, en solo Q ou chez les pros. Au survol, `banHits` montre qui il contre chez nous (nos picks, sinon nos S/A disponibles) aux postes encore ouverts en face ; sans effet sur la note aux bans 4-5.
-- **Mono-plan** (v3.29) : alerte et malus à partir du 4e pick (1 792 compos pro alertées au 3e pick : +1,7 % ±2,3 contre l'attendu, aucun effet négatif). Exceptionnel avec alerte : 98 au plus.
+- **Mono-plan** (v3.29) : alerte et malus à partir du 4e pick (1 792 compos pro alertées au 3e pick : +1,7 % ±2,3 contre l'attendu, aucun effet négatif).
 - **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
 
 ## 6. Adversaire auto et analyse finale
@@ -144,7 +144,7 @@ Règles de classement de Bastien :
 - **Bans** : ils visent l'adversaire (`banPlan`). Une compo n'en change qu'un, contre un champion qui détruit son carry : Jarvan IV si on joue Jinx, à la place du 3e ban prévu (`compoSwap`). Aucun effet sur les notes.
 - **Plan de game** (onglet Préparation, `gamePlans`, v3.35) : part des 3 compos types et change un champion à la fois tant que la somme monte. Somme = `compoVal` + 2 × ce que valent nos 5 contre leurs pools sans les bans choisis (`champVs` : duel de lane + counters entre rôles) + profit de leurs manques (`teamWeak`) + ordre des picks selon le côté (`planOrder`) + 1,5 par titulaire gardé ; −8 si le plan de jeu change. Champions possibles : tiers S-A-B joués 3 fois en équipe, ou prévus par la compo. Poids choisis, pas mesurés.
 - **Surprises** (`surprisePicks`, v3.36) : dans nos tier lists (S à C) ou joué en équipe, moins de 20 games et de 5 % en solo Q, et bat un champion que l'adversaire direct joue et qu'on laisse ouvert.
-- **Fiabilité des duels** (`laneFit`, Préparation seulement) : l'écart à 50 % est multiplié par n/(n+600) pour trier et filtrer ; le winrate affiché reste celui des données.
+- **Fiabilité des duels** (`laneFit`, Préparation seulement) : les duels de l'outil sont déjà ramenés vers 50 % par n/(n+250) (v3.38) ; la Préparation trie et filtre avec n/(n+600), plus prudent.
 - Limite : chez les pros, la synergie seule n'annonce pas la victoire (`docs/analyses/pro-2026-criteres.md`). Ces compos servent à avoir un plan clair et répété.
 
 - **Fiche (modal, clic sur un joueur adverse)** :
