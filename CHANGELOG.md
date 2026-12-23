@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.12 (23/12)
+Aucune note ne change, ni les bans, ni l'adversaire auto.
+- « À travailler en scrim » : un remplaçant pour les champions souvent bannis contre nous sur nos 50 drafts connues. Nocturne (39 fois) → Sion, 55 % en solo Q ; Tristana (13) → Jinx, 8 victoires sur 10 en équipe ; Twisted Fate (8) → Swain, 2 victoires sur 2. Aucun des trois n'a été banni contre nous sur ces drafts.
+
 ## v4.11 (23/12)
 Aucune note ne change, ni les bans, ni l'adversaire auto.
 - « À travailler en scrim » refait : trois compos au lieu d'une, avec 2 ou 3 tests chacune. Les autres joueurs gardent des champions qui ont déjà gagné ensemble chez nous, pour ne pas juger un champion sur une compo où tout est nouveau.
