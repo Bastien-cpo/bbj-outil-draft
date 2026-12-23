@@ -411,7 +411,7 @@ function compoRow(){ const d=live.draft, i=targetIndex(), us=d.side, L=compoList
   const n=teamPicksNames(d,us).length, un=unavailable(live.series,d), rec=ban?null:memo("picks",()=>recommendPicks(cfg,live.series,d,prep.lineup,24));
   return `<div class="cpl">${btn}</div>`+L.map(s=>{ let k=0, now=""; for(const t of s.C[us]){ if(n<k+t.length){ now=t; break; } k+=t.length; } const left=s.slots.filter(x=>!x.got).map(x=>x.r); if(![...now].some(r=>left.includes(r))) now=left.join("");
     const cp=s.C.R[3], best=rec&&rec[cp]&&rec[cp].list.find(x=>s.C.picks[cp].includes(x.name)&&!un.has(x.name)); if(best) s.slots.forEach(x=>{ if(x.r===cp&&!x.got) x.name=best.name; });
-    const bans=s.C.bans.filter(c=>!un.has(c)); return `<div class="cpl"><b title="${esc(s.C.how+" "+s.C.why)}">${esc(s.C.n)}</b>${s.slots.map(x=>x.got?`<span class="cps ${x.ok?"got":"out"}">${av(x.name)}${esc(x.name)}</span>`:`<button class="cps${!ban&&now.includes(x.r)?" now":""}" data-act="choose" data-n="${esc(x.name)}" data-r="${x.r}" title="${ROLE_NAMES[x.r]}${x.sub?" · remplaçant":""}"${ban?" disabled":""}>${av(x.name)}${esc(x.name)}</button>`).join("")}${ban&&bans.length?`<span class="muted">à bannir : ${bans.map(esc).join(", ")}</span>`:""}</div>`; }).join(""); }
+    return `<div class="cpl"><b title="${esc(s.C.how+" "+s.C.why)}">${esc(s.C.n)}</b>${s.slots.map(x=>x.got?`<span class="cps ${x.ok?"got":"out"}">${av(x.name)}${esc(x.name)}</span>`:`<button class="cps${!ban&&now.includes(x.r)?" now":""}" data-act="choose" data-n="${esc(x.name)}" data-r="${x.r}" title="${ROLE_NAMES[x.r]}${x.sub?" · remplaçant":""}"${ban?" disabled":""}>${av(x.name)}${esc(x.name)}</button>`).join("")}${ban&&i<6&&s.C.ban&&!un.has(s.C.ban)?`<span class="muted">bannir ${esc(s.C.ban)} à la place du moins utile de vos 3 bans</span>`:""}</div>`; }).join(""); }
 function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">
@@ -678,13 +678,12 @@ function scoutModal(){
 }
 
 // ---------- Préparation ----------
-function compoCards(P){ const V=COMPOS.map(C=>P.length?compoVs(cfg,C,P):null), best=compoBest(cfg,P);
+function compoCards(P,plan){ const best=compoBest(cfg,P);
   const ord=(C,s)=>C[s].map(t=>[...t].map(r=>esc(C.picks[r][0])).join(" + ")).join(" → ");
-  return `<section class="card"><h3>Nos compos</h3><p class="muted">Des idées quand vous en manquez, ou pour vous reprendre après une défaite. Elles ne changent ni les notes ni les conseils de l'outil. Aucun titulaire en commun entre les trois.</p><div class="pcards">${COMPOS.map((C,k)=>{ const v=V[k];
+  return `<section class="card"><h3>Nos compos</h3><p class="muted">Des idées quand vous en manquez, ou pour vous reprendre après une défaite. Elles ne changent ni les notes ni les conseils de l'outil. Aucun titulaire en commun entre les trois.</p><div class="pcards">${COMPOS.map(C=>{ const w=compoSwap(C,plan);
     return `<div class="pcard"><div class="phead"><b>${C.test?"À essayer en scrim":"Game "+C.g} · ${esc(C.n)}</b>${C===best?'<span class="tag ok">la plus forte contre eux</span>':""}</div>
      <div class="cpg">${ROLES.map(r=>`<div>${av(C.picks[r][0],"md")}<b>${esc(C.picks[r][0])}</b><span class="muted">${C.picks[r].slice(1).map(esc).join(", ")}</span></div>`).join("")}</div>
-     <p><b>Plan</b> ${esc(C.how)}</p><p class="muted">Duos : ${esc(C.duo)}</p><p class="muted"><b>Bleu</b> ${ord(C,"B")}<br><b>Rouge</b> ${ord(C,"R")}<br>${esc(C.why)}</p><p><b>À bannir avec cette compo</b> ${C.bans.map(esc).join(", ")}</p>
-     ${v&&v.bad.length?`<p><b>Chez eux, dangereux pour elle</b> ${v.bad.map(b=>`${esc(b.c)} ${ROLE_NAMES[b.role].toLowerCase()}`).join(", ")}</p>`:""}</div>`; }).join("")}</div></section>`; }
+     <p><b>Plan</b> ${esc(C.how)}</p><p class="muted">Duos : ${esc(C.duo)}</p><p class="muted"><b>Bleu</b> ${ord(C,"B")}<br><b>Rouge</b> ${ord(C,"R")}<br>${esc(C.why)}</p>${w?`<p><b>Ban à changer</b> ${esc(w.ban)} à la place de ${w.out?esc(w.out):"votre ban le moins utile"}</p>`:""}</div>`; }).join("")}</div></section>`; }
 function prepBrief(P,plan){ if(!P.length) return ""; const w=P.map(p=>({p,w:poolWear(p)})).filter(x=>x.w).sort((a,b)=>b.w.share-a.w.share)[0];
   return `<section class="card"><h3>En bref</h3><ul class="brief">${w&&w.w.share>=0.3?`<li><b>Joueur à viser :</b> ${esc(w.p.name.split("#")[0])} (${ROLE_NAMES[w.p.role].toLowerCase()}), ${Math.round(100*w.w.share)} % de ses games sur ${esc(w.w.main.c)}. Une fois ${esc(w.w.main.c)} joué ou banni, il lui reste surtout ${esc(w.w.next.c)} (${w.w.next.g} games).</li>`:""}
     ${plan.length?`<li><b>Bans prioritaires :</b> ${plan.slice(0,3).map(x=>esc(x.name)).join(", ")}.</li>`:""}<li><b>Notre game 1 :</b> compo ${esc(COMPOS[0].n)} (${esc(COMPOS[0].duo)}).${(b=>b&&b!==COMPOS[0]?` La compo ${esc(b.n)} est mieux placée contre eux : à jouer dès la game 1.`:"")(compoBest(cfg,P))}</li></ul></section>`; }
@@ -708,7 +707,7 @@ function viewPrep(){
      <div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px">${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">Leurs op.gg ↗</a>`:""}</div>
      <div class="lineup">${ROLES.map(r=>`<label><em>${ROLE_NAMES[r]}</em><select data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div>
      ${dupWarn()}${prep.updatedAt?`<p class="muted">Profils adverses du ${esc(prep.updatedAt)}.</p>`:""}</section>
-   ${prepBrief(P,plan)}${compoCards(P)}${surpriseCard(P)}
+   ${prepBrief(P,plan)}${compoCards(P,plan)}${surpriseCard(P)}
    <section class="card"><h3>Plan de bans</h3>
      ${plan.length?`<p class="muted">Classés par priorité. À discuter ensemble avant la série : en fearless, chaque ban écarté peut être pické contre nous.</p>
      <table class="bantab"><thead><tr><th>#</th><th>Champion</th><th>Joueur</th><th>Son pool</th><th>Pourquoi</th></tr></thead><tbody>${banRows}</tbody></table>`

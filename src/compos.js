@@ -1,13 +1,13 @@
 // ---- Compos types (Bastien, 23/12) : un plan de jeu par game. Une aide à part : rien ici n'entre dans les notes ni les conseils (sinon notre historique compterait deux fois). Nos games et nos habitudes d'abord, puis les synergies solo Q ; les pros en garde-fou. Vérifiées et classées par `node tools/compos.js`.
-// picks : titulaire puis remplaçants qui gardent le plan. B / R : rôles pris à chaque tour, en bleu et en rouge. bans : ce qui gêne le plus la compo, le carry comptant double. carry : montré le plus tard possible. test = à travailler en scrim, jamais proposée en draft.
+// picks : titulaire puis remplaçants qui gardent le plan. B / R : rôles pris à chaque tour, en bleu et en rouge. ban : seul ban que la compo change, contre un champion qui détruit son carry ; les autres bans visent l'adversaire (Bastien, 23/12). carry : montré le plus tard possible. test = à travailler en scrim, jamais proposée en draft.
 const COMPOS=[
-{n:"Protéger Jinx",g:1,plan:"F",carry:"A",picks:{T:["Darius","K'Sante","Malphite"],J:["Wukong","Skarner","Nunu"],M:["Viktor","Annie","Ryze"],A:["Jinx","Zeri","Corki"],S:["Lulu","Milio","Braum"]},B:["S","JM","AT"],R:["JS","M","A","T"],bans:["Jarvan IV","Xerath","Jayce"],why:"Lulu, Wukong et Viktor d'abord. Jinx attend : ne pas montrer le carry. Top en dernier, selon le leur.",
+{n:"Protéger Jinx",g:1,plan:"F",carry:"A",picks:{T:["Darius","K'Sante","Malphite"],J:["Wukong","Skarner","Nunu"],M:["Viktor","Annie","Ryze"],A:["Jinx","Zeri","Corki"],S:["Lulu","Milio","Braum"]},B:["S","JM","AT"],R:["JS","M","A","T"],ban:"Jarvan IV",why:"Lulu, Wukong et Viktor d'abord. Jinx attend : ne pas montrer le carry. Top en dernier, selon le leur.",
  duo:"Wukong + Lulu · Jinx + Lulu · Viktor + Jinx",how:"Wukong et le top tiennent devant. Lulu booste Wukong à l'engage, puis Jinx quand elle nettoie. Viktor contrôle la zone. Combattre de face, ne pas chasser."},
-{n:"Engage",g:2,plan:"E",carry:"A",picks:{T:["Trundle","Garen","Darius"],J:["Jarvan IV","Nunu","Skarner"],M:["Anivia","Orianna","Ryze"],A:["Tristana","Corki","Zeri"],S:["Nautilus","Leona"]},B:["J","MS","AT"],R:["JS","A","M","T"],bans:["Corki","Jax","Yone"],why:"Jarvan IV et Nautilus partent vite, ils sont bannis ou pris. Tristana ne se montre pas en premier. Top en dernier.",
+{n:"Engage",g:2,plan:"E",carry:"A",picks:{T:["Trundle","Garen","Darius"],J:["Jarvan IV","Nunu","Skarner"],M:["Anivia","Orianna","Ryze"],A:["Tristana","Corki","Zeri"],S:["Nautilus","Leona"]},B:["J","MS","AT"],R:["JS","A","M","T"],why:"Jarvan IV et Nautilus partent vite, ils sont bannis ou pris. Tristana ne se montre pas en premier. Top en dernier.",
  duo:"Jarvan IV + Nautilus · Jarvan IV + Tristana · Anivia + Nautilus",how:"Jarvan IV ou Nautilus engage, Tristana saute finir, le mur d'Anivia coupe la fuite, Trundle affaiblit leur tank. Prendre l'avance tôt."},
-{n:"Teamfight",g:3,plan:"E",carry:"M",picks:{T:["Ornn","Malphite","Sion"],J:["Lee Sin","Skarner","Vi"],M:["Sylas","Annie","Orianna"],A:["Ezreal","Corki"],S:["Leona","Nautilus"]},B:["J","AS","MT"],R:["AS","J","T","M"],bans:["Naafiri","Rell","Karma"],why:"Ezreal et Leona ensemble : notre plus gros duo. Sylas en dernier, quand leurs ults sont connus.",
+{n:"Teamfight",g:3,plan:"E",carry:"M",picks:{T:["Ornn","Malphite","Sion"],J:["Lee Sin","Skarner","Vi"],M:["Sylas","Annie","Orianna"],A:["Ezreal","Corki"],S:["Leona","Nautilus"]},B:["J","AS","MT"],R:["AS","J","T","M"],why:"Ezreal et Leona ensemble : notre plus gros duo. Sylas en dernier, quand leurs ults sont connus.",
  duo:"Ezreal + Leona · Lee Sin + Leona",how:"Ezreal use de loin, Leona ou l'ult d'Ornn engage, Lee Sin isole un carry, Sylas vole le meilleur ult. Grouper sur les objectifs."},
-{n:"Ashe-Seraphine",test:true,plan:"P",carry:"A",picks:{T:["K'Sante"],J:["Xin Zhao"],M:["Annie"],A:["Ashe"],S:["Seraphine"]},B:["M","AS","JT"],R:["AS","J","T","M"],bans:["Olaf","Jarvan IV","Zeri"],why:"Ashe et Seraphine toujours ensemble.",
+{n:"Ashe-Seraphine",test:true,plan:"P",carry:"A",picks:{T:["K'Sante"],J:["Xin Zhao"],M:["Annie"],A:["Ashe"],S:["Seraphine"]},B:["M","AS","JT"],R:["AS","J","T","M"],why:"Ashe et Seraphine toujours ensemble.",
  duo:"Ashe + Seraphine · Xin Zhao + Ashe",how:"Ashe et Seraphine attrapent de loin, Xin Zhao et Annie suivent. La base la plus jouée chez les pros cette année."}];
 // État d'une compo dans la draft en cours : à chaque rôle, notre pick, sinon le premier champion encore disponible
 function compoState(C,un,mine){ const us=new Set(mine.map(p=>p.name)); let hit=0, out=0, main=0;
@@ -18,14 +18,16 @@ function compoState(C,un,mine){ const us=new Set(mine.map(p=>p.name)); let hit=0
 function compoList(series,draft){ const un=unavailable(series,draft), mine=teamPicks(draft,draft.side).filter(p=>p.role);
   return COMPOS.filter(C=>!C.test).map(C=>compoState(C,un,mine)).filter(s=>!s.dead&&s.main>=3&&s.out<=(mine.length>2?1:0)).sort((a,b)=>b.hit-a.hit||a.C.g-b.C.g); }
 // Ce que vaut une compo contre leurs champions habituels : duel de lane + counters entre rôles, en points de winrate, pondéré par leurs games
-function compoVs(cfg,C,P){ const I=ctrIndex(cfg), D=[]; let tot=0; P.filter(p=>p.role).forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1;
-    L.forEach(x=>{ const v=ROLES.reduce((t,r)=>{ const c=C.picks[r][0]; if(r!==p.role) return t+crossVal(c,r,x.c,p.role); const w=laneWR(I,c,x.c,r); return t+(w==null?0:0.8*(w-50)); },0); tot+=v*x.g/S; D.push({c:x.c,role:p.role,v,w:v*Math.min(1,4*x.g/S)}); }); });
-  return {tot,bad:D.filter(d=>d.v<=-2).sort((a,b)=>a.w-b.w).slice(0,3)}; }
+function compoVs(cfg,C,P){ const I=ctrIndex(cfg); let tot=0; P.filter(p=>p.role).forEach(p=>{ const L=p.list.filter(x=>x.g>=5).slice(0,10), S=L.reduce((t,x)=>t+x.g,0)||1;
+    L.forEach(x=>{ const v=ROLES.reduce((t,r)=>{ const c=C.picks[r][0]; if(r!==p.role) return t+crossVal(c,r,x.c,p.role); const w=laneWR(I,c,x.c,r); return t+(w==null?0:0.8*(w-50)); },0); tot+=v*x.g/S; }); });
+  return tot; }
 // Compo nettement mieux placée contre eux (1 point de winrate d'écart ou plus avec la suivante), sinon null
-function compoBest(cfg,P){ if(!P.length) return null; const L=COMPOS.filter(C=>!C.test).map(C=>({C,t:compoVs(cfg,C,P).tot})).sort((a,b)=>b.t-a.t); return L[0].t-L[1].t>=1?L[0].C:null; }
+function compoBest(cfg,P){ if(!P.length) return null; const L=COMPOS.filter(C=>!C.test).map(C=>({C,t:compoVs(cfg,C,P)})).sort((a,b)=>b.t-a.t); return L[0].t-L[1].t>=1?L[0].C:null; }
 // Picks surprise : peu ou pas joués en équipe, mais forts contre les champions habituels de leur laner. Un par rôle au plus
 function surprisePicks(cfg,P,lineup){ const I=ctrIndex(cfg); return P.filter(p=>p.role).map(p=>{ const r=p.role, L=p.list.filter(x=>x.g>=5).slice(0,6), S=L.reduce((t,x)=>t+x.g,0); if(!S) return null;
     return CHAMP_NAMES.filter(c=>CHAMPS[c].roles.includes(r)&&!L.some(x=>x.c===c)).map(c=>{ const m=metaInfo(c,r), af=affinity(cfg,lineup[r],r,c); if((af.games||0)>1||tierFor(cfg,lineup[r],r,c)==="D"||(m.pres||0)<3||(m.wr||0)<49.5) return null;
       let v=0,k=0; const b=[]; L.forEach(x=>{ const w=laneWR(I,c,x.c,r); if(w==null) return; k+=x.g; v+=x.g*(w-50); if(w>=51.5) b.push(x.c); }); return k>=0.5*S&&b.length?{c,r,v:v/S,beats:b.slice(0,3),vs:p.name,games:af.games||0}:null; }).filter(Boolean).sort((a,b)=>b.v-a.v)[0]; }).filter(x=>x&&x.v>=1).sort((a,b)=>b.v-a.v).slice(0,3); }
 // Usure fearless : part du champion principal et ce qui reste derrière
 function poolWear(p){ const L=(p.list||[]).slice().sort((a,b)=>b.g-a.g), S=L.reduce((t,x)=>t+x.g,0); return S>=40&&L.length>1?{main:L[0],next:L[1],share:L[0].g/S}:null; }
+// Le ban de la compo prend la place du moins utile des 3 premiers bans prévus contre eux ; null s'il y est déjà
+function compoSwap(C,plan){ if(!C.ban) return null; const T=(plan||[]).slice(0,3).map(x=>x.name); return T.includes(C.ban)?null:{ban:C.ban,out:T.length===3?T[2]:null}; }

@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.20 (23/12)
+Aucune note ne change.
+- Compos types : les listes de bans sont retirées, les bans visent l'adversaire. Seule exception : si on joue Jinx, Jarvan IV remplace le ban le moins utile des trois premiers.
+
 ## v3.19 (23/12)
 Aucune note ne change.
 - Préparation : trois compos types, une par game, chacune avec son plan, ses duos, ses remplaçants et l'ordre des picks en bleu et en rouge. Une quatrième à essayer en scrim.
