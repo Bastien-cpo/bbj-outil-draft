@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.42 (23/12)
+Aucune note ne change. Rien ne change dans l'outil normal.
+- Maquette C calmée : plus de filtre de couleur sur les champions, plus de halos, fond brun neutre. Le vert et le violet ne servent plus que de repères fins pour les deux camps.
+
 ## v3.41 (23/12)
 Aucune note ne change. Rien ne change dans l'outil normal.
 - Maquette C : une seule couleur par camp (vert pour nous, violet pour eux), les couleurs de rôle restent au centre. Palette réchauffée : ambre pour ce qu'il faut faire, cuivre et braise pour les titres et les fonds.
