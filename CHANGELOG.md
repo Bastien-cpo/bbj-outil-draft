@@ -2,6 +2,15 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v3.31 (23/12)
+Des notes changent quand un rôle adverse est incertain. Rien ne change quand les rôles sont connus. Touche le moteur d'équipe, pas l'adversaire auto.
+- Rôles adverses : recalculés à chaque pick en comparant toutes les répartitions possibles, avec la solo Q, les pros et les games de leurs joueurs. Jamais deux champions au même poste.
+- « Flex ? » est remplacé par des pourcentages (« Mid 57 % · Top 43 % »), affichés sous 90 % de certitude.
+- Au 5e pick, l'outil tranche toujours. Un rôle corrigé à la main reste fixé et les autres s'adaptent.
+- Contre un rôle incertain, nos notes sont pondérées par ces pourcentages, un peu tirées vers le pire cas.
+- Mesuré sur 170 équipes de nos games : 95,9 % de rôles justes au 5e pick, contre 89,5 % avant.
+- Portraits plus grands quand il reste deux rôles à choisir.
+
 ## v3.30 (23/12)
 Aucune note ne change.
 - Draft : nos scores restent affichés tout le long, y compris quand l'adversaire pick ou ban. Pendant les bans, ils sont sous les bans conseillés.

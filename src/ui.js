@@ -32,7 +32,7 @@ function fixLineup(l){ if(l) for(const r in l) if(RENAMED[l[r]]) l[r]=RENAMED[l[
 // Garde-fou : les 5 champions correspondent et le support a le moins de CS, sinon on ne touche à rien.
 function fixRoles(g){ const st=g.stats; if(!st) return; [["us",g.side],["them",g.side==="B"?"R":"B"]].forEach(([k,sd])=>{ const T=st[k], P=(g.actions||[]).filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick"&&STEPS[i][1]===sd);
   if(!T||P.length!==5||!ROLES.every(r=>T[r]&&P.some(a=>a.name===RIOT_KEY[String(T[r].c)]))||ROLES.some(r=>r!=="S"&&T[r].cs<=T.S.cs)) return;
-  P.forEach(a=>{ a.role=ROLES.find(r=>RIOT_KEY[String(T[r].c)]===a.name); a.flex=false; delete a.fx; delete a.fxr; }); }); }
+  P.forEach(a=>{ a.role=ROLES.find(r=>RIOT_KEY[String(T[r].c)]===a.name); a.flex=false; ["fx","fxr","p","lock","fm"].forEach(k=>delete a[k]); }); }); }
 function fixNames(){ if(prep) fixLineup(prep.lineup); ((history&&history.series)||[]).forEach(s=>{ fixLineup(s.lineup); (s.games||[]).forEach(fixRoles); }); if(RENAMED[ui.poolPlayer]) ui.poolPlayer=RENAMED[ui.poolPlayer]; }
 function migrate(c){ if(!c.wv||c.wv<7){ c.weights={...defaultConfig().weights}; c.wv=7; } if(c.wv<8){ c.roleOrder=["J","A","S","M","T"]; c.wv=8; } if(c.wv<9){ c.weights={affinite:25, force:25, synergie:25, matchup:25}; c.wv=9; }
   for(const o in RENAMED) if(c.tiers[o]){ if(!c.tiers[RENAMED[o]]) c.tiers[RENAMED[o]]=c.tiers[o]; delete c.tiers[o]; }
@@ -84,9 +84,6 @@ function announceActive(){ if(Date.now()-_annT<1000||typeof bbjBC==="undefined"|
 function yieldWindow(){ if(window.__bbjYield) return; window.__bbjYield=true; try{ window.close(); }catch(e){}
   document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0f16;color:#e6e9ef;font:600 18px system-ui;text-align:center;padding:30px;line-height:1.5">Cette fenêtre n\'est plus reliée à Drafter.<br>La draft continue dans la nouvelle fenêtre de l\'outil : tu peux fermer celle-ci.</div>'; }
 // rôle d'un pick : rôle libre que le champion joue, en privilégiant (chez nous) le joueur qui l'a dans son pool
-function guessRole(c,side,taken){ const roles=CHAMPS[c]?CHAMPS[c].roles:ROLES; const open=roles.filter(r=>!taken.includes(r));
-  if(side===live.draft.side){ const best=open.map(r=>({r,t:TIER_VAL[tierFor(cfg,prep.lineup[r],r,c)]||0})).sort((a,b)=>b.t-a.t)[0]; if(best&&best.t>0) return best.r; }
-  return open[0]||roles[0]; }
 function applyDrafter(st){
   const empty=![...(st.bb||[]),...(st.rb||[]),...(st.bp||[]),...(st.rp||[])].some(x=>x!=null);
   // Nouvelle room Drafter = nouvelle série : on repart de zéro (l'ancienne série reste archivable via « Nouvelle série »)
@@ -119,7 +116,7 @@ function applyDrafter(st){
     if(G.length>want){ const gone=G.splice(want); const rm=gone.flatMap(g=>g.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name)); live.series.locked=live.series.locked.filter(c=>!rm.includes(c)); } }
   live.drafterGame=st.game||1; opponentFromDrafter(st,side);
   const src={ban:{B:st.bb||[],R:st.rb||[]},pick:{B:st.bp||[],R:st.rp||[]}}, cnt={ban:{B:0,R:0},pick:{B:0,R:0}};
-  const old=live.draft.actions, acts=Array(20).fill(null), taken={B:[],R:[]};
+  const old=live.draft.actions, acts=Array(20).fill(null);
   const bak=live.draft.bak||[], prevOf=(i,c)=>[old[i],bak[i]].find(x=>x&&x.name===c)||null; // rôles et flex retrouvés si la lecture se coupe puis revient
   // Rôles confirmés sur Drafter : les cases sont rangées par lane → on garde l'ordre de pick connu et on prend les rôles exacts
   const laneOf={B:{},R:{}};
@@ -133,7 +130,9 @@ function applyDrafter(st){
     const plaus=(n,r)=>{ const C=CHAMPS[n]; if(C&&C.roles.includes(r)) return true;
       if(sd===side){ const pid=(prep.lineup||{})[r]; return !!(pid&&cfg.tiers&&cfg.tiers[pid]&&cfg.tiers[pid][n]); }
       try{ return prepPlayers(prep).some(p=>p.role===r&&(p.all||p.list||[]).some(x=>x.c===n&&x.g>=5)); }catch(e){ return false; } };
-    names.forEach((n,j)=>{ if(n&&n!=="none"&&L[j]&&plaus(n,L[j])) laneOf[sd][n]=L[j]; });
+    // v3.31 : icônes dans l'ordre par défaut et cases dans l'ordre des picks → personne n'a échangé, elles ne disent rien : on garde notre calcul
+    const brut=L.join("")==="TJMAS"&&names.join("|")===known.join("|");
+    if(!brut) names.forEach((n,j)=>{ if(n&&n!=="none"&&L[j]&&plaus(n,L[j])) laneOf[sd][n]=L[j]; });
     const same=names.filter(n=>n&&n!=="none").sort().join("|")===known.filter(n=>n&&n!=="none").sort().join("|")&&known.every(Boolean);
     if(same) src.pick[sd]=known.map(n=>n==="none"?"none":n); });
   const slots=st.v>=3, raws=STEPS.map(([t,s])=>src[t][s][cnt[t][s]++]);
@@ -141,10 +140,9 @@ function applyDrafter(st){
   STEPS.forEach(([t,s],i)=>{ const raw=raws[i]; const c=drafterChamp(raw);
     if(!c){ if(raw==="none"||(slots&&t==="ban"&&i<lastFilled)) acts[i]=t==="pick"?{name:"",miss:true,role:null}:{name:"",miss:true}; return; } // étape passée sans choix (temps écoulé) : remplacée dès que Drafter reçoit l'échange
     if(t==="ban"){ acts[i]={name:c}; return; }
-    const o=prevOf(i,c); let role=o&&o.role&&!taken[s].includes(o.role)?o.role:guessRole(c,s,taken[s]); let flex=o?!!o.flex:false, fx=o?o.fx:undefined, fxr=o?o.fxr:undefined;
-    if(!o&&s!==side){ const r=enemyRole(c,taken[s],true); if(r){ role=r.r; if(r.fx){ flex=true; fx=r.fx.txt; fxr=r.fx.roles; } } }
-    if(laneOf[s][c]){ role=laneOf[s][c]; flex=false; fx=undefined; fxr=undefined; }
-    taken[s].push(role); acts[i]=fx?{name:c,role,flex,fx,fxr}:{name:c,role,flex}; });
+    const o=prevOf(i,c), a=acts[i]=o?{...o}:{name:c,role:null,flex:false}; if(laneOf[s][c]){ a.role=laneOf[s][c]; a.lock=true; } }); // les autres rôles : resolveFlex, au prochain affichage
+  // Un rôle confirmé par Drafter prime sur un verrou plus ancien au même poste
+  acts.forEach((a,i)=>{ if(a&&a.lock){ const L=laneOf[STEPS[i][1]]; if(!L[a.name]&&Object.values(L).includes(a.role)) delete a.lock; } });
   // Corrections manuelles (champion raté, erreur) : elles priment sur ce que renvoie Drafter
   const man=live.draft.manual||{}; Object.keys(man).forEach(k=>{ if(man[k]) acts[+k]=man[k]; });
   // Champion survolé sur Drafter (pas encore validé) : affiché en transparence dans sa case, jamais compté dans la draft ni dans les calculs
@@ -355,7 +353,7 @@ function viewCenter(){
   if(!editing) h+=compoRow();
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}">${ours&&t==="ban"?banBubbles():flexRow()+duoRow()}${wait?'<div class="waitl">Nos prochains picks</div>':""}${pickBubbles(wait)}</div>`;
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?banBubbles():flexRow()+duoRow()}${wait?'<div class="waitl">Nos prochains picks</div>':""}${pickBubbles(wait)}</div>`;
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -365,28 +363,19 @@ function bubble(x,role,dim,wait){ // wait : pas notre tour, cliquer note ce cham
   return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}">
     ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=keyOf(x); return k?`<span class="kw ${k.neg?"neg":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
 }
-// Picks adverses au rôle incertain (flex) : alerte visible pendant nos picks ET nos bans
-// Un flex adverse se résout dès que ses autres rôles possibles sont pris par d'autres picks (ex. Akali mid/top, puis Olaf top → Akali mid)
-function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; const them=d.side==="B"?"R":"B";
-  d.actions.forEach((a,k)=>{ if(!a||!a.flex||!a.fxr||STEPS[k][0]!=="pick"||STEPS[k][1]!==them) return;
-    const taken=d.actions.filter((b,j)=>b&&b!==a&&b.name&&!b.flex&&STEPS[j][0]==="pick"&&STEPS[j][1]===them).map(b=>b.role);
-    const left=a.fxr.filter(r=>!taken.includes(r)); if(left.length<=1){ if(left[0]) a.role=left[0]; a.flex=false; delete a.fx; delete a.fxr; } });
-  // Plusieurs flex qui se partagent les mêmes rôles (Akali + Yone, mid/top) : chacun va au joueur qui le joue le plus
-  const F=d.actions.filter((a,k)=>a&&a.flex&&a.fxr&&STEPS[k][0]==="pick"&&STEPS[k][1]===them); if(F.length<2) return;
-  const roles=[...new Set(F.flatMap(a=>a.fxr))], taken=d.actions.filter((b,j)=>b&&b.name&&!b.flex&&STEPS[j][0]==="pick"&&STEPS[j][1]===them).map(b=>b.role), open=roles.filter(r=>!taken.includes(r));
-  if(open.length!==F.length) return; let P=[]; try{ P=prepPlayers(prep); }catch(e){ return; }
-  const g=(c,r)=>{ const p=P.find(q=>q.role===r); const x=p&&p.list.find(y=>y.c===c); return x?x.g:0; };
-  let best=null; permutations(open).forEach(perm=>{ if(!F.every((a,i)=>a.fxr.includes(perm[i]))) return; const t=F.reduce((s,a,i)=>s+g(a.name,perm[i]),0); if(!best||t>best.t) best={t,perm}; });
-  if(!best||best.t<=0) return;
-  // probabilité de l'attribution : poids en games de l'attribution retenue face à l'échange (écrasant = certain, plus d'échange)
-  const alt=permutations(open).filter(pm=>pm.join()!==best.perm.join()&&F.every((a,i)=>a.fxr.includes(pm[i]))).map(pm=>F.reduce((s,a,i)=>s+g(a.name,pm[i]),0)), t2=Math.max(0,...alt);
-  const pMain=best.t/(best.t+t2||1), stats=F.map(a=>({c:a.name, by:a.fxr.map(r=>{ const pl=P.find(q=>q.role===r), x=pl&&pl.list.find(y=>y.c===a.name); return {r, who:pl?String(pl.name).split("#")[0]:ROLE_NAMES[r], g:x?x.g:0, wr:x?x.wr:null}; })}));
-  F.forEach((a,i)=>{ a.role=best.perm[i]; a.flex=false; delete a.fx; const sw=a.fxr.slice(); delete a.fxr; if(pMain<0.8){ a.swap=sw; a.swapP=pMain; a.swapStats=stats; } else { delete a.swap; } }); }
-function swapBanner(){ const them=live.draft.side==="B"?"R":"B", S=teamPicks(live.draft,them).filter(p=>p.swap&&p.swapStats); if(S.length<2) return "";
-  const st=S[0].swapStats, line=x=>`<b>${esc(x.c)}</b> : ${x.by.map(b=>`${ROLE_NAMES[b.r].toLowerCase()} ${b.g} games`).join(", ")}`;
-  return `<div class="flexw"><b>⚠ Rôles probables : ${S.map(p=>`${esc(p.name)} ${ROLE_NAMES[p.role].toLowerCase()}`).join(", ")} — ${Math.round(100*S[0].swapP)} % de chances (d'après leurs games), échange possible</b><span>${st.map(line).join(" · ")}</span></div>`; }
-function flexBanner(){ resolveFlex(); const fxs=teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(p=>p.flex&&p.fx);
-  return swapBanner()+fxs.map(p=>`<div class="flexw"><b>⚠ ${esc(p.name)} : flex possible ${(p.fxr||[]).map(r=>ROLE_NAMES[r]).join(" / ")}</b><span>${esc(p.fx)}. Ne le counterpickez pas dans un rôle précis tant que son rôle n'est pas confirmé.</span></div>`).join(""); }
+// Rôles des 10 picks, recalculés à chaque étape (v3.31). Un rôle choisi à la main, par un conseil cliqué ou confirmé par Drafter est verrouillé (lock).
+// Adversaire : « flex » avec ses pourcentages tant qu'on n'est pas sûr, puis on tranche toujours au 5e pick. Nous : jamais de flex, sauf bouton *.
+function resolveFlex(){ const d=live.draft; if(!d||!d.side) return; let pl=[]; try{ pl=prepPlayers(prep); }catch(e){}
+  ["B","R"].forEach(sd=>{ const A=teamPicks(d,sd), us=sd===d.side, full=STEPS.every((x,k)=>x[0]!=="pick"||x[1]!==sd||d.actions[k]); if(!A.length) return;
+    const w=us?(c,r)=>roleWeight(c,r)+4*(TIER_VAL[tierFor(cfg,prep.lineup[r],r,c)]||0):(c,r)=>roleWeight(c,r,pl), R=solveRoles(A,w);
+    A.forEach((a,i)=>{ const P=R.p[i], r=R.roles[i], L=ROLES.filter(x=>P[x]>=0.1).sort((x,y)=>P[y]-P[x]); a.role=r; ["fx","fxr","p","swap","swapP","swapStats"].forEach(k=>delete a[k]);
+      a.flex=!full&&!a.lock&&(!!a.fm||(!us&&P[r]<FLEX_SURE&&L.length>1)); if(a.lock||us) { if(!a.flex) return; }
+      a.p=P; if(a.flex) a.fxr=L.length>1?L:ROLES.filter(x=>x===r||(CHAMPS[a.name]&&CHAMPS[a.name].roles.includes(x))); }); }); }
+const pct=x=>Math.round(100*x)+"\u00a0%";
+// Qui le joue chez eux : seulement si au moins deux de leurs joueurs le jouent vraiment
+function flexWho(a){ let P=[]; try{ P=prepPlayers(prep); }catch(e){} const L=(a.fxr||[]).map(r=>{ const p=P.find(q=>q.role===r), x=p&&(p.all||p.list).find(y=>y.c===a.name); return x&&x.g>=5?`${String(p.name).split("#")[0]} ${x.g} games`:null; }).filter(Boolean); return L.length>1?L.join(" · "):""; }
+const flexTxt=a=>(a.fxr||[]).slice(0,3).map(r=>`${ROLE_NAMES[r]} ${a.p?pct(a.p[r]):""}`.trim()).join(" · ");
+function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(a=>a.flex&&flexWho(a)).map(a=>`<div class="flexw"><b>⚠ ${esc(a.name)} flex : ${flexTxt(a)}</b> <span>${esc(flexWho(a))}</span></div>`).join(""); }
 function pickBubbles(wait){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24));
   // Conseils affichés à ce pick, gardés avec la game : la revue compare à ce que l'équipe a vu, pas à un recalcul fait plus tard
@@ -579,11 +568,10 @@ function boardCol(team,d,ro){
     if(!a&&!p) return `<div class="pk empty ${x.k===i?"cur":""}"></div>`;
     if(a&&a.miss&&!p) return `<div class="pk miss ${x.k===i?"cur":""}" ${ro?"":`data-act="editslot" data-k="${x.k}" title="Clique pour indiquer le champion"`}><span class="miss">∅</span><div class="pki"><span class="muted">Pick raté : clique pour corriger</span></div></div>`;
     if(p) return `<div class="pk cur pv${hv(x.k)?" hov":""}">${av(p,"xl")}<div class="pki"><span class="nm">${esc(p)}</span><span class="muted">${hv(x.k)?"survolé sur Drafter":"à confirmer"}</span></div></div>`;
-    const roles=CHAMPS[a.name]?CHAMPS[a.name].roles:ROLES;
     const bk=full&&team===d.side;
-    return `<div class="pk ${x.k===i?"cur":""}${bk?" bk":""}"><button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}${a.fx&&a.flex?` <b class="fxq" title="${esc("Flex possible : "+a.fx)}">Flex ?</b>`:a.flex?" <b class='fx'>*</b>":""}</span>
-      <div class="pkrow">${ro?`<span class="muted">${ROLE_NAMES[a.role]||""}</span>`:`<select data-act="role" data-k="${x.k}">${ROLES.map(r=>`<option value="${r}" ${a.role===r?"selected":""}>${ROLE_NAMES[r]}${roles.includes(r)?"":" ?"}</option>`).join("")}</select>`}${famIcons(a.name)}</div>${a.fx&&a.flex?`<div class="fxl">${(a.fxr||[]).map(r=>ROLE_NAMES[r]).join(" ou ")} ?</div>`:""}</div>
-      ${ro?"":`<button class="flex ${a.flex?"on":""}" data-act="flex" data-k="${x.k}" title="Flex pick : rôle incertain">*</button>`}</div>`;};
+    return `<div class="pk ${x.k===i?"cur":""}${bk?" bk":""}"><button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}</span>
+      <div class="pkrow">${ro?`<span class="muted">${ROLE_NAMES[a.role]||""}</span>`:`<select data-act="role" data-k="${x.k}" ${!a.lock&&a.p?`title="${esc(`${ROLE_NAMES[a.role]} : ${pct(a.p[a.role])} de chances. Change-le s'il est faux.`)}"`:""}>${ROLES.map(r=>`<option value="${r}" ${a.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select>`}${famIcons(a.name)}</div>${a.flex&&a.p?`<div class="fxl" title="${esc(flexWho(a)||"D'après la solo Q, les pros et leurs autres picks")}">${flexTxt(a)}</div>`:""}</div>
+      ${ro?"":`<button class="flex ${a.flex?"on":""}" data-act="flex" data-k="${x.k}" title="${a.flex?"Rôle incertain : clique pour garder "+ROLE_NAMES[a.role]:"Marquer ce rôle comme incertain"}">*</button>`}</div>`;};
   const name=d.side===team?ourName():theirName();
   return `<div class="colw"><div class="tname ${team}">${esc(name)}</div><div class="col ${team}${d.side===team?" us":""}${active?" active":""}">
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${famSummary(teamPicksNames(d,team),team===d.side)}</div></div>`;
@@ -762,21 +750,6 @@ function viewPools(){
 
 // ---------- Actions ----------
 function flash(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(flash.t); flash.t=setTimeout(()=>t.classList.remove("on"),2200); }
-// Rôle d'un pick adverse : rôles du champion + joueurs adverses qui l'ont dans leur pool (même hors de son rôle habituel, ex. Viktor ADC).
-// Si au moins deux joueurs le jouent vraiment, c'est un flex possible : rôle incertain tant que Drafter ne l'a pas confirmé.
-function enemyRole(c,taken,full){ const C=CHAMPS[c]; if(!C) return null; let P=[]; try{ P=prepPlayers(prep); }catch(e){}
-  // présence réelle du champion à chaque rôle (Diamant+, « off » = pas joué à ce rôle) ; Xerath : mid 9,8 > support 7,9
-  const rp=r=>{ const m=metaInfo(c,r); return m.off?0:(m.pres||0); }, real=r=>rp(r)>=3||((PRO_SLOT[c+"|"+r]||{}).n||0)>=5;
-  const us=live.draft.side, ours=teamPicks(live.draft,us).map(p=>p.role), cand={};
-  ROLES.forEach(r=>{ if(taken.includes(r)||!real(r)) return; cand[r]={r,s:rp(r)/30+(ours.includes(r)?0.15:0),g:0}; }); // notre laner déjà pické à ce rôle : souvent une réponse
-  P.forEach(p=>{ if(!p.role||!cand[p.role]) return; const x=(p.all||p.list||[]).find(y=>y.c===c); if(!x||!x.g) return;
-    const k=cand[p.role]; k.g=x.g; k.pl=String(p.name||"").split("#")[0]; k.small=((p.w||0)+(p.l||0)||(p.list||[]).reduce((t,y)=>t+y.g,0))<300; k.s+=Math.min(1.2,x.g/40); });
-  const L=Object.values(cand).sort((a,b)=>b.s-a.s), best=L[0]; if(!best) return null;
-  // flex seulement si au moins deux joueurs le jouent vraiment, à un rôle où le champion est réellement joué
-  const pl=L.filter(k=>k.g>=(k.small?5:10)); let fx=null;
-  if(pl.length>=2&&pl[1].g>=0.5*pl[0].g) fx={roles:pl.map(k=>k.r), txt:pl.map(k=>`${k.pl} (${ROLE_NAMES[k.r]}, ${k.g} games)`).join(" ou ")};
-  return full?{r:best.r,fx}:best.r; }
-
 // ===== Simulation de l'adversaire (tests de draft) : bans et picks joués automatiquement à leur tour =====
 // Ce que l'adversaire peut savoir de nous : seulement nos comptes solo Q (pas les scrims, ni le Parthénon, ni nos tiers internes)
 function ourUsage(){ const U={}; ROLES.forEach(r=>{ const pid=prep.lineup[r], sq=OUR_SQ[pid]||{}, mx=Math.max(1,...Object.values(sq).map(x=>x.g||0));
@@ -888,15 +861,15 @@ function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) r
 let _simT=null;
 function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||!sideOk()||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
   _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c) addChamp(c.name,c.role||null); /* rôle pour lequel il a été choisi : un flex évalué jungle reste jungle */ },350); }
+// Rôle fixé par quelqu'un : si un autre pick de la même équipe y était verrouillé, c'est lui qui est à replacer
+function lockRole(a,r,s){ teamPicks(live.draft,s).forEach(b=>{ if(b!==a&&b.lock&&b.role===r) delete b.lock; }); a.role=r; a.lock=true; a.flex=false; delete a.fm; }
 function addChamp(name,role){
   if(ui.sim&&STEPS[targetIndex()]&&STEPS[targetIndex()][1]===live.draft.side) ui.simPause=false;
   const i=targetIndex(); if(i<0) return false; const n=findChamp(name); if(!n){ flash("Champion inconnu"); return false; }
   const old=live.draft.actions[i];
   const un=unavailable(live.series,live.draft); if(un.has(n)&&!(old&&old.name===n)){ flash(n+" n'est plus disponible"); return false; }
   const [t,s]=STEPS[i]; const a={name:n};
-  if(t==="pick"){ const taken=teamPicks(live.draft,s).filter(p=>!p.flex&&p!==old).map(p=>p.role);
-    a.role=role||(old&&old.role&&CHAMPS[n].roles.includes(old.role)?old.role:null)||CHAMPS[n].roles.find(r=>!taken.includes(r))||CHAMPS[n].roles[0]; a.flex=old?!!old.flex:false;
-    if(s!==live.draft.side&&!role&&!old){ const r=enemyRole(n,teamPicks(live.draft,s).filter(p=>!p.flex).map(p=>p.role),true); if(r){ a.role=r.r; if(r.fx){ a.flex=true; a.fx=r.fx.txt; a.fxr=r.fx.roles; } } } }
+  if(t==="pick"){ const keep=old&&old.lock&&CHAMPS[n].roles.includes(old.role)?old.role:null; a.role=role||keep; a.flex=false; if(a.role) lockRole(a,a.role,s); }
   live.draft.actions[i]=a; if(ui.edit!=null||(old&&old.miss)){ (live.draft.manual=live.draft.manual||{})[i]=a; } ui.hover=null; ui.pending=null; ui.edit=null; ui.gridQ=""; ui.gridOpen=false; ui.gridRole="all"; saveLocal(); render(); return true;
 }
 function parseManual(txt){
@@ -924,7 +897,7 @@ document.addEventListener("click",e=>{
     // double-clic : le premier clic redessine la grille, donc on le détecte nous-mêmes (même champion cliqué deux fois en moins de 450 ms)
     if(ui._lastChoose&&ui._lastChoose.n===n&&now-ui._lastChoose.t<450){ ui._lastChoose=null; ui.duoNext=null; addChamp(n,b.dataset.r||null); return; }
     ui._lastChoose={n,t:now}; ui.pending={name:n,role:b.dataset.r||null}; ui.duoNext=null; patchDraft({board:1,cbar:1,sel:1}); }
-  else if(act==="flexi"){ const a=live.draft.actions[+b.dataset.k]; if(a){ a.role=b.dataset.to; a.flex=false; ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext=null; saveLocal(); render(); } }
+  else if(act==="flexi"){ const a=live.draft.actions[+b.dataset.k]; if(a){ lockRole(a,b.dataset.to,live.draft.side); ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext=null; saveLocal(); render(); } }
   else if(act==="duo"){ ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext={name:b.dataset.b,role:b.dataset.rb}; patchDraft({board:1,cbar:1,sel:1}); }
   else if(act==="confirm"){ if(ui.pending){ const dn=ui.duoNext&&ui.duoNext.name!==ui.pending.name?ui.duoNext:null; ui.duoNext=null;
       if(addChamp(ui.pending.name,ui.pending.role)&&dn){ const i=live.draft.actions.findIndex(a=>!a);
@@ -942,7 +915,7 @@ document.addEventListener("click",e=>{
   else if(act==="simseed"){ simCfg().seed=1+Math.floor(Math.random()*1e6); simSave(); render(); }
   else if(act==="simreplay"){ live.draft.actions=live.draft.actions.map(()=>null); delete live.draft.manual; ui.pending=null; ui.edit=null; ui.simPause=false; saveLocal(); render(); }
   else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; saveLocal(); render(); }
-  else if(act==="flex"){ const a=live.draft.actions[+b.dataset.k]; a.flex=!a.flex; if(!a.flex){ delete a.fx; delete a.fxr; } saveLocal(); render(); }
+  else if(act==="flex"){ const k=+b.dataset.k, a=live.draft.actions[k]; if(a.flex) lockRole(a,a.role,STEPS[k][1]); else { delete a.lock; a.fm=true; } saveLocal(); render(); }
   else if(act==="nextgame"&&draftComplete(live.draft)&&!live.draft.result){ flash("Indique d'abord Victoire ou Défaite"); const r=$("#view .res, [data-act=result]"); if(r) r.scrollIntoView({block:"center"}); return; }
   else if(act==="nextgame"){ if(live.series.games.length+2>5) return; /* une série LoL : 5 games maximum */ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
     live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log});
@@ -988,7 +961,7 @@ document.addEventListener("change",e=>{
   if(act==="simplan"){ simCfg().plan=b.value; simSave(); render(); return; }
   if(act==="lineup"){ prep.lineup[b.dataset.r]=b.value; saveLocal(); render(); }
   else if(act==="hopp"){ history.series[+b.dataset.s].opponent=b.value.trim()||"Adversaire"; saveLocal(); render(); }
-  else if(act==="role"){ live.draft.actions[+b.dataset.k].role=b.value; saveLocal(); render(); }
+  else if(act==="role"){ lockRole(live.draft.actions[+b.dataset.k],b.value,STEPS[+b.dataset.k][1]); saveLocal(); render(); }
   else if(act==="prole"){ const p=prep.players[+b.dataset.k]; if(p){ p.role=b.value; saveLocal(); render(); } }
   else if(act==="pteam2"){ prep.team=b.value.trim(); saveLocal(); }
   else if(act==="popp"){ prep.opponent=b.value; saveLocal(); }

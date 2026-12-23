@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v3.29)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v3.31)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -54,7 +54,7 @@ Base : affinité, force, synergie et matchup à 25 chacun.
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
 
 ### Counters entre rôles (v3.14)
-`crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme. Un adversaire flex compte pour la moyenne de ses rôles. ADC contre support n'y est pas : `botCross` s'en charge déjà.
+`crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme. Un adversaire flex compte pour la moyenne de ses rôles possibles (10 % ou plus). ADC contre support n'y est pas : `botCross` s'en charge déjà.
 Même donnée dans les picks probables (0,04 par point), les bans 4-5 (danger 0,08 par point) et la fin de draft.
 Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immobiles, le duel mesuré le sait.
 
@@ -95,7 +95,7 @@ Mots affichés : ≥ 95 « Exceptionnel », ≥ 85 « Excellent », ≥ 75 « Tr
 - **Méta solo Q** (`metaInfo`) : 60 % winrate, 40 % présence ; ×0,7 si le rôle n'est pas le sien.
 - **Pro** (`proScore`) : présence surtout, un peu de winrate, corrigé par l'évolution solo Q depuis les Worlds (`sinceDelta`, ±0,12 au plus).
 - **Blind** : 40 % absence de counters fréquents, 35 % position de pick pro, 25 % méta. Badge « sûr » ≥ 0,63, « risqué » ≤ 0,37.
-- **Échange de rôles possible** (deux flex) : 30 % pire cas + 70 % espérance.
+- **Rôle adverse incertain** : chaque adversaire à 15 % ou plus sur cette lane compte à hauteur de sa probabilité, 30 % pire cas + 70 % espérance (v3.31).
 
 ## 4. Plans de jeu (familles, `src/fams.js`)
 6 plans : Engage, Pick, Dive, Poke, Front-to-back, Split. 3 outils : frontline, réception, initiation. Poids de 0 à 3.
@@ -114,7 +114,7 @@ Règles de classement de Bastien :
 - Split : les vrais split-pushers sont à 3. Provisoire : Brand poke 2, Udyr dive 2.
 
 ## 5. Prédiction adverse et bans
-- **Rôle d'un pick adverse** (`enemyRole`, `src/ui.js`) : présence réelle au rôle (≥ 3 % ou ≥ 5 games pro), games du joueur scouté, +0,15 si notre rôle est déjà pris. Flex si un 2e joueur a ≥ 10 games (5 sur un petit compte) et au moins la moitié du 1er. `resolveFlex` le lève quand ses autres rôles sont pris.
+- **Rôles des picks** (`solveRoles`, `roleWeight` dans `src/engine.js` ; `resolveFlex` dans `src/ui.js`, v3.31) : toutes les répartitions sur les 5 postes sont comparées. Poids d'un poste = 10 × part des games du champion à ce poste (moitié solo Q, moitié pros) + games du joueur adverse, ramenées à 300. Sous 90 % de certitude : flex, avec ses pourcentages ; au 5e pick, toujours tranché. Rôle choisi à la main ou confirmé par Drafter : `lock`. Un matchup contre un rôle incertain est pondéré par sa probabilité (70 % moyenne, 30 % pire cas), le reste compte comme un blind.
 - **Prédiction** (`enemyCandidates`) : 60 % pool, 40 % contexte, plus la lecture de leurs bans, leurs habitudes contre notre laner et les counters directs. Joueur scouté : 0 game ×0,25, 1 à 4 games ×0,6. Dès qu'il a un champion à son rôle, ses champions d'un autre rôle ne comptent plus. Compo à plus de 75 % d'un seul type de dégâts ×0,45.
 - Un champion déjà joué ou banni ne justifie jamais un ban.
 - **Bans 1-3** (`banPlan`) : confort du compte (volume, winrate, KDA, part de ses games). Montent : one-trick, bat nos conforts (≥ 15 games et ≥ 58 %), flex de deux joueurs, meilleur joueur, préparé par leurs bans. Descendent : contrable par nous.

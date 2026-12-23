@@ -261,11 +261,11 @@ function matchup(cfg,c,role,enemies){
     if(g){ s+=same*(g[2]-50)/12; if(same>=0.6||g[2]>=55) good.push(e.name+" "+g[2]+"%"); }
     if(b){ s-=same*(b[2]-50)/12; if(same>=0.6||b[2]>=55) bad.push(e.name+" "+(100-b[2]).toFixed(1)+"%"); }
   });
-  // Échange possible (deux flex attribués par les games, ex. Yone top / Akali mid) : ils choisiront jusqu'au bout lequel va où.
-  // On évalue notre champion contre les deux et on prend surtout le pire cas (c'est eux qui choisissent), un peu la moyenne.
-  if(laner&&laner.swap){ const alt=enemies.find(e=>e!==laner&&e.swap&&e.swap.includes(role)&&laner.swap.includes(e.roles[0]));
-    if(alt){ const wr=n=>{ const g=ctrGet(I,c,n,role), b=ctrGet(I,n,c,role); return g?g[2]:b?100-b[2]:50; }; const a=wr(laner.name), b2=wr(alt.name), pM=laner.swapP||0.5, v=0.3*Math.min(a,b2)+0.7*(pM*a+(1-pM)*b2); // probabilité de l'attribution (games des deux joueurs) + un peu de pire cas
-      return {v:clamp01(0.5+(v-50)/12), good:a>=51&&b2>=51?[laner.name+" "+a+"%",alt.name+" "+b2+"%"]:[], bad:Math.min(a,b2)<49?[(a<b2?laner.name:alt.name)+" "+Math.min(a,b2)+"%"]:[], mode:"lane", laner:laner.name, swap:{a:[laner.name,a],b:[alt.name,b2]}}; } }
+  // v3.31 : rôle adverse encore incertain → matchup pondéré par la probabilité qu'il joue cette lane, un peu tiré vers le pire cas (ce sont eux qui choisissent) ; le reste compte comme un blind
+  const un=laner?[]:enemies.filter(e=>e.p&&e.roles.length>1&&e.p[role]>=0.15).sort((a,b)=>b.p[role]-a.p[role]);
+  if(un.length){ const L=un.map(e=>{ const g=ctrGet(I,c,e.name,role), b=ctrGet(I,e.name,c,role); return {n:e.name,p:e.p[role],w:g?g[2]:b?100-b[2]:50}; }), P=Math.min(1,L.reduce((t,x)=>t+x.p,0)), av=L.reduce((t,x)=>t+x.p*x.w,0)/L.reduce((t,x)=>t+x.p,0), lo=Math.min(...L.map(x=>x.w));
+    const bl=blindability(cfg,c,role), v=P*clamp01(0.5+(0.7*av+0.3*lo-50)/12)+(1-P)*bl, txt=x=>x.n+" "+x.w+"%", main=P>=0.5;
+    return {v, good:main?L.filter(x=>x.w>=51).map(txt):[], bad:main&&lo<49?[txt(L.find(x=>x.w===lo))]:[], mode:main?"lane":"blind", blind:bl, laner:main?L[0].n:undefined, swap:main&&L.length>1?{a:[L[0].n,L[0].w],b:[L[1].n,L[1].w]}:undefined}; }
   // v3.7 : bot lane complète — notre support contre leur ADC, notre ADC contre leur support (matchups croisés lolalytics, les deux sens)
   let cross=null; if(role==="S"||role==="A"){ const xr=role==="S"?"A":"S", xe=enemies.find(e=>e.roles.length===1&&e.roles[0]===xr);
     if(xe){ const w=role==="S"?botCross(xe.name,c):botCross(c,xe.name); if(w!=null){ const my=role==="S"?100-w:w; s+=0.7*(my-50)/12; cross=xe.name;
@@ -293,7 +293,7 @@ const STEPS = [
 function teamPicks(draft,team){ return draft.actions.map((a,i)=>({a,i})).filter(x=>x.a&&x.a.name&&STEPS[x.i][0]==="pick"&&STEPS[x.i][1]===team).map(x=>x.a); }
 function unavailable(series,draft){ const s=new Set(series.locked); draft.actions.forEach(a=>{ if(a&&a.name) s.add(a.name); }); return s; }
 function openRoles(picks){ const taken=new Set(picks.filter(p=>!p.flex&&p.role).map(p=>p.role)); return ROLES.filter(r=>!taken.has(r)); }
-function enemyInfo(picks){ return picks.map(p=>({name:p.name, swap:p.swap||null, swapP:p.swapP||0.5, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
+function enemyInfo(picks){ return picks.map(p=>({name:p.name, p:p.flex&&p.p||null, roles: p.flex? (p.fxr&&p.fxr.length?p.fxr:CHAMPS[p.name]?CHAMPS[p.name].roles:[p.role]) : [p.role||(CHAMPS[p.name]?CHAMPS[p.name].roles[0]:"M")]})); }
 
 // 4 critères : affinité, méta, synergie (avec nos picks), matchup (contre leurs picks).
 // Sans pick allié, la synergie est ignorée ; sans laner adverse connu, le matchup devient la capacité à être blind pick.
@@ -862,6 +862,19 @@ function weaknesses(names){
 // Postes où un champion est vraiment joué : 10 % de ses games ou plus, en solo Q ou chez les pros (Lucian : ADC seulement ; Jayce : top et jungle, mid 7 %). Sert aux bans
 const _rr={}; function realRoles(c){ if(_rr[c]) return _rr[c]; const sq=r=>{ const o=(OPGG[c]||{})[r]; return o?(o.m||o.e)[1]:0; }, pn=r=>(PRO_SLOT[c+"|"+r]||{n:0}).n, sum=f=>ROLES.reduce((t,r)=>t+f(r),0), S=sum(sq), P=sum(pn);
   const L=ROLES.filter(r=>(S&&sq(r)/S>=0.1)||(P>=15&&pn(r)/P>=0.1)); return _rr[c]=L.length?L:[CHAMPS[c].roles[0]]; }
+// ---- Rôles d'une équipe (v3.31) : on compare toutes les répartitions possibles des picks sur les 5 postes, jamais deux champions au même poste ----
+// Part des games d'un champion à chaque poste : moitié solo Q, moitié pros (dès 15 games pro)
+const _rs={}; function roleShare(c){ if(_rs[c]) return _rs[c]; const sq=r=>{ const o=(OPGG[c]||{})[r]; return o?(o.m||o.e)[1]:0; }, pn=r=>(PRO_SLOT[c+"|"+r]||{n:0}).n, sum=f=>ROLES.reduce((t,r)=>t+f(r),0), S=sum(sq), P=sum(pn), o={};
+  ROLES.forEach(r=>{ const a=S?sq(r)/S:null, b=P>=15?pn(r)/P:null; o[r]=a!=null&&b!=null?(a+b)/2:a!=null?a:b!=null?b:CHAMPS[c]&&CHAMPS[c].roles.includes(r)?1/CHAMPS[c].roles.length:0; }); return _rs[c]=o; }
+// Poids d'un champion à un poste. Joueurs connus : leurs games pèsent vite plus lourd que la moyenne (10 games « moyennes » contre les siennes, ramenées à 300)
+function roleWeight(c,r,P){ const sh=roleShare(c)[r]||0, C=CHAMPS[c], base=10*sh+(C&&C.roles.includes(r)?0.15:0)+0.02; const p=(P||[]).find(q=>q.role===r); if(!p) return base;
+  const L=p.all||p.list||[], x=L.find(y=>y.c===c), tot=Math.max(100,(p.w||0)+(p.l||0)||L.reduce((t,y)=>t+y.g,0)); return base+(x?x.g*300/tot*Math.min(1,sh/0.1):0); }
+// picks : [{name, role, lock}], w(c,r) = poids. Renvoie la meilleure répartition et la probabilité de chaque poste pour chaque pick.
+function solveRoles(picks,w){ const n=picks.length, W=picks.map(a=>{ const o={}; ROLES.forEach(r=>o[r]=a.lock?(a.role===r?1:1e-9):w(a.name,r)); return o; }), M=picks.map(()=>({T:0,J:0,M:0,A:0,S:0})); let tot=0, best=null;
+  const go=(i,used,v,cur)=>{ if(i===n){ tot+=v; cur.forEach((r,k)=>M[k][r]+=v); if(!best||v>best.v) best={v,cur:cur.slice()}; return; }
+    ROLES.forEach(r=>{ if(!used.includes(r)) go(i+1,used+r,v*W[i][r],[...cur,r]); }); }; if(n&&n<=5) go(0,"",1,[]);
+  return {roles:best?best.cur:[], p:M.map(m=>{ ROLES.forEach(r=>m[r]=tot?m[r]/tot:0); return m; })}; }
+const FLEX_SURE=0.9; // mesuré sur 170 équipes de nos games : à 90 % ou plus, 99 % de rôles justes ; entre 80 et 90 %, 65 % seulement. Au-dessus : rôle affiché comme acquis ; en dessous : « flex » avec ses pourcentages, jusqu'au 5e pick
 // Nos champions qu'il contre (nos picks, sinon nos S/A encore disponibles), seulement aux postes que l'adversaire peut encore pick
 function banHits(cfg,c,open,ours,lineup,un){ const I=ctrIndex(cfg), H=[]; realRoles(c).filter(r=>open.includes(r)).forEach(r=>{ const p=ours.find(o=>!o.flex&&o.role===r);
     (p?[p.name]:CHAMP_NAMES.filter(o=>!un.has(o)&&CHAMPS[o].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,o)))).forEach(o=>{ const g=o!==c&&ctrGet(I,c,o,r); if(g&&g[2]>=51.5) H.push([o,g[2],r]); }); });
