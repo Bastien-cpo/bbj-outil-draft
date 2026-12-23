@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.11 (23/12)
+Aucune note ne change, ni les bans, ni l'adversaire auto.
+- « À travailler en scrim » refait : trois compos au lieu d'une, avec 2 ou 3 tests chacune. Les autres joueurs gardent des champions qui ont déjà gagné ensemble chez nous, pour ne pas juger un champion sur une compo où tout est nouveau.
+- Les tests sont choisis d'abord sur la solo Q du patch, puis sur la présence pro : Malphite et Nocturne ; Twisted Fate et Zeri ; Ambessa, Rammus et Seraphine. Chaque poste teste au moins une fois.
+- À revoir : Ambessa est un choix de confiance, son winrate solo Q est faible (48,1 %).
+
 ## v4.10 (23/12)
 Aucune note ne change, ni les bans, ni l'adversaire auto.
 - Préparation : bouton « À travailler en scrim ». Une compo de champions qu'on joue peu (5 games en équipe au plus) : Zaahen, Xin Zhao, Ryze, Ashe, Seraphine, avec l'ordre de pick par côté, les remplaçants, la façon de la jouer et ses preuves.

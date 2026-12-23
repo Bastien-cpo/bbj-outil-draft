@@ -86,8 +86,8 @@ async def preparation(b):
     if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'préparation {W} : texte cassé')
     await pg.locator('.pch1').first.click(); ok=await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
     await pg.click('.poth'); ok=ok and await pg.locator('.pplc').count()==5
-    await pg.click('[data-act=preptrain]')
-    if await pg.locator('.pplc').count()!=10 or await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'préparation {W} : compo à travailler en panne')
+    await pg.click('[data-act=preptrain]'); await pg.click('[data-act=trainpick][data-k="1"]')
+    if 'Zeri' not in await pg.inner_text('#view') or await pg.locator('.pplc').count()!=10 or await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'préparation {W} : compo à travailler en panne')
     await pg.click('[data-act=preptrain]')
     # Atelier : 3 bans au clic, jamais 4, la fiche au survol, un pick du plan qu'on change puis qu'on annule
     for k in range(3): await pg.locator('.bcp').first.click()
