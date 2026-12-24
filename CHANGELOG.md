@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.16 (24/12)
+Touche le moteur d'équipe et l'adversaire auto. Aucun ban ne change.
+- Faiblesses de compo (réception, engage, early, scaling, teamfight, dégâts d'un seul type) comptées progressivement dans la note, au lieu d'un malus entier dès le seuil. Les étiquettes affichées ne changent pas.
+- Mesuré sur 12 781 games pro : le malus progressif suit les résultats au moins aussi bien que le seuil (1re division : −3,6 % ±2,2 par faiblesse, contre −2,8 % ±1,8). Toutes ligues : pas d'effet net, dans les deux cas.
+- Effet : 39 listes de picks sur 210, 8 premiers conseils changés, −1 point en moyenne, −8 à +9 au plus. Adversaire auto : 4 choix sur 70.
+- À revoir : l'analyse de fin de draft et les compos types comptent encore les faiblesses à l'unité.
+
 ## v4.15 (23/12)
 Touche le moteur d'équipe et l'adversaire auto. Aucun ban ne change.
 - Note de fin de partie vérifiée pour 160 champions sur 173 (13 ont trop peu de games mesurées). 12 corrigés d'un cran, parce que leur winrate selon la durée la contredit à tous leurs postes principaux. Montent : Milio, Rengar, Riven, Rumble (2 → 3), Annie, Vi (1 → 2), Shaco (0 → 1). Baissent : Irelia, Ziggs, Varus, Vel'Koz, Diana (2 → 1).
