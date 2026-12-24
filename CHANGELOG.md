@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.28 (24/12)
+Affichage seul, aucune note ne change.
+- Duels en draft : une barre part du milieu vers le gagnant, à la couleur de son équipe. Pleine à 5 points d'écart avec 50 %, elle grossit les petits écarts (0,6 point = un quart, 0,2 = à peine). Flèches retirées de « Gagnant » et « Perdant ».
+- Carte Botlane : pas de barre pour le 2 contre 2, ses deux pourcentages ont la même taille de chaque côté du trait central.
+
 ## v4.27 (24/12)
 Affichage seul, aucune note ne change.
 - Duels en draft : ADC et support se rejoignent dans une carte « Botlane » dès que les 4 champions sont connus, avec le 2 contre 2 en tête et les deux duels dessous. Le titre du bloc est retiré.

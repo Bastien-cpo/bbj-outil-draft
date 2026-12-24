@@ -360,13 +360,15 @@ function flexWho(a){ let P=[]; try{ P=prepPlayers(prep); }catch(e){} const L=(a.
 const flexTxt=a=>(a.fxr||[]).slice(0,3).map(r=>`${ROLE_NAMES[r]} ${a.p?pct(a.p[r]):""}`.trim()).join(" · ");
 function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(a=>showFlex(a)&&flexWho(a)).map(a=>`<div class="flexw"><b>⚠ ${esc(a.name)} flex : ${flexTxt(a)}</b> <span>${esc(flexWho(a))}</span></div>`).join(""); }
 // Picks 4-5 : les duels déjà connus, poste par poste. Botlane connue des deux côtés : ADC et support réunis dans une carte, 2 contre 2 en tête, les deux duels dessous (v4.27)
+// Barre d'un duel (v4.28, Bastien) : part du milieu vers le gagnant, pleine à 5 points de 50 %. Puissance 0,65 : 0,2 point se voit à peine (12 %), 0,6 clairement (25 %)
+const duelBar=(wr,right)=>{ if(wr==null) return '<div class="dbar"></div>'; const g=Math.round(100*Math.pow(Math.min(1,Math.abs(wr-50)/5),0.65))/2, us=wr>50; return `<div class="dbar">${g?`<i class="${us?"us":"th"}" style="${us===right?"left":"right"}:50%;width:${g}%"></i>`:""}</div>`; };
 function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R":"B"); if(A.length<3||T.length<3||A.length>=5) return "";
   const I=ctrIndex(cfg), L=analyzeDraft(cfg,d).lanes, W=x=>String(Math.round(x*10)/10).replace(".",",")+"\u00a0%", un=(P,r)=>P.find(p=>p.role===r&&!p.flex), bot=["A","S"].every(r=>un(A,r)&&un(T,r));
-  const st=(known,wr)=>`<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"▲ Gagnant":wr<50?"▼ Perdant":"50\u00a0%"}</strong>`, cl=wr=>wr==null?"":wr>50?"us":wr<50?"th":"";
+  const st=(known,wr)=>`<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"Gagnant":wr<50?"Perdant":"50\u00a0%"}</strong>`, cl=wr=>wr==null?"":wr>50?"us":wr<50?"th":"";
   const cell=k=>{ const o=un(A,k), t=un(T,k), known=!!(o&&t), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o.name,t.name,k):l?l.wr:null, est=!!(l&&l.est);
     const side=(p,c,v)=>`<div class="fls ${c}${cl(wr)===c?" w":""}"><span>${p?av(p.name,"md"):'<i class="lnq">?</i>'}</span><b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
-    const duo=bot&&(k==="A"||k==="S"), mid=duo?`<i class="lnr">${roleIcon(k,16)}${ROLE_NAMES[k]}</i>`:"", v=`<div class="flv">${d.side==="R"?th+mid+us:us+mid+th}</div>`;
-    return duo?v:`<div class="flane ${cl(wr)}"><em>${roleIcon(k,16)}${ROLE_NAMES[k]}${st(known,wr)}</em>${v}</div>`; };
+    const duo=bot&&(k==="A"||k==="S"), mid=duo?`<i class="lnr">${roleIcon(k,16)}${ROLE_NAMES[k]}</i>`:"", v=`<div class="flv">${d.side==="R"?th+mid+us:us+mid+th}</div>${duelBar(wr,d.side==="R")}`;
+    return duo?`<div>${v}</div>`:`<div class="flane ${cl(wr)}"><em>${roleIcon(k,16)}${ROLE_NAMES[k]}${st(known,wr)}</em>${v}</div>`; };
   const two=()=>{ const l=L.find(x=>x.role==="B"), wr=l?l.wr:null, P=[["us",wr],["th",wr==null?null:100-wr]].map(([c,v])=>v==null?"":`<b class="${c}${cl(wr)===c?" w":""}">${l.est?"≈ ":""}${W(v)}</b>`); if(d.side==="R") P.reverse();
     return `<div class="flane flbot ${cl(wr)}"><em>Botlane<span class="tw">${P.join("")}</span>${st(true,wr)}</em><div class="twd">${cell("A")}${cell("S")}</div></div>`; };
   return `<div class="flanes now">${["T","J","M"].map(cell).join("")}${bot?two():cell("A")+cell("S")}</div>`; }
