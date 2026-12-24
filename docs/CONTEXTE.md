@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.24)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.25)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -42,12 +42,12 @@ Base : affinité, force et matchup à 25 chacun, synergie à 15.
 | Critère | Poids | Quand | Calcul |
 |---|---|---|---|
 | Affinité | 25 (remplaçant ×1,6) | toujours, sauf hors pool | `affinity` : pente continue. Zone du tier (S 0,80-1 · A 0,64-0,90 · B 0,42-0,74 · C 0,22-0,52 · D 0,05-0,30), zones indicatives (elles se chevauchent, et bonus et malus peuvent en faire sortir), position selon l'expérience (games en équipe ×4 + solo Q) et les résultats |
-| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · puis ×0,9, ×0,7, ×0,6) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`) |
+| Méta | 25 (B1 ×1,25 · picks 1-2 ×1,1 · puis ×0,9, ×0,7, ×0,6) | toujours | `force` : pro 58 % + solo Q 42 % ; 45 / 55 si le champion a été buffé ou nerfé depuis les Worlds, ou si son winrate a bougé de 1,5 pt (`proWeight`). Dans nos conseils (v4.25), la part pro est multipliée par `proKnown` = games / (games + 100) à ce poste, le reste passe à la solo Q : pas joué en pro = ni bonus ni malus |
 | Synergie | 15 (picks 1-3 ×1,2 · duo bot ×1,2) ; adversaire auto : 25 (v4.9) | dès notre 1er pick | `synergy`, pondérée par rôles (`synRoleW`) : AS 1,5 · JS 1 · JM 1 · AJ 0,8 · MS 0,8 · JT 0,6 · autres 0,2 |
 | Matchup | 25 × (top, mid, support 1,35 · ADC, jungle 1,2) | laner adverse connu | `matchup` : 0,5 + (WR − 50) / 12 ; bot croisée (`botCross`) ×0,7 |
 | Blind | même poids | laner inconnu et encore à venir | `blindInfo`, lu par rapport à la moyenne du rôle (`blindRel`) |
-| Timing | 25 × (1 · 0,7 · 0,4 · 0,15 · 0) selon le pick | début de draft | `timingScore` : ordre pro ; plancher 0,75 (S) et 0,5 (A) |
-| 1er pick pro | 25 × 0,85 (B1) ou 0,65 (R1-R2) | premier pick | pické tôt, présence, winrate ; ×0,2 si le laner est connu ; complété par la solo Q sous 25 games pro |
+| Timing | 25 × (1 · 0,7 · 0,4 · 0,15 · 0) selon le pick | début de draft | `timingScore` : ordre pro ; plancher 0,75 (S) et 0,5 (A). Aux premiers picks, un champion peu vu en pro ne profite plus du timing de son rôle : ramené vers 0,5 au plus, selon games / (games + 25) (v4.25) |
+| 1er pick pro | 25 × 0,85 (B1) ou 0,65 (R1-R2) | premier pick | `proFirst`, table `PRO_FP_RAW` (12 781 games, les récentes comptent plus, par poste ; `tools/premiers-picks.js`) : 55 % part en B1 (ou R1-R2 en rouge), 30 % présence, 15 % winrate ; ramené vers 0,5 selon `proKnown` ; ×0,2 si le laner est connu. Mention « 1er pick » : pris au moins 30 fois en B1 ou R1-R2, et assez souvent |
 | Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses de `compTags` ; les forces ne comptent plus (v4.17, aucun effet sur 12 781 games pro) ; au 3e pick, même valeur pour tous ; les manques ne pénalisent qu'à partir du 4e, progressivement (`lack`, v4.16), avec un poids par manque (`LACK_W`, v4.23 : engage 1,5, réception 0, autres 1) : une demi-faiblesse au seuil, un point de profil en coûte une demie au plus. L'étiquette affichée garde le seuil |
 | Plan | 25 × 0,25 (adversaire auto 0,5) | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
 | Réponse | adversaire auto seulement (25 × 0,35 × confiance), retiré de nos conseils en v4.8 | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
@@ -72,7 +72,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 ### Bonus et malus (compris dans `x`)
 | Règle | Effet sur `x` | |
 |---|---|---|
-| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous ; être souvent pris ou banni ne compte plus, v4.9) | jusqu'à +8, progressif selon le winrate lissé et le nombre de games | |
+| Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous ; être souvent pris ou banni ne compte plus, v4.9) | jusqu'à +3 (v4.25, avant +8) : winrate lissé et nombre de games, × ce que le joueur a fait lui-même (`champInd` : or à 15 min double, participation, morts, part des dégâts, contre sa moyenne au poste). Il faut plus de victoires que de défaites | Sur nos 85 games, le winrate d'un champion n'annonce pas la victoire suivante (−0,10 ±0,11) |
 | Notre réponse gagnante à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7, seulement au-dessus de 50 % de victoires lissé (v4.9 : la répétition ne rapporte plus rien) | |
 | Anti-AP / anti-AD contre une compo mono-dégâts | 0 à +6, progressif : de 50 à 60 % d'AP, de 56 à 72 % d'AD (v4.18) | |
 | Lane plus exposée que nos autres rôles ouverts, dès le 3e pick, s'il nous reste un tour de pick (v4.8, tous les rôles) | 0 à −8 | 4 × écart de `laneRisk` ; réduit si un flex adverse est peut-être déjà sur la lane. Adversaire auto : −8 au top seulement |
@@ -83,6 +83,8 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
 
 `TEAM_FP` et `TEAM_VS` se calculent sur l'historique et l'archive Parthénon, chargée au démarrage (`loadArchive`), à chaque affichage.
+
+**Tests des coéquipiers** (`testW`, v4.25) : une game pèse de 0,25 à 1 pour juger un champion, selon la part des quatre autres picks en tier S ou A. Mesuré : 35 V / 49 avec 0 ou 1 pick hors S et A, 16 V / 36 avec 2 ou plus. Concerne l'affinité (résultats) et `TEAM_FP`.
 
 **Anciens résultats** (`resW`, `PATCH_LOG`, v4.9) : le poids d'une de nos games dépend de ce que les patchs ont changé depuis, d'après les notes officielles (26.13 à 26.24, + buff, - nerf, 1 petit, 2 net, `~` refonte, `:J` un seul poste). Victoire avant un nerf ou défaite avant un buff : moitié moins pour 3 points de changement net ; le reste compte en entier. Refonte : divisé par 2. En duel, on prend l'écart entre les deux champions. Ancienneté seule : moitié en un an. Concerne l'affinité (résultats seulement, l'expérience reste entière), `TEAM_FP`, `TEAM_VS` et `lessonPen` ; pas `TEAM_DUO`, sans date. Contrôle sur les patchs 26.21 à 26.24 : winrate solo Q −0,7 pour un changement net de −1 ou −2, +0,1 sans changement, +1,1 pour +1 ou +2. Les objets n'y sont pas. Taille des changements et vitesse de baisse : jugement.
 
@@ -101,7 +103,7 @@ Mots affichés : ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Corre
 ### Détail des briques
 - **Méta solo Q** (`metaInfo`) : 60 % winrate, 40 % présence ; ×0,7 si le rôle n'est pas le sien.
 - **Pro** (`proScore`) : présence au rôle surtout (picks et bans × part de ses picks pro à ce poste, `PRO_ROLE_RAW`, relevée par nos propres games au poste, poids games / (games + 5), `OUR_ROLE` ; adversaire auto : présence totale), un peu de winrate, corrigé par l'évolution solo Q depuis les Worlds (`sinceDelta`, ±0,12 au plus).
-- **Blind** : 40 % absence de counters, 35 % position de pick pro (0 aux premiers picks, où « 1er pick pro » la compte déjà), 25 % méta. Dans nos conseils, l'absence de counters vient de `laneRisk` (v4.8) : 75 % réponse probable + 25 % pire cas, sur les champions encore disponibles, selon le pool du joueur adverse (sinon la méta), avec un plancher pour les champions populaires (plein à 15 %) ; ils évitent les lanes perdantes ; les 2 pires counters comptent moitié si une phase de bans suit. Le badge garde le calcul général. Badge « sûr » ≥ 0,63, « risqué » ≤ 0,37.
+- **Blind** : 53 % absence de counters, 47 % part des games pro où il est pris avant son vis-à-vis (15 % → 0, 85 % → 1, confiance games / (games + 100) ; 0 aux premiers picks, où « 1er pick pro » la compte déjà). Plus de méta depuis la v4.25 : à poste égal, la force en solo Q est liée au blind pro à −0,50. Absence de counters générale : moitié counters de plus d'un point pondérés par leur popularité, moitié écart entre le pire et le meilleur duel, force du champion retirée ; un duel sans donnée compte comme neutre. Dans nos conseils, l'absence de counters vient de `laneRisk` (v4.8) : 75 % réponse probable + 25 % pire cas, sur les champions encore disponibles, selon le pool du joueur adverse (sinon la méta), avec un plancher pour les champions populaires (plein à 15 %) ; ils évitent les lanes perdantes ; les 2 pires counters comptent moitié si une phase de bans suit. Le badge garde le calcul général. Badge « sûr » ≥ 0,63 et pas contredit par les pros, « risqué » ≤ 0,37.
 - **Rôle adverse incertain** : chaque adversaire à 15 % ou plus sur cette lane compte à hauteur de sa probabilité, 30 % pire cas + 70 % espérance (v3.31).
 
 ## 4. Plans de jeu (familles, `src/fams.js`)
@@ -135,7 +137,7 @@ Règles de classement de Bastien :
 
 **Flex de l'adversaire auto** (`simFlexCost`, v4.20) : prendre un rôle qui dévoile son flex coûte jusqu'à 8 (doute perdu) + 12 (rôle peu joué par leur joueur), coût plein à 50 % de winrate dans le duel, nul à 52 %.
 
-**Adversaire auto** (`simEnemyChoice`, `src/ui.js`) : il utilise `scorePick` de son côté, avec `SIMW` actif (poids pro 50 / 50, échelle ×170, sans nos bonus `TEAM_FP` et `TEAM_VS`). Tout changement de `scorePick` le touche donc aussi, sauf s'il est placé derrière `SIMW`.
+**Adversaire auto** (`simEnemyChoice`, `src/ui.js`) : il utilise `scorePick` de son côté, avec `SIMW` actif (poids pro 50 / 50, échelle ×170, sans `proKnown` sur la Méta, sans nos bonus `TEAM_FP` et `TEAM_VS`). Tout changement de `scorePick` le touche donc aussi, sauf s'il est placé derrière `SIMW`.
 - Sans famille : meilleurs picks du moteur. Bonus léger vers le plan de ses pools (`simPoolPlan`) ou de ses 2 premiers picks.
 - Famille cochée : champions du plan seulement (`simFamSet`), note 3 puis 2 ; rôle libre s'il y en a moins de 3 ou si le meilleur perd sa lane. Split = top seulement.
 - Règle de lane (`simRule`) : counter jusqu'à +6, moyen −4, perdant −6 à −15.

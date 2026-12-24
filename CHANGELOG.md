@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.25 (24/12)
+Presque toutes les listes de picks bougent (209 sur 210), le plus souvent de 0 à 3 points ; 30 premiers conseils changent. Bans : 27 listes sur 70. Adversaire auto : 10 choix sur 70. Touche l'équipe et l'adversaire auto ; la Méta et « Confiance », l'équipe seulement.
+- « 1er pick » : seulement si les pros prennent vraiment ce champion tôt à ce poste, les games récentes comptant plus. Avant, la solo Q remplaçait les games manquantes (Rammus, Blitzcrank, Braum, Kog'Maw, Smolder).
+- Pas joué en pro = ni bonus ni malus. La Méta suit l'avis des pros selon leur nombre de games (moitié à 100, à revoir : choix, pas une mesure).
+- « Sûr en blind » : part des games pro où le champion est pris avant son vis-à-vis, et ses counters par rapport à sa propre force. Être fort dans la méta ne compte plus.
+- « Confiance » : 3 points au plus au lieu de 8, winrate et stats du joueur ; une game où les coéquipiers testaient compte moins.
+- Poids des pros dans les écarts de note au 1er pick : 49 % (48 % avant). L'équilibre n'a pas bougé.
+
 ## v4.24 (24/12)
 Aucune note de pick ne change. Bans 4-5 : 28 listes sur 70 changent, souvent l'ordre seul. Aucun choix de l'adversaire auto. Touche nos bans, dans la draft et la Préparation.
 - Bans : nouveau calcul. Un ban vaut ce que l'adversaire perd en jouant son choix suivant : part de ses parties, force du moment, champion très méta, duel contre nos picks et nos réponses, synergie avec les siens.
