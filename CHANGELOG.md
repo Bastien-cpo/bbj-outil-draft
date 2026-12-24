@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.17 (24/12)
+Touche le moteur d'équipe et l'adversaire auto. Aucun ban ne change.
+- Les forces de compo (« Early game », « Teamfight »…) ne comptent plus dans la note, les étiquettes restent affichées. Sur 12 781 games pro, une compo à 0 ou 4 forces gagne autant ; ce bonus touchait pourtant 33 % des notes, jusqu'à 11 points.
+- Rakan sans Xayah, ou l'inverse : un seul malus de 8 au lieu de deux.
+- Galio, Kassadin, Malphite, Rammus et Jax contre une compo tout AP ou tout AD : bonus progressif de 0 à 4, au lieu de 4 d'un coup.
+- Mention « Exceptionnel » : aux picks 4-5, une compo sans faiblesse remplace « deux forces » comme preuve que le pick va avec les nôtres.
+
 ## v4.16 (24/12)
 Touche le moteur d'équipe et l'adversaire auto. Aucun ban ne change.
 - Faiblesses de compo (réception, engage, early, scaling, teamfight, dégâts d'un seul type) comptées progressivement dans la note, au lieu d'un malus entier dès le seuil. Les étiquettes affichées ne changent pas.

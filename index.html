@@ -346,7 +346,7 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 </style>
 </head>
 <body class="neo">
-<header><h1>BBJ OUTIL DRAFT <small>v4.16 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v4.17 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1160,7 +1160,7 @@ const noteOf=x=>Math.max(1,Math.round(x<=80?x:80+14*(1-Math.exp((80-x)/28))));
 // « Exceptionnel » (règle de Bastien, 23/12) : une simple mention, qui dépend de cette draft précise et jamais des autres scores. Il faut un déclencheur contre leurs picks, un pick qui va avec les nôtres, et aucune alerte.
 // Déclencheurs : la mécanique (anti-dash contre 3 champions à dash ou plus), deux de leurs picks battus en dehors de sa lane, ou une lane gagnée à 54 % et plus
 function excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,x,alert){ if(SIMW||!(ctx.allies||[]).length||x<80||sy.v<0.5||/Perd contre|Anti-synergie|Craint|Sans |Duo inhabituel/.test(alert||"")) return null;
-  if(dashN>=3) return `bloque leurs ${dashN} dashs`; const fit=sy.v>=0.6||(coh!=null&&coh>=0.65); if(!fit) return null;
+  if(dashN>=3) return `bloque leurs ${dashN} dashs`; if(sy.v<0.6&&!(coh>=0.6)) return null; // va avec nos picks : synergie, ou compo sans faiblesse
   const h=cx.hits.filter(y=>y.v>=1); if(h.length>=2&&cx.v>=2.5) return "fort contre "+h.slice(0,2).map(y=>y.name).join(" et ");
   if(mu.mode==="lane"&&!mu.swap&&mu.laner){ const w=laneWR(ctrIndex(cfg),c,mu.laner,role); if(w>=54) return `écrase ${mu.laner} (${String(w).replace(".",",")} %)`; } return null; }
 // Risque de réponse (v3.15, idée de Bastien) : champions courants des autres rôles, encore disponibles, qui le gênent. Comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts, × part des picks adverses à venir
@@ -1214,11 +1214,11 @@ function scorePick(cfg,c,role,ctx){
     if(duoPart) parts.push(["Duo",1,W.synergie*0.6]);
   }
   // Cohérence de compo (calibrage pro : une compo sans faiblesse est le meilleur prédicteur de victoire)
-  let coh=null; if(ctx.allies.length>=2){ const names=ctx.allies.map(a=>a.name||a), before=compTags(names), after=compTags(names.concat([c]));
-    const late=ctx.allies.length>=3; // pick 3 : il reste 2 picks pour combler, on ne pénalise pas encore les manques
-    coh=late?clamp01(0.55-0.2*after.lack+0.05*after.strong.length-0.1*clamp01(after.lack-before.lack))
-            :clamp01(0.55+0.05*after.strong.length+0.08*before.weak.filter(x=>!after.weak.includes(x)).length);
-    parts.push(["Compo",coh,W.synergie*(ctx.allies.length>=3?1:0.7)]); }
+  // Dès notre 4e pick : au 3e, il reste 2 picks pour combler. Les forces ne comptent pas (v4.17) : sur 12 781 games pro, 0 ou 4 forces gagnent autant. 0,62 = moyenne d'avant, pour garder l'échelle
+  let coh=null; if(ctx.allies.length>=3){ const names=ctx.allies.map(a=>a.name||a), lack=compTags(names.concat([c])).lack;
+    coh=clamp01(0.62-0.2*lack-0.1*clamp01(lack-compTags(names).lack));
+    parts.push(["Compo",coh,W.synergie]); }
+  else if(ctx.allies.length===2) parts.push(["Compo",0.7,W.synergie*0.7]); // même valeur pour tous, sans effet sur le classement : garde la moyenne des notes du 3e pick
   // Plan de jeu (familles v2) : le pick suit notre plan principal et/ou apporte l'outil qui manque à CE plan
   // Calibrage pro 2026 : les compos qui mélangent les plans gagnent plus (plan principal < 30 % de la compo : 53 % ; ≥ 50 % : 47 %).
   // → bonus au pick qui apporte un plan absent, malus s'il rend la compo mono-plan ; outil manquant au plan principal : petit bonus (1 manque = 47,6 % en pro).
@@ -1273,11 +1273,11 @@ function scorePick(cfg,c,role,ctx){
     else if(mu.v>=0.99) breaker="écrase sa lane"; }
   const q=strong?(clamp01((af.v-0.75)/0.25)+clamp01((mu.v-0.77)/0.23)+clamp01((synBest-0.65)/0.35))/3:0;
   // Bonus d'arguments : un pick qui cumule de vrais arguments de draft (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque) monte au-dessus des autres
-  const nArg=3*Math.min(3,(mu.mode==="lane"&&mu.v>=0.65?1:0)+(sy.v>=0.62?1:0)+(exploit&&SIMW?1:0)+(coh!=null&&coh>=0.65?1:0));
+  const nArg=3*Math.min(3,(mu.mode==="lane"&&mu.v>=0.65?1:0)+(sy.v>=0.62?1:0)+(exploit&&SIMW?1:0));
   // Début de draft (nos 2 premiers picks, pas de laner adverse connu au rôle) : peu d'infos → toutes les parts restent proches du neutre ; on étire l'échelle pour que les bons picks ressortent à 80-90
   const earlyP=(ctx.allies||[]).length<=1&&!(ctx.enemies||[]).some(e=>e.roles&&e.roles.length===1&&e.roles[0]===role);
   // v3.8 : échelle commune à tous les rôles — ≤ 92 pick normal ; 93-95 vrai counter + synergie/compo + confort ; 96-100 en plus casse leur compo ET complète la nôtre
-  const fillsUs=(coh!=null&&coh>=0.65)||!!(plan&&(plan.fill||plan.add))||(dmgB&&dmgB.v>=0.6);
+  const fillsUs=!!(plan&&(plan.fill||plan.add))||(dmgB&&dmgB.v>=0.6);
   const elite=strong&&breaker&&fillsUs&&!(resp&&resp.v<0); // jamais « génie » si le pick perd contre leur plan
   // Counters entre rôles : 1 point de winrate = 2,5 points de note (≈ 3,2 pour un duel de lane), soit ±10 au plus, avant le plafond de 92
   const cx=crossEdge(c,role,ctx.enemies);
@@ -1285,7 +1285,7 @@ function scorePick(cfg,c,role,ctx){
   const xf=SIMW?0:crossRisk(c,role,ctx);
   const dashN=!SIMW&&ANTIDASH.has(c)?(ctx.enemies||[]).filter(e=>DASHERS.has(e.name)).length:0;
   // Bonus d'arguments (nos conseils) : progressif autour de l'ancien seuil, sans saut de 3 points
-  const rmp=(v,m,d)=>3*clamp01((v-m+d)/(2*d)), argS=Math.min(9,(mu.mode==="lane"?rmp(mu.v,0.65,0.15):0)+0.6*rmp(sy.v,0.62,0.12)+(coh==null?0:rmp(coh,0.65,0.1))+rmp(cx.v,1.5,1));
+  const rmp=(v,m,d)=>3*clamp01((v-m+d)/(2*d)), argS=Math.min(9,(mu.mode==="lane"?rmp(mu.v,0.65,0.15):0)+0.6*rmp(sy.v,0.62,0.12)+rmp(cx.v,1.5,1));
   let score=!SIMW?55+(raw-0.5)*170+argS+2.5*cx.v+6*xf.v+(dashN>=3?4*dashN-2:0):elite?Math.round(96+4*q):strong?Math.round(93+2*q):(v=>Math.max(1,Math.min(92,Math.round(v>85?85+(v-85)*0.35:v))))(55+(raw-0.5)*170+nArg+2.5*cx.v);
   const j4=j4Pen(c,role,ctx); score-=j4;
   const why=[]; if(j4) why.push("⚠ Leurs carries peuvent encore prendre un dash");
@@ -1318,8 +1318,10 @@ function scorePick(cfg,c,role,ctx){
   if(plan&&plan.mono) why.push("⚠ Rend la compo mono-plan");
   if(plan&&plan.rein) why.push(`Renforce notre ${FAMS[plan.rein].s} assumé (famille que les pros empilent)`);
   // Leur compo est mono-dégâts (≥ 3 picks connus) : petit bonus aux champions qui la contrent naturellement (Galio/Kassadin contre l'AP, Malphite/Rammus/Jax contre l'AD)
-  let antiDmg=null; if(ctx.eDmg){ if(ctx.eDmg.ap>=0.58&&ANTI_AP.has(c)) antiDmg=`Contre leur compo AP (${Math.round(ctx.eDmg.ap*100)} % de dégâts magiques)`; else if(ctx.eDmg.ad>=0.64&&ANTI_AD.has(c)) antiDmg=`Contre leur compo AD (${Math.round(ctx.eDmg.ad*100)} % de dégâts physiques)`; }
-  if(antiDmg) score=SIMW?Math.min(100,score+4):score+4;
+  // Progressif (v4.17) : 0 à 8 points de % sous le seuil, +2 au seuil, +4 à 8 points au-dessus ; l'argument s'affiche à partir du seuil
+  let antiDmg=null, antiPts=0; if(ctx.eDmg){ const {ap,ad}=ctx.eDmg, g=ANTI_AP.has(c)?ap-0.58:ANTI_AD.has(c)?ad-0.64:-1; antiPts=4*clamp01(0.5+g/0.16);
+    if(g>=0) antiDmg=ANTI_AP.has(c)?`Contre leur compo AP (${Math.round(ap*100)} % de dégâts magiques)`:`Contre leur compo AD (${Math.round(ad*100)} % de dégâts physiques)`; }
+  score=SIMW?Math.min(100,score+Math.round(antiPts)):score+antiPts;
   // Premier pick : léger bonus pour nos premiers picks de confiance (sans dépasser un pick réellement meilleur : +4 au plus)
   const tfp=!SIMW&&(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score+=8*tfp.v; // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
@@ -1361,7 +1363,7 @@ function scorePick(cfg,c,role,ctx){
       if(ally&&!L.includes(ally.name)){ score=Math.max(1,score-pen); warn.unshift([-98,`Duo inhabituel : ${c} se joue surtout avec ${L.slice(0,2).join(" / ")}`]); }
       else if(!ally&&fd.strong.length&&(ctx.open||[]).includes(fd.role)&&!(ctx.alliesRoles||[]).includes(fd.role)&&fd.strong.every(x=>ctx.un&&ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-98,`Sans ${fd.strong.slice(0,2).join(" / ")} (indisponible) : duo habituel impossible`]); }
       else if(!ally&&fd.strong.length&&!(ctx.alliesRoles||[]).includes(fd.role)&&(ctx.after||0)>0) { score=Math.max(1,score-2); } /* le partenaire n'est pas encore à nous : léger risque */ } }
-  { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
+  { const dp=depPartners(cfg,c,role); if(dp&&!warn.some(w=>w[0]===-98)&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   if(habit) key.push([0.05+0.01*habit.add,`Notre réponse à ${habit.opp} : ${habit.w} V / ${habit.g} games`]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), 
@@ -1376,7 +1378,7 @@ function scorePick(cfg,c,role,ctx){
     if(mate){ const q=synVal(cfg,c,role,mate.name||mate,pr); const pd=proDuoInfo(c,role,mate.name||mate,pr), pt=pd&&pd.raw>=20?` · pro ${pd.raw} g. ${Math.round(pd.w/pd.n*100)} %`:"";
       botl.push(q?`Avec notre ${mate.name||mate} : ${q.v>0?"+":""}${q.v} %${q.v>=1.5?" (bon duo)":q.v<=-1.5?" (duo à éviter)":""}${pt}`:`Avec notre ${mate.name||mate} : ≈ neutre${pt}`); }
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); if(opp){ const w=laneWR(ctrIndex(cfg),c,opp.name,role); botl.push(w!=null?`Face à leur ${opp.name} : ${String(w).replace(".",",")} %`:`Face à leur ${opp.name} : ≈ 50 %`); } }
-  return {name:c, role, score, x, lr, exc:!!exc, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||(coh!=null&&coh>=0.65)||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
+  return {name:c, role, score, x, lr, exc:!!exc, counter:!(mu.mode==="lane"&&mu.v<0.48)&&((mu.mode==="lane"&&mu.v>=0.65)||cx.v>=2||dashN>=3), few:(af.games||0)<3&&(af.sq?af.sq.g:0)<20, fits:sy.v>=0.62||!!(plan&&(plan.add||plan.fill)), raw, parts, why, args, alert, verdict, botl, tier:af.tier, badge:pickBadge(c,role), duo:!!(sy.duos&&sy.duos.length), exploit:!!exploit};
 }
 // Habitudes de l'équipe : jungle/mid/ADC en premier, top en pick 4-5, support après l'ADC
 function roleOrderOf(cfg){ const o=(cfg&&cfg.roleOrder&&cfg.roleOrder.length===5)?cfg.roleOrder:["J","A","S","M","T"]; return o; }
