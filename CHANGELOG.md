@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.31 (24/12)
+Affichage seul, aucune note ne change.
+- Paires R1-R2 : nouveau calcul (nos champions S-A-B, chacun reste dans nos 5 meilleurs picks une fois l'autre pris), 3 paires sur une ligne. Elles restent visibles au moment de picker ; leurs notes n'apparaissent qu'après le first pick adverse, quand elles sont exactes. Après R1, la case suivante montre les meilleurs partenaires.
+- First pick : 5 champions sur une ligne, visibles aussi au moment de picker.
+- Profil de compo sous les picks, dès 3 picks : jauges Engage, Teamfight, Poke et Protection par rapport aux compos pro, partage Early / Late et AD / AP. Remplace les textes Forces, Manques, Plan et les phrases early / late.
+- AD / AP vérifié sur les 26 équipes de nos games importées : 46 % d'AP prévu, 46 % réel, 6 points d'écart moyen par équipe.
+- Icônes de famille retirées des picks. En-tête sur une ligne, avec le logo et nos couleurs.
+
 ## v4.30 (24/12)
 - Bandeau « Duos » retiré. Sur nos 79 doubles picks, notre paire y figurait 6 fois. Suivre les notes donne déjà la meilleure paire 3 fois sur 4, et l'écart est petit sinon (1,5 point pour deux picks). Aucune note ne change : la synergie et les duos pro restent comptés dans chaque note.
 

@@ -765,19 +765,16 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
 function pickIdeas(cfg,series,draft,lineup,n=6){
   const r=recommendPicks(cfg,series,draft,lineup,5), flat=[];
   Object.keys(r).forEach(role=>r[role].list.forEach(x=>flat.push(x)));
-  if(draft.side!=="R"){ const seen={}; return {kind:"B", list:flat.sort((a,b)=>b.score-a.score).filter(x=>!seen[x.name]&&(seen[x.name]=1)).slice(0,n)}; } // ordre strict du score
-  const roles=Object.keys(r), out=[];
-  roles.forEach((x,i)=>roles.slice(i+1).forEach(y=>r[x].list.slice(0,5).forEach(a=>r[y].list.slice(0,5).forEach(b=>{ if(a.name===b.name) return;
-    const q=synVal(cfg,a.name,x,b.name,y), pd=provenDuo(cfg,a.name,x,b.name,y)?proDuoInfo(a.name,x,b.name,y):null, team=teamDuo(a.name,b.name);
-    const sc=(a.raw!=null&&b.raw!=null?55+((a.raw+b.raw)/2-0.5)*150:(a.score+b.score)/2)+ /* scores bruts (non plafonnés à 97) : départage réel */(q?Math.max(-3,Math.min(6,q.v)):0)+(pd?duoAdj(pd):0)+(team?3:0);
-    const why=[`${a.name} ${a.score} + ${b.name} ${b.score}`]; if(q&&q.v>=1) why.push(`synergie +${q.v} %`); if(pd) why.push(`duo pro, ${pd.raw} games ensemble (${pd.lift>=0?"+":""}${pd.lift} pts vs attendu)`); if(team) why.push("déjà joués en équipe");
-    // paires de premières rotations : deux champions où nos joueurs sont en confiance (tiers S/A/B), sauf paire vraiment exceptionnelle
-    const conf=t=>["S","A","B"].includes(t); if(!(conf(a.tier)&&conf(b.tier))&&sc<92) return;
-    out.push({a,b,roles:[x,y],score:Math.round(sc),raw:sc,why}); /* sans plafond : un vrai ordre entre les paires */ }))));
+  if(draft.side!=="R"||draft.actions[7]){ const seen={}; return {kind:"B", list:flat.sort((a,b)=>b.score-a.score).filter(x=>!seen[x.name]&&(seen[x.name]=1)).slice(0,n)}; } // ordre strict du score
+  // Paires R1-R2 (v4.31) : nos champions S-A-B ; la valeur d'une paire = moyenne des deux ordres de « A, puis B une fois A pris ». Rien ne se joue entre R1 et R2 : la note de B est celle qu'il aura
+  const ok=x=>!x.offpool&&["S","A","B"].includes(x.tier), k=draft.actions.findIndex((a,i)=>!a&&STEPS[i][0]==="pick"&&STEPS[i][1]==="R");
+  const top=(q,m)=>Object.keys(q).flatMap(role=>q[role].list.filter(ok).slice(0,m).map(x=>({...x,role}))).sort((a,b)=>b.x-a.x);
+  const F=top(r,5).slice(0,9), next=F.map(a=>top(recommendPicks(cfg,series,{...draft,actions:draft.actions.map((x,i)=>i===k?{name:a.name,role:a.role,flex:false}:x)},lineup,5),5));
+  const at=(L,x)=>L.findIndex(y=>y.name===x.name&&y.role===x.role), out=[];
+  F.forEach((a,i)=>F.forEach((b,j)=>{ if(j<=i||a.role===b.role||a.name===b.name) return; const p=at(next[i],b), q=at(next[j],a); if(p<0||q<0||p>4||q>4) return; // chacun reste dans nos 5 meilleurs picks une fois l'autre pris
+    const B2=next[i][p]; out.push({a,b:B2,roles:[a.role,b.role],score:Math.round((a.score+B2.score)/2),raw:(a.x+B2.x+b.x+next[j][q].x)/2}); }));
   const used={}, res=[]; out.sort((p,q)=>q.raw-p.raw);
   for(const x of out){ if(res.length>=n) break; if((used[x.a.name]||0)>=2||(used[x.b.name]||0)>=2) continue; used[x.a.name]=(used[x.a.name]||0)+1; used[x.b.name]=(used[x.b.name]||0)+1; res.push(x); }
-  // échelle ramenée sous 100 : la meilleure paire vaut au plus 100, les autres gardent leur écart relatif
-  const mx=Math.max(100,...res.map(x=>x.raw)); res.forEach(x=>x.score=Math.round(x.raw*100/mx));
   return {kind:"R", list:res};
 }
 
@@ -1134,9 +1131,6 @@ function familyGaps(names){ if(names.length<2) return []; const R=planRead(names
   return g; }
 function gapFill(c,gaps){ return (gaps||[]).find(g=>famW(c,g)>=2)||null; }
 // Tempo d'une compo : "early" = tout sur l'early sans scaling, "late" = scaling sans early
-function compTempo(names){ if(names.length<3) return null; const ch=names.map(c=>CHAMPS[c]).filter(Boolean); if(!ch.length) return null;
-  const aE=ch.reduce((s,x)=>s+x.early,0)/ch.length, aS=ch.reduce((s,x)=>s+x.scaling,0)/ch.length;
-  if(aS<=1.6&&aE-aS>=0.8) return "early"; if(aE<=1.4&&aS-aE>=0.8) return "late"; return null; }
 // Réponse d'un pick au plan adverse (dès leur 2e pick) : -1 (le plan de ce pick perd) … +1 (il le bat), avec la confiance de la lecture
 function exploitOf(c,names){ if(!names||names.length<2) return null; const R=planRead(names); if(R.conf<0.45) return null;
   const f=typeof FAM2!=="undefined"&&FAM2[c]; if(!f) return null; let best=null;
