@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.25)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.26)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -51,9 +51,10 @@ Base : affinité, force et matchup à 25 chacun, synergie à 15.
 | Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses de `compTags` ; les forces ne comptent plus (v4.17, aucun effet sur 12 781 games pro) ; au 3e pick, même valeur pour tous ; les manques ne pénalisent qu'à partir du 4e, progressivement (`lack`, v4.16), avec un poids par manque (`LACK_W`, v4.23 : engage 1,5, réception 0, autres 1) : une demi-faiblesse au seuil, un point de profil en coûte une demie au plus. L'étiquette affichée garde le seuil |
 | Plan | 25 × 0,25 (adversaire auto 0,5) | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
 | Réponse | adversaire auto seulement (25 × 0,35 × confiance), retiré de nos conseils en v4.8 | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
-| Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | équilibre physique / magique de la compo projetée |
+| Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | part magique de la compo projetée : rien entre 35 et 60 %, puis malus progressif, maximum à 22 et 73 % (v4.26). Neutre, il compte quand même dans le poids total |
 
 ### Counters entre rôles (v3.14)
+Alerte « Craint X » seulement à −2 points ou pire au total (v4.26) ; la note les compte toujours. Cercle rouge sur leurs picks probables dès un duel à 52 % (v4.26).
 `crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme. Un adversaire flex compte pour la moyenne de ses rôles possibles (10 % ou plus). ADC contre support n'y est pas : `botCross` s'en charge déjà.
 Même donnée dans les picks probables (0,04 par point), les bans 4-5 (danger 0,08 par point) et la fin de draft.
 Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immobiles, le duel mesuré le sait.
@@ -197,4 +198,4 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
 
 **Interface, v4.22** : `lastPick` compare, au 4e pick rouge, le duel moyen si on se montre et si on répond, pour chaque poste restant. `lanesNow` affiche les duels connus aux picks 4-5. `banPitch` donne les raisons d'un ban dans la Préparation. `seenBefore` reconnaît un joueur par l'empreinte de son pseudo. Aucun des quatre ne change une note.
 
-**Bans, v4.24** (`banValue`, appelé par `recommendBans` ; `bansMeta` = ancien calcul, gardé pour les 3 premiers bans sans fiche adverse et pour les raisons de compo). Gain = chance que le champion sorte × (menace − menace de ce qu'il jouerait à la place). Menace : duel 0,8 par point, duel entre postes 0,45, synergie 0,5, maîtrise du joueur selon la part de ses games, force du moment 0,5, présence solo Q et pro (`BAN_META`). Coût : `BAN_OWN` 1,5 partagé sur les champions S et A de notre joueur avant nos picks, puis l'écart avec notre 2e choix. `PRO_LOW` : moins de 60 games pro, gain réduit, surtout en jungle. Mesuré : 13 bans sur 16 d'un exercice, 10 sur 15 de nos vrais premiers bans (ancien : 8 et 10). `BAN_META`, `BAN_OWN` et `PRO_LOW` sont des choix, pas des mesures. `PROTECT` : étiquette seule.
+**Bans, v4.24** (`banValue`, appelé par `recommendBans` ; `bansMeta` = ancien calcul, gardé pour les 3 premiers bans sans fiche adverse et pour les raisons de compo). Gain = chance que le champion sorte × (menace − menace de ce qu'il jouerait à la place). Menace : duel 0,8 par point, duel entre postes 0,45, synergie 0,5, maîtrise du joueur selon la part de ses games, force du moment 0,5, présence solo Q et pro (`BAN_META`). Niveau du joueur visé (v4.26, `LV_K` 2,5) : gain × 2,5 à 400 LP au-dessus de la moyenne de leur équipe, ÷ 2,5 à 400 LP en dessous, malus effacé pour un OTP (50 % de ses games) ; environ 30 % de la décision. Coût : `BAN_OWN` 1,5 partagé sur les champions S et A de notre joueur avant nos picks, puis l'écart avec notre 2e choix. `PRO_LOW` : moins de 60 games pro, gain réduit, surtout en jungle. Mesuré : 13 bans sur 16 d'un exercice, 10 sur 15 de nos vrais premiers bans (ancien : 8 et 10). `BAN_META`, `BAN_OWN` et `PRO_LOW` sont des choix, pas des mesures. `PROTECT` : étiquette seule.

@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.26 (24/12)
+42 listes de picks bougent sur 210 (2,3 points en moyenne), 7 premiers conseils changent. Adversaire auto : 2 choix sur 70. Les dégâts touchent l'équipe et l'adversaire auto ; le reste, l'équipe seulement.
+- Dégâts : plus aucun malus entre 35 et 60 % de dégâts magiques, puis un malus progressif (3 points à 33 %, 16 à 25 %). Avant, il partait dès qu'on s'éloignait de 50 %, alors que ces compos gagnent autant (12 781 games pro). Darius après Pantheon : 77 au lieu de 72.
+- Bans : le niveau du joueur visé (LP et pic) compte pour un quart à un tiers. Un vrai OTP moins bien classé ne perd rien. Poids choisi, à revoir.
+- Alerte « Craint X » d'un autre poste : seulement à partir de 2 points de winrate perdus au total.
+- Cercle rouge sur leurs picks probables : dès 52 % (54 % avant).
+
 ## v4.25 (24/12)
 Presque toutes les listes de picks bougent (209 sur 210), le plus souvent de 0 à 3 points ; 30 premiers conseils changent. Bans : 27 listes sur 70. Adversaire auto : 10 choix sur 70. Touche l'équipe et l'adversaire auto ; la Méta et « Confiance », l'équipe seulement.
 - « 1er pick » : seulement si les pros prennent vraiment ce champion tôt à ce poste, les games récentes comptant plus. Avant, la solo Q remplaçait les games manquantes (Rammus, Blitzcrank, Braum, Kog'Maw, Smolder).

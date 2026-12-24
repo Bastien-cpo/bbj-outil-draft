@@ -418,9 +418,9 @@ function scorePick(cfg,c,role,ctx){
     const taken=new Set(ctx.alliesObj.map(o=>o.role)), rest=ROLES.filter(r=>!taken.has(r)&&r!==role);
     const sh=(L,E)=>{ let ap=0,ad=0; L.forEach(o=>{ const d=dmgOf(o.name,o.role); ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; }); E.forEach(d=>{ ap+=d.m*d.w; ad+=(1-d.m-d.t)*d.w; }); return ap+ad?ap/(ap+ad):0.5; };
     const E=rest.map(exp), p0=sh(ctx.alliesObj,E.concat([exp(role)])), p1=sh(ctx.alliesObj.concat([{name:c,role}]),E);
-    const bal=x=>clamp01(1-Math.max(0,Math.abs(x-0.5)-0.15)/0.3);
-    dmgB={b0:p0,b1:p1,v:clamp01(0.5+(bal(p1)-bal(p0))*1.2+(Math.abs(p0-0.5)-Math.abs(p1-0.5))*1.5)};
-    if(Math.abs(dmgB.v-0.5)>0.03) parts.push(["Dégâts",dmgB.v,W.synergie*(ctx.alliesObj.length>=4?1.1:0.7)]); }
+    const bal=x=>clamp01(1-Math.max(0,Math.abs(x-0.475)-0.125)/0.3); // v4.26 : de 35 à 60 % de dégâts magiques, aucun écart de victoire (12 781 games pro) ; avant, s'éloigner de 50 % coûtait déjà. Neutre, il compte quand même : sinon les autres critères pèsent plus d'un champion à l'autre
+    dmgB={b0:p0,b1:p1,v:clamp01(0.5+(bal(p1)-bal(p0))*1.2)};
+    parts.push(["Dégâts",dmgB.v,W.synergie*(ctx.alliesObj.length>=4?1.1:0.7)]); }
   // Premier pick prouvé en pro (B1 côté bleu ; R1-R2 côté rouge, un peu moins : on répond déjà à leur B1) :
   // pické tôt par les pros à ce rôle (position moyenne), très présent (picks + bans), gagnant (winrate pro, et en B1 si connu), avec assez de games
   let fpv=null, fpr=null;
@@ -521,7 +521,7 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
   { const g=cx.hits.filter(h=>h.v>=1), b=cx.hits.filter(h=>h.v<=-1), f=h=>`${h.name} (${h.v>0?"+":"−"}${String(Math.abs(h.v)).replace(".",",")})`;
-    if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<0) warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
+    if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<=-2) /* v4.26, Bastien : alerte seulement si le total est important (déjà compté dans la note) */ warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
   if(dashN>=3) key.push([0.2,`Bloque leurs ${dashN} champions à dash`]);
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
   if(antiDmg) key.push([0.07,antiDmg]);
@@ -755,7 +755,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
         const sh=ap[0]/Math.max(0.01,ap[0]+ap[1]); if(sh<0.25||sh>0.75){ lockM=0.45; why.push(`Peu probable : leur compo serait presque toute ${sh<0.25?"physique":"magique"} (${Math.round(100*(sh<0.25?1-sh:sh))} %), facile à contrer en items`); } }
       const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM*(pl?(p?(p.g>=5?1:0.6):0.25):1); // joueur scouté : 0 game → quasi jamais, 1-4 → rare
       // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
-      const danger=(cw!=null&&cw>=54)||td.v>=0.4||cx.v>=2.5;
+      const danger=(cw!=null&&cw>=52)||td.v>=0.4||cx.v>=2.5;
       return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, pg:p?p.g:0, scouted:!!pl, pname:pl?pl.name.split("#")[0]:"", intent:it.v, habit:hab, danger:danger||hab>=0.6};
     }).sort((a,b)=>b.s-a.s);
     return {role, player:pl?pl.name.split("#")[0]:null, list};
@@ -951,13 +951,16 @@ function banHits(cfg,c,open,ours,lineup,un){ const I=ctrIndex(cfg), H=[]; realRo
 const hitsWhy=(H,one)=>`Contre nos ${H.slice(0,3).map(h=>`${h[0]}${one?"":" "+(h[2]==="A"?"ADC":ROLE_NAMES[h[2]].toLowerCase())} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`;
 // ---- Bans (v4.24) : ce que leur pick attendu à un poste perd si on retire ce champion ----
 // gain = chance qu'il sorte × (menace − ce qu'il jouerait à la place). Poids mesurés sur 12 781 games pro : duel 0,8 par point, duel entre postes 0,45, synergie 0,5
-const BAN_META=1, BAN_OWN=1.5; // choix, non mesurés
+const BAN_META=1, BAN_OWN=1.5, LV_K=2.5; // choix, non mesurés
 const PRO_LOW={"Zac":58,"Twitch":40,"Talon":17,"Brand":55,"Sona":38,"Riven":39,"Zilean":45,"Kassadin":52,"Samira":49,"Shaco":18,"Illaoi":44,"Urgot":52,"Janna":29,"Rengar":30,"Udyr":57,"Fizz":16,"Vel'Koz":49,"Rammus":10,"Karthus":29,"Malzahar":55,"Taric":35,"Akshan":8,"Nunu & Willump":20,"Kayle":46,"Singed":30,"Bel'Veth":18,"Quinn":10,"Fiddlesticks":17,"Tryndamere":38,"Briar":9,"Master Yi":11,"Warwick":12,"Teemo":4,"Kayn":36,"Nilah":9,"Heimerdinger":11,"Katarina":15,"Evelynn":2}; // champions à moins de 60 games pro en 2026
 function banValue(cfg,series,draft,prep,lineup,n=24){
   const us=draft.side, them=us==="B"?"R":"B", ours=teamPicks(draft,us), theirs=teamPicks(draft,them), un=unavailable(series,draft), I=ctrIndex(cfg);
   const E=enemyCandidates(cfg,series,draft,prep,lineup), P=prepPlayers(prep), oursO=ours.map(o=>({name:o.name,role:o.flex?null:o.role})), out=[], f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
   // poste encore ouvert : 1, moins la chance qu'un de leurs flex l'occupe déjà
   const open=r=>theirs.reduce((t,a)=>t*(1-(a.flex&&a.p?a.p[r]||0:a.role===r?1:0)),1);
+  // Niveau du joueur visé (v4.26, Bastien : un quart à un tiers de la décision ; vrai OTP moins bien classé : rien à perdre). LP et pic comparés à la moyenne de leur équipe : ×LV_K à +400 LP, ÷LV_K à −400 (choix, non mesuré)
+  const LP=P.map(p=>playerStrength(p).lp).filter(x=>x!=null), lpM=LP.reduce((t,x)=>t+x,0)/(LP.length||1);
+  const lvK=(pl,sh)=>{ const lp=pl&&playerStrength(pl).lp; if(lp==null) return 1; const d=Math.max(-1,Math.min(1,(lp-lpM)/400)); return LV_K**(d<0?d*(1-Math.min(1,sh/0.5)):d); };
   E.forEach(R=>{ const r=R.role, pl=P.find(p=>p.role===r), mine=ours.find(o=>!o.flex&&o.role===r), all=pl?(pl.all||pl.list):[], tot=all.reduce((t,x)=>t+x.g,0), avg=tot?all.reduce((t,x)=>t+x.g*(x.wr==null?50:x.wr),0)/tot:50;
     const pool=mine?[]:poolOf(cfg,lineup[r],r).filter(b=>!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[r],r,b)));
     const L=R.list.map(x=>{ const c=x.name, m=metaInfo(c,r), ps=PRO_SLOT[c+"|"+r], pop=(m.off?0:(m.pres||0)/15)+(ps?ps.n/60:0)+0.05, /* avec fiche : prédiction × racine des games */ w=pl?x.s*Math.sqrt(x.pg+1):pop*x.s;
@@ -977,7 +980,7 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
       return {c,w,T,v:T.reduce((t,y)=>t+y[0],0)}; });
     const W=L.reduce((t,x)=>t+x.w,0)||1; L.forEach(x=>x.p=0.8*x.w/W); const V=L.reduce((t,x)=>t+x.p*x.v,0)/0.8, o=open(r);
     L.forEach(x=>{ const rest=L.filter(y=>y!==x), wr=rest.reduce((t,y)=>t+y.w,0)||1, next=rest.reduce((t,y)=>t+y.w*y.v,0)/wr, alt=rest.slice().sort((a,b)=>b.p-a.p)[0];
-      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:o*x.p*(x.v-next),alt:alt&&alt.c,why:x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0]).map(y=>y[1]),T:x.T}); }); });
+      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:lvK(pl,tot?((all.find(y=>y.c===x.c)||{g:0}).g/tot):0)*o*x.p*(x.v-next),alt:alt&&alt.c,why:x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0]).map(y=>y[1]),T:x.T}); }); });
   // Un champion joué par deux de leurs joueurs : un seul ban coupe les deux
   const by={}; out.forEach(x=>{ const y=by[x.name]; if(!y){ by[x.name]=x; return; } const [a,b]=x.gain>y.gain?[x,y]:[y,x]; if(b.gain>0.05){ a.gain+=b.gain; a.why.unshift(`Flex : ${ROLE_NAMES[a.role].toLowerCase()} ou ${ROLE_NAMES[b.role].toLowerCase()}`); } by[x.name]=a; }); const all1=Object.values(by);
   // OTP d'un champion presque absent en pro : moins gênant en équipe, surtout en jungle (avis de Bastien, poids non mesuré ; Shaco : 18 games pro sur 12 781)
