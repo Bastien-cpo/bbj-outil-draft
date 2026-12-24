@@ -385,7 +385,7 @@ function pickBubbles(wait){
 }
 // Flex surprise : clic = le champion déjà pris change de rôle, le nouveau pick est prêt à confirmer
 // Bandeau de compos : ‹ › pour défiler, clic sur un champion = 3 remplaçants et leur score. Images seules (Bastien, 23/12), noms au survol. Une aide à part, sans effet sur les notes
-function compoRow(){ const B=compoBase(prep.lineup), I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)); if(!I.length) return "";
+function compoRow(){ if(teamPicks(live.draft,live.draft.side).length>=3) return ""; /* dès notre 3e pick : les picks 4-5 dépendent des bans et de l'adversaire, « Les duels » prennent la place (Bastien, 24/12) */ const B=compoBase(prep.lineup), I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)); if(!I.length) return "";
   let k=I.findIndex(x=>x.id===ui.compoId); if(k<0) k=Math.min(ui.compoK||0,I.length-1); ui.compoK=k; const x=I[k], un=unavailable(live.series,live.draft), L=x.L.slice();
   if(ui.compoOv&&ui.compoOv.id===x.id) ROLES.forEach((r,i)=>{ const c=ui.compoOv[r]; if(c&&!x.fix[i]&&!un.has(c)&&!L.some((y,j)=>y===c&&j!==i)) L[i]=c; });
   const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[], jinx=L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV");
@@ -447,7 +447,7 @@ function grid(){
       const nq=normName(n); return `<button class="gc${off?" off":""}${p&&p.name===n?" sel":""}" ${off?"disabled":""}${q&&!nq.includes(q)?" hidden":""} data-q="${esc(nq)}" data-act="choose" data-n="${esc(n)}" ${ourPick?"":`title="${esc(n)}"`}>${av(n,"md")}${T[n]?`<i class="star t${T[n].t}">★</i>`:""}<span>${esc(n)}</span></button>`; }).join("")}</div></div>`;
 }
 // Arguments d'un ban (synthèse) : les 3 raisons les plus fortes, sans les généralités
-const BAN_PRIO=[[/^Enferme en/,"Enferme"],[/Pick préparé/,"Préparé"],[/^Compléterait leur compo/,"Complète"],[/^Renforcerait/,"Synergie"],[/^Counter de votre|^Son pick probable contre votre .* le contre \((5[1-9]|[6-9]\d)/,"Counter"],[/^Nous a souvent battus/,"Nous bat"],[/^One-trick/,"POOL"],[/^Son champion le plus joué/,"POOL"],[/^Ils ont banni/,"Préparé"],[/^Banni par eux/,"Préparé"],[/^Peu de réponses/,"Sans réponse"],[/^Punit|^Poke dangereux|^Fort en early/,"Punit"],[/^Confort n°/,"POOL"],[/^Synergie avec leur/,"Synergie"],[/^Contre nos/,"Counter"],[/^Blindable/,"Blind"],[/^Joué par/,"POOL"],[/^Fearless/,null],[/^Son pick probable contre votre/,"Probable"],[/^Gêne notre/,"Gêne"],[/^Très banni|^Présent dans/,"Méta"],[/^Fort en solo Q/,"Méta"],[/^Beaucoup joué mais/,null]];
+const BAN_PRIO=[[/^Bat notre/,"Counter"],[/^\d+ games.*(3[5-9]|[4-9]\d) % de ses parties$/,"OTP"],[/^\d+ games/,"POOL"],[/^Flex :/,"Flex"],[/^Très méta/,"Méta"],[/^Fort en ce moment/,"Méta"],[/^Rare en solo Q/,"Rare"],[/^Notre meilleure réponse/,"Sans réponse"],[/^Enferme en/,"Enferme"],[/Pick préparé/,"Préparé"],[/^Compléterait leur compo/,"Complète"],[/^Renforcerait/,"Synergie"],[/^Counter de votre|^Son pick probable contre votre .* le contre \((5[1-9]|[6-9]\d)/,"Counter"],[/^Nous a souvent battus/,"Nous bat"],[/^One-trick/,"POOL"],[/^Son champion le plus joué/,"POOL"],[/^Ils ont banni/,"Préparé"],[/^Banni par eux/,"Préparé"],[/^Peu de réponses/,"Sans réponse"],[/^Punit|^Poke dangereux|^Fort en early/,"Punit"],[/^Confort n°/,"POOL"],[/^Synergie avec leur/,"Synergie"],[/^Contre nos/,"Counter"],[/^Blindable/,"Blind"],[/^Joué par/,"POOL"],[/^Fearless/,null],[/^Son pick probable contre votre/,"Probable"],[/^Gêne notre/,"Gêne"],[/^Très banni|^Présent dans/,"Méta"],[/^Fort en solo Q/,"Méta"],[/^Beaucoup joué mais/,null]];
 // Place du champion dans le pool du joueur adverse : OTP (≥ 30 % de ses games et ≥ 60 games), Main (≥ 12 % ou ≥ 40 games), sinon Confort
 function poolTag(name,role){ const pl=(prep.players||[]).find(q=>q.role===role); if(!pl) return null; const e=(pl.champs||[]).find(c=>findChamp(c[0])===name); if(!e) return null;
   const tot=(pl.w&&pl.l?pl.w+pl.l:0)||(pl.champs||[]).reduce((t,c)=>t+(+c[1]||0),0)||1, g=+e[1], sh=g/tot;
@@ -571,7 +571,7 @@ function boardCol(team,d,ro){
 // Splash arts centrés, rangés dans splash/ (v4.2) ; s'il en manque un, le portrait habituel reste
 const splash=c=>ICON_INDEX[c]!=null?`<img class="spl" alt="" src="splash/${ICON_KEYS[ICON_INDEX[c]]}.webp" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
 // Familles de jeu : icônes à côté de chaque pick + bilan de la compo (présent / manquant)
-function famIcons(c){ const f=familiesOf(c); return f.length?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}</span>`:""; }
+function famIcons(c){ const f=familiesOf(c), pr=PROTECT.has(c)?'<i class="fam f-pr" title="Protège : tient mieux que les autres contre les plongeurs">✚</i>':""; return f.length||pr?`<span class="fams">${f.map(k=>`<i class="fam f-${k}" title="${esc(FAMS[k].fr)}">${FAMS[k].ic}</i>`).join("")}${pr}</span>`:""; }
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
 function famSummary(names,us){ if(!names.length) return ""; const gaps=familyGaps(names), tp=compTempo(names);
   const tl=tp?`<div class="tempo ${tp}">${tp==="early"?(us?"⚡ Notre compo mise sur l'early sans scaling : il faut prendre l'avantage tôt et finir vite":"⚡ Leur compo mise tout sur l'early, sans scaling : même menés, chaque minute joue pour nous"):(us?"⏳ Notre compo est faite pour scaler : jouer safe et tenir l'early":"⏳ Leur compo mise sur le scaling, sans early : c'est à nous de les punir tôt")}</div>`:"";
@@ -688,7 +688,7 @@ const planSide=()=>ui.prepSide||live.draft.side||"B", planCut=(o,sd)=>{ let i=0;
 const planNow=()=>{ const sd=planSide(), G=gamePlans(cfg,prepPlayers(prep),prep.lineup,sd,new Set(live.series.locked),myBans()), k=G[ui.planK]?ui.planK:0, m=myPlan(sd,k), g=m&&m.L?G[k].read(m.L):G[k]; return {sd,k,L:g.L,o:m&&m.o||g.order.t.flat()}; };
 function swapTurn(a,b){ const p=planNow(), o=p.o.slice(), i=o.indexOf(a), j=o.indexOf(b); if(i<0||j<0||i===j) return; [o[i],o[j]]=[b,a]; setPlan(p.sd,p.k,{o}); }
 const annoys=(c,r)=>{ const I=ctrIndex(cfg); return CHAMP_NAMES.filter(o=>o!==c&&!live.series.locked.includes(o)&&["S","A"].includes(tierFor(cfg,prep.lineup[r],r,o))).map(o=>[o,laneFit(I,o,c,r)]).filter(y=>y[1]&&y[1].f<=49).sort((a,b)=>a[1].f-b[1].f).slice(0,3).map(y=>[y[0],y[1].w]); };
-const styleOf=c=>familiesOf(c).map(k=>FAMS[k].fr).join(" · ");
+const styleOf=c=>familiesOf(c).map(k=>FAMS[k].fr).concat(PROTECT.has(c)?["Protège"]:[]).join(" · ");
 const nb=t=>esc(String(t).replace(/ %/g,"\u00a0%"));
 // Fiches au survol (data-f = "t|champion|poste" pour eux, "u|…" pour nous) : courtes
 function ficheHtml(f){ const [side,c,r]=f.split("|"), P=prepPlayers(prep), I=ctrIndex(cfg), row=(a,b)=>b?`<dt>${a}</dt><dd>${nb(b)}</dd>`:"", kd=x=>x!=null?` · KDA ${String(x).replace(".",",")}`:"";
@@ -757,7 +757,9 @@ function prepSettings(P){ return `<section class="card prephero"><div class="row
      <p class="muted">Une ligne par joueur : <b>Pseudo : Champion games WR, …</b> (ex. <i>Adv : Ornn 182 53, Garen 60 59</i>).</p>
      <textarea id="manual" rows="5">${esc(P.map(p=>p.name+" : "+p.list.map(x=>`${x.c} ${x.g} ${x.wr??""}`.trim()).join(", ")).join("\n"))}</textarea>
      <div class="row"><button class="btn" data-act="applymanual">Appliquer</button></div></details></section>`; }
-function viewPrep(){ const P=prepPlayers(prep), plan=banPlan(cfg,prep,prep.lineup), best=(rankPlayers(P)[0]||{}).p;
+// Bans de la Préparation : les fiches de banPlan, dans l'ordre du même calcul que la draft
+function prepBanPlan(){ const L=banPlan(cfg,prep,prep.lineup); if(!L.length) return L; const V=banValue(cfg,{locked:live.series.locked||[],games:[]},{side:planSide(),actions:Array(20).fill(null)},prep,prep.lineup,200), rk=new Map(V.map((x,i)=>[x.name,i])); return L.slice().sort((a,b)=>(rk.has(a.name)?rk.get(a.name):999)-(rk.has(b.name)?rk.get(b.name):999)); }
+function viewPrep(){ const P=prepPlayers(prep), plan=memo("banplan"+planSide(),prepBanPlan), best=(rankPlayers(P)[0]||{}).p;
   return `<div class="pdash"><div class="pbar"><h2>${esc(prep.team||"BBJ")} <small>contre</small> ${esc(prep.opponent||"…")}</h2>${prep.updatedAt?`<span class="muted">Profils du ${esc(String(prep.updatedAt).split(" ")[0])}</span>`:""}<span class="sp"></span>
      ${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">op.gg ↗</a>`:""}<button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs">Nos pools</button><button class="btn sm${ui.train?" pri":""}" data-act="preptrain" title="Des compos pour tester des champions forts en ce moment">À travailler en scrim</button><button class="btn sm${ui.prepEdit?" pri":""}" data-act="prepedit">Modifier</button></div>
    ${dupWarn()}${ui.prepEdit?prepSettings(P):""}${ui.train?prepTrain():""}

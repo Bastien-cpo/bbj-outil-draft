@@ -939,7 +939,48 @@ function banHits(cfg,c,open,ours,lineup,un){ const I=ctrIndex(cfg), H=[]; realRo
     (p?[p.name]:CHAMP_NAMES.filter(o=>!un.has(o)&&CHAMPS[o].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,o)))).forEach(o=>{ const g=o!==c&&ctrGet(I,c,o,r); if(g&&g[2]>=51.5) H.push([o,g[2],r]); }); });
   return H.sort((a,b)=>b[1]-a[1]); }
 const hitsWhy=(H,one)=>`Contre nos ${H.slice(0,3).map(h=>`${h[0]}${one?"":" "+(h[2]==="A"?"ADC":ROLE_NAMES[h[2]].toLowerCase())} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`;
-function recommendBans(cfg,series,draft,prep,lineup,n=10){
+// ---- Bans (v4.24) : ce que leur pick attendu à un poste perd si on retire ce champion ----
+// gain = chance qu'il sorte × (menace − ce qu'il jouerait à la place). Poids mesurés sur 12 781 games pro : duel 0,8 par point, duel entre postes 0,45, synergie 0,5
+const BAN_META=1, BAN_OWN=1.5; // choix, non mesurés
+const PRO_LOW={"Zac":58,"Twitch":40,"Talon":17,"Brand":55,"Sona":38,"Riven":39,"Zilean":45,"Kassadin":52,"Samira":49,"Shaco":18,"Illaoi":44,"Urgot":52,"Janna":29,"Rengar":30,"Udyr":57,"Fizz":16,"Vel'Koz":49,"Rammus":10,"Karthus":29,"Malzahar":55,"Taric":35,"Akshan":8,"Nunu & Willump":20,"Kayle":46,"Singed":30,"Bel'Veth":18,"Quinn":10,"Fiddlesticks":17,"Tryndamere":38,"Briar":9,"Master Yi":11,"Warwick":12,"Teemo":4,"Kayn":36,"Nilah":9,"Heimerdinger":11,"Katarina":15,"Evelynn":2}; // champions à moins de 60 games pro en 2026
+function banValue(cfg,series,draft,prep,lineup,n=24){
+  const us=draft.side, them=us==="B"?"R":"B", ours=teamPicks(draft,us), theirs=teamPicks(draft,them), un=unavailable(series,draft), I=ctrIndex(cfg);
+  const E=enemyCandidates(cfg,series,draft,prep,lineup), P=prepPlayers(prep), oursO=ours.map(o=>({name:o.name,role:o.flex?null:o.role})), out=[], f1=x=>(Math.round(x*10)/10).toString().replace(".",",");
+  // poste encore ouvert : 1, moins la chance qu'un de leurs flex l'occupe déjà
+  const open=r=>theirs.reduce((t,a)=>t*(1-(a.flex&&a.p?a.p[r]||0:a.role===r?1:0)),1);
+  E.forEach(R=>{ const r=R.role, pl=P.find(p=>p.role===r), mine=ours.find(o=>!o.flex&&o.role===r), all=pl?(pl.all||pl.list):[], tot=all.reduce((t,x)=>t+x.g,0), avg=tot?all.reduce((t,x)=>t+x.g*(x.wr==null?50:x.wr),0)/tot:50;
+    const pool=mine?[]:poolOf(cfg,lineup[r],r).filter(b=>!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[r],r,b)));
+    const L=R.list.map(x=>{ const c=x.name, m=metaInfo(c,r), ps=PRO_SLOT[c+"|"+r], pop=(m.off?0:(m.pres||0)/15)+(ps?ps.n/60:0)+0.05, /* avec fiche : prédiction × racine des games */ w=pl?x.s*Math.sqrt(x.pg+1):pop*x.s;
+      const T=[]; // [points, argument]
+      if(mine){ const q=laneWR(I,c,mine.name,r); if(q!=null) T.push([0.8*(q-50),`${q>=50?"Bat":"Perd contre"} notre ${mine.name} : ${f1(q)} %`]); }
+      else { const A=pool.filter(b=>b!==c).map(b=>[b,laneWR(I,b,c,r)]).filter(y=>y[1]!=null).sort((a,b)=>b[1]-a[1]);
+        if(A.length>=2){ const best=(A[0][1]+A[1][1])/2, mean=A.reduce((t,y)=>t+y[1],0)/A.length, k=us==="R"?1:0.5; /* rouge : on répond en dernier ; bleu : une fois sur deux */ T.push([-0.8*(k*best+(1-k)*mean-51),`Notre meilleure réponse : ${A[0][0]} ${f1(A[0][1])} %`]); } }
+      const cx=crossEdge(c,r,oursO); if(cx.v) T.push([0.45*cx.v,cx.v>0?`Gêne notre ${cx.hits.filter(h=>h.v>0).slice(0,2).map(h=>h.name).join(" et ")}`:`Craint notre ${cx.hits.filter(h=>h.v<0).slice(0,2).map(h=>h.name).join(" et ")}`]);
+      theirs.forEach(t=>{ if(t.flex||!["AS","JM","JS"].includes([r,t.role].sort().join(""))) return; const q=synVal(cfg,c,r,t.name,t.role); if(q&&q.v) T.push([0.5*q.v,`${q.v>0?"Synergie":"Va mal"} avec leur ${t.name} (${q.v>0?"+":"−"}${f1(Math.abs(q.v))} %)`]); });
+      if(pl){ const z=all.find(y=>y.c===c), g=z?z.g:0, sh=tot?g/tot:0;
+        // Maîtrise : 25 profils adverses, écart de winrate avec les autres picks du même joueur : sous 10 % de ses games −1,8 ; 20-35 % +2,7 ; plus de 35 % +4,4. Pente réduite de moitié (peu de profils), corrigée par son vrai winrate dès qu'il a assez de games
+        const pri=-1.5+7*Math.min(0.5,sh), q=(150*pri+g*((z&&z.wr!=null?z.wr:50)-avg))/(150+g)-3*Math.exp(-g/10);
+        T.push([q,g?`${g} games${z.wr!=null?`, ${z.wr} %`:""}${sh>=0.2?` : ${Math.round(sh*100)} % de ses parties`:""}`:"Jamais vu dans ses parties"]);
+        const o1=(OPGG[c]||{})[r], pk=o1?(o1.m||o1.e)[1]:0, rare=sh*(1-Math.min(1,pk/6))*3; /* rare en solo Q mais très joué par lui : on ne sait pas le jouer (idée de Bastien, poids non mesuré) */ if(rare>=0.2) T.push([rare,`Rare en solo Q (${f1(pk)} %) : on le connaît mal`]); }
+      if(m.wr!=null&&!m.off) T.push([0.5*(m.wr-50),`${m.wr>=50?"Fort":"Faible"} en ce moment : ${f1(m.wr)} %`]);
+      if(m.wr!=null&&!m.off) T.push([0.6*BAN_META*(Math.min(1,Math.sqrt((m.pres||0)/20))+(ps?Math.min(1,Math.sqrt(ps.n/150)):0)-0.9),"Très méta : jouable dans beaucoup de compos"]); // idée de Bastien : ce qui va partout est ce qui est méta
+      return {c,w,T,v:T.reduce((t,y)=>t+y[0],0)}; });
+    const W=L.reduce((t,x)=>t+x.w,0)||1; L.forEach(x=>x.p=0.8*x.w/W); const V=L.reduce((t,x)=>t+x.p*x.v,0)/0.8, o=open(r);
+    L.forEach(x=>{ const rest=L.filter(y=>y!==x), wr=rest.reduce((t,y)=>t+y.w,0)||1, next=rest.reduce((t,y)=>t+y.w*y.v,0)/wr, alt=rest.slice().sort((a,b)=>b.p-a.p)[0];
+      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:o*x.p*(x.v-next),alt:alt&&alt.c,why:x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0]).map(y=>y[1]),T:x.T}); }); });
+  // Un champion joué par deux de leurs joueurs : un seul ban coupe les deux
+  const by={}; out.forEach(x=>{ const y=by[x.name]; if(!y){ by[x.name]=x; return; } const [a,b]=x.gain>y.gain?[x,y]:[y,x]; if(b.gain>0.05){ a.gain+=b.gain; a.why.unshift(`Flex : ${ROLE_NAMES[a.role].toLowerCase()} ou ${ROLE_NAMES[b.role].toLowerCase()}`); } by[x.name]=a; }); const all1=Object.values(by);
+  // OTP d'un champion presque absent en pro : moins gênant en équipe, surtout en jungle (avis de Bastien, poids non mesuré ; Shaco : 18 games pro sur 12 781)
+  all1.forEach(x=>{ const g=PRO_LOW[x.name]; if(g!=null&&x.gain>0) x.gain*=x.role==="J"?0.3+0.7*g/60:0.7+0.3*g/60; });
+  // Se priver soi-même. Avant nos picks : un ban coûte plus au joueur qui a peu de choix (S = 1, A = 0,5, partagé sur ce qui lui reste). Ensuite : l'écart avec notre 2e choix, si c'est notre meilleur pick (6 points de note ≈ 1 point de victoire)
+  if(ours.length<3) ROLES.filter(r=>!ours.some(o=>o.role===r)).forEach(r=>{ const W={S:1,A:0.5}, L=CHAMP_NAMES.filter(c=>!un.has(c)&&CHAMPS[c].roles.includes(r)).map(c=>[c,W[tierFor(cfg,lineup[r],r,c)]||0]).filter(x=>x[1]), S=L.reduce((t,x)=>t+x[1],0); L.forEach(([c,w])=>{ const z=by[c]; if(z){ z.cost=(z.cost||0)+BAN_OWN*w/S; z.gain-=BAN_OWN*w/S; } }); });
+  else try{ Object.values(recommendPicks(cfg,series,draft,lineup,3)).forEach(Q=>{ const L=Q.list.filter(x=>!x.offpool), z=L.length>1&&by[L[0].name]; if(z){ z.cost=(L[0].x-L[1].x)/6; z.gain-=z.cost; z.why.push("Notre meilleur pick du moment"); } }); }catch(e){}
+  // Phase 2 : garder les raisons de compo (ce qui comble ou renforce leur plan) et la lecture de leurs bans
+  if(theirs.length>=3||ours.length>=3) bansMeta(cfg,series,draft,prep,lineup,60).forEach(m=>{ const z=by[m.name]; if(!z) return; z.fam=m.fam; (m.why||[]).filter(w=>/^(Compléterait|Renforcerait|Enferme|Ils ont banni|Banni par eux|Nous a souvent|Contre nos)/.test(w)).slice(0,2).forEach(w=>z.why.splice(1,0,w)); });
+  const cnt={}, per=E.length<=2?4:E.length===3?3:Math.max(2,Math.floor(9/E.length)); return all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:(cnt[x.role]=(cnt[x.role]||0)+1)<=per})).filter(x=>ours.length<3||x.head).slice(0,n); }
+// Sans fiche adverse, les 3 premiers bans restent ceux de la méta
+function recommendBans(cfg,series,draft,prep,lineup,n=10){ const ph2=draft.actions.filter((a,i)=>a&&STEPS[i][0]==="pick").length>=6; return ph2||prepPlayers(prep).length?banValue(cfg,series,draft,prep,lineup,n):bansMeta(cfg,series,draft,prep,lineup,n); }
+function bansMeta(cfg,series,draft,prep,lineup,n=10){
   const us=draft.side, them=us==="B"?"R":"B";
   const ours=teamPicks(draft,us), theirs=teamPicks(draft,them);
   const phase2=draft.actions.filter((a,i)=>a&&STEPS[i][0]==="pick").length>=6;
@@ -1069,6 +1110,8 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
 // Plan de compo = somme des poids (carry pondéré : le plan voulu est souvent fixé par lui). Relations entre plans : guides Dignitas, EarlyGame, GuildOrder, GameWitted.
 const FAMS={E:{fr:"Engage / teamfight",s:"engage",ic:"⚔"},P:{fr:"Pick",s:"pick",ic:"🎯"},D:{fr:"Dive",s:"dive",ic:"⤵"},K:{fr:"Poke / siège",s:"poke",ic:"☄"},F:{fr:"Front-to-back",s:"F2B",ic:"🛡"},S:{fr:"Split",s:"split",ic:"↯"},
   t:{fr:"Frontline",s:"frontline",ic:"▣"},r:{fr:"Réception",s:"peel",ic:"✚"},i:{fr:"Initiation",s:"initiation",ic:"➹"}};
+// « Protège » : enchanteurs, gardiens et champions très utiles aux alliés (classes et notes de Riot), qui font mieux contre les plongeurs en solo Q (+0,3 point ou plus). Étiquette seule, aucune note
+const PROTECT=new Set(["Rakan","Braum","Renata Glasc","Poppy","Galio","Shen","Taric","Lulu","K'Sante","Janna","Ivern","Thresh"]);
 const PLAN_KEYS=["E","P","D","K","F","S"];
 function famW(c,k){ const f=typeof FAM2!=="undefined"&&FAM2[c]; if(!f) return 0; return (PLAN_KEYS.includes(k)?f.plan[k]:f.tool[k])||0; }
 // Icônes : les plans notés 2 ou 3 (au plus 2, le plus fort d'abord)

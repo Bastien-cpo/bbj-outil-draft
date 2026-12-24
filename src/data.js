@@ -62,7 +62,7 @@ Lillia;J;AP;1,2,3,2,0,0
 Lissandra;M;AP;1,2,3,3,2,0
 Lucian;A,M;AD;3,1,1,0,0,1
 Lulu;S;AP;2,2,2,0,3,1
-Lux;S,M,A;AP;1,2,2,1,2,3
+Lux;S,M,A;AP;1,2,2,1,1,3
 Malphite;T,S,M;AP;1,2,3,3,1,0
 Malzahar;M,T;AP;1,2,2,1,1,1
 Maokai;J,S,T;TK;2,1,3,3,2,0
@@ -87,7 +87,7 @@ Pantheon;J,T,S,M;AD;3,0,1,2,0,1
 Poppy;S,T,J;TK;2,1,2,2,3,0
 Pyke;S;AD;3,0,1,2,0,0
 Qiyana;J,M;AD;3,1,3,2,0,0
-Rakan;S;AP;2,2,3,3,1,0
+Rakan;S;AP;2,2,3,3,3,0
 Rammus;J;TK;2,2,2,3,1,0
 Rek'Sai;J;AD;3,1,1,2,0,0
 Rell;S;TK;2,1,3,3,1,0
@@ -113,7 +113,7 @@ Swain;S,M,T,A;AP;2,2,3,2,1,1
 Sylas;M,J,T;AP;2,2,2,2,0,0
 Syndra;M,A;AP;2,2,2,1,1,2
 Tahm Kench;T,S;TK;2,1,1,1,3,0
-Taliyah;M,J,A;AP;2,1,2,2,0,2
+Taliyah;M,J,A;AP;2,1,2,2,1,2
 Talon;J,M;AD;3,1,1,0,0,0
 Taric;S;AP;1,2,3,2,3,0
 Thresh;S;AP;2,1,2,3,2,0

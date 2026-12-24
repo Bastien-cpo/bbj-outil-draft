@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.24 (24/12)
+Aucune note de pick ne change. Bans 4-5 : 28 listes sur 70 changent, souvent l'ordre seul. Aucun choix de l'adversaire auto. Touche nos bans, dans la draft et la Préparation.
+- Bans : nouveau calcul. Un ban vaut ce que l'adversaire perd en jouant son choix suivant : part de ses parties, force du moment, champion très méta, duel contre nos picks et nos réponses, synergie avec les siens.
+- Un ban coûte plus quand le joueur de chez nous a peu de choix à son poste, et moins quand il en a beaucoup.
+- Un OTP presque absent en pro pèse moins, surtout en jungle (Shaco). Poids à revoir : avis, pas une mesure.
+- Le bandeau des compos disparaît dès notre 3e pick : « Les duels pour l'instant » prennent le relais.
+- Étiquette « Protège » sur 12 champions, dans la draft et les fiches. Aucun effet sur les notes. Réception corrigée pour Rakan, Lux et Taliyah.
+
 ## v4.23 (24/12)
 Notes : 18 lignes de picks sur 210 bougent, de 4 points au plus ; 0 ban ; 0 choix de l'adversaire auto. Touche l'équipe et l'adversaire auto.
 - Compo : le manque de réception ne compte plus dans les notes ni dans le pourcentage final. Nos notes de réception sont peu fiables, et le besoin de l'ADC est déjà compté par sa synergie avec le support. L'étiquette reste affichée.
