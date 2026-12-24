@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.23 (24/12)
+Notes : 18 lignes de picks sur 210 bougent, de 4 points au plus ; 0 ban ; 0 choix de l'adversaire auto. Touche l'équipe et l'adversaire auto.
+- Compo : le manque de réception ne compte plus dans les notes ni dans le pourcentage final. Nos notes de réception sont peu fiables, et le besoin de l'ADC est déjà compté par sa synergie avec le support. L'étiquette reste affichée.
+- Les autres manques (engage, early, scaling, teamfight) ont été vérifiés sur 12 781 games pro et gardent leur poids.
+
 ## v4.22 (24/12)
 Notes : 28 lignes de picks sur 210 bougent, presque toutes de 4 points au plus ; 0 ban ; 3 choix de l'adversaire auto sur 70. Touche l'équipe et l'adversaire auto.
 - Compo : le manque d'engage pèse plus (×1,5), le manque de réception moins (×0,5). Sur 12 781 games pro, le premier coûte environ 3 points de victoire (±3), le second n'a pas d'effet visible avec nos notes de réception. À revoir : ces notes (0 à 3 par champion) décrivent mal la réception. Les forces de compo sortent du pourcentage final.

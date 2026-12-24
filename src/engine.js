@@ -1140,8 +1140,9 @@ function traitDanger(c,ours){ // ours = [{name,role}]
   return {v:Math.min(1,v), why};
 }
 // ---- Analyse des compos : forces, faiblesses, lanes, plan de jeu ----
-// Poids des manques, 12 781 games pro : peu d'engage −2,9 points de victoire (±2,5), peu de réception +0,1 (±1,3). Moitié du chemin seulement : marges larges
-const LACK_W={engage:1.5,peel:0.5};
+// Poids des manques. v4.23, 12 781 games pro, points de victoire par manque : engage −2,9 (±3,1), scaling −0,9, early −1,0, réception +0,1 (±1,6). Sans la réception, le total mesuré (−1,2 ±1,2 par manque) correspond à ce que la note retire (≈ 6 points)
+// Réception à 0 : nos notes la décrivent mal, et le besoin de l'ADC est déjà compté par la synergie ADC-support
+const LACK_W={engage:1.5,peel:0};
 function compTags(names){
   if(!names.length) return {strong:[],weak:[],lack:0};
   const p=compProfile(names).p, n=names.length, rel={}; AXES.forEach(a=>rel[a]=p[a]/(AXIS_AVG[a]*n));
@@ -1155,7 +1156,7 @@ function compTags(names){
   if(rel.early>=1.25) strong.push("Early game"); if(rel.scaling>=1.25) strong.push("Scaling");
   if(rel.peel>=1.3) strong.push("Réception / protection");
   if(n>=3){ if(rel.peel<0.7) weak.push("Peu de réception"); if(rel.engage<0.7) weak.push("Peu d'engage"); if(rel.early<0.8) weak.push("Early faible"); if(rel.scaling<0.8) weak.push("Scaling limité"); if(rel.teamfight<0.8) weak.push("Teamfight faible");
-    [["peel",0.7],["engage",0.7],["early",0.8],["scaling",0.8],["teamfight",0.8]].forEach(([a,s])=>ramp(s*AXIS_AVG[a]*n-p[a],1,LACK_W[a]||1)); // en points de profil : un point = une demi-faiblesse au plus
+    [["peel",0.7],["engage",0.7],["early",0.8],["scaling",0.8],["teamfight",0.8]].forEach(([a,s])=>ramp(s*AXIS_AVG[a]*n-p[a],1,LACK_W[a]??1)); // en points de profil : un point = une demi-faiblesse au plus
     // seulement sur une compo complète : avant, le dernier pick (souvent le top) peut encore équilibrer
     if(n>=5){ const c=compProfile(names); const t=c.ad+c.ap; if(t>=2.5&&c.ad/t>0.8) weak.push("Dégâts presque tous physiques"); if(t>=2.5&&c.ap/t>0.8) weak.push("Dégâts presque tous magiques"); if(t>=2.5) ramp(Math.max(c.ad,c.ap)/t-0.8,0.05); } }
   return {strong,weak,lack};
@@ -1222,7 +1223,7 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const cxA=ours.filter(p=>p.role&&!p.flex).map(p=>({p,x:crossEdge(p.name,p.role,theirs.filter(t=>t.role&&!t.flex))})), cxH=cxA.flatMap(o=>o.x.hits.map(h=>({a:o.p.name,b:h.name,v:h.v}))).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
   const cxT=theirs.filter(t=>t.role&&!t.flex).reduce((s,t)=>s+crossEdge(t.name,t.role,ours.filter(p=>p.role&&!p.flex)).v,0); // vu des deux camps puis moyenné : la borne par champion ne doit pas favoriser un côté
   add("Counters entre rôles",Math.max(-9,Math.min(9,(cxA.reduce((s,o)=>s+o.x.v,0)-cxT)/2*0.9)),cxH.length?cxH.map(h=>h.v>0?`${h.a} punit ${h.b} (+${h.v})`:`${h.b} punit ${h.a} (${h.v})`).join(" · "):"Aucun duel marquant");
-  const wk=t=>t.weak.reduce((n,x)=>n+(x==="Peu d'engage"?1.5:x==="Peu de réception"?0.5:1),0); // mêmes poids que LACK_W ; les forces ne comptent plus (aucun effet mesuré)
+  const wk=t=>t.weak.reduce((n,x)=>n+(x==="Peu d'engage"?1.5:x==="Peu de réception"?0:1),0); // mêmes poids que LACK_W ; les forces ne comptent plus (aucun effet mesuré)
   add("Cohérence de compo",(wk(T.tags)-wk(U.tags))*1.5, `${U.tags.weak.length} faiblesse(s) chez vous · ${T.tags.weak.length} chez eux`);
   // Plans de jeu (familles v2, calibrés sur 2 678 games pro 2026) : surtout le mélange des plans (compo moins mono-plan que l adversaire), puis les relations mesurées ; ±6
   const on=ours.map(p=>p.name), tn=theirs.map(p=>p.name), RU=planRead(on), RT=planRead(tn);
