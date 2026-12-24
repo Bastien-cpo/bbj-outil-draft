@@ -605,7 +605,7 @@ function recommendPicks(cfg,series,draft,lineup,per=5){
       const extra=CHAMP_NAMES.filter(c=>!un.has(c)&&!inList.has(c)&&!pool.has(c)&&CHAMPS[c].roles.includes(role)&&gapFill(c,gaps)&&(metaInfo(c,role).v>=0.55||metaInfo(c,role).pres>=8))
         .map(c=>{ const x=scorePick(cfg,c,role,{...ctx,noAff:true}); x.fill=gapFill(c,gaps); x.offpool=true; x.why.unshift(`Hors de son pool, mais comble notre manque de ${FAMS[x.fill].fr.toLowerCase()}`); return x; })
         .sort((a,b)=>b.score-a.score).slice(0,2);
-      const ref=list[4]?list[4].score:0; extra.forEach((x,k)=>{ let i=list.findIndex(y=>!y.offpool&&y.score<x.score); if(i<0) i=list.length; list.splice(x.score>=ref-8?Math.max(Math.min(i,5+k),Math.min(5+k,list.length)):Math.min(i,7+k),0,x); }); list.forEach(x=>{ if(x.fill&&!x.offpool) x.why.unshift(`Comble notre manque de ${FAMS[x.fill].fr.toLowerCase()}`); }); }
+      const ref=list[4]?list[4].score:0; extra.filter(x=>x.score>=ref-8).forEach((x,k)=>{ let i=list.findIndex(y=>!y.offpool&&y.score<x.score); if(i<0) i=list.length; list.splice(x.score>=ref-8?Math.max(Math.min(i,5+k),Math.min(5+k,list.length)):Math.min(i,7+k),0,x); }); list.forEach(x=>{ if(x.fill&&!x.offpool) x.why.unshift(`Comble notre manque de ${FAMS[x.fill].fr.toLowerCase()}`); }); }
     // Nos flex (discret) : champion aussi joué par un autre de nos joueurs (tier S/A/B) à un autre rôle encore ouvert
     // (les deux joueurs au moins en B, et l'un des deux en S/A : ex. Viktor JH S / Bastien B, Dr. Mundo top/jungle)
     list.forEach(x=>{ const t0=tierFor(cfg,pid,role,x.name), OK=["S","A","B"], HI=["S","A"]; if(!OK.includes(t0)) return;

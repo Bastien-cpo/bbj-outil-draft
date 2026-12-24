@@ -10,6 +10,8 @@ ok("game 1 puis 2 : rien à signaler, champions verrouillés",run(`vide(); apply
 ok("game 6 refusée",run(`vide(); applyDrafter(etat(6,["Ahri"])); n()===0`));
 ok("page Drafter illisible : la draft reste affichée",run(`vide(); applyDrafter(G1()); for(let i=0;i<20;i++) applyDrafter(etat(1,[],[],[],[],{ok:false})); n()===8`));
 ok("lecture coupée puis revenue : flex manuel retrouvé",run(`vide(); applyDrafter(G1()); live.draft.actions[6].fm=true; for(let i=0;i<5;i++) applyDrafter(etat(1)); applyDrafter(G1()); n()===8&&live.draft.actions[6].flex===true`));
+ok("champion inconnu sur Drafter (nouveau patch) : la draft continue, il est signalé",run(`vide(); applyDrafter(etat(1,["Ahri","Zed","Ashe"],["Jinx","Vi","Lux"],["Garen","Lulu"],["nouveauchampion","Sett"])); targetIndex()===10&&/nouveauchampion/.test(missBanner())`));
+ok("un bloc en erreur ne fige pas la draft",run(`(()=>{ const f=recommendPicks, e=console.error; console.error=()=>{}; try{ vide(); applyDrafter(G1()); recommendPicks=()=>{ throw new Error("essai"); }; _mk=null; return /a eu une erreur/.test(viewCenter()); }finally{ recommendPicks=f; console.error=e; } })()`));
 // Adversaire
 const synd=g=>run(`vide(); enemyCandidates(cfg,live.series,{side:"B",actions:Array(20).fill(null)},{players:[{name:"X#1",role:"M",champs:[["Ahri",60,52,2],["Viktor",40,52,2],["Orianna",30,52,2]${g?`,["Syndra",${g},60,3]`:""}]}]},prep.lineup).find(r=>r.role==="M").list.find(y=>y.name==="Syndra").s`);
 ok("1 à 4 games adverses comptent plus que 0, moins que 5",synd(0)<synd(1)&&synd(1)<synd(4)&&synd(4)<synd(5));

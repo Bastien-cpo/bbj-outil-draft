@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.21
+Aucune note, aucun ban et aucun choix de l'adversaire auto ne change sur les drafts de référence.
+- Champion que l'outil ne connaît pas (sorti après le dernier patch chargé) : la draft continue et il est signalé. Avant, l'outil restait bloqué sur sa case jusqu'à la fin.
+- Une erreur dans un bloc de conseils n'arrête plus l'écran de draft.
+- Une sauvegarde abîmée dans le navigateur n'empêche plus l'outil de s'ouvrir.
+- Fin de draft : le carry du début est le même partout. Picks 4-5 : un champion « hors pool » mal noté ne passe plus devant de meilleurs picks.
+- Téléphone : le mot « Support » ne passe plus sous les portraits.
+
 ## v4.20 (24/12)
 Aucune note de pick ne change.
 - Bans 4-5 : un groupe par rôle encore ouvert chez l'adversaire, 4 bans par rôle s'il en reste 2, 3 par rôle s'il en reste 3 (cas d'un flex). Le numéro donne la priorité entre tous. Un duel à 50,4 % ne compte plus comme un vrai counter (défaut apparu en v4.18). Côté rouge, les champions auxquels nous avons peu de réponses montent.

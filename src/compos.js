@@ -124,7 +124,7 @@ function gamePlan(ours,theirs,lanes){
   const sp=splitOf(us), es=splitOf(th), W1=x=>x.toFixed(1).replace(".",",")+" %";
   // Le côté : celui de notre carry de début de partie ; sinon la meilleure des deux lanes, un split-pusher au top départage. Aucun écart : on le dit
   const gap=edge("T")-edge("B")+(sp===ut?1:0), side=C.early.role==="T"&&edge("T")>=edge("B")-0.5?"T":C.early.role==="A"&&edge("B")>=edge("T")-0.5?"B":Math.abs(gap)<1||(gap>0&&st("T")<0)?null:gap>0?"T":"B", bot=`${ua} et ${up}`;
-  const lw=r=>{ const l=lanes.find(x=>x.role===r); return l?String(l.wr).replace(".",",")+" %":""; }, sideWhy=side?st(side)>0?`${side==="T"?`${ut} est favorable`:`${bot} sont favorables`} (${lw(side)})`:side==="T"&&sp===ut?`${ut} prend les tours seul`:`${side==="T"?ut:ua} est notre carry du début`:st("M")>0?`${um} est favorable (${lw("M")})`:"Top et bot se valent";
+  const lw=r=>{ const l=lanes.find(x=>x.role===r); return l?String(l.wr).replace(".",",")+" %":""; }, sideWhy=side?st(side)>0?`${side==="T"?`${ut} est favorable`:`${bot} sont favorables`} (${lw(side)})`:side==="T"&&sp===ut?`${ut} prend les tours seul`:side===(C.early.role==="A"?"B":C.early.role)?`${C.early.name} est notre carry du début`:`${side==="T"?ut:bot} : notre meilleure side (${lw(side)})`:st("M")>0?`${um} est favorable (${lw("M")})`:"Top et bot se valent";
   const early=[], mid=[], late=[];
   // Early : pour qui joue le jungler, quel objectif (les larves ne passent d'abord que pour un split-pusher), quelle lane tient seule
   if(side==="B") early.push(`${uj} joue pour ${ua} : ganks bot${sp||es?"":", puis les premiers drakes"}.`); else if(side==="T") early.push(`${uj} joue pour ${ut} : ganks top.`); else if(st("M")>0) early.push(`${um} a le mid : bouger en premier avec ${uj}.`);
