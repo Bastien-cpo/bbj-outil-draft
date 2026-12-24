@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.29 (24/12)
+- Correction : « BBJ » ne traîne plus en haut à gauche, il est revenu dans le titre à côté du logo (erreur d'affichage de la v4.27). Un test vérifie maintenant que rien ne sort de sa place sur l'écran de draft.
+
 ## v4.28 (24/12)
 Affichage seul, aucune note ne change.
 - Duels en draft : une barre part du milieu vers le gagnant, à la couleur de son équipe. Pleine à 5 points d'écart avec 50 %, elle grossit les petits écarts (0,6 point = un quart, 0,2 = à peine). Flèches retirées de « Gagnant » et « Perdant ».

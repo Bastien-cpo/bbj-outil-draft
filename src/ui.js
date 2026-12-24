@@ -370,7 +370,7 @@ function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R
     const duo=bot&&(k==="A"||k==="S"), mid=duo?`<i class="lnr">${roleIcon(k,16)}${ROLE_NAMES[k]}</i>`:"", v=`<div class="flv">${d.side==="R"?th+mid+us:us+mid+th}</div>${duelBar(wr,d.side==="R")}`;
     return duo?`<div>${v}</div>`:`<div class="flane ${cl(wr)}"><em>${roleIcon(k,16)}${ROLE_NAMES[k]}${st(known,wr)}</em>${v}</div>`; };
   const two=()=>{ const l=L.find(x=>x.role==="B"), wr=l?l.wr:null, P=[["us",wr],["th",wr==null?null:100-wr]].map(([c,v])=>v==null?"":`<b class="${c}${cl(wr)===c?" w":""}">${l.est?"≈ ":""}${W(v)}</b>`); if(d.side==="R") P.reverse();
-    return `<div class="flane flbot ${cl(wr)}"><em>Botlane<span class="tw">${P.join("")}</span>${st(true,wr)}</em><div class="twd">${cell("A")}${cell("S")}</div></div>`; };
+    return `<div class="flane flbot ${cl(wr)}"><em>Botlane<span class="botw">${P.join("")}</span>${st(true,wr)}</em><div class="twd">${cell("A")}${cell("S")}</div></div>`; };
   return `<div class="flanes now">${["T","J","M"].map(cell).join("")}${bot?two():cell("A")+cell("S")}</div>`; }
 // Côté rouge, au 4e pick seulement : quel poste garder pour répondre en dernier, avec les chiffres
 function lastPickHtml(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return "";

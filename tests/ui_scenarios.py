@@ -30,6 +30,11 @@ async def run():
           if ov: errs.append(f'{side}{W} étape {i}: débordement horizontal')
           sup=await pg.evaluate("""(()=>{const bad=[];document.querySelectorAll('.pk').forEach(pk=>{const f=pk.querySelector('.fams');if(!f)return;const a=f.getBoundingClientRect();for(const e of [pk.querySelector('select'),pk.querySelector('.nm'),pk.querySelector('.flex')]){if(!e)continue;const r=e.getBoundingClientRect();if(a.left<r.right-1&&a.right>r.left+1&&a.top<r.bottom-1&&a.bottom>r.top+1)bad.push(e.className||e.tagName);}});return bad;})()""")
           if sup: errs.append(f'{side}{W} étape {i}: icônes de famille superposées {sup}')
+          # v4.29 : un style de la v4.27 sortait « BBJ » du titre. Aucun texte hors de son cadre ni posé sur un autre
+          out=await pg.evaluate("""(()=>{const bad=new Set(), T=[];const w=document.createTreeWalker(document.querySelector('#view'),NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.textContent.trim()||e.closest('option,select,svg')||!e.checkVisibility())continue;const g=document.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();if(!r.width)continue;
+            const c=e.closest('.turn,.flane,.pk'); if(c){const b=c.getBoundingClientRect();if(r.right<b.left||r.left>b.right||r.bottom<b.top||r.top>b.bottom)bad.add('hors cadre : '+n.textContent.trim());} if(r.right<0||r.left>innerWidth)bad.add('hors écran : '+n.textContent.trim()); if(e.closest('.turn,.flane'))T.push([r,n.textContent.trim()]);}
+            T.forEach(([a,x],i)=>T.slice(i+1).forEach(([b,y])=>{if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4)bad.add('superposés : '+x+' / '+y)}));return [...bad].slice(0,4)})()""")
+          if out: errs.append(f'{side}{W} étape {i}: {out}')
           if W==1280:
             for r in "TJMAS":
               res=await pg.evaluate(f"""(()=>{{ ui.scout='{r}'; render(); const m=document.querySelector('.scbox'); if(!m) return null;
