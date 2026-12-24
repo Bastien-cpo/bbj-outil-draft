@@ -10,7 +10,7 @@ description: Mettre à jour les données de l'outil de draft BBJ après un patch
 ## Choix validés (15/12)
 - Méta (WR recentré, pick, ban) et évolution depuis les Worlds : **patch en cours seul** (le nouveau patch est la référence).
 - Matchups (Δ2) et synergies : **30 derniers jours** (dont le patch en cours). Le Δ2 retire la force générale du champion, donc l'effet du patch ; le patch seul diviserait le volume par 2 (règle : ne jamais affaiblir les matchups).
-- Seuils : méta pick ≥ 0,3 % ; matchups ≥ 100 games et ≥ 0,75 pt, non lissés ; synergies × n/(n+300), ≥ 300 games et ≥ 1 pt ; duos bot ≥ 1 000 games. Tous en tête de `tools/maj_patch.py`.
+- Seuils : méta pick ≥ 0,3 % ; matchups ≥ 100 games, même proches de 50 %, non lissés ; synergies × n/(n+300), ≥ 300 games et ≥ 1 pt ; duos bot ≥ 1 000 games. Tous en tête de `tools/maj_patch.py`.
 
 ## Procédure
 1. `git pull --rebase`. Patch notes : noter tous les buffs/nerfs de la Faille, leur taille (1 petit, 2 net, `~` refonte) et le poste visé s'il est seul touché.

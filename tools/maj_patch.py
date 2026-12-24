@@ -15,7 +15,7 @@ P = lambda f: os.path.join(ROOT, "src", f)
 LANE = {"top": "T", "jungle": "J", "middle": "M", "bottom": "A", "support": "S"}
 META_KEY = {"top": "top", "jungle": "jungle", "middle": "mid", "bottom": "adc", "support": "support"}
 K_CTR, K_SYN = 0, 300            # lissage vers 0 : écart × n/(n+K) (matchups : aucun ici, src/engine.js les ramène avec n/(n+250))
-CTR_MIN, CTR_ABS = 100, 0.75     # matchups : games mini, écart mini (pts) hors bot croisé — mêmes seuils qu'au relevé du 02/12
+CTR_MIN = 100                    # matchups : games mini ; aucun écart mini, un duel à 50,5 % compte (v4.18)
 SYN_MIN, SYN_ABS = 300, 1.0      # synergies
 BOT_MIN = 1000                   # duos bot
 META_PR = 0.3                    # méta : pick % mini
@@ -102,13 +102,13 @@ for lane, vs, a, b, d, n in ctr:
 lola = defaultdict(list)
 for (L, ia, ib), (sd, sn, k) in acc.items():
     n = sn / k; d = sd / sn * (n / (n + K_CTR) if K_CTR else 1)
-    if n < CTR_MIN or (L != "AS" and abs(d) < CTR_ABS): continue
+    if n < CTR_MIN: continue
     lola[L].append(f"{ia}.{ib}.{round(d * 10)}.{max(1, round(n / 100))}")
 old_n = sum(len(v.split(";")) for v in json.loads(re.search(r"const LOLA_RAW\s*=\s*(\{.*?\});", g4).group(1)).values())
 replace_block("gen4.js", "LOLA_NAMES", "", '"' + "|".join(NAMES) + '"')
 replace_block("gen4.js", "LOLA_RAW",
     f"// Matchups solo Q : lolalytics Diamant+, {WTXT}, relevé du {DATE} (tools/maj_patch.py) — Δ2 (écart propre au matchup), tous rôles + croisés bot (AS = ADC vs support).\n"
-    f"// Les deux sens fusionnés (pondérés par les games), non lissés, gardés dès {CTR_MIN} games et {CTR_ABS:g} pt (bot croisé : tous).\n"
+    f"// Les deux sens fusionnés (pondérés par les games), non lissés, tous gardés dès {CTR_MIN} games.\n"
     f"// Format : index A . index B . écart de WR de A en dixièmes (recentré sur 50 %) . games/100",
     json.dumps({L: ";".join(v) for L, v in lola.items()}, separators=(",", ":")))
 rep.append(f"Matchups : {old_n} → {sum(len(v) for v in lola.values())}")

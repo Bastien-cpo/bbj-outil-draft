@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.17)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.18)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -60,8 +60,9 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 
 ### Échelle (v3.15, nos conseils)
 - La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + jusqu'à 3 par vrai argument, progressif (lane, synergie, counters ; 9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
-- `noteOf` l'affiche : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
-- **Mention « Exceptionnel »** (`excWhy`, v3.38) : elle dépend de cette draft, jamais des autres scores, et ne change pas la note. Il faut `x` ≥ 80, au moins un pick à nous, aucune alerte de counter ou de synergie, et un déclencheur : anti-dash contre 3 champions à dash ; sinon, avec un pick qui va avec les nôtres (synergie ≥ 0,6, ou compo sans faiblesse aux picks 4-5), 2 de leurs picks battus hors de sa lane (somme ≥ 2,5) ou une lane à 54 % et plus. Seul l'anti-dash ajoute des points après l'échelle : 2 par dash, 98 au plus.
+- `noteOf` l'affiche. Picks 1 à 3 : exacte jusqu'à 80, puis de plus en plus serrée vers 94. Picks 4 et 5 (v4.18) : deux repères mesurés sur 52 drafts (`NOTE_REF`), le meilleur conseil habituel vaut 88 et le milieu de nos pools 55, 94 au plus ; l'ordre ne change pas.
+- **Lane perdante** (v4.18) : si le vis-à-vis est connu et que le duel est sous 50 %, la note s'arrête à 89 (`loseMax`). Seule exception : l'anti-dash contre 3 dashs avec un duel au-dessus de 49 %.
+- **Mention « Exceptionnel »** (`excWhy`, v3.38) : elle dépend de cette draft, jamais des autres scores, et ne change pas la note. Il faut `x` ≥ 80 (une note ≥ 88 aux picks 4 et 5), au moins un pick à nous, aucune alerte de counter ou de synergie, et un déclencheur : anti-dash contre 3 champions à dash ; sinon, avec un pick qui va avec les nôtres (synergie ≥ 0,6, ou compo sans faiblesse aux picks 4-5), 2 de leurs picks battus hors de sa lane (somme ≥ 2,5) ou une lane à 54 % et plus. Seul l'anti-dash ajoute des points après l'échelle : 2 par dash, 98 au plus.
 - **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts. 6 points par point de winrate, × part des picks adverses à venir.
 - **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
 - **Anti-dash** (Poppy, Janna) : + 10 contre 3 champions à dash, + 14 contre 4, + 18 contre 5 (v4.8 : sa note vient de son kit, plus de ses bans pro). Règle de Bastien, sens confirmé en solo Q Diamant+ (30 jours, 16.24) : contre un champion à dash, Poppy fait +1,2 ±0,5 point de mieux en support et +1,0 ±0,6 en top que contre les autres ; Janna +0,4 ±0,3. Le montant du bonus reste un choix.
@@ -73,7 +74,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 |---|---|---|
 | Premier pick de confiance (`TEAM_FP` : S ou A qui gagne chez nous ; être souvent pris ou banni ne compte plus, v4.9) | jusqu'à +8, progressif selon le winrate lissé et le nombre de games | |
 | Notre réponse gagnante à leur laner (`TEAM_VS`, dès 2 games) | jusqu'à +7, seulement au-dessus de 50 % de victoires lissé (v4.9 : la répétition ne rapporte plus rien) | |
-| Anti-AP / anti-AD contre une compo mono-dégâts | 0 à +4, progressif (+2 à 58 % d'AP ou 64 % d'AD) | |
+| Anti-AP / anti-AD contre une compo mono-dégâts | 0 à +6, progressif : de 50 à 60 % d'AP, de 56 à 72 % d'AD (v4.18) | |
 | Lane plus exposée que nos autres rôles ouverts, dès le 3e pick, s'il nous reste un tour de pick (v4.8, tous les rôles) | 0 à −8 | 4 × écart de `laneRisk` ; réduit si un flex adverse est peut-être déjà sur la lane. Adversaire auto : −8 au top seulement |
 | Duel exact perdu à chaque fois chez nous (`lessonPen`, v4.9) : 2 games ou plus, titulaire, lane à −500 or ou pire à 15 min | jusqu'à −5 | moitié en jungle et en bot ; dépend de l'ampleur, du nombre de games et de leur ancienneté |
 | Jarvan IV avant leurs carries (`j4Pen`, v4.9) | −4 par carry adverse inconnu (mid, ADC) | 0 dès qu'un carry sans dash est montré. Choix, pas une mesure |
@@ -169,7 +170,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
 | Donnée | Fichier | Source |
 |---|---|---|
 | Méta et évolution depuis les Worlds | `src/meta.js`, `src/data.js` | lolalytics Diamant+, patch seul |
-| Matchups (10 371 lignes) | `src/gen4.js` | lolalytics Diamant+, 30 jours, écart propre au matchup |
+| Matchups (12 512 lignes, sans écart minimum depuis la v4.18) | `src/gen4.js` | lolalytics Diamant+, 30 jours, écart propre au matchup |
 | Counters entre rôles (10 153 duels) | `src/genbot.js` | lolalytics Diamant+, 30 jours, `tools/croise.py` |
 | Synergies (9 501) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours |
 | Profils de dégâts | `src/gen3.js` | lolalytics Diamant+, 03/12 |

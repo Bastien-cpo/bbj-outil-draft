@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.18 (24/12)
+- Picks 4 et 5 : les notes utilisent toute l'échelle. Le meilleur conseil habituel vaut 88 (82 au 4e et 78 au 5e avant), un champion moyen de nos pools 55. Même ordre. Équipe seulement.
+- Une lane perdante n'atteint plus 90. Équipe seulement.
+- Tous les duels de lane comptent, même à moins d'un point de 50 % : 12 512 duels au lieu de 10 371. Équipe, adversaire auto et bans.
+- Contre une compo tout AP ou tout AD : bonus progressif de 6 au plus au lieu de 4, atteint plus tôt contre l'AP. Équipe et adversaire auto.
+- Infobulle : « Matchup gagnant » ou « Matchup perdant » avec le winrate, toujours en premier. L'anti-synergie affiche sa valeur. Fin de draft : « Léger avantage » au lieu de « Équilibré ».
+
 ## v4.17 (24/12)
 Touche le moteur d'équipe et l'adversaire auto. Aucun ban ne change.
 - Les forces de compo (« Early game », « Teamfight »…) ne comptent plus dans la note, les étiquettes restent affichées. Sur 12 781 games pro, une compo à 0 ou 4 forces gagne autant ; ce bonus touchait pourtant 33 % des notes, jusqu'à 11 points.
