@@ -359,13 +359,17 @@ const pct=x=>Math.round(100*x)+"\u00a0%";
 function flexWho(a){ let P=[]; try{ P=prepPlayers(prep); }catch(e){} const L=(a.fxr||[]).map(r=>{ const p=P.find(q=>q.role===r), x=p&&(p.all||p.list).find(y=>y.c===a.name); return x&&x.g>=5?`${String(p.name).split("#")[0]} ${x.g} games`:null; }).filter(Boolean); return L.length>1?L.join(" · "):""; }
 const flexTxt=a=>(a.fxr||[]).slice(0,3).map(r=>`${ROLE_NAMES[r]} ${a.p?pct(a.p[r]):""}`.trim()).join(" · ");
 function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(a=>showFlex(a)&&flexWho(a)).map(a=>`<div class="flexw"><b>⚠ ${esc(a.name)} flex : ${flexTxt(a)}</b> <span>${esc(flexWho(a))}</span></div>`).join(""); }
-// Picks 4-5 : les duels déjà connus, poste par poste, puis la botlane en 2 contre 2
+// Picks 4-5 : les duels déjà connus, poste par poste. Botlane connue des deux côtés : ADC et support réunis dans une carte, 2 contre 2 en tête, les deux duels dessous (v4.27)
 function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R":"B"); if(A.length<3||T.length<3||A.length>=5) return "";
   const I=ctrIndex(cfg), L=analyzeDraft(cfg,d).lanes, W=x=>String(Math.round(x*10)/10).replace(".",",")+"\u00a0%", un=(P,r)=>P.find(p=>p.role===r&&!p.flex), bot=["A","S"].every(r=>un(A,r)&&un(T,r));
-  const cell=k=>{ const two=k==="B", R=two?["A","S"]:[k], o=R.map(r=>un(A,r)), t=R.map(r=>un(T,r)), known=o.every(Boolean)&&t.every(Boolean), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o[0].name,t[0].name,k):l?l.wr:null, est=!!(l&&l.est);
-    const im=P=>`<span>${P.map(p=>p?av(p.name,"md"):'<i class="lnq">?</i>').join("")}</span>`, side=(P,c,v)=>`<div class="fls ${c}">${im(P)}<b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
-    return `<div class="flane ${wr==null?"":wr>50?"us":wr<50?"th":""}"><em>${roleIcon(two?"A":k,16)}${two?"Botlane 2v2":ROLE_NAMES[k]}<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"Gagnant":wr<50?"Perdant":"50\u00a0%"}</strong></em><div class="flv">${d.side==="R"?th+us:us+th}</div></div>`; };
-  const K=["T","J","M","A","S",...(bot?["B"]:[])]; return `<div class="waitl">Les duels pour l'instant</div><div class="flanes now${bot?" bot":""}">${K.map(cell).join("")}</div>`; }
+  const st=(known,wr)=>`<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"▲ Gagnant":wr<50?"▼ Perdant":"50\u00a0%"}</strong>`, cl=wr=>wr==null?"":wr>50?"us":wr<50?"th":"";
+  const cell=k=>{ const o=un(A,k), t=un(T,k), known=!!(o&&t), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o.name,t.name,k):l?l.wr:null, est=!!(l&&l.est);
+    const side=(p,c,v)=>`<div class="fls ${c}${cl(wr)===c?" w":""}"><span>${p?av(p.name,"md"):'<i class="lnq">?</i>'}</span><b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
+    const duo=bot&&(k==="A"||k==="S"), mid=duo?`<i class="lnr">${roleIcon(k,16)}${ROLE_NAMES[k]}</i>`:"", v=`<div class="flv">${d.side==="R"?th+mid+us:us+mid+th}</div>`;
+    return duo?v:`<div class="flane ${cl(wr)}"><em>${roleIcon(k,16)}${ROLE_NAMES[k]}${st(known,wr)}</em>${v}</div>`; };
+  const two=()=>{ const l=L.find(x=>x.role==="B"), wr=l?l.wr:null, P=[["us",wr],["th",wr==null?null:100-wr]].map(([c,v])=>v==null?"":`<b class="${c}${cl(wr)===c?" w":""}">${l.est?"≈ ":""}${W(v)}</b>`); if(d.side==="R") P.reverse();
+    return `<div class="flane flbot ${cl(wr)}"><em>Botlane<span class="tw">${P.join("")}</span>${st(true,wr)}</em><div class="twd">${cell("A")}${cell("S")}</div></div>`; };
+  return `<div class="flanes now">${["T","J","M"].map(cell).join("")}${bot?two():cell("A")+cell("S")}</div>`; }
 // Côté rouge, au 4e pick seulement : quel poste garder pour répondre en dernier, avec les chiffres
 function lastPickHtml(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return "";
   const L=memo("last",()=>lastPick(cfg,live.series,live.draft,prep,prep.lineup)); if(!L) return "";

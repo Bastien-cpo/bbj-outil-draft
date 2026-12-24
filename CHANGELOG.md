@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.27 (24/12)
+Affichage seul, aucune note ne change.
+- Duels en draft : ADC et support se rejoignent dans une carte « Botlane » dès que les 4 champions sont connus, avec le 2 contre 2 en tête et les deux duels dessous. Le titre du bloc est retiré.
+- Couleurs des duels : elles disent seulement qui est qui, vert pour nous et violet pour eux, des deux côtés de la map. Qui gagne se lit au pourcentage en gros et en gras, et à « ▲ Gagnant » ou « ▼ Perdant » (pour nous) en blanc.
+
 ## v4.26 (24/12)
 42 listes de picks bougent sur 210 (2,3 points en moyenne), 7 premiers conseils changent. Adversaire auto : 2 choix sur 70. Les dégâts touchent l'équipe et l'adversaire auto ; le reste, l'équipe seulement.
 - Dégâts : plus aucun malus entre 35 et 60 % de dégâts magiques, puis un malus progressif (3 points à 33 %, 16 à 25 %). Avant, il partait dès qu'on s'éloignait de 50 %, alors que ces compos gagnent autant (12 781 games pro). Darius après Pantheon : 77 au lieu de 72.
