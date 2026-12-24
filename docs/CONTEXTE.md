@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.18)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.19)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -172,7 +172,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
 | Méta et évolution depuis les Worlds | `src/meta.js`, `src/data.js` | lolalytics Diamant+, patch seul |
 | Matchups (12 512 lignes, sans écart minimum depuis la v4.18) | `src/gen4.js` | lolalytics Diamant+, 30 jours, écart propre au matchup |
 | Counters entre rôles (10 153 duels) | `src/genbot.js` | lolalytics Diamant+, 30 jours, `tools/croise.py` |
-| Synergies (9 501) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours |
+| Synergies (23 960, sans écart minimum depuis la v4.19) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours. `synVal` y ajoute les duos pro, chaque source pesant selon ses games ; combos connus (`TEAM_SYN`) à parts égales avec la mesure |
 | Profils de dégâts | `src/gen3.js` | lolalytics Diamant+, 03/12 |
 | Pro : présence, ordre de pick, duos | `src/gen2.js`, `src/gen4.js` | 2025-2026, arrêté aux Worlds |
 | Builds de base | `src/builds.js` | OP.GG 16.23 (= 26.23) |

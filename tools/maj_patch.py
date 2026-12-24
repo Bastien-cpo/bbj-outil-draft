@@ -16,7 +16,7 @@ LANE = {"top": "T", "jungle": "J", "middle": "M", "bottom": "A", "support": "S"}
 META_KEY = {"top": "top", "jungle": "jungle", "middle": "mid", "bottom": "adc", "support": "support"}
 K_CTR, K_SYN = 0, 300            # lissage vers 0 : écart × n/(n+K) (matchups : aucun ici, src/engine.js les ramène avec n/(n+250))
 CTR_MIN = 100                    # matchups : games mini ; aucun écart mini, un duel à 50,5 % compte (v4.18)
-SYN_MIN, SYN_ABS = 300, 1.0      # synergies
+SYN_MIN = 300                    # synergies : games mini ; aucun écart mini, une synergie neutre compte (v4.19)
 BOT_MIN = 1000                   # duos bot
 META_PR = 0.3                    # méta : pick % mini
 
@@ -125,14 +125,14 @@ syn, bot = [], []
 for ((ia, ra), (ib, rb)), (sd, sn, k) in acc.items():
     n = sn / k; raw = sd / sn
     v = raw * n / (n + K_SYN)
-    if n >= SYN_MIN and abs(v) >= SYN_ABS: syn.append(f"{ia}:{ra}:{ib}:{rb}:{v:.1f}:{max(1, round(n / 100))}")
+    if n >= SYN_MIN: syn.append(f"{ia}:{ra}:{ib}:{rb}:{v:.1f}:{max(1, round(n / 100))}")
     if {ra, rb} == {"A", "S"} and n >= BOT_MIN:
         adc, sup = (NAMES[ia], NAMES[ib]) if ra == "A" else (NAMES[ib], NAMES[ia])
         bot.append((sup, -n, f"{adc}+{sup}:{raw * n / (n + K_SYN):.1f}:{round(n / 100)}"))
 old_syn = len(re.search(r'SYN_DP_RAW="([^"]*)"', rd("gen3.js")).group(1).split(";"))
 replace_block("gen3.js", "SYN_DP_RAW",
     f"// Synergies Diamant+ (lolalytics, {WTXT}, relevé du {DATE}, « Normalised Synergy Delta ») : toutes les paires de rôles, les deux sens fusionnés,\n"
-    f"// ramenées vers 0 selon l'échantillon (n/(n+{K_SYN})), gardées si ≥ {SYN_MIN} games et |écart| ≥ {SYN_ABS:g} pt. Format : iA:rôleA:iB:rôleB:écart:centaines de games",
+    f"// ramenées vers 0 selon l'échantillon (n/(n+{K_SYN})), toutes gardées dès {SYN_MIN} games. Format : iA:rôleA:iB:rôleB:écart:centaines de games",
     '"' + ";".join(syn) + '"')
 old_bot = len(re.search(r'BOT_SYN_RAW="([^"]*)"', rd("genbot.js")).group(1).split(";"))
 bot.sort()

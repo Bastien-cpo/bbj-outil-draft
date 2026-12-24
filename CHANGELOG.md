@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.19 (24/12)
+Touche le moteur d'équipe, les bans et l'adversaire auto.
+- Synergies solo Q : toutes comptées dès 300 games, même neutres (23 960 au lieu de 9 501).
+- Synergies pro : elles pèsent selon leur nombre de games, à côté de la solo Q. Mesurée sur une moitié des 12 781 games pro, une synergie ne se retrouve pas dans l'autre (corrélation 0,03).
+
 ## v4.18 (24/12)
 - Picks 4 et 5 : les notes utilisent toute l'échelle. Le meilleur conseil habituel vaut 88 (82 au 4e et 78 au 5e avant), un champion moyen de nos pools 55. Même ordre. Équipe seulement.
 - Une lane perdante n'atteint plus 90. Équipe seulement.
