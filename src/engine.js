@@ -722,7 +722,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
       let syn=0, synW=null; theirs.forEach(t=>{ const q=synVal(cfg,c,role,t.name,t.flex?null:t.role); if(q&&q.v>syn){ syn=q.v; synW=t.name; } });
       if(syn>=2) why.push(`Synergie avec leur ${synW} (+${syn} %)`);
       const td=traitDanger(c,ourObjs); why.push(...td.why);
-      const cx=crossEdge(c,role,ourObjs), cxH=cx.hits.filter(h=>h.v>=1); if(cxH.length&&cx.v>0) why.push("Punit votre "+cxH.slice(0,2).map(h=>`${h.name} (+${String(h.v).replace(".",",")})`).join(", "));
+      const cx=crossEdge(c,role,ourObjs), cxH=cx.hits.filter(h=>h.v>=1); if(cxH.length&&cx.v>0) why.push("Gêne notre "+cxH.slice(0,2).map(h=>`${h.name} (+${String(h.v).replace(".",",")})`).join(", "));
       const reason=clamp01(0.35*ctxv+0.2*clamp01(0.5+syn/8)+0.2*m.v+0.25*td.v+0.04*cx.v);
       const p=pool[c]; let poolV;
       if(p){ poolV=p.com; why.unshift(`${pl.name.split("#")[0]} : ${p.g} g.${p.wr!=null?` (${p.wr} %)`:""}`); }
@@ -1002,12 +1002,15 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     if(minAfter>1.35||minBefore-minAfter<(prev?0.08:0.2)||exp<2.2) return null;
     return {g:after-before, role, other, after, before, exp, minAfter, minBefore, partner:partner&&partner.name, cont:prev?prev.name:null}; };
   ECands.forEach(R=>{ R.list.forEach((x,rk)=>{
-    const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0;
+    const c=x.name, ch=CHAMPS[c], why=[...x.why]; let danger=0, noAns=0;
     // Cohérence avec la prédiction affichée sous leur joueur : son pick le plus probable à ce rôle doit être un ban fort
     if(rk<2&&(x.lockM==null||x.lockM===1)&&x.s>0.25){ danger+=rk===0?0.3:0.15; why.unshift(rk===0?"Son pick le plus probable à ce rôle":"2e pick probable à ce rôle"); }
-    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.pg>=5&&x.lockM===1){ danger+=0.35; why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
+    if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.pg>=5&&x.lockM===1){ danger+=0.35*clamp01((x.cw-50)/2); /* en pente : un duel à 50,4 % n'est pas un counter */ why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter")||w.startsWith("Son pick probable"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
-    else if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
+    if(!x.mine&&us==="R"&&lineup[R.role]){ const L=poolOf(cfg,lineup[R.role],R.role).filter(b=>b!==c&&!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[R.role],R.role,b))).map(b=>[b,laneWR(I,b,c,R.role)]).filter(y=>y[1]!=null).sort((p,q)=>q[1]-p[1]).slice(0,2);
+      // Nous en rouge : on a le dernier pick. Le ban utile est celui auquel nos joueurs n'ont pas de bonne réponse (v4.20, idée de Bastien) : moyenne de nos 2 meilleurs duels, effet nul à 53 %, plein à 50 %
+      if(L.length===2){ noAns=clamp01((53-(L[0][1]+L[1][1])/2)/3); danger+=0.5*noAns; if(noAns>=0.5) why.unshift(`Peu de réponses chez nous : ${L[0][0]} ${L[0][1]} % au mieux`); } }
+    if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
     // Nous en bleu : leurs rôles encore ouverts seront pickés en dernier (R5, souvent le top) → ils contre-pickent, le côté blind ne compte pas
     // … ce qui compte : à quel point il contre notre pool à ce rôle (nos conforts S/A encore dispos)
     if(us==="B"&&!x.mine&&lineup[R.role]){ const I2=ctrIndex(cfg), mine=poolOf(cfg,lineup[R.role],R.role).filter(b=>!un.has(b)&&!["B","C"].includes(tierFor(cfg,lineup[R.role],R.role,b))).slice(0,5);
@@ -1047,7 +1050,7 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
     if(R.role==="A"&&!x.inPool&&sideOf(c,"A")==="ap"&&carries("ap")>=1){ danger*=0.5; }
     // Cohérence avec les picks probables : un ban vise d'abord ce qu'ils vont vraiment prendre (probabilité relative au pick le plus probable)
     const likely=clamp01(x.s/Math.max(1e-6,SMAX));
-    let sc=x.s*(0.4+danger)*(0.35+0.65*likely)*banMod(c).k; if(mineSA&&!unfit){ sc*=synB>=0.6?0.9:synB>=0.25?0.6:0.3; if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
+    let sc=x.s*(0.4+danger)*(0.35+0.65*likely)*banMod(c).k; if(mineSA&&!unfit){ sc*=Math.max(synB>=0.6?0.9:synB>=0.25?0.6:0.3,0.3+0.5*noAns); /* notre confort, mais sans réponse s'ils le prennent : le ban se défend */ if(synB<0.6) why.push(`Confort de notre ${ROLE_NAMES[mineSA].toLowerCase()} : on préfère le garder`); }
     else if(unfit) why.push(`Peu jouable pour nous avec ${ourMate.name} (${mq.v} %) : le bannir ne nous coûte rien`);
     out.push({name:c, s:sc, p:x.s, danger, why:[...new Set(why)].sort((a,b)=>(String(b).startsWith("Duo avec")?1:0)-(String(a).startsWith("Duo avec")?1:0)), prep:x.inPool, role:R.role, fam:x.fam||null, lock:lk?Math.round(lk.g*100):0, lockInfo:lk||null});
   }); });
@@ -1058,7 +1061,9 @@ function recommendBans(cfg,series,draft,prep,lineup,n=10){
   // Alerte : un pick peu probable mais qui casserait votre compo reste visible
   const top=list.slice(0,n), alerts=list.slice(n).filter(x=>x.danger>=0.9).sort((a,b)=>b.danger-a.danger).slice(0,2);
   alerts.forEach((a,k)=>{ a.why.unshift("⚠ Peu probable, mais casserait votre compo"); top.splice(Math.min(top.length,3+k*3),0,a); });
-  return top.slice(0,n);
+  // Bans 4-5 : chaque rôle peut-être encore ouvert chez eux a ses bans en tête (v4.20, Bastien) : 4 par rôle s'il en reste 2, 3 par rôle s'il en reste 3 (un flex garde ses rôles ouverts). Le n° reste l'ordre de priorité tous rôles confondus
+  const per=Math.max(2,Math.floor(9/ECands.length)), cnt={}, head=new Set(list.filter(x=>(cnt[x.role]=(cnt[x.role]||0)+1)<=per));
+  return [...top,...[...head].filter(x=>!top.includes(x))].map((x,k)=>({x,k})).sort((p,q)=>head.has(q.x)-head.has(p.x)||p.k-q.k).map(({x})=>Object.assign(x,{head:head.has(x)})).slice(0,n);
 }
 // ---- Familles v2 (profils dans src/fams.js, validés par Bastien le 15/12) : 6 plans de jeu + 3 outils, poids 0-3 ----
 // Plan de compo = somme des poids (carry pondéré : le plan voulu est souvent fixé par lui). Relations entre plans : guides Dignitas, EarlyGame, GuildOrder, GameWitted.

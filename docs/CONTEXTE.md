@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.19)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.20)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -131,6 +131,10 @@ Règles de classement de Bastien :
 - **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
 
 ## 6. Adversaire auto et analyse finale
+**Bans 4-5** (v4.20) : un groupe par rôle encore ouvert chez eux, 4 bans par rôle s'il en reste 2, 3 s'il en reste 3 (un flex non tranché garde ses rôles ouverts) ; le numéro est la priorité tous rôles confondus. Leur counter probable de notre pick compte en pente (jusqu'à 0,35 à 52 %). Nous en rouge : bonus jusqu'à 0,5 quand la moyenne de nos 2 meilleurs duels contre ce champion passe de 53 à 50 %.
+
+**Flex de l'adversaire auto** (`simFlexCost`, v4.20) : prendre un rôle qui dévoile son flex coûte jusqu'à 8 (doute perdu) + 12 (rôle peu joué par leur joueur), coût plein à 50 % de winrate dans le duel, nul à 52 %.
+
 **Adversaire auto** (`simEnemyChoice`, `src/ui.js`) : il utilise `scorePick` de son côté, avec `SIMW` actif (poids pro 50 / 50, échelle ×170, sans nos bonus `TEAM_FP` et `TEAM_VS`). Tout changement de `scorePick` le touche donc aussi, sauf s'il est placé derrière `SIMW`.
 - Sans famille : meilleurs picks du moteur. Bonus léger vers le plan de ses pools (`simPoolPlan`) ou de ses 2 premiers picks.
 - Famille cochée : champions du plan seulement (`simFamSet`), note 3 puis 2 ; rôle libre s'il y en a moins de 3 ou si le meilleur perd sa lane. Split = top seulement.

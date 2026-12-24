@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.20 (24/12)
+Aucune note de pick ne change.
+- Bans 4-5 : un groupe par rôle encore ouvert chez l'adversaire, 4 bans par rôle s'il en reste 2, 3 par rôle s'il en reste 3 (cas d'un flex). Le numéro donne la priorité entre tous. Un duel à 50,4 % ne compte plus comme un vrai counter (défaut apparu en v4.18). Côté rouge, les champions auxquels nous avons peu de réponses montent.
+- Mots-clés : « Counter » montre le winrate contre notre pick du même poste. « Punit notre jungle » devient « Gêne », et dans nos picks « Bon contre ».
+- Adversaire auto : il ne dévoile plus un flex pour un duel presque à égalité.
+
 ## v4.19 (24/12)
 Touche le moteur d'équipe, les bans et l'adversaire auto.
 - Synergies solo Q : toutes comptées dès 300 games, même neutres (23 960 au lieu de 9 501).
