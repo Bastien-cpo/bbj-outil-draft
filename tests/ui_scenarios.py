@@ -56,9 +56,42 @@ async def run():
     errs+=await attente(b)
     errs+=await preparation(b)
     errs+=await drafter(b)
+    errs+=await barres(b)
     errs+=await historique(b)
     await b.close()
   return errs
+# v4.32 : traits alignés, options de l'adversaire auto, joueurs dans la Préparation, double-clic, tuto
+async def barres(b):
+  E=[]
+  for W in (1908,1280,390):
+    pg=await b.new_page(viewport={'width':W,'height':900}); pg.on('pageerror',lambda e,w=W:E.append(f'barres {w} pageerror {e}'))
+    await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(900)
+    await pg.evaluate("live.series={locked:[],games:[]};live.draft={side:'B',actions:Array(20).fill(null)};live.sideManual=curGameNo();ui.sim=false;render()")
+    if await pg.evaluate("document.querySelector('.confirm').getBoundingClientRect().right>document.querySelector('.cbar').getBoundingClientRect().right"): E.append(f'barres {W} : Confirmer coupé')
+    if W>390:
+      r=await pg.evaluate("[document.querySelector('.turn').getBoundingClientRect().bottom-2,...[...document.querySelectorAll('.col')].map(e=>e.getBoundingClientRect().top)]")
+      if max(r)-min(r)>1: E.append(f'barres {W} : traits pas alignés {r}')
+    await pg.click('.gear'); await pg.click('[data-act=simstyle][data-v=K]'); await pg.click('[data-act=simlvl][data-v=f]')
+    if not await pg.evaluate("simCfg().fam&&simCfg().plan==='K'&&simCfg().lvl==='f'"): E.append(f'barres {W} : options sans effet')
+    x=await pg.evaluate("(()=>{const r=document.querySelector('.simset').getBoundingClientRect();return r.left<0||r.right>innerWidth})()")
+    if x: E.append(f'barres {W} : menu hors écran')
+    await pg.click('[data-act=simstyle][data-v=""]'); await pg.click('h1')
+    if await pg.locator('.simset').count() or await pg.evaluate("simCfg().fam"): E.append(f'barres {W} : menu resté ouvert')
+    await pg.locator('.sugg .bub').first.dblclick(); await pg.wait_for_timeout(150)
+    if not await pg.evaluate("!!live.draft.actions[0]"): E.append(f'barres {W} : double-clic sans effet')
+    await pg.click('[data-act=undo]')
+    if await pg.evaluate("!!live.draft.actions[0]"): E.append(f'barres {W} : retour sans effet')
+    await pg.click('[data-tab=prep]'); await pg.select_option('.pteam [data-r=S]','Bounty'); await pg.click('[data-tab=draft]')
+    if await pg.locator('.subp button').count()!=1: E.append(f'barres {W} : remplaçant pas signalé')
+    await pg.click('[data-act=tuto]')
+    for k in range(6):
+      await pg.click(f'[data-act=tutotab][data-k="{k}"]'); t=await pg.inner_text('.ttm section')
+      if len(t)<120 or 'undefined' in t: E.append(f'barres {W} : tuto page {k} cassée')
+      if await pg.evaluate("(()=>{const s=document.querySelector('.ttm section');return s.scrollWidth>s.clientWidth+2})()"): E.append(f'barres {W} : tuto page {k} déborde')
+    await pg.click('.ttx')
+    if await pg.locator('.ttm').count(): E.append(f'barres {W} : tuto reste ouvert')
+    await pg.close()
+  return E
 # Historique : l'onglet, un filtre, chaque type de game ouverte, le contrôle de l'outil
 async def historique(b):
   E=[]

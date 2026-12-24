@@ -157,10 +157,6 @@ function applyDrafter(st){
 }
 // Nom de l'adversaire pris sur Drafter seulement si la préparation n'en a pas et que notre côté est confirmé
 function opponentFromDrafter(st,side){ const n=(side==="B"?st.red:st.blue)||""; if(prep.opponent||!sideOk()) return; if(n&&!/^(adversaires?|blue|red|bleu|rouge|team ?\d|équipe ?\d)$/i.test(n.trim())&&prep.opponent!==n){ prep.opponent=n; saveLocal(); } }
-function bookmarkCard(){
-  return `<section class="card"><h3>Favori Drafter</h3><p class="muted">À installer une fois par personne : glisse ce bouton dans la barre de favoris → <a class="btn sm bm" href="javascript:${encodeURIComponent(RELAY_CODE)}">BBJ ➜ Drafter</a>. Sur une page drafter.lol, clique-le : l'outil s'ouvre dans une fenêtre à part et se remplit tout seul.</p>
-   <textarea class="relaycode" readonly>javascript:${esc(encodeURIComponent(RELAY_CODE))}</textarea></section>`;
-}
 setInterval(()=>{ const h=document.getElementById("drsync"); if(h){ const age=drafterLast?Math.round((Date.now()-drafterLast)/1000):null;
     if(age!=null&&age<5){ h.className=drafterOk?"on":"off"; h.textContent=drafterOk?"Drafter connecté · draft remplie automatiquement":"Drafter connecté, mais draft illisible : vérifie les picks"; }
     else if(age!=null){ h.className="off"; h.textContent="Drafter déconnecté (il y a "+age+" s) · saisie manuelle"; }
@@ -309,11 +305,11 @@ function sidePrompt(){ return `<div class="sidepick"><h2>Game ${curGameNo()} : d
   <div class="sidebtns"><button class="sbB" data-act="side" data-v="B">Blue</button><button class="sbR" data-act="side" data-v="R">Red</button></div></div>`; }
 function viewDraft(){
   const d=live.draft, gameNo=Math.max(live.drafterGame||1,live.series.games.length+1);
-  const top=`<div class="dtop">
+  const top=`<div class="dtop"><div class="dleft">
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
-    <div class="sl2">${ROLES.map(r=>`<span class="lu"><em>${ROLE_NAMES[r]}</em>${esc(prep.lineup[r])}</span>`).join("")}<button class="lnk" data-act="goprep">modifier</button></div>
-    ${drafterLinked()?"":`<span class="simgrp"><button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="Joue les bans et picks adverses (pool préparé, sinon méta). ↶ Retour = pause.">${ui.sim?(ui.simPause?"Adversaire auto ⏸":"Adversaire auto ✓"):"Adversaire auto"}${(()=>{ const sc=simCfg(); return ` · ${SIM_LVL[sc.lvl].t}${sc.fam&&FAMS[sc.plan]?" · "+FAMS[sc.plan].s:""}`; })()}</button><button class="btn sm${ui.simMenu?" pri":""}" data-act="simmenu" title="Réglages de l'adversaire auto">▾</button>${ui.simMenu?simMenuHtml():""}</span>`}${ui.confirmNew?`<span class="muted">Archiver la série en cours et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>`;
+    </div><div class="dmid">${drafterLinked()?"":`<span class="simgrp"><button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="L'outil joue les bans et picks adverses. ↶ Retour le met en pause.">Adversaire auto${ui.sim?(ui.simPause?" · en pause":" · actif"):""}</button><button class="btn sm gear${ui.simMenu?" on":""}" data-act="simmenu" aria-label="Options de l'adversaire auto" title="Options de l'adversaire auto"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M5.3 18.7l2.3-2.3M16.4 7.6l2.3-2.3"/></svg></button>${ui.simMenu?simMenuHtml():""}</span>`}${ui.confirmNew?`<span class="muted">Archiver la série et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>
+    <div class="subp">${ROLES.filter(r=>prep.lineup[r]!==DEF_LINEUP[r]).map(r=>`<button data-act="goprep" title="Remplaçant : se change dans Préparation">${roleIcon(r,14)}${esc(prep.lineup[r])}</button>`).join("")}</div></div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
   return top+`<section class="arena">${boardCol("B",d)}<div class="center${drafterLinked()?" linked":""}">${sideOk()?mStrip(d)+viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
@@ -436,9 +432,7 @@ function banBubbles(){
 const weDone=()=>teamPicks(live.draft,live.draft.side).length>=5; // nos 5 picks sont faits : plus de score à montrer
 const gridOpen=()=>!!(ui.gridOpen||ui.gridQ||ui.edit!=null||(weDone()&&!drafterLinked())); // liste complète : seulement si on la demande (recherche, rôle, correction)
 // Confirmer et Retour : entre les bans et nos prochains picks, toujours au même endroit, séparés de la liste des champions
-function confirmBar(){ const p=ui.pending; return `<div class="cbar">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:`<span class="muted">Clic puis Confirmer, ou double-clic</span>`}<span class="sp"></span>
-      ${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:(curStep()!==0?`<button class="btn" data-act="undo" title="Annuler la dernière étape">↶ Retour</button>`:"")}
-      <button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div>`; }
+function confirmBar(){ const p=ui.pending; return `<div class="cbar">${ui.edit!=null?`<button class="btn" data-act="clearslot">Vider</button><button class="btn" data-act="canceledit">Annuler</button>`:`<button class="btn" data-act="undo" title="Annuler la dernière étape" ${curStep()===0?"disabled":""}>↶ Retour</button>`}<span class="cslot${p?" on":""}">${p?`${av(p.name,"md")}<b>${esc(p.name)}</b>`:"Double-clic = confirmer"}</span><button class="btn pri confirm" data-act="confirm" ${p?"":"disabled"}>Confirmer</button></div>`; }
 function grid(){
   const un=unavailable(live.series,live.draft); const q=normName(ui.gridQ); const p=ui.pending;
   let list=CHAMP_NAMES.filter(n=>ui.gridRole==="all"||CHAMPS[n].roles.includes(ui.gridRole));
@@ -612,26 +606,27 @@ function scoutProfile(p,P){
   return [shape,
     trap?`${trap.c} : stats solo Q faibles (${trap.g} games, ${trap.wr} %), mais il le sort quand même : à garder en tête`:""].filter(Boolean);
 }
-// Tuto intégré : s'ouvre avec le bouton Tuto (icône livre) en haut
-function tutoModal(){ const R=(a,b)=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`;
-  return `<div class="scmodal" data-act="tutoclose"><div class="scbox tutobox" data-act="none">
-  <div class="row" style="justify-content:space-between"><h2>Bienvenue dans l'outil draft de BBJ</h2><button class="btn" data-act="tutoclose">✕</button></div>
-  <h3>Installation (une fois)</h3><ol><li>Afficher la barre des favoris (Ctrl + Maj + B).</li><li>Glisser le bouton « Favori Drafter » (en bas de ce tuto) dans la barre.</li><li>Autoriser les pop-ups pour drafter.lol.</li></ol>
-  <p>Pendant la draft : dans la room Drafter, cliquer le favori. L'outil s'ouvre dans sa fenêtre et le badge <b>● BBJ synchro</b> apparaît. Les games suivantes suivent toutes seules ; recliquer seulement après un F5 sur Drafter.</p>
-  <h3>Une draft</h3><ol><li><b>Côté</b> : détecté si une équipe s'appelle BBJ sur Drafter, sinon un clic Blue / Red.</li><li><b>Bans phase 1</b> : bans conseillés au centre ; notre première case montre les meilleurs first picks (bleu) ou paires R1-R2 (rouge). Une note n'apparaît que lorsqu'elle est sûre : pour les paires, après leur first pick.</li><li><b>Picks</b> : par rôle libre, nos champions classés (détail au survol) ; étoile = nos tiers S/A/B. En face, leurs picks probables, <b>cercle rouge</b> = dangereux pour nous.</li><li><b>Bans phase 2</b> : contre notre compo ou ce qu'ils préparent.</li><li><b>Analyse finale</b> : avantage de draft des deux équipes, puis critère par critère (détail au survol). Le gameplay n'y est pas. Ensuite, <b>Partie suivante</b> (fearless appliqué) ou <b>Fin de série</b> (série et stats publiées pour l'équipe).</li></ol>
-  <p>Quand Drafter est lié, l'outil ne sert qu'au conseil : c'est Drafter qui fait foi pour les picks et les bans.</p>
-  <h3>Le score d'un pick (sur 100)</h3><table>${R("Affinité 25","Notre tier list + nos games en équipe et en solo Q")}${R("Méta 25","Jusqu'à 58 % pro, selon ses games pro à ce poste (45 % s'il a changé depuis les Worlds) ; le reste, solo Q Diamant+. Pas joué en pro = ni bonus ni malus")}${R("Synergie 25","Avec nos champions déjà pris ; bonus si duo gagnant, malus s'il perd")}${R("Matchup ou blind 25","Laner adverse connu → counter à 100 % ; pas encore connu → blindabilité à 100 %. Top, mid, support ×1,35 · ADC, jungle ×1,2")}</table>
-  <p>Vers 55 = pas adapté à cette draft ; 75-84 = bon ; 85-89 = excellent ; 90 et plus = parmi les tout meilleurs, jamais avec une lane perdante (sauf anti-dash à égalité) ; ★ Exceptionnel = une mention, pas une note : il faut un déclencheur dans cette draft (bloquer 3 dashs, être fort contre 2 de leurs picks, ou une lane à 54 % et plus) et un pick qui va avec les nôtres. Blind = les pros le prennent-ils avant son vis-à-vis, et ses counters. Aux 2 premiers picks, un main qui gagne chez nous a un petit bonus (3 au plus).</p>
-  <h3>Le profil sous chaque compo (dès 3 picks)</h3><p>Jauges : place parmi 25 562 compos pro 2026. Moitié = moyenne, pleine = parmi les plus fortes, <b>rouge</b> = manque compté dans la note. Early / Late : quand la compo gagne le plus, mesuré selon la durée des parties. AD / AP : dégâts attendus, hors dégâts bruts.</p>
-  <h3>Plans de jeu (familles)</h3><p>Chaque champion a un profil sur 6 plans : ${PLAN_KEYS.map(k=>FAMS[k].fr).join(", ")}. L'outil lit le plan d'une compo à partir de 2 picks (pas sur le first pick seul).</p>
-  <table>${R("Plan","Bonus si le pick apporte un plan absent ou l'outil qui manque au plan ; malus si la compo devient mono-plan. Dive et poke peuvent s'assumer : pas de malus s'ils ont leurs outils, bonus « Renforce »")}${R("Réponse","Dès leur 2e pick : petit bonus si notre pick répond à leur plan")}${R("Fin de draft","Lanes et duels entre rôles pèsent le plus. Plan de jeu : ±1,5 % au plus")}</table>
-  <p class="muted">Réglé sur 12 781 games pro 2026. Le pourcentage y tombe juste : 58 % ou plus annoncé, 60 % de victoires ; 42 % ou moins, 39 %. À champions de même force, le plan de jeu change très peu le résultat. Non mesuré : l'exécution, le niveau des joueurs sur le champion, la communication.</p>
-  <h3>Adversaire auto (simulation sans Drafter)</h3><p>Bouton <b>Adversaire auto</b> : l'outil joue les bans et picks adverses à leur tour, avec le même moteur que nos conseils (matchups contre nos picks, synergies, familles, blind, ordre de pick pro). Avec un adversaire préparé, il drafte dans le pool de ses joueurs ; sinon, méta solo Q Diamant+ et pro. ↶ Retour met la simulation en pause.</p>
-  <table>${R("▾ Famille assumée","Seulement des champions du plan réellement joués à ce rôle, le meilleur selon le moteur. Split : le top seulement. Sans famille : les meilleurs picks. Chaque tirage a ses goûts : drafts variées")}${R("▾ Niveau","Réaliste : hésite entre choix proches · Fort : hésite moins, ses bans 4-5 lisent notre plan · Extrême : toujours son meilleur choix (dans le pool de ses joueurs)")}${R("▾ Rejouer / Nouveau tirage","Rejouer vide la game et garde le tirage : mêmes choix de notre côté = même adversaire, pour comparer deux drafts")}</table>
-  <h3>Les onglets</h3><table>${R("Préparation","Tableau de bord d'avant-match. À lire avant la série. Clique nos 3 bans et range-les dans l'ordre : ce qui reste ouvert montre nos réponses, et le plan se recalcule. Survole un champion pour sa fiche, clique un joueur pour la sienne. Dans le plan, clique un champion pour le changer, ‹ › ou glisse-le pour changer l'ordre des picks. Pointillés = réponse peu jouée chez nous. Grisé = déjà joué (fearless)")}${R("Nos pools (bouton dans Préparation)","Ta tier list (S à D) : à tenir à jour, c'est la base des suggestions")}${R("Historique","Bilan de l'équipe, champions joués, séries. Clique un champion pour voir ses games, une game pour sa draft et ses stats. Sous une série préparée : combien de leurs picks la prépa annonçait et quels bans touchaient leurs pools")}</table>
-  <h3>Sources des stats</h3><ul class="muted"><li>Matchups, synergies, duos botlane, méta : lolalytics Diamant+ (patch courant, écarts « Δ2 » corrigés du niveau des joueurs).</li><li>Profils de dégâts (physique / magique / brut) : dégâts moyens mesurés par champion et rôle, lolalytics Diamant+.</li><li>Pro : drafts et duos pro 2025-2026 (ordre des picks, présence, winrate).</li><li>Nous : nos scrims et compétitions (Historique) + la tier list de l'onglet Pools.</li><li>Adversaires : leurs op.gg (champions joués, matchups), relevés avant chaque match.</li></ul>
-  ${bookmarkCard()}
-  <p class="muted">Ce tuto se rouvre avec le bouton <b>Tuto</b> en haut.</p></div></div>`; }
+// Tuto (v4.32) : une page par sujet, le visuel de l'outil comme exemple
+const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris</b><p>Ctrl + Maj + B</p></li><li><b>Glisse ce bouton dedans</b><p><a class="btn pri bm" href="javascript:${encodeURIComponent(RELAY_CODE)}">BBJ ➜ Drafter</a></p></li><li><b>Dans la room Drafter, clique le favori</b><p>Autorise les pop-ups la première fois. L'outil s'ouvre à côté et se remplit tout seul.</p></li></ol>
+  <p class="ttk">Les games suivantes suivent sans rien faire. Reclique le favori seulement si tu recharges la page Drafter.</p>
+  <details><summary>Le bouton ne se glisse pas ?</summary><p>Crée un favori à la main et colle ce texte comme adresse.</p><textarea class="relaycode" readonly>javascript:${esc(encodeURIComponent(RELAY_CODE))}</textarea></details>`],
+ ["La draft",()=>`<ol class="ttb"><li><b>Bans 1-3</b><p>Nos bans au centre, nos first picks ou nos paires dans notre première case.</p></li><li><b>Picks</b><p>Nos champions classés par rôle. Survole pour le détail, double-clique pour confirmer.</p></li><li><b>Bans 4-5</b><p>Ce qui gêne le plus notre compo aux rôles qu'il leur reste.</p></li><li><b>Fin de draft</b><p>Les lanes, puis comment jouer la partie. Ensuite : partie suivante ou fin de série.</p></li></ol>
+  <h4>Lire l'écran</h4><div class="tleg"><span class="tsa"><i class="tdg">${av("Jax","md")}</i></span><p><b>Cercle rouge</b> : leur pick probable qui nous contre, lane à 52 % ou plus.</p>
+  <span class="tsa">${duelBar(51.2,false)}</span><p><b>Barre d'un duel</b> : elle part vers celui qui gagne. Vert = nous, violet = eux.</p>
+  <span class="tsa"><i class="tkf"><i style="width:84%"></i></i></span><p><b>Jauge de compo</b> : à moitié, dans la moyenne des pros. En rouge, un manque.</p>
+  <span class="tsa twd2">Blind</span><p>Sûr à prendre avant de connaître son adversaire.</p>
+  <span class="tsa twd2">Counter</span><p>Gagne sa lane. <b>Bon contre</b> : fort contre un de leurs autres picks.</p>
+  <span class="tsa twd2">Comble</span><p>Apporte ce qui manque à notre compo.</p></div>`],
+ ["Les notes",()=>`<div class="tscale"><span style="flex:20"><b>Moins de 62</b>À éviter</span><span style="flex:20"><b>62-74</b>Correct</span><span style="flex:20"><b>75-84</b>Très bon</span><span style="flex:20"><b>85 et plus</b>Excellent</span></div>
+  <p class="ttk">Presque jamais 90 avec une lane perdante. <b>★ Exceptionnel</b> est une mention à part, pour un pick fait pour cette draft précise (Poppy contre trois dashs).</p>
+  <h4>Ce qui fait la note, selon le moment</h4><div class="tbal">${[["1er pick",28,49,23,0],["Picks 2-3",34,27,33,6],["Picks 4-5",28,14,33,25]].map(([l,...v])=>`<b>${l}</b><div>${v.map((x,k)=>x?`<i class="q${k}" style="flex:${x}">${x}</i>`:"").join("")}</div>`).join("")}</div>
+  <p class="tbk"><i class="q0"></i>Notre équipe <i class="q1"></i>Pros <i class="q2"></i>Solo Q <i class="q3"></i>Compo</p>
+  <p class="ttk">Part de chaque source, en %, mesurée sur nos drafts. Une note compare des picks à un moment donné : elle change dès qu'un champion est pris ou banni.</p>`],
+ ["Préparation",()=>`<div class="ttr"><b>L'équipe</b><p>En haut de l'onglet, choisis qui joue ce soir. Un remplaçant apparaît en doré, ici et pendant la draft.</p><b>Nos 3 bans</b><p>Clique les champions, range-les dans l'ordre. Ils s'affichent en petit pendant la draft.</p><b>Les joueurs adverses</b><p>Clique un nom pour sa fiche : ce qu'il joue et ce qu'on peut répondre.</p><b>Le plan</b><p>Clique un champion pour le changer, glisse-le pour changer l'ordre.</p><b>Nos pools</b><p>Les tier lists de S à D. À tenir à jour : tous les conseils en partent.</p><b>Historique</b><p>Notre bilan et chaque game : sa draft, ses stats, et ce que la préparation avait vu juste.</p></div>`],
+ ["S'entraîner",()=>`<div class="ttr"><b>Adversaire auto</b><p>L'outil joue les bans et les picks d'en face. Avec un adversaire préparé, il pioche dans les pools de ses joueurs.</p><b>Niveau</b><p>Réaliste hésite, Fort hésite peu, Extrême prend toujours son meilleur choix.</p><b>Style</b><p>Libre, ou une compo imposée : dive, poke, engage…</p><b>Rejouer</b><p>Mêmes choix de notre côté, même adversaire. Pratique pour comparer deux drafts.</p><b>Retour</b><p>Revient en arrière et met l'adversaire en pause.</p></div>`],
+ ["Les sources",()=>`<div class="ttr"><b>Solo Q</b><p>Lolalytics, Diamant et plus : duels, synergies, dégâts, winrate selon la durée.</p><b>Pros</b><p>12 781 games de 2026 : ordre des picks, présence, compos.</p><b>Nous</b><p>Nos scrims, nos compétitions et nos tier lists.</p><b>Adversaires</b><p>Leur op.gg, relevé avant chaque match.</p></div>
+  <p class="ttk">Le pourcentage de fin de draft tombe juste sur les games pro : 58 % ou plus annoncé, 60 % de victoires. Il ne connaît ni la forme du jour, ni la communication, ni l'exécution.</p>`]];
+function tutoModal(){ const k=ui.tutoTab||0; return `<div class="scmodal" data-act="tutoclose"><div class="ttm" data-act="none" role="dialog" aria-label="Tuto"><nav class="ttn"><b>Tuto</b>${TUTO.map(([t],i)=>`<button data-act="tutotab" data-k="${i}" class="${i===k?"on":""}">${t}</button>`).join("")}</nav><section><button class="ttx" data-act="tutoclose" aria-label="Fermer">✕</button><h2>${TUTO[k][0]}</h2>${TUTO[k][1]()}</section></div></div>`; }
 function scoutModal(){
   const r=ui.scout; let P=[]; try{ P=prepPlayers(prep); }catch(e){} const p=P.find(x=>x.role===r); if(!p) return "";
   const un=unavailable(live.series,live.draft), I=ctrIndex(cfg), our=prep.lineup[r];
@@ -757,7 +752,6 @@ function prepTrain(){ const T=COMPOS.filter(x=>x.test), C=T[ui.trainK]||T[0], sd
     return `<div class="pplc"><div class="ppi" data-f="u|${esc(c)}|${r}">${av(c,"xl")}<span class="ppt"><b>${esc(c)}</b><span>${roleIcon(r,12)} ${esc(pid)}</span>${test?'<em class="good">Test</em>':""}</span></div><ul>${test?`<li>Solo Q du patch : ${wr1(m.wr)}</li>`:""}<li>${g?`${g} game${g>1?"s":""} en équipe, ${a.wr}\u00a0%`:"Jamais joué en équipe"}</li>${alt?`<li data-f="u|${esc(alt)}|${r}">Si banni : <b>${esc(alt)}</b></li>`:""}</ul></div>`; }).join("")}</div></div>`).join("")}</div></div>
     <div class="pside"><div class="psc"><div><b>Comment la jouer</b><p>${esc(C.how)}</p><p>${esc(C.why)}</p></div></div><div class="psc"><div><b>Preuves</b>${[...won,...C.proof].map(x=>`<p>${nb(x)}</p>`).join("")}${C.risk?`<p class="muted">${nb(C.risk)}</p>`:""}</div></div></div></div></section>`; }
 function prepSettings(P){ return `<section class="card prephero"><div class="row"><input data-act="popp" value="${esc(prep.opponent)}" placeholder="Nom de l'équipe adverse"><input data-act="pteam2" value="${esc(prep.team||"BBJ")}" placeholder="Notre équipe" style="max-width:120px">${P.length?`<button class="btn sm" data-act="clearprep">Effacer l'adversaire</button>`:""}</div>
-     <div class="lineup">${ROLES.map(r=>`<label><em>${ROLE_NAMES[r]}</em><select data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div>
      ${P.length?`<div class="lineup">${P.map((p,k)=>`<label><em>${esc(String(p.name).split("#")[0])}</em><select data-act="prole" data-k="${k}">${ROLES.map(r=>`<option value="${r}" ${p.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select></label>`).join("")}</div>`:""}
      <details ${ui.manual?"open":""}><summary>Saisie manuelle des profils adverses</summary>
      <p class="muted">Une ligne par joueur : <b>Pseudo : Champion games WR, …</b> (ex. <i>Adv : Ornn 182 53, Garen 60 59</i>).</p>
@@ -766,7 +760,7 @@ function prepSettings(P){ return `<section class="card prephero"><div class="row
 // Bans de la Préparation : les fiches de banPlan, dans l'ordre du même calcul que la draft
 function prepBanPlan(){ const L=banPlan(cfg,prep,prep.lineup); if(!L.length) return L; const V=banValue(cfg,{locked:live.series.locked||[],games:[]},{side:planSide(),actions:Array(20).fill(null)},prep,prep.lineup,200), rk=new Map(V.map((x,i)=>[x.name,i])); return L.slice().sort((a,b)=>(rk.has(a.name)?rk.get(a.name):999)-(rk.has(b.name)?rk.get(b.name):999)); }
 function viewPrep(){ const P=prepPlayers(prep), plan=memo("banplan"+planSide(),prepBanPlan), best=(rankPlayers(P)[0]||{}).p;
-  return `<div class="pdash"><div class="pbar"><h2>${esc(prep.team||"BBJ")} <small>contre</small> ${esc(prep.opponent||"…")}</h2>${prep.updatedAt?`<span class="muted">Profils du ${esc(String(prep.updatedAt).split(" ")[0])}</span>`:""}<span class="sp"></span>
+  return `<div class="pdash"><div class="pbar"><h2>${esc(prep.team||"BBJ")} <small>contre</small> ${esc(prep.opponent||"…")}</h2>${prep.updatedAt?`<span class="muted">Profils du ${esc(String(prep.updatedAt).split(" ")[0])}</span>`:""}<div class="pteam" title="Qui joue ce soir : les conseils suivent ces joueurs">${ROLES.map(r=>`<label class="${prep.lineup[r]!==DEF_LINEUP[r]?"sub":""}">${roleIcon(r,15)}<select aria-label="${ROLE_NAMES[r]}" data-act="lineup" data-r="${r}">${playerOpts(prep.lineup[r])}</select></label>`).join("")}</div><span class="sp"></span>
      ${prep.link?`<a class="btn sm" href="${esc(prep.link)}" target="_blank" rel="noopener">op.gg ↗</a>`:""}<button class="btn sm" data-act="gopools" title="Tier lists et stats de nos joueurs">Nos pools</button><button class="btn sm${ui.train?" pri":""}" data-act="preptrain" title="Des compos pour tester des champions forts en ce moment">À travailler en scrim</button><button class="btn sm${ui.prepEdit?" pri":""}" data-act="prepedit">Modifier</button></div>
    ${dupWarn()}${ui.prepEdit?prepSettings(P):""}${ui.train?prepTrain():""}
    ${P.length?`${prepBans(P,plan)}
@@ -912,13 +906,12 @@ function simEnemyChoice0(){ const d=live.draft, i=targetIndex(); if(i<0||STEPS[i
     let T=run(famOnly||cands); if(famOnly&&(!T.length||T.slice().sort((x,y)=>y.s-x.s)[0].why.startsWith("perdant"))) T=run(cands); /* le meilleur du plan perd sa lane : rôle libre */
     L.push(...T); });
   L.sort((a,b)=>b.s-a.s); return L.length?pickW(L,0,theirN.length<=1?1.8:1):null; } // 1er pick : on hésite plus (pas toujours le même ouvreur)
-function simMenuHtml(){ const sc=simCfg(), pp=sc.fam?null:simPoolPlan();
-  return `<div class="simset"><b>Adversaire auto</b>
-  <label class="simrow"><input type="checkbox" data-act="simfam"${sc.fam?" checked":""}> Famille assumée <select data-act="simplan"${sc.fam?"":" disabled"}>${PLAN_KEYS.map(k=>`<option value="${k}"${sc.plan===k?" selected":""}>${FAMS[k].ic} ${FAMS[k].fr}</option>`).join("")}</select></label>
-  <p class="muted sm">${sc.fam?(sc.plan==="S"?"Top : seulement des splitters.":"Seulement des champions du plan."):pp?`Leurs pools : ${FAMS[pp.plan].ic} ${FAMS[pp.plan].s} (×${String(pp.lift).replace(".",",")}).`:"Pas de plan imposé."} Sans famille : les meilleurs picks.</p>
-  <div class="simrow">Niveau <span class="seg">${Object.entries(SIM_LVL).map(([k,v])=>`<button data-act="simlvl" data-v="${k}" class="${sc.lvl===k?"on":""}">${v.t}</button>`).join("")}</span></div>
-  <p class="muted sm">${sc.lvl==="n"?"Hésite entre choix proches.":sc.lvl==="f"?"Hésite peu · bans 4-5 contre notre plan.":"Toujours le meilleur choix."}</p>
-  <div class="simrow"><button class="btn sm" data-act="simreplay" title="Même tirage : mêmes choix de notre côté = même adversaire">↺ Rejouer</button><button class="btn sm" data-act="simseed" title="Change le tirage de l'adversaire">🎲 Nouveau tirage</button><span class="muted sm">n° ${sc.seed}</span></div></div>`; }
+function simMenuHtml(){ const sc=simCfg(), pp=sc.fam?null:simPoolPlan(), SN={E:"Engage",P:"Pick",D:"Dive",K:"Poke",F:"Front-to-back",S:"Split"};
+  return `<div class="simset"><h4>Niveau</h4><div class="sxs">${Object.entries(SIM_LVL).map(([k,v])=>`<button data-act="simlvl" data-v="${k}" class="${sc.lvl===k?"on":""}">${v.t}</button>`).join("")}</div>
+  <p>${sc.lvl==="n"?"Hésite entre plusieurs bons choix, comme une vraie équipe.":sc.lvl==="f"?"Hésite peu, et ses bans 4-5 visent notre plan.":"Prend toujours son meilleur choix."}</p>
+  <h4>Style de compo</h4><div class="sxp"><button data-act="simstyle" data-v="" class="${sc.fam?"":"on"}">Libre</button>${PLAN_KEYS.map(k=>`<button data-act="simstyle" data-v="${k}" class="${sc.fam&&sc.plan===k?"on":""}">${SN[k]||esc(FAMS[k].fr)}</button>`).join("")}</div>
+  <p>${sc.fam?(sc.plan==="S"?"Un splitter au top, le reste libre.":"Seulement des champions de ce style."):pp?`Ses meilleurs picks. Leurs pools vont plutôt vers : ${esc((SN[pp.plan]||FAMS[pp.plan].s).toLowerCase())}.`:"Ses meilleurs picks, sans style imposé."}</p>
+  <div class="sxf"><button class="btn sm" data-act="simreplay" title="Vide la draft. Mêmes choix de notre côté = même adversaire">Rejouer la draft</button><button class="btn sm" data-act="simseed" title="Il fera d'autres choix">Changer d'adversaire</button></div></div>`; }
 function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) return false; const m=metaInfo(c,role), pres=m.pres||0, ps=PRO_SLOT[c+"|"+role];
   return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
 let _simT=null;
@@ -941,6 +934,7 @@ function parseManual(txt){
     return {name, champs}; }).filter(p=>p.champs.length);
 }
 document.addEventListener("click",e=>{
+  if(ui.simMenu&&!e.target.closest(".simgrp")){ ui.simMenu=false; const m=$(".simset"); if(m) m.remove(); const g=$(".gear"); if(g) g.classList.remove("on"); } // clic ailleurs : le menu se ferme
   const sc=e.target.closest("[data-act]"); if(sc&&sc.dataset.act==="none") return;
   if(sc&&sc.dataset.act==="scout"){ ui.scout=sc.dataset.r; render(); return; }
   if(sc&&sc.dataset.act==="scoutclose"){ ui.scout=null; render(); return; }
@@ -948,6 +942,7 @@ document.addEventListener("click",e=>{
   if(sc&&sc.dataset.act==="bldclose"){ ui.bld=null; render(); return; }
   if(sc&&sc.dataset.act==="editslot"&&ui.bld){ ui.bld=null; }
   if(sc&&sc.dataset.act==="tuto"){ ui.tuto=true; render(); return; }
+  if(sc&&sc.dataset.act==="tutotab"){ ui.tutoTab=+sc.dataset.k; render(); return; }
   if(sc&&sc.dataset.act==="tutoclose"){ ui.tuto=false; render(); return; }
   const b=e.target.closest("[data-act]"); if(!b||["SELECT","INPUT","TEXTAREA"].includes(b.tagName)) return; const act=b.dataset.act;
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
@@ -972,6 +967,7 @@ document.addEventListener("click",e=>{
   else if(act==="sim"){ ui.sim=!ui.sim; ui.simPause=false; render(); }
   else if(act==="simmenu"){ ui.simMenu=!ui.simMenu; render(); }
   else if(act==="simlvl"){ simCfg().lvl=b.dataset.v; simSave(); render(); }
+  else if(act==="simstyle"){ const c=simCfg(); c.fam=!!b.dataset.v; if(c.fam) c.plan=b.dataset.v; simSave(); render(); }
   else if(act==="simseed"){ simCfg().seed=1+Math.floor(Math.random()*1e6); simSave(); render(); }
   else if(act==="simreplay"){ live.draft.actions=live.draft.actions.map(()=>null); delete live.draft.manual; ui.pending=null; ui.edit=null; ui.simPause=false; saveLocal(); render(); }
   else if(act==="undo"){ ui.simPause=!!ui.sim; let i=curStep(); i=i<0?19:i-1; if(i>=0){ live.draft.actions[i]=null; if(live.draft.manual) delete live.draft.manual[i]; } ui.pending=null; saveLocal(); render(); }
@@ -1034,8 +1030,6 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   const b=e.target; const act=b.dataset&&b.dataset.act; if(!act) return;
-  if(act==="simfam"){ simCfg().fam=b.checked; simSave(); render(); return; }
-  if(act==="simplan"){ simCfg().plan=b.value; simSave(); render(); return; }
   if(act==="lineup"){ prep.lineup[b.dataset.r]=b.value; saveLocal(); render(); }
   else if(act==="hopp"){ history.series[+b.dataset.s].opponent=b.value.trim()||"Adversaire"; saveLocal(); render(); }
   else if(act==="role"){ lockRole(live.draft.actions[+b.dataset.k],b.value,STEPS[+b.dataset.k][1]); saveLocal(); render(); }

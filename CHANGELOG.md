@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.32 (25/12)
+Affichage seul, aucune note ne change.
+- Draft : traits et titres de BBJ, du centre et de l'adversaire sur la même ligne. Barre de confirmation réduite et centrée : Retour, champion choisi, Confirmer.
+- Nos joueurs se choisissent dans la Préparation. Pendant la draft, seul un remplaçant s'affiche.
+- Adversaire auto et Nouvelle série au centre. Options derrière un écrou : niveau et style en un clic, le menu se ferme en cliquant ailleurs.
+- Tuto refait en 6 pages courtes, avec des exemples de l'écran. Corrigé : il donnait encore l'ancien poids de la synergie.
+
 ## v4.31 (24/12)
 Affichage seul, aucune note ne change.
 - Paires R1-R2 : nouveau calcul (nos champions S-A-B, chacun reste dans nos 5 meilleurs picks une fois l'autre pris), 3 paires sur une ligne. Elles restent visibles au moment de picker ; leurs notes n'apparaissent qu'après le first pick adverse, quand elles sont exactes. Après R1, la case suivante montre les meilleurs partenaires.
