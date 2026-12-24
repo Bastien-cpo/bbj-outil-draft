@@ -2,6 +2,15 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.22 (24/12)
+Notes : 28 lignes de picks sur 210 bougent, presque toutes de 4 points au plus ; 0 ban ; 3 choix de l'adversaire auto sur 70. Touche l'équipe et l'adversaire auto.
+- Compo : le manque d'engage pèse plus (×1,5), le manque de réception moins (×0,5). Sur 12 781 games pro, le premier coûte environ 3 points de victoire (±3), le second n'a pas d'effet visible avec nos notes de réception. À revoir : ces notes (0 à 3 par champion) décrivent mal la réception. Les forces de compo sortent du pourcentage final.
+- Côté rouge, au 4e pick : quel rôle garder pour la fin, avec les chiffres.
+- Picks 4-5 : « Les duels pour l'instant », poste par poste, ADC et support compris, puis la botlane en 2v2.
+- Préparation : raisons de chaque ban choisi, copiables pour l'équipe.
+- Fiche adverse : un joueur déjà affronté est reconnu. Profils des 4 séries précédentes ajoutés, relevés après coup.
+- Petits textes agrandis. `tools/secours.py` : copie de l'outil en un fichier, si le site tombe.
+
 ## v4.21
 Aucune note, aucun ban et aucun choix de l'adversaire auto ne change sur les drafts de référence.
 - Champion que l'outil ne connaît pas (sorti après le dernier patch chargé) : la draft continue et il est signalé. Avant, l'outil restait bloqué sur sa case jusqu'à la fin.

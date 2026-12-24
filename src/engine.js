@@ -1140,12 +1140,14 @@ function traitDanger(c,ours){ // ours = [{name,role}]
   return {v:Math.min(1,v), why};
 }
 // ---- Analyse des compos : forces, faiblesses, lanes, plan de jeu ----
+// Poids des manques, 12 781 games pro : peu d'engage −2,9 points de victoire (±2,5), peu de réception +0,1 (±1,3). Moitié du chemin seulement : marges larges
+const LACK_W={engage:1.5,peel:0.5};
 function compTags(names){
   if(!names.length) return {strong:[],weak:[],lack:0};
   const p=compProfile(names).p, n=names.length, rel={}; AXES.forEach(a=>rel[a]=p[a]/(AXIS_AVG[a]*n));
   const strong=[], weak=[];
   // lack : les mêmes faiblesses, comptées progressivement (0 à 1 chacune, 0,5 au seuil) pour la note ; weak reste l'étiquette affichée
-  let lack=0; const ramp=(gap,h)=>{ lack+=clamp01(0.5+gap/(2*h)); };
+  let lack=0; const ramp=(gap,h,w=1)=>{ lack+=w*clamp01(0.5+gap/(2*h)); };
   if(rel.engage>=1.25&&rel.teamfight>=1.1) strong.push("Engage / teamfight"); else if(rel.engage>=1.25) strong.push("Engage");
   if(rel.poke>=1.4) strong.push(rel.peel>=1.1?"Poke / siège":"Poke");
   if(rel.engage>=1.15&&rel.early>=1.15) strong.push("Pick / dive");
@@ -1153,11 +1155,25 @@ function compTags(names){
   if(rel.early>=1.25) strong.push("Early game"); if(rel.scaling>=1.25) strong.push("Scaling");
   if(rel.peel>=1.3) strong.push("Réception / protection");
   if(n>=3){ if(rel.peel<0.7) weak.push("Peu de réception"); if(rel.engage<0.7) weak.push("Peu d'engage"); if(rel.early<0.8) weak.push("Early faible"); if(rel.scaling<0.8) weak.push("Scaling limité"); if(rel.teamfight<0.8) weak.push("Teamfight faible");
-    [["peel",0.7],["engage",0.7],["early",0.8],["scaling",0.8],["teamfight",0.8]].forEach(([a,s])=>ramp(s*AXIS_AVG[a]*n-p[a],1)); // en points de profil : un point = une demi-faiblesse au plus
+    [["peel",0.7],["engage",0.7],["early",0.8],["scaling",0.8],["teamfight",0.8]].forEach(([a,s])=>ramp(s*AXIS_AVG[a]*n-p[a],1,LACK_W[a]||1)); // en points de profil : un point = une demi-faiblesse au plus
     // seulement sur une compo complète : avant, le dernier pick (souvent le top) peut encore équilibrer
     if(n>=5){ const c=compProfile(names); const t=c.ad+c.ap; if(t>=2.5&&c.ad/t>0.8) weak.push("Dégâts presque tous physiques"); if(t>=2.5&&c.ap/t>0.8) weak.push("Dégâts presque tous magiques"); if(t>=2.5) ramp(Math.max(c.ad,c.ap)/t-0.8,0.05); } }
   return {strong,weak,lack};
 }
+// Côté rouge, 4e pick, deux postes à prendre : lequel garder pour le 5e, qui répond à toute leur draft ?
+// Pour chaque poste : duel moyen si on répond (notre meilleur choix contre chaque pick probable) moins duel moyen si on se montre maintenant (un seul choix contre tous)
+function lastPick(cfg,series,draft,prep,lineup){
+  const ours=teamPicks(draft,"R"), open=openRoles(ours); if(draft.side!=="R"||ours.length!==3||open.length!==2||ours.some(p=>p.flex)) return null;
+  const theirs=teamPicks(draft,"B"), I=ctrIndex(cfg), E=enemyCandidates(cfg,series,draft,prep,lineup), rec=recommendPicks(cfg,series,draft,lineup,8);
+  const R=open.map(r=>{ const known=theirs.find(t=>!t.flex&&t.role===r); if(known) return {r,known:known.name,gain:0};
+    const L=(rec[r]?rec[r].list:[]).filter(x=>!x.offpool), mine=L.filter(x=>x.score>=L[0].score-10).slice(0,6).map(x=>x.name), foe=((E.find(x=>x.role===r)||{}).list||[]).filter(x=>!mine.includes(x.name)||mine.length>1).slice(0,6);
+    if(!mine.length||!foe.length) return {r,gain:0};
+    const wr=(a,b)=>{ const w=a===b?null:laneWR(I,a,b,r); return w==null?50:w; }, W=foe.reduce((t,x)=>t+x.s,0)||1;
+    const ans=foe.map(f=>{ const b=mine.slice().sort((x,y)=>wr(y,f.name)-wr(x,f.name))[0]; return {f:f.name,b,w:wr(b,f.name),p:f.s/W}; }), rep=ans.reduce((t,x)=>t+x.p*x.w,0);
+    const show=mine.map(b=>({b,w:foe.reduce((t,f)=>t+f.s/W*wr(b,f.name),0),bad:foe.map(f=>({f:f.name,w:wr(b,f.name)})).sort((x,y)=>x.w-y.w)[0]})).sort((x,y)=>y.w-x.w)[0];
+    return {r,gain:rep-show.w,rep,show,ans}; }).sort((a,b)=>b.gain-a.gain);
+  if(R.every(x=>x.known)||R[0].known) return null;
+  return {keep:R[0],now:R[1]}; }
 function analyzeDraft(cfg,draft){
   const us=draft.side, them=us==="B"?"R":"B"; const I=ctrIndex(cfg);
   const ours=teamPicks(draft,us), theirs=teamPicks(draft,them);
@@ -1206,7 +1222,8 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const cxA=ours.filter(p=>p.role&&!p.flex).map(p=>({p,x:crossEdge(p.name,p.role,theirs.filter(t=>t.role&&!t.flex))})), cxH=cxA.flatMap(o=>o.x.hits.map(h=>({a:o.p.name,b:h.name,v:h.v}))).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
   const cxT=theirs.filter(t=>t.role&&!t.flex).reduce((s,t)=>s+crossEdge(t.name,t.role,ours.filter(p=>p.role&&!p.flex)).v,0); // vu des deux camps puis moyenné : la borne par champion ne doit pas favoriser un côté
   add("Counters entre rôles",Math.max(-9,Math.min(9,(cxA.reduce((s,o)=>s+o.x.v,0)-cxT)/2*0.9)),cxH.length?cxH.map(h=>h.v>0?`${h.a} punit ${h.b} (+${h.v})`:`${h.b} punit ${h.a} (${h.v})`).join(" · "):"Aucun duel marquant");
-  add("Cohérence de compo",(T.tags.weak.length-U.tags.weak.length)*1.5+(U.tags.strong.length-T.tags.strong.length)*0.5, `${U.tags.weak.length} faiblesse(s) chez vous · ${T.tags.weak.length} chez eux`);
+  const wk=t=>t.weak.reduce((n,x)=>n+(x==="Peu d'engage"?1.5:x==="Peu de réception"?0.5:1),0); // mêmes poids que LACK_W ; les forces ne comptent plus (aucun effet mesuré)
+  add("Cohérence de compo",(wk(T.tags)-wk(U.tags))*1.5, `${U.tags.weak.length} faiblesse(s) chez vous · ${T.tags.weak.length} chez eux`);
   // Plans de jeu (familles v2, calibrés sur 2 678 games pro 2026) : surtout le mélange des plans (compo moins mono-plan que l adversaire), puis les relations mesurées ; ±6
   const on=ours.map(p=>p.name), tn=theirs.map(p=>p.name), RU=planRead(on), RT=planRead(tn);
   let plans=null; if(on.length>=4&&tn.length>=4){ const c=Math.min(RU.conf,RT.conf), e=planEdge(RU.main,RT.main)+(RU.second?0.4*planEdge(RU.second,RT.main):0)-(RT.second?0.4*planEdge(RT.second,RU.main):0);

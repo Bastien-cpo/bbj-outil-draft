@@ -178,7 +178,7 @@ function archiveSeries(keepPrep){
   if(!games.length) return;
   const opp=prep.opponent||(prep.players||[]).map(p=>String(p.name||"").split("#")[0]).filter(Boolean).slice(0,3).join(", ")||"Adversaire";
   history.series.unshift({date:new Date().toLocaleDateString("fr-FR"), opponent:opp, type:"Scrim", lineup:{...prep.lineup}, games,
-    scouting:{link:prep.link||"", players:prep.players||[], ...((prep.players||[]).length?{prof:packProf(prepPlayers(prep)),bans:prep.myb&&prep.myb.k===banKey()?prep.myb.L.slice():[]}:{})}}); // op.gg de l'adversaire gardé pour les futurs profils
+    scouting:{link:prep.link||"", players:prep.players||[], ...((prep.players||[]).length?{prof:packProf(prepPlayers(prep)),ids:packIds(prepPlayers(prep)),bans:prep.myb&&prep.myb.k===banKey()?prep.myb.L.slice():[]}:{})}}); // op.gg de l'adversaire gardé pour les futurs profils
   saveLocal(); if(keepPrep){ flash("Série précédente enregistrée dans l'historique"); return; } clearPrep(); flash("Série enregistrée dans l'historique, préparation remise à zéro");
 }
 // Série terminée : la préparation de l'adversaire (op.gg, bans) est vidée, on garde notre nom et notre line-up
@@ -322,7 +322,7 @@ function viewCenter(){
   if(!editing) h+=safe(compoRow);
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)+safe(duoRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}</div>`; else h+=confirmBar();
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)+safe(duoRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -349,6 +349,20 @@ const pct=x=>Math.round(100*x)+"\u00a0%";
 function flexWho(a){ let P=[]; try{ P=prepPlayers(prep); }catch(e){} const L=(a.fxr||[]).map(r=>{ const p=P.find(q=>q.role===r), x=p&&(p.all||p.list).find(y=>y.c===a.name); return x&&x.g>=5?`${String(p.name).split("#")[0]} ${x.g} games`:null; }).filter(Boolean); return L.length>1?L.join(" · "):""; }
 const flexTxt=a=>(a.fxr||[]).slice(0,3).map(r=>`${ROLE_NAMES[r]} ${a.p?pct(a.p[r]):""}`.trim()).join(" · ");
 function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B").filter(a=>showFlex(a)&&flexWho(a)).map(a=>`<div class="flexw"><b>⚠ ${esc(a.name)} flex : ${flexTxt(a)}</b> <span>${esc(flexWho(a))}</span></div>`).join(""); }
+// Picks 4-5 : les duels déjà connus, poste par poste, puis la botlane en 2 contre 2
+function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R":"B"); if(A.length<3||T.length<3||A.length>=5) return "";
+  const I=ctrIndex(cfg), L=analyzeDraft(cfg,d).lanes, W=x=>String(Math.round(x*10)/10).replace(".",",")+"\u00a0%", un=(P,r)=>P.find(p=>p.role===r&&!p.flex), bot=["A","S"].every(r=>un(A,r)&&un(T,r));
+  const cell=k=>{ const two=k==="B", R=two?["A","S"]:[k], o=R.map(r=>un(A,r)), t=R.map(r=>un(T,r)), known=o.every(Boolean)&&t.every(Boolean), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o[0].name,t[0].name,k):l?l.wr:null, est=!!(l&&l.est);
+    const im=P=>`<span>${P.map(p=>p?av(p.name,"md"):'<i class="lnq">?</i>').join("")}</span>`, side=(P,c,v)=>`<div class="fls ${c}">${im(P)}<b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
+    return `<div class="flane ${wr==null?"":wr>50?"us":wr<50?"th":""}"><em>${roleIcon(two?"A":k,16)}${two?"Botlane 2v2":ROLE_NAMES[k]}<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"Gagnant":wr<50?"Perdant":"50\u00a0%"}</strong></em><div class="flv">${d.side==="R"?th+us:us+th}</div></div>`; };
+  const K=["T","J","M","A","S",...(bot?["B"]:[])]; return `<div class="waitl">Les duels pour l'instant</div><div class="flanes now${bot?" bot":""}">${K.map(cell).join("")}</div>`; }
+// Côté rouge, au 4e pick seulement : quel poste garder pour répondre en dernier, avec les chiffres
+function lastPickHtml(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return "";
+  const L=memo("last",()=>lastPick(cfg,live.series,live.draft,prep,prep.lineup)); if(!L) return "";
+  const f=x=>(Math.round(x*10)/10).toString().replace(".",",")+" %", K=L.keep, N=L.now, k=ROLE_NAMES[K.r], n=ROLE_NAMES[N.r], near=!N.known&&K.gain-N.gain<0.2;
+  const why=[N.known?`leur ${n.toLowerCase()} est déjà là (${esc(N.known)}) : ils ne peuvent plus répondre au nôtre`:N.show?`${n} perd moins à se montrer : ${f(N.show.w)} avec ${esc(N.show.b)}, ${f(N.rep)} en répondant`:"",
+    K.show?`${k} : ${f(K.show.w)} de moyenne si on montre ${esc(K.show.b)}, ${f(K.rep)} si on répond ; pire cas ${esc(K.show.bad.f)}, ${f(K.show.bad.w)}`:""].filter(Boolean);
+  return `<div class="stratl lastp"><b>${near?"Ordre presque égal":`Garde ${k==="ADC"?"l'":"le "}${k} pour la fin`}</b><span>${why.map(t=>t[0].toUpperCase()+t.slice(1)).join(". ")}.</span></div>`; }
 function pickBubbles(wait){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24));
   // Conseils affichés à ce pick, gardés avec la game : la revue compare à ce que l'équipe a vu, pas à un recalcul fait plus tard
@@ -365,7 +379,7 @@ function pickBubbles(wait){
   const fxb=flexBanner();
   { let bx=null; Object.values(r).forEach(R=>R.list.forEach(x=>{ if(!x.offpool&&(!bx||x.score>bx.score)) bx=x; })); if(bx) bx.top1=true; }
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
-  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
+  const banner=fxb+lastPickHtml()+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
   return banner+Object.keys(r).map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b></div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false,wait)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
@@ -643,7 +657,7 @@ function scoutModal(){
    <div class="scban">${faceC?splash(faceC)+av(faceC,"xl"):""}<button class="btn sm" data-act="scoutclose">✕</button><div class="schead">${roleIcon(r,26)}<div><b>${esc(p.name.split("#")[0])}</b><span>${ROLE_NAMES[r]} · <span title="Place dans leur cinq (LP et pic, puis rendement, puis pool méta)">${me.rank===1?"leur meilleur joueur":`${me.rank}e de leur équipe`}</span></span></div></div>
    <div class="scstats">${p.rank?`<span><em>Rang</em>${esc(p.rank)}</span>`:""}${p.peak?`<span><em>Pic</em>${esc(p.peak)}</span>`:""}${S.games?`<span><em>Games</em>${S.games}</span>`:""}${S.wr!=null?`<span><em>Victoires</em>${S.wr} %</span>`:""}</div></div>
 
-   <h4>Profil</h4><ul>${p.note?`<li class="flx">${esc(p.note)}</li>`:""}${(()=>{ const F=p.list.filter(x=>x.g>=10).map(x=>{ const o=P.filter(q=>q!==p&&q.list.some(y=>y.c===x.c&&y.g>=10)).map(q=>ROLE_NAMES[q.role].toLowerCase()); return o.length?`${x.c} (${o.join(", ")})`:null; }).filter(Boolean).slice(0,4); return F.length?`<li>Flex : ${esc(F.join(" · "))}</li>`:""; })()}${scoutProfile({...p,list:p.list.filter(x=>!un.has(x.c))},P.map(q=>({...q,list:q.list.filter(x=>!un.has(x.c))}))).filter(l=>!/^(One-trick|Pool réduit)/.test(l)||!/one-trick|pool réduit/i.test(p.note||"")).map(l=>`<li>${esc(l)}</li>`).join("")}${(()=>{ if(!live.series.locked.length) return "";
+   ${seenHtml(p.name)}<h4>Profil</h4><ul>${p.note?`<li class="flx">${esc(p.note)}</li>`:""}${(()=>{ const F=p.list.filter(x=>x.g>=10).map(x=>{ const o=P.filter(q=>q!==p&&q.list.some(y=>y.c===x.c&&y.g>=10)).map(q=>ROLE_NAMES[q.role].toLowerCase()); return o.length?`${x.c} (${o.join(", ")})`:null; }).filter(Boolean).slice(0,4); return F.length?`<li>Flex : ${esc(F.join(" · "))}</li>`:""; })()}${scoutProfile({...p,list:p.list.filter(x=>!un.has(x.c))},P.map(q=>({...q,list:q.list.filter(x=>!un.has(x.c))}))).filter(l=>!/^(One-trick|Pool réduit)/.test(l)||!/one-trick|pool réduit/i.test(p.note||"")).map(l=>`<li>${esc(l)}</li>`).join("")}${(()=>{ if(!live.series.locked.length) return "";
       const top=p.list.slice(0,6), used=top.filter(x=>live.series.locked.includes(x.c)), left=top.filter(x=>!un.has(x.c)).slice(0,4);
       return `<li class="flx">Fearless : ${used.length?`déjà joués ${used.map(x=>x.c).join(", ")}`:"aucun de ses conforts joué"}${left.length?` · il lui reste ${left.map(x=>x.c).join(", ")}`:" · plus aucun confort disponible"}</li>`; })()}</ul>
    <h4>Champion pool${myPick?` <span class="muted" style="text-transform:none;font-weight:400">· 2e ligne : winrate de notre ${esc(myPick.name)} contre chacun</span>`:""}</h4>
@@ -682,6 +696,19 @@ function ficheHtml(f){ const [side,c,r]=f.split("|"), P=prepPlayers(prep), I=ctr
     return `<div class="fch"><div class="fcht">${av(c,"md")}<div><b>${esc(c)}</b><span>${esc([String(p.name).split("#")[0],ROLE_NAMES[r],styleOf(c)].filter(Boolean).join(" · "))}</span></div></div><p>${nb(`${x.g} games (${Math.round(100*x.g/S)} %)${x.wr!=null?` · ${x.wr} % de victoires`:""}${kd(x.kda)}`)}</p><dl>${row("Il bat nos",annoys(c,r).map(y=>`${y[0]} (${wr1(100-y[1])})`).join(", "))}${row("On le bat avec",A.map(y=>`${y.c} ${wr1(y.w)}${y.few?" (peu joué)":""}`).join(", ")||"rien de net")}${row("Si on le ban, il joue",rest.map(y=>`${y.c}${y.wr!=null?` (${y.wr} % de victoires)`:""}`).join(", "))}${row("En solo Q, il perd contre",V.map(y=>`${y[0]} (${y[2]} %, ${y[1]} g)`).join(", "))}</dl></div>`; }
   const pid=prep.lineup[r], a=affinity(cfg,pid,r,c), sq=((OUR_SQ[pid]||{})[c]||{}), un=[...live.series.locked,...myBans()], p=P.find(q=>q.role===r), D=(p?p.list:[]).filter(x=>x.g>=5&&x.c!==c&&!un.includes(x.c)).map(x=>[x.c,laneFit(I,c,x.c,r)]).filter(x=>x[1]).map(x=>[x[0],x[1].w,x[1].f]), t=tierFor(cfg,pid,r,c);
   return `<div class="fch"><div class="fcht">${av(c,"md")}<div><b>${esc(c)}</b><span>${esc([pid,ROLE_NAMES[r],styleOf(c),/^[SABCD]$/.test(t)?`tier ${t}`:""].filter(Boolean).join(" · "))}</span></div></div><p>${nb(`${a.games?`${a.games} games en équipe · ${a.wr} % de victoires`:"Jamais joué en équipe"} · ${sq.g||0} en solo Q`)}</p><dl>${row("Bat",D.filter(x=>x[2]>=51).sort((x,y)=>y[2]-x[2]).slice(0,3).map(x=>`${x[0]} ${wr1(x[1])}`).join(", "))}${row("Perd contre",D.filter(x=>x[2]<=49).sort((x,y)=>x[2]-y[2]).slice(0,3).map(x=>`${x[0]} ${wr1(x[1])}`).join(", "))}</dl></div>`; }
+// Argumentaire d'un ban choisi, affiché avant la série et copiable pour l'équipe : son joueur, l'écart avec ses autres picks, la méta, nos duels, la suite
+function banPitch(P,c,r){ const has=p=>p&&(p.all||p.list).find(y=>y.c===c), p=has(P.find(q=>q.role===r))?P.find(q=>q.role===r):P.filter(has).sort((a,b)=>has(b).g-has(a).g)[0], O=[]; r=p?p.role:r; if(!r) return O;
+  if(p){ const x=has(p), all=p.all||p.list, S=all.reduce((t,y)=>t+y.g,0)||1, sh=x.g/S, ot=all.filter(y=>y.c!==c&&y.wr!=null), G=ot.reduce((t,y)=>t+y.g,0), df=x.wr!=null&&G>=30&&x.g>=20?x.wr-ot.reduce((t,y)=>t+y.g*y.wr,0)/G:0;
+    O.push(`${String(p.name).split("#")[0]} : ${x.g} games, ${Math.round(100*sh)} % de ses parties${x.wr!=null?`, ${x.wr} % de victoires`:""}`);
+    if(Math.abs(df)>=1) O.push(df>0?`${Math.round(df)} point${Math.round(df)>1?"s":""} de mieux que ses autres champions`:`${Math.round(-df)} point${Math.round(-df)>1?"s":""} de moins que ses autres champions`);
+    const o=(OPGG[c]||{})[r], m=o&&(o.m||o.e); if(m&&sh>=0.2&&m[1]<4) O.push(`Rare en solo Q (${wr1(m[1])} des games) : on a peu l'habitude de jouer contre`); }
+  const mi=metaInfo(c,r); if(mi.wr!=null&&!mi.off&&mi.wr>=51) O.push(`Fort en ce moment : ${wr1(mi.wr)} en solo Q`);
+  const A=annoys(c,r); if(A.length) O.push(`Bat nos ${A.map(y=>`${y[0]} (${wr1(100-y[1])})`).join(", ")}`);
+  const R=prepReply(c,r).slice(0,2); O.push(R.length?`S'il passe, on répond ${R.map(y=>`${y.c} (${wr1(y.w)})`).join(" ou ")}`:"Aucune réponse nette chez nous");
+  if(p){ const n=p.list.filter(y=>y.c!==c&&y.g>=5&&!live.series.locked.includes(y.c)&&!myBans().includes(y.c)).slice(0,2); if(n.length) O.push(`Sans lui, il joue plutôt ${n.map(y=>`${y.c}${y.wr!=null?` (${y.wr} %)`:""}`).join(" ou ")}`); }
+  return O; }
+const banText=(P,role)=>`Nos bans contre ${prep.opponent||"l'adversaire"}\n`+myBans().map((c,i)=>`${i+1}. ${c}\n${banPitch(P,c,role(c)).map(x=>"   - "+x.replace(/\u00a0/g," ")).join("\n")}`).join("\n");
+const banRole=c=>(memo("banrole",()=>banPlan(cfg,prep,prep.lineup)).find(x=>x.name===c)||{}).role||"";
 // Atelier de bans : tous les candidats à égalité, on en choisit 3, et les autres montrent comment répondre
 function prepBans(P,plan){ const B=myBans(), done=B.length>=3, L=plan.filter(x=>!live.series.locked.includes(x.name)&&!B.includes(x.name)).slice(0,10), roleOfBan=c=>(plan.find(x=>x.name===c)||{}).role||"";
   // Pour les bans 2 et 3, le signal à guetter : s'ils bannissent nos réponses, ils préparent ce pick
@@ -691,7 +718,8 @@ function prepBans(P,plan){ const B=myBans(), done=B.length>=3, L=plan.filter(x=>
     return `<div class="bcand${done&&!A.length?" warn":""}"><button class="bcp" data-act="myban" data-n="${esc(x.name)}" data-f="t|${esc(x.name)}|${x.role}">${av(x.name,"lg")}</button><div class="bci"><b>${esc(x.name)}${flex?'<em>Flex</em>':x.tags.includes("One-trick")?'<em>OTP</em>':""}</b><span>${roleIcon(x.role,12)} ${esc(String(x.player).split("#")[0])}</span><span>${g?nb(`${Math.round(100*g.g/S)} % · ${g.g} g`):""}${g&&g.wr!=null?` · <i class="${wrCls(g.wr)}">${g.wr}\u00a0%</i>`:""}</span></div>
       ${done?"":`<div class="bcg">${G.length?`Bat nos ${esc(G.map(y=>y[0]).join(", "))}`:"Ne bat aucun de nos S/A"}</div>`}
       <div class="bca${done?" big":""}">${A.length?A.map(y=>`<span data-f="u|${esc(y.c)}|${x.role}"${y.few?' class="rare"':""}>${av(y.c,done?"md":"sm")}<i>${wr1(y.w)}</i></span>`).join(""):`<span class="none">${done?"Aucune réponse nette : à garder en tête":"Aucune réponse nette"}</span>`}</div></div>`; };
-  return `<section class="pbox bans2">${slots}<div class="pbh"><h3>${done?"Ce qui reste ouvert":"Champions à bannir"}</h3><span class="muted">${done?"et nos réponses à chacun":"clique-les, ici ou dans leurs pools"}</span></div><div class="bgrid">${L.map(card).join("")}</div></section>`; }
+  const wo=ui.banWhy==null?done:ui.banWhy, why=B.length?`${wo?`<div class="bargs">${B.map((c,i)=>`<div><b>${i+1}. ${esc(c)}</b><ul>${banPitch(P,c,roleOfBan(c)).map(x=>`<li>${nb(x)}</li>`).join("")}</ul></div>`).join("")}</div>`:""}<div class="bargb"><button class="btn sm" data-act="banwhy">${wo?"Masquer les raisons":"Pourquoi ces bans"}</button><button class="btn sm" data-act="bancopy">Copier l'argumentaire pour l'équipe</button></div>`:"";
+  return `<section class="pbox bans2">${slots}${why}<div class="pbh"><h3>${done?"Ce qui reste ouvert":"Champions à bannir"}</h3><span class="muted">${done?"et nos réponses à chacun":"clique-les, ici ou dans leurs pools"}</span></div><div class="bgrid">${L.map(card).join("")}</div></section>`; }
 function prepDuel(r,P,best){ const p=P.find(x=>x.role===r), lk=live.series.locked, B=myBans(); if(!p) return `<div class="pcol"><div class="pch1">${roleIcon(r,20)}<b>${ROLE_NAMES[r]}</b></div><span class="muted">Pas de profil</span></div>`;
   const L=(p.list||[]).filter(x=>x.g>=5).slice(0,9), S=(p.list||[]).reduce((t,x)=>t+x.g,0)||1, w=L[0]?L[0].g/S:0, wk=playerWeak({...p,list:p.list.filter(x=>!B.includes(x.c)&&!lk.includes(x.c))});
   const ch=(x,k)=>`<button class="pcc${k?k<3?" m":" s":" l"}${lk.includes(x.c)?" off":B.includes(x.c)?" bn":""}" data-act="myban" data-n="${esc(x.c)}" data-f="t|${esc(x.c)}|${r}">${av(x.c)}<b>${x.g}</b><em class="${wrCls(x.wr)}">${x.wr!=null?x.wr+" %":""}</em></button>`;
@@ -990,6 +1018,8 @@ document.addEventListener("click",e=>{
   else if(act==="prepside"){ ui.prepSide=b.dataset.v; ui.planK=0; ui.planSel=null; render(); }
   else if(act==="prepplan"){ ui.planK=+b.dataset.k; ui.planSel=null; render(); }
   else if(act==="myban") toggleBan(b.dataset.n);
+  else if(act==="banwhy"){ ui.banWhy=!(ui.banWhy==null?myBans().length>=3:ui.banWhy); render(); }
+  else if(act==="bancopy"){ const t=banText(prepPlayers(prep),banRole); Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>flash("Argumentaire copié"),()=>flash("Copie refusée par le navigateur")); }
   else if(act==="plansel"){ ui.planSel=ui.planSel===b.dataset.r?null:b.dataset.r; render(); }
   else if(act==="planreset"){ ui.planSel=null; setPlan(planSide(),ui.planK||0,null); }
   else if(act==="banmove"){ const L=myBans().slice(), k=+b.dataset.k, j=k+(+b.dataset.d); [L[k],L[j]]=[L[j],L[k]]; prep.myb={k:banKey(),L}; saveLocal(); render(); }

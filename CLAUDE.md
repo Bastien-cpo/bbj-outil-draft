@@ -57,7 +57,7 @@ Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Boun
 | `team.json` | `config` (tiers), `prep` (préparation adverse), `history.series` (nos séries + stats) | — |
 | `relay/overlay.js` | script du favori | — |
 | `tests/` | `harnais.js` (charge le vrai code), `engine_fuzz.js`, `cas.js` (bugs déjà corrigés), `notes.js`, `controle.js`, `ui_scenarios.py` | — |
-| `tools/` | `release.sh`, `prep_build.py`, `opgg-extract.js`, `maj_patch.py`, `croise.py`, `lola-collect.js`, `duree-collect.js`, `compos.js` (vérifier les compos types), `pro-calib.js`, `rejeu.js`, `pro-etude.js` (mesurer une idée sur 12 781 games pro) | — |
+| `tools/` | `release.sh`, `secours.py` (copie hors ligne), `prep_build.py`, `opgg-extract.js`, `maj_patch.py`, `croise.py`, `lola-collect.js`, `duree-collect.js`, `compos.js` (vérifier les compos types), `pro-calib.js`, `rejeu.js`, `pro-etude.js` (mesurer une idée sur 12 781 games pro) | — |
 | `scripts/` | copies des scripts du PC (export/import des séries), `build_archive.py` | — |
 | `db/` | `archive-parthenon.json` (72 games), `raw/*.json.gz` (parties brutes) — voir `db/README.md` | — |
 | `docs/` | `CONTEXTE.md` (notes), `METHODE.md` (travail), `EQUIPE.md`, `analyses/`, `archive/` | — |

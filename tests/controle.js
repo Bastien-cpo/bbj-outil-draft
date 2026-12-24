@@ -4,6 +4,8 @@ const src=fs.readdirSync(R+"/src").filter(f=>f.endsWith(".js")).map(f=>rd("src/"
 // 1. Tout fichier que le site ou le favori charge doit exister (le 15/12, relay/overlay.js déplacé = favori Drafter muet pendant une semaine)
 const files=new Set([...ui.matchAll(/fetch\("([^"]+)"/g)].map(m=>m[1])); [...ui.matchAll(/U\+'([^'?]+)/g)].forEach(m=>files.add(m[1])); [...tpl.matchAll(/url\(["']?([^"')]+\.webp)/g)].forEach(m=>files.add(m[1]));
 files.forEach(f=>{ if(!ok(f)) E.push(`fichier chargé par le site mais absent : ${f}`); }); if(files.size<4) E.push("contrôle des fichiers du site : moins de 4 fichiers trouvés, le motif de recherche ne marche plus");
+// 1 bis. Deux fonctions du même nom : la dernière écrase l'autre sans erreur (24/12, les bans de la draft ne s'affichaient plus)
+{ const N=[...src.matchAll(/^function ([\w$]+)/gm)].map(m=>m[1]), D=[...new Set(N.filter((x,i)=>N.indexOf(x)!==i))]; if(D.length) E.push("fonction définie deux fois : "+D.join(", ")); }
 // 2. index.html = src/ assemblé
 const last=ui.trim().split("\n").pop(); if(!site.includes(last)||!site.includes(rd("src/engine.js").trim().slice(-400))) E.push("index.html n'est pas à jour : python3 build.py");
 // 3. Les docs ne citent que des fichiers et des fonctions qui existent
