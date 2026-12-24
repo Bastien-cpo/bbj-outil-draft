@@ -168,7 +168,7 @@ body.drafting .arena{height:calc(100vh - 128px);align-items:stretch}
 .waitl{font:600 12px Inter,sans-serif;color:var(--mu);margin:4px 2px 0}
 .sugg.wait .rrow{padding-top:1px;padding-bottom:1px}
 .pk .fxl{font-size:10.5px;white-space:nowrap;letter-spacing:-.1px;margin-right:-34px;margin-top:2px}
-@media(min-width:1001px){.sugg.big .bubs.fill:not(.duos){--bw:78px}.sugg.big .bub .av.lg{--d:58px}.sugg.big .bub .sc{font-size:14px;line-height:19px;right:4px}.sugg.big .bub .kw{font-size:11.5px;line-height:15px}.sugg.big .duom.off{bottom:17px}}
+@media(min-width:1001px){.sugg.big .bubs.fill{--bw:78px}.sugg.big .bub .av.lg{--d:58px}.sugg.big .bub .sc{font-size:14px;line-height:19px;right:4px}.sugg.big .bub .kw{font-size:11.5px;line-height:15px}.sugg.big .duom.off{bottom:17px}}
 .cbar{margin:6px 0 0;border:0;background:var(--card2);padding:6px 8px}
 .btn.confirm{padding:12px 34px;font-size:16px}
 #tip{position:absolute;z-index:20;max-width:340px;background:#1b2130;border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;display:none}
@@ -216,7 +216,7 @@ body.drafting .arena{height:calc(100vh - 128px);align-items:stretch}
 .bcomp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;margin:6px 0;color:var(--tx)}.bmf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.bldbox .sm{font-size:11px}
 @media(max-width:600px){.it.lg{--d:35px}.bitems{gap:5px}.bi.boots{margin-left:2px;padding-left:6px}.bldbox{padding:14px}}
 .ph{margin:6px 0}.ph em{font-style:normal;color:var(--gold);font-weight:600;font-size:13px}
-.bubs.fill.duos{--bw:74px;grid-template-columns:repeat(auto-fill,74px)}.bubs.fill.duos .duob{width:74px;padding:4px;justify-content:center}.bubs .duob.flexb{width:auto;flex-wrap:nowrap;padding:4px 10px;gap:5px;font-size:12px}.duob.team{border-color:rgba(212,173,82,.6)}
+.bubs .duob.flexb{width:auto;flex-wrap:nowrap;padding:4px 10px;gap:5px;font-size:12px}
 .pk.pred{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:4px 8px;border-style:dashed}.prl{font-size:11px;color:var(--mu)}.prb{display:flex;gap:4px}.prc .av{opacity:.85}.prc:hover .av{opacity:1;box-shadow:0 0 0 2px var(--gold)}
 .gtab.w{border-color:#3fa66b}.gtab.l{border-color:#c0504d}.res .btn.on.w{background:#2f7d52;color:#fff}.res .btn.on.l{background:#9b3b38;color:#fff}.hs h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hg{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;flex-wrap:wrap}.hg:hover{background:rgba(255,255,255,.04)}.hg b.w{color:#4cc27f}.hg b.l{color:#e06460}.hp{display:flex;gap:3px}
 .hopp{background:transparent;border:1px solid transparent;border-radius:6px;color:var(--tx);font:inherit;padding:1px 6px;width:14ch}.hopp:hover,.hopp:focus{border-color:var(--line);outline:none}
@@ -352,7 +352,7 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 </style>
 </head>
 <body class="neo">
-<header><h1>BBJ OUTIL DRAFT <small>v4.29 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1>BBJ OUTIL DRAFT <small>v4.30 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1606,26 +1606,6 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     return {role, player:pl?pl.name.split("#")[0]:null, list};
   });
 }
-function recommendDuos(cfg,series,draft,lineup,n=20){
-  const r=recommendPicks(cfg,series,draft,lineup,40); const out=[];
-  const ctx=pickContext(draft,lineup,series); const er=(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]);
-  const eb=r=>{ const x=(ctx.enemies||[]).find(z=>z.roles.length===1&&z.roles[0]===r); return x?x.name:null; }, tA=eb("A"), tS=eb("S");
-  const pairs=[["A","S"],["M","J"],["J","S"],["M","T"],["T","J"],["M","S"]];
-  pairs.forEach(([x,y])=>{ if(!r[x]||!r[y]) return;
-    r[x].list.forEach(a=>r[y].list.forEach(b=>{ if(a.name===b.name) return;
-      if(provenDuo(cfg,a.name,x,b.name,y)!=="pro") return;
-      const p=synVal(cfg,a.name,x,b.name,y), team=teamDuo(a.name,b.name);
-      const ans=(er.includes(x)?1:0)+(er.includes(y)?1:0); // le duo répond à des lanes déjà connues
-      let edge=null;
-      if(x==="A"&&y==="S"&&(tA||tS)){ edge=botEdge(cfg,a.name,b.name,tA,tS); }
-      const pd=proDuoInfo(a.name,x,b.name,y), pw=pd?pd.w/pd.n:0.5;
-      const sc=Math.round((a.score+b.score)/2+(p?Math.max(0,p.v):0)+(team?5:0)+ans*4+(edge?edge.v*1.5:0)+(pd?2*duoAdj(pd):0));
-      out.push({a,b,score:Math.min(100,sc),raw:sc,syn:p?p.v:null,roles:[x,y],team,answer:ans>0,edge,pro:pd?{n:pd.raw||pd.n,wr:Math.round(pw*100)}:null}); })); });
-  out.sort((p,q)=>(q.raw??q.score)-(p.raw??p.score));
-  const used={}, res=[]; // variété : un champion apparaît au plus 2 fois
-  for(const x of out){ if(res.length>=n) break; if((used[x.a.name]||0)>=2||(used[x.b.name]||0)>=2) continue; used[x.a.name]=(used[x.a.name]||0)+1; used[x.b.name]=(used[x.b.name]||0)+1; res.push(x); }
-  return res;
-}
 // ---- Idées de picks pendant la phase de bans 1 : first pick (bleu) ou duo R1-R2 (rouge) ----
 function pickIdeas(cfg,series,draft,lineup,n=6){
   const r=recommendPicks(cfg,series,draft,lineup,5), flat=[];
@@ -2819,7 +2799,7 @@ function viewCenter(){
   if(!editing) h+=safe(compoRow);
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)+safe(duoRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -2902,15 +2882,6 @@ function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">
      ${av(x.pick,"md")}<b>${ROLE_NAMES[x.from]}</b><span>+</span>${av(x.move,"md")}<b>${ROLE_NAMES[x.to]}</b></button>`).join("")}</div></div>`; }
-function duoRow(){
-  // Duo seulement quand on peut prendre les deux à la suite (R1-R2, B2-B3, B4-B5), et avec nos champions de confiance (S/A)
-  const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
-  let j=i+1; while(STEPS[j]&&STEPS[j][0]==="pick"&&STEPS[j][1]!==us) j++; if(!STEPS[j]||STEPS[j][0]!=="pick") return ""; // encore un pick à nous avant la prochaine phase de bans
-  const ok=(c,r)=>["S","A","B"].includes(tierFor(cfg,prep.lineup[r],r,c));
-  const D=memo("duos",()=>recommendDuos(cfg,live.series,live.draft,prep.lineup,20)).filter(x=>ok(x.a.name,x.roles[0])&&ok(x.b.name,x.roles[1])); if(!D.length) return "";
-  return `<div class="rrow duo"><div class="rl"><b>Duos</b></div><div class="bubs fill duos">${D.map(x=>`<button class="duob${x.team?" team":""}" data-act="duo" data-a="${esc(x.a.name)}" data-ra="${x.roles[0]}" data-b="${esc(x.b.name)}" data-rb="${x.roles[1]}" title="${esc(x.a.name)} + ${esc(x.b.name)}${x.pro?` · ${x.pro.n} games ensemble en pro (${x.pro.wr} % de victoires)`:""}${x.team?" · déjà joués en équipe":""}${x.answer?" · répond à leurs picks":""}${x.edge&&x.edge.why.length?` · botlane estimée ${x.edge.v>0?"+":""}${x.edge.v} pts (${esc(x.edge.why.join(", "))})`:""}">
-     ${av(x.a.name,"md")}${av(x.b.name,"md")}</button>`).join("")}</div></div>`;
-}
 function banBubbles(){
   const r=memo("bans",()=>recommendBans(cfg,live.series,live.draft,prep,prep.lineup,24));
   r.forEach((x,k)=>{ x.rank=k+1; lastRecs[x.name]=x; });
@@ -3448,20 +3419,17 @@ document.addEventListener("click",e=>{
   if(sc&&sc.dataset.act==="tutoclose"){ ui.tuto=false; render(); return; }
   const b=e.target.closest("[data-act]"); if(!b||["SELECT","INPUT","TEXTAREA"].includes(b.tagName)) return; const act=b.dataset.act;
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
-  if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","duo","flexi","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
+  if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","flexi","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
   if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; saveLocal(); render(); }
   else if(act==="compogo"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), n=I.length; ui.compoK=((ui.compoK||0)+ +b.dataset.k+n)%n; ui.compoId=I[ui.compoK].id; ui.compoSel=null; render(); }
   else if(act==="composel"){ ui.compoSel=ui.compoSel===b.dataset.r?null:b.dataset.r; render(); }
   else if(act==="composet"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), id=I[ui.compoK].id; ui.compoId=id; ui.compoOv={...(ui.compoOv&&ui.compoOv.id===id?ui.compoOv:{}),id,[b.dataset.r]:b.dataset.n}; ui.compoSel=null; render(); }
   else if(act==="choose"){ const n=b.dataset.n, now=Date.now();
     // double-clic : le premier clic redessine la grille, donc on le détecte nous-mêmes (même champion cliqué deux fois en moins de 450 ms)
-    if(ui._lastChoose&&ui._lastChoose.n===n&&now-ui._lastChoose.t<450){ ui._lastChoose=null; ui.duoNext=null; addChamp(n,b.dataset.r||null); return; }
-    ui._lastChoose={n,t:now}; ui.pending={name:n,role:b.dataset.r||null}; ui.duoNext=null; patchDraft({board:1,cbar:1,sel:1}); }
-  else if(act==="flexi"){ const a=live.draft.actions[+b.dataset.k]; if(a){ lockRole(a,b.dataset.to,live.draft.side); ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext=null; saveLocal(); render(); } }
-  else if(act==="duo"){ ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext={name:b.dataset.b,role:b.dataset.rb}; patchDraft({board:1,cbar:1,sel:1}); }
-  else if(act==="confirm"){ if(ui.pending){ const dn=ui.duoNext&&ui.duoNext.name!==ui.pending.name?ui.duoNext:null; ui.duoNext=null;
-      if(addChamp(ui.pending.name,ui.pending.role)&&dn){ const i=live.draft.actions.findIndex(a=>!a);
-        if(i>=0&&STEPS[i][0]==="pick"&&STEPS[i][1]===live.draft.side&&!unavailable(live.series,live.draft).has(dn.name)){ ui.pending=dn; render(); } } } }
+    if(ui._lastChoose&&ui._lastChoose.n===n&&now-ui._lastChoose.t<450){ ui._lastChoose=null; addChamp(n,b.dataset.r||null); return; }
+    ui._lastChoose={n,t:now}; ui.pending={name:n,role:b.dataset.r||null}; patchDraft({board:1,cbar:1,sel:1}); }
+  else if(act==="flexi"){ const a=live.draft.actions[+b.dataset.k]; if(a){ lockRole(a,b.dataset.to,live.draft.side); ui.pending={name:b.dataset.a,role:b.dataset.ra}; saveLocal(); render(); } }
+  else if(act==="confirm"){ if(ui.pending) addChamp(ui.pending.name,ui.pending.role); }
   else if(act==="editslot"){ const k=+b.dataset.k; if(!live.draft.actions[k]) return; ui.edit=k; ui.pending=null; render(); }
   else if(act==="missadd"){ const v=$("#misslk").value.split(/[,;]/).map(x=>x.trim()).filter(Boolean), ko=v.filter(x=>!findChamp(x)); v.map(findChamp).filter(Boolean).forEach(c=>{ if(!live.series.locked.includes(c)) live.series.locked.push(c); }); saveLocal(); render(); if(ko.length) flash("Inconnu : "+ko.join(", ")); }
   else if(act==="missok"){ live.missOk=(live.missOk||0)+missingGames(); saveLocal(); render(); }

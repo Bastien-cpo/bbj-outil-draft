@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.30 (24/12)
+- Bandeau « Duos » retiré. Sur nos 79 doubles picks, notre paire y figurait 6 fois. Suivre les notes donne déjà la meilleure paire 3 fois sur 4, et l'écart est petit sinon (1,5 point pour deux picks). Aucune note ne change : la synergie et les duos pro restent comptés dans chaque note.
+
 ## v4.29 (24/12)
 - Correction : « BBJ » ne traîne plus en haut à gauche, il est revenu dans le titre à côté du logo (erreur d'affichage de la v4.27). Un test vérifie maintenant que rien ne sort de sa place sur l'écran de draft.
 

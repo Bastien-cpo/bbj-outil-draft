@@ -45,7 +45,7 @@ Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Boun
 | `src/gen3.js` | `SYN_DP_RAW` (synergies), `DMG_RAW` (profils de dégâts) | — |
 | `src/gen4.js` | `LOLA_RAW` (matchups Δ2 lolalytics), ordre de pick pro, `PRO_DUO_RAW`, `RIOT_KEYS_RAW` | — |
 | `src/genbot.js` | `BOT_SYN_RAW` (897 duos bot), `CROSS_RAW` (counters entre rôles) | — |
-| `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · counters entre rôles `crossEdge` · compo `compTags` · plans `planRead` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · flex surprise `flexIdeas` · `recommendDuos`/`pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
+| `src/engine.js` | tout le calcul | affinité `affinity` · force `force`/`proScore` · synergie `synergy` · matchup `matchup` · counters entre rôles `crossEdge` · compo `compTags` · plans `planRead` · **`scorePick`** · `recommendPicks` · `predictEnemy`/`enemyCandidates` · flex surprise `flexIdeas` · `pickIdeas` · **`banPlan`** · **`recommendBans`** · familles `familiesOf` · analyse finale `analyzeFinal` · revue `draftReview` · `defaultConfig` |
 | `src/compos.js` | compos types, bandeau de compos en draft, plan de game de la Préparation | `COMPOS` · `compoIdeas` · `gamePlans` · `gamePlan` (fin de draft) · `teamWeak` · `surprisePicks` |
 | `src/duree.js` | winrate selon la durée de la partie | `lateGain` |
 | `src/builds.js` | builds adaptés (brouillon) | `draftBuilds` |

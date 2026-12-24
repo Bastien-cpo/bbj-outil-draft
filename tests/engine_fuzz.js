@@ -15,7 +15,6 @@ const NB=+process.env.N||50;for(let it=0;it<NB;it++){
   chk('reco',()=>E.recommendPicks(cfg,series,d,L,24),r=>{ for(const k in r){ (r[k].list||[]).forEach(x=>{ if(un.has(x.name)) add('reco unavailable',x.name); if(!(x.score>=0&&x.score<=100)) add('reco score out',x.name+' '+x.score); }); } });
   chk('bans',()=>E.recommendBans(cfg,series,d,prep,L,12),r=>r.forEach(x=>{ if(un.has(x.name)) add('ban unavailable',x.name+' step'+steps); }));
   chk('pred',()=>E.predictEnemy(cfg,series,d,prep,L,5),r=>r.forEach(R=>R.list.forEach(x=>{ if(un.has(x.name)) add('pred unavailable',x.name); })));
-  chk('duos',()=>E.recommendDuos(cfg,series,d,L,20),r=>r.forEach(x=>{ [x.a,x.b].forEach(y=>{ if(y&&un.has(y.name||y)) add('duo unavailable',JSON.stringify(y)); }); if(x.score>100) add('duo score>100',x.score);}));
   chk('ideas',()=>E.pickIdeas(cfg,series,d,L,14),r=>{ (r&&(r.list||r.pairs||r)||[]).forEach?.(x=>{ const s=x.score??x.s; if(s>100) add('idea score>100',s); [x.name,x.a&&x.a.name,x.b&&x.b.name].filter(Boolean).forEach(n=>{ if(un.has(n)) add('idea unavailable',n); }); }); });
   if(steps===20) chk('final',()=>E.analyzeFinal(cfg,d,prep,L),r=>{ const s=JSON.stringify(r); if(/NaN|undefined/.test(s)) add('final NaN',s.slice(0,120)); });
 }

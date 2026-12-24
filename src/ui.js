@@ -332,7 +332,7 @@ function viewCenter(){
   if(!editing) h+=safe(compoRow);
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)+safe(duoRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -415,15 +415,6 @@ function flexRow(){ const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][
   const F=memo("flexi",()=>flexIdeas(cfg,live.series,live.draft,prep.lineup)); if(!F.length) return "";
   return `<div class="rrow duo"><div class="rl"><b>Flex</b></div><div class="bubs">${F.map(x=>`<button class="duob flexb" data-act="flexi" data-k="${x.k}" data-to="${x.to}" data-a="${esc(x.pick)}" data-ra="${x.from}" title="${esc(`${x.move} passe ${ROLE_NAMES[x.to].toLowerCase()}, ${x.pick} ${ROLE_NAMES[x.from].toLowerCase()} : +${x.gain} par rapport à ${x.instead} ${ROLE_NAMES[x.to].toLowerCase()}${x.fooled?`. ${x.fooled} n'affronte plus ${x.move}`:""}${x.few?". Rôle peu joué par notre joueur":""}`)}">
      ${av(x.pick,"md")}<b>${ROLE_NAMES[x.from]}</b><span>+</span>${av(x.move,"md")}<b>${ROLE_NAMES[x.to]}</b></button>`).join("")}</div></div>`; }
-function duoRow(){
-  // Duo seulement quand on peut prendre les deux à la suite (R1-R2, B2-B3, B4-B5), et avec nos champions de confiance (S/A)
-  const i=targetIndex(), us=live.draft.side; if(i<0||STEPS[i][0]!=="pick"||STEPS[i][1]!==us) return "";
-  let j=i+1; while(STEPS[j]&&STEPS[j][0]==="pick"&&STEPS[j][1]!==us) j++; if(!STEPS[j]||STEPS[j][0]!=="pick") return ""; // encore un pick à nous avant la prochaine phase de bans
-  const ok=(c,r)=>["S","A","B"].includes(tierFor(cfg,prep.lineup[r],r,c));
-  const D=memo("duos",()=>recommendDuos(cfg,live.series,live.draft,prep.lineup,20)).filter(x=>ok(x.a.name,x.roles[0])&&ok(x.b.name,x.roles[1])); if(!D.length) return "";
-  return `<div class="rrow duo"><div class="rl"><b>Duos</b></div><div class="bubs fill duos">${D.map(x=>`<button class="duob${x.team?" team":""}" data-act="duo" data-a="${esc(x.a.name)}" data-ra="${x.roles[0]}" data-b="${esc(x.b.name)}" data-rb="${x.roles[1]}" title="${esc(x.a.name)} + ${esc(x.b.name)}${x.pro?` · ${x.pro.n} games ensemble en pro (${x.pro.wr} % de victoires)`:""}${x.team?" · déjà joués en équipe":""}${x.answer?" · répond à leurs picks":""}${x.edge&&x.edge.why.length?` · botlane estimée ${x.edge.v>0?"+":""}${x.edge.v} pts (${esc(x.edge.why.join(", "))})`:""}">
-     ${av(x.a.name,"md")}${av(x.b.name,"md")}</button>`).join("")}</div></div>`;
-}
 function banBubbles(){
   const r=memo("bans",()=>recommendBans(cfg,live.series,live.draft,prep,prep.lineup,24));
   r.forEach((x,k)=>{ x.rank=k+1; lastRecs[x.name]=x; });
@@ -961,20 +952,17 @@ document.addEventListener("click",e=>{
   if(sc&&sc.dataset.act==="tutoclose"){ ui.tuto=false; render(); return; }
   const b=e.target.closest("[data-act]"); if(!b||["SELECT","INPUT","TEXTAREA"].includes(b.tagName)) return; const act=b.dataset.act;
   // Drafter lié : la page sert de conseil, Drafter fait foi → pas de sélection de champions, pas d'adversaire auto
-  if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","duo","flexi","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
+  if(drafterLinked()&&["choose","confirm","sim","simreplay","undo","clearslot","editslot","flexi","side"].includes(act)){ flash("Draft pilotée par Drafter : faites vos choix dans Drafter"); return; }
   if(act==="side"){ live.draft.side=b.dataset.v; live.sideManual=curGameNo(); live.sideHow="manuel"; saveLocal(); render(); }
   else if(act==="compogo"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), n=I.length; ui.compoK=((ui.compoK||0)+ +b.dataset.k+n)%n; ui.compoId=I[ui.compoK].id; ui.compoSel=null; render(); }
   else if(act==="composel"){ ui.compoSel=ui.compoSel===b.dataset.r?null:b.dataset.r; render(); }
   else if(act==="composet"){ const I=memo("compos",()=>compoIdeas(live.series,live.draft,prep.lineup)), id=I[ui.compoK].id; ui.compoId=id; ui.compoOv={...(ui.compoOv&&ui.compoOv.id===id?ui.compoOv:{}),id,[b.dataset.r]:b.dataset.n}; ui.compoSel=null; render(); }
   else if(act==="choose"){ const n=b.dataset.n, now=Date.now();
     // double-clic : le premier clic redessine la grille, donc on le détecte nous-mêmes (même champion cliqué deux fois en moins de 450 ms)
-    if(ui._lastChoose&&ui._lastChoose.n===n&&now-ui._lastChoose.t<450){ ui._lastChoose=null; ui.duoNext=null; addChamp(n,b.dataset.r||null); return; }
-    ui._lastChoose={n,t:now}; ui.pending={name:n,role:b.dataset.r||null}; ui.duoNext=null; patchDraft({board:1,cbar:1,sel:1}); }
-  else if(act==="flexi"){ const a=live.draft.actions[+b.dataset.k]; if(a){ lockRole(a,b.dataset.to,live.draft.side); ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext=null; saveLocal(); render(); } }
-  else if(act==="duo"){ ui.pending={name:b.dataset.a,role:b.dataset.ra}; ui.duoNext={name:b.dataset.b,role:b.dataset.rb}; patchDraft({board:1,cbar:1,sel:1}); }
-  else if(act==="confirm"){ if(ui.pending){ const dn=ui.duoNext&&ui.duoNext.name!==ui.pending.name?ui.duoNext:null; ui.duoNext=null;
-      if(addChamp(ui.pending.name,ui.pending.role)&&dn){ const i=live.draft.actions.findIndex(a=>!a);
-        if(i>=0&&STEPS[i][0]==="pick"&&STEPS[i][1]===live.draft.side&&!unavailable(live.series,live.draft).has(dn.name)){ ui.pending=dn; render(); } } } }
+    if(ui._lastChoose&&ui._lastChoose.n===n&&now-ui._lastChoose.t<450){ ui._lastChoose=null; addChamp(n,b.dataset.r||null); return; }
+    ui._lastChoose={n,t:now}; ui.pending={name:n,role:b.dataset.r||null}; patchDraft({board:1,cbar:1,sel:1}); }
+  else if(act==="flexi"){ const a=live.draft.actions[+b.dataset.k]; if(a){ lockRole(a,b.dataset.to,live.draft.side); ui.pending={name:b.dataset.a,role:b.dataset.ra}; saveLocal(); render(); } }
+  else if(act==="confirm"){ if(ui.pending) addChamp(ui.pending.name,ui.pending.role); }
   else if(act==="editslot"){ const k=+b.dataset.k; if(!live.draft.actions[k]) return; ui.edit=k; ui.pending=null; render(); }
   else if(act==="missadd"){ const v=$("#misslk").value.split(/[,;]/).map(x=>x.trim()).filter(Boolean), ko=v.filter(x=>!findChamp(x)); v.map(findChamp).filter(Boolean).forEach(c=>{ if(!live.series.locked.includes(c)) live.series.locked.push(c); }); saveLocal(); render(); if(ko.length) flash("Inconnu : "+ko.join(", ")); }
   else if(act==="missok"){ live.missOk=(live.missOk||0)+missingGames(); saveLocal(); render(); }

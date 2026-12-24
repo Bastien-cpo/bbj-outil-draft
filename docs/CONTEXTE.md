@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.29)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.30)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -99,7 +99,7 @@ Mots affichés : ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Corre
 - Premier pick : la ligne ADC s'affiche avant la jungle (`rolePriority`, v4.9), sans effet sur les notes.
 - Top en blind (v4.9), dès le 3e pick : alerte si un counter à 54 % ou plus est encore possible, ou à 52,5 % s'il est un pick probable de leur joueur.
 - Picks simultanés (`pickGroup`) : B2-B3, B4-B5, R1-R2 ont les mêmes bonus de timing.
-- `recommendDuos` : duos pro avérés seulement. `pickIdeas` : idées pendant les bans 1-3 (first pick en bleu, paires en rouge).
+- `pickIdeas` : idées pendant les bans 1-3 (first pick en bleu, paires en rouge).
 
 ### Détail des briques
 - **Méta solo Q** (`metaInfo`) : 60 % winrate, 40 % présence ; ×0,7 si le rôle n'est pas le sien.

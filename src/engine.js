@@ -761,26 +761,6 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
     return {role, player:pl?pl.name.split("#")[0]:null, list};
   });
 }
-function recommendDuos(cfg,series,draft,lineup,n=20){
-  const r=recommendPicks(cfg,series,draft,lineup,40); const out=[];
-  const ctx=pickContext(draft,lineup,series); const er=(ctx.enemies||[]).filter(x=>x.roles.length===1).map(x=>x.roles[0]);
-  const eb=r=>{ const x=(ctx.enemies||[]).find(z=>z.roles.length===1&&z.roles[0]===r); return x?x.name:null; }, tA=eb("A"), tS=eb("S");
-  const pairs=[["A","S"],["M","J"],["J","S"],["M","T"],["T","J"],["M","S"]];
-  pairs.forEach(([x,y])=>{ if(!r[x]||!r[y]) return;
-    r[x].list.forEach(a=>r[y].list.forEach(b=>{ if(a.name===b.name) return;
-      if(provenDuo(cfg,a.name,x,b.name,y)!=="pro") return;
-      const p=synVal(cfg,a.name,x,b.name,y), team=teamDuo(a.name,b.name);
-      const ans=(er.includes(x)?1:0)+(er.includes(y)?1:0); // le duo répond à des lanes déjà connues
-      let edge=null;
-      if(x==="A"&&y==="S"&&(tA||tS)){ edge=botEdge(cfg,a.name,b.name,tA,tS); }
-      const pd=proDuoInfo(a.name,x,b.name,y), pw=pd?pd.w/pd.n:0.5;
-      const sc=Math.round((a.score+b.score)/2+(p?Math.max(0,p.v):0)+(team?5:0)+ans*4+(edge?edge.v*1.5:0)+(pd?2*duoAdj(pd):0));
-      out.push({a,b,score:Math.min(100,sc),raw:sc,syn:p?p.v:null,roles:[x,y],team,answer:ans>0,edge,pro:pd?{n:pd.raw||pd.n,wr:Math.round(pw*100)}:null}); })); });
-  out.sort((p,q)=>(q.raw??q.score)-(p.raw??p.score));
-  const used={}, res=[]; // variété : un champion apparaît au plus 2 fois
-  for(const x of out){ if(res.length>=n) break; if((used[x.a.name]||0)>=2||(used[x.b.name]||0)>=2) continue; used[x.a.name]=(used[x.a.name]||0)+1; used[x.b.name]=(used[x.b.name]||0)+1; res.push(x); }
-  return res;
-}
 // ---- Idées de picks pendant la phase de bans 1 : first pick (bleu) ou duo R1-R2 (rouge) ----
 function pickIdeas(cfg,series,draft,lineup,n=6){
   const r=recommendPicks(cfg,series,draft,lineup,5), flat=[];
