@@ -765,7 +765,7 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
 function pickIdeas(cfg,series,draft,lineup,n=6){
   const r=recommendPicks(cfg,series,draft,lineup,5), flat=[];
   Object.keys(r).forEach(role=>r[role].list.forEach(x=>flat.push(x)));
-  if(draft.side!=="R"||draft.actions[7]){ const seen={}; return {kind:"B", list:flat.sort((a,b)=>b.score-a.score).filter(x=>!seen[x.name]&&(seen[x.name]=1)).slice(0,n)}; } // ordre strict du score
+  if(draft.side!=="R"||draft.actions[7]){ const seen={}; return {kind:"B", list:flat.sort((a,b)=>b.score-a.score||b.x-a.x).filter(x=>!seen[x.name]&&(seen[x.name]=1)).slice(0,n)}; } // ordre strict du score
   // Paires R1-R2 (v4.31) : nos champions S-A-B ; la valeur d'une paire = moyenne des deux ordres de « A, puis B une fois A pris ». Rien ne se joue entre R1 et R2 : la note de B est celle qu'il aura
   const ok=x=>!x.offpool&&["S","A","B"].includes(x.tier), k=draft.actions.findIndex((a,i)=>!a&&STEPS[i][0]==="pick"&&STEPS[i][1]==="R");
   const top=(q,m)=>Object.keys(q).flatMap(role=>q[role].list.filter(ok).slice(0,m).map(x=>({...x,role}))).sort((a,b)=>b.x-a.x);
