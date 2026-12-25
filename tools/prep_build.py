@@ -47,6 +47,22 @@ for q in prep["players"]:
     q["champs"] = [x for x in q["champs"] if x[0] not in out]
     q["vs"] = {c: L for c, L in q["vs"].items() if c not in out}
     if out: print("Hors rôle retirés", q["role"], q["name"], ":", ", ".join(out))
+# Complément API Riot (tools/riot-collect.js complement, lancé en même temps que op.gg) : moins de 24 h, mêmes joueurs.
+# Les « vs » de l'API remplacent ceux d'op.gg (10 champions au lieu de 5) ; forme récente, duos et parties d'équipe s'ajoutent.
+api_f = os.path.join(R, "db/riot/prep-api.json")
+if os.path.exists(api_f):
+    api = json.load(open(api_f, encoding="utf-8"))
+    if time.time() * 1000 - api.get("at", 0) < 864e5:
+        n = 0
+        for q in prep["players"]:
+            a = api["players"].get(q["name"].lower())
+            if not a: continue
+            n += 1
+            if a.get("vs"): q["vs"] = {c: L for c, L in a["vs"].items() if RL.get(c) is None or q["role"] in RL[c]} or q["vs"]
+            q["recent"] = a.get("recent", []); q["duos"] = a.get("duos", [])
+        if n: prep["teamGames"] = api.get("teamGames", [])
+        print(f"Complément API : {n} joueur(s) sur {len(prep['players'])}, {len(prep.get('teamGames', []))} partie(s) d'équipe")
+    else: print("Complément API trop ancien (> 24 h) : ignoré")
 team["prep"] = prep
 team["at"] = int(time.time() * 1000)  # sinon les navigateurs qui ont déjà vu ce team.json ignorent la nouvelle préparation
 json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

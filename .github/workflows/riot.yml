@@ -1,28 +1,19 @@
 # Données API Riot (tools/riot-collect.js). Clé : secret RIOT_API_KEY du dépôt.
-#  - « Run workflow » → prep : préparation adverse, publiée tout de suite (comme un lien multi op.gg)
+#  - « Run workflow » → complement : complément de la prépa op.gg (vs, forme récente, duos, parties Clash/Flex) dans db/riot/prep-api.json ;
+#    lancé en même temps que la prépa op.gg, tools/prep_build.py le fusionne. Rien n'est publié dans l'outil sans op.gg.
 #  - « Run workflow » → nous, ou chaque lundi : solo Q de nos joueurs, proposée en pull request (les notes bougent)
 name: API Riot
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "prep (adversaire) ou nous (notre solo Q)"
+        description: "complement (adversaire, avec la prépa op.gg) ou nous (notre solo Q)"
         type: choice
-        options: [prep, nous]
-        default: prep
-      adversaire:
-        description: "prep : nom de l'équipe adverse"
-        required: false
+        options: [complement, nous]
+        default: complement
       joueurs:
-        description: "prep : lien multi op.gg, ou Pseudo#TAG séparés par des virgules (rôle facultatif : T:Pseudo#TAG)"
+        description: "complement : lien multi op.gg, ou Pseudo#TAG séparés par des virgules (rôle facultatif : T:Pseudo#TAG)"
         required: false
-      remplacant:
-        description: "prep : remplaçant seulement (garde les autres joueurs déjà préparés)"
-        type: boolean
-        default: false
-      parties:
-        description: "prep : parties lues par joueur (100 ≈ 2 min par joueur, 50 ≈ 1 min)"
-        default: "100"
   schedule:
     - cron: "17 5 * * 1"
 permissions:
@@ -41,28 +32,26 @@ jobs:
         env:
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
           MODE: ${{ inputs.mode || 'nous' }}
-          ADV: ${{ inputs.adversaire }}
           JOUEURS: ${{ inputs.joueurs }}
-          RIOT_AJOUT: ${{ inputs.remplacant && '1' || '' }}
-          RIOT_PREP_N: ${{ inputs.parties }}
         run: |
-          if [ "$MODE" = prep ]; then RIOT_N="${RIOT_PREP_N:-100}" node tools/riot-collect.js prep "${ADV:-Adversaire}" "$JOUEURS"; else node tools/riot-collect.js nous; fi
+          if [ "$MODE" = complement ]; then node tools/riot-collect.js complement "$JOUEURS"; else node tools/riot-collect.js nous; fi
       - name: Tests et publication
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode || 'nous' }}
         run: |
           git config user.name "BBJ Riot"; git config user.email "actions@users.noreply.github.com"
+          if [ "$MODE" = complement ]; then
+            git add db/riot; git commit -q -m "Complément API Riot (prépa adverse)" || exit 0
+            for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
+          fi
           python3 build.py
           node tests/engine_fuzz.js | tee /tmp/m.txt; grep -q "Moteur : OK" /tmp/m.txt
           node tests/cas.js; node tests/controle.js
           node tests/notes.js | tee /tmp/notes.txt || true
           git add -A
           git diff --cached --quiet && { echo "Rien de nouveau"; exit 0; }
-          if [ "$MODE" = prep ]; then
-            git commit -q -m "Préparation adverse (API Riot)"
-            git pull --rebase -q origin main && git push -q origin HEAD:main
-          else
+          if true; then
             B="riot-$(date +%Y%m%d-%H%M)"; git checkout -q -b "$B"
             git commit -q -m "Solo Q de nos joueurs (API Riot)"; git push -q origin "$B"
             gh pr create --base main --head "$B" --title "Solo Q de nos joueurs (API Riot)" --body "Notes qui ont bougé :

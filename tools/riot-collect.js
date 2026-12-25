@@ -1,10 +1,10 @@
 // Collecte API Riot (remplace op.gg). Lancé par .github/workflows/riot.yml, ou à la main avec RIOT_API_KEY dans l'environnement.
-//   node tools/riot-collect.js prep "<Adversaire>" "<joueurs>" [lien]   → préparation adverse (team.json, via tools/prep_build.py)
+//   node tools/riot-collect.js complement "<joueurs>"   → complément de la prépa op.gg (db/riot/prep-api.json, fusionné par tools/prep_build.py)
 //        <joueurs> : lien multi op.gg, ou « Pseudo#TAG,Pseudo#TAG,… », rôle facultatif devant : « T:Pseudo#TAG ». Sans rôle : poste le plus joué.
 //   node tools/riot-collect.js nous                                    → solo Q de nos joueurs (OUR_SOLOQ dans src/meta.js), comptes dans tools/riot-comptes.json
 // Parties classées solo (file 420) d'EUW. Chaque partie lue est gardée dans db/riot/ : un passage suivant ne lit que les nouvelles.
 // Limites de la clé personnelle : 20 requêtes / s et 100 / 2 min → on reste à 95 par 2 min.
-const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
+const fs = require("fs"), path = require("path");
 const R = path.join(__dirname, ".."), KEY = process.env.RIOT_API_KEY;
 const N = +process.env.RIOT_N || 100;                                  // parties récentes lues par compte adverse (nos joueurs : toute la saison, 1 000 au plus)
 if (!KEY) { console.error("RIOT_API_KEY manquante"); process.exit(1); }
@@ -54,7 +54,7 @@ async function compte(id, n = N, depuis = 0) {
   }
   c.rows.sort((a, b) => b[1] - a[1]); fs.mkdirSync(path.dirname(cacheF(id)), { recursive: true }); fs.writeFileSync(cacheF(id), JSON.stringify(c));
   console.log(`${id} : ${neuf} nouvelles parties, ${c.rows.length} gardées`);
-  return { id, rows: c.rows, rank: lg ? `${TIER[lg.tier] || lg.tier}${["MASTER", "GRANDMASTER", "CHALLENGER"].includes(lg.tier) ? "" : " " + ({ I: 1, II: 2, III: 3, IV: 4 }[lg.rank] || lg.rank)} ${lg.leaguePoints} LP` : "Non classé", w: lg ? lg.wins : 0, l: lg ? lg.losses : 0 };
+  return { id, puuid: acc.puuid, rows: c.rows, rank: lg ? `${TIER[lg.tier] || lg.tier}${["MASTER", "GRANDMASTER", "CHALLENGER"].includes(lg.tier) ? "" : " " + ({ I: 1, II: 2, III: 3, IV: 4 }[lg.rank] || lg.rank)} ${lg.leaguePoints} LP` : "Non classé", w: lg ? lg.wins : 0, l: lg ? lg.losses : 0 };
 }
 
 // Stats par champion : [nom, games, winrate %, KDA] triées par games
@@ -69,29 +69,36 @@ function lireJoueurs(s) {
   return s.split(",").map(x => x.trim()).filter(Boolean).map(x => { const m = /^([TJMAS]):(.+)$/.exec(x); return m ? { role: m[1], id: m[2].trim() } : { id: x }; });
 }
 
-async function prep(opp, joueurs, lien) {
+// Complément d'op.gg (lancé en même temps que la prépa op.gg ; tools/prep_build.py fusionne) → db/riot/prep-api.json
+// Par joueur : « vs » des 10 champions les plus joués, forme récente (30 jours), duos avec les autres joueurs listés.
+// Pour l'équipe : leurs parties Clash / Flex où au moins 3 d'entre eux jouaient ensemble (picks, bans, résultat).
+async function complement(joueurs) {
   const L = lireJoueurs(joueurs); if (!L.length) throw new Error("Aucun joueur lu");
-  const ajout = !!process.env.RIOT_AJOUT, old = ajout ? JSON.parse(fs.readFileSync(path.join(R, "team.json"), "utf8")).prep || {} : {};
-  const out = [`opponent: ${ajout && old.opponent ? old.opponent : opp}`, `link: ${lien || (/op\.gg/.test(joueurs) ? joueurs : "") || (ajout ? old.link || "" : "")}`];
-  const nouveaux = []; for (const j of L) { const c = await compte(j.id); nouveaux.push({ j, c, role: j.role || posteMajeur(c.rows) }); }
-  // Remplaçant de dernière minute : on garde les joueurs déjà préparés aux autres postes
-  if (ajout) for (const q of old.players || []) if (!nouveaux.some(n => n.role === q.role)) {
-    out.push(`@${q.role} ${q.name} | ${q.rank || "-"} | ${q.peak || "-"} | ${q.w || 0} ${q.l || 0}`, (q.champs || []).map(x => x.join(" ")).join("; "));
-    if (q.note) out.push("note: " + q.note);
-    for (const [cn, V] of Object.entries(q.vs || {})) out.push(`vs ${cn}: ${V.map(v => v.join(" ")).join(", ")}`);
-  }
-  for (const { j, c, role } of nouveaux) {
-    const rows = c.rows.filter(r => !r[4] || r[4] === role);
-    const ch = parChamp(rows).slice(0, 25);
-    out.push(`@${role} ${c.id} | ${c.rank} | - | ${c.w} ${c.l}`, ch.map(x => x.join(" ")).join("; "));
-    for (const [cn] of ch.slice(0, 10)) {                              // « vs » des 10 champions les plus joués (op.gg : 5) ; sans requête de plus
+  const J = []; for (const j of L) { const c = await compte(j.id); J.push({ ...j, ...c, role: j.role || posteMajeur(c.rows) }); }
+  const out = { at: Date.now(), players: {}, teamGames: [] }, mois = Date.now() - 30 * 864e5;
+  for (const j of J) {
+    const rows = j.rows.filter(r => !r[4] || r[4] === j.role), vs = {};
+    for (const [cn] of parChamp(rows).slice(0, 10)) {
       const V = {}; rows.filter(r => r[3] === cn && r[9]).forEach(r => { const v = V[r[9]] = V[r[9]] || [0, 0]; v[0]++; v[1] += r[5]; });
-      const vs = Object.entries(V).sort((a, b) => b[1][0] - a[1][0]).map(([o, [g, w]]) => `${o} ${g} ${Math.round(100 * w / g)}`);
-      if (vs.length) out.push(`vs ${cn}: ${vs.join(", ")}`);
+      const l = Object.entries(V).sort((a, b) => b[1][0] - a[1][0]).map(([o, [g, w]]) => [o, g, Math.round(100 * w / g)]); if (l.length) vs[cn] = l;
     }
+    const ids = new Set(j.rows.map(r => r[0])), duos = [];
+    for (const k of J) if (k !== j) { const C = k.rows.filter(r => ids.has(r[0])); if (C.length >= 3) duos.push([k.id, C.length]); }  // même partie : ensemble (deux adversaires d'une même équipe ne s'affrontent quasi jamais en solo Q)
+    out.players[j.id.toLowerCase()] = { role: j.role, vs, recent: parChamp(rows.filter(r => r[1] >= mois)).slice(0, 8).map(x => x.slice(0, 3)), duos, n: j.rows.length };
   }
-  const f = path.join(require("os").tmpdir(), "prep-riot.txt"); fs.writeFileSync(f, out.join("\n") + "\n");
-  console.log(execFileSync("python3", [path.join(R, "tools/prep_build.py"), f], { encoding: "utf8" }));
+  // Parties d'équipe : Clash (700) et Flex (440)
+  const puuid = {}, cpt = {};
+  for (const j of J) { puuid[j.puuid] = j; for (const q of [700, 440]) for (const m of await api("europe", `/lol/match/v5/matches/by-puuid/${j.puuid}/ids?queue=${q}&count=100`) || []) cpt[m] = (cpt[m] || 0) + 1; }
+  const communs = Object.keys(cpt).filter(m => cpt[m] >= 3).sort().reverse().slice(0, 15);
+  for (const m of communs) {
+    const g = await api("europe", `/lol/match/v5/matches/${m}`); if (!g || !g.info || g.info.gameDuration < 300) continue;
+    const eux = g.info.participants.filter(x => puuid[x.puuid]); if (eux.length < 3) continue;
+    const tid = eux[0].teamId, T = g.info.teams.find(t => t.teamId === tid) || {}, nm = x => RK[String(x.championId)] || x.championName;
+    const picks = {}; g.info.participants.filter(x => x.teamId === tid).forEach(x => picks[POS[x.teamPosition] || "?"] = nm(x));
+    out.teamGames.push({ date: new Date(g.info.gameCreation).toISOString().slice(0, 10), q: g.info.queueId === 700 ? "Clash" : "Flex", n: eux.length, side: tid === 100 ? "B" : "R", win: !!T.win, picks, bans: (T.bans || []).sort((a, b) => a.pickTurn - b.pickTurn).map(b => RK[String(b.championId)]).filter(Boolean) });
+  }
+  const f = path.join(R, "db/riot/prep-api.json"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(out));
+  console.log(`Complément : ${J.length} joueurs, ${out.teamGames.length} parties d'équipe`);
 }
 
 async function nous() {
@@ -109,5 +116,5 @@ async function nous() {
 }
 
 const [mode, ...a] = process.argv.slice(2);
-(mode === "prep" ? prep(a[0] || "Adversaire", a[1] || "", a[2]) : mode === "nous" ? nous() : Promise.reject(new Error("mode : prep ou nous")))
+(mode === "complement" ? complement(a[0] || "") : mode === "nous" ? nous() : Promise.reject(new Error("mode : complement ou nous")))
   .catch(e => { console.error("ÉCHEC : " + e.message); process.exit(1); });
