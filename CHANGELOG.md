@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.34 (25/12)
+- Simulations hors historique : une série où l'adversaire auto a joué n'est jamais archivée. « Nouvelle série » l'efface, « Fin de série » est bloqué. Elles faussaient les stats d'équipe (et donc les notes). Notes inchangées.
+
 ## v4.33 (25/12)
 24 listes de picks sur 210, 24 listes de bans sur 70 et 5 choix de l'adversaire auto sur 70 changent.
 - Synergies : chacune ne compte plus qu'une fois. Les duos pros recevaient un bonus en plus de leur mesure, et 21 combos écrits à la main pesaient la moitié malgré des milliers de games mesurées. Bonus des duos de l'équipe divisé par deux. Ex. Jarvan IV avec Orianna, 93 → 86. À revoir : le bonus d'équipe, sur peu de games.

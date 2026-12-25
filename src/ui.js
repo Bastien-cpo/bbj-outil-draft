@@ -170,6 +170,7 @@ setInterval(()=>{ const h=document.getElementById("drsync"); if(h){ const age=dr
 // ---------- Historique des séries ----------
 function seriesScore(gs){ const w=gs.filter(g=>g.result==="W").length, l=gs.filter(g=>g.result==="L").length; return w+"-"+l; }
 function archiveSeries(keepPrep){
+  if(live.series.sim) return; // série jouée contre l'adversaire auto : hors historique, sinon elle change TEAM_VS / TEAM_FP / TEAM_H
   const games=live.series.games.slice(); if(live.draft.actions.every(Boolean)) games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log});
   for(let i=games.length-1;i>0;i--) if(JSON.stringify(games[i].actions)===JSON.stringify(games[i-1].actions)) games.splice(i,1); // « Partie suivante » en trop : copie retirée
   if(!games.length) return;
@@ -308,7 +309,7 @@ function viewDraft(){
   const top=`<div class="dtop"><div class="dleft">
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
-    </div><div class="dmid">${drafterLinked()?"":`<span class="simgrp"><button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="L'outil joue les bans et picks adverses. ↶ Retour le met en pause.">Adversaire auto${ui.sim?(ui.simPause?" · en pause":" · actif"):""}</button><button class="btn sm gear${ui.simMenu?" on":""}" data-act="simmenu" aria-label="Options de l'adversaire auto" title="Options de l'adversaire auto"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M5.3 18.7l2.3-2.3M16.4 7.6l2.3-2.3"/></svg></button>${ui.simMenu?simMenuHtml():""}</span>`}${ui.confirmNew?`<span class="muted">Archiver la série et repartir de zéro ?</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>
+    </div><div class="dmid">${drafterLinked()?"":`<span class="simgrp"><button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="L'outil joue les bans et picks adverses. ↶ Retour le met en pause.">Adversaire auto${ui.sim?(ui.simPause?" · en pause":" · actif"):""}</button><button class="btn sm gear${ui.simMenu?" on":""}" data-act="simmenu" aria-label="Options de l'adversaire auto" title="Options de l'adversaire auto"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M5.3 18.7l2.3-2.3M16.4 7.6l2.3-2.3"/></svg></button>${ui.simMenu?simMenuHtml():""}</span>`}${ui.confirmNew?`<span class="muted">${live.series.sim?"Effacer la simulation et repartir de zéro ?":"Archiver la série et repartir de zéro ?"}</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>
     <div class="subp">${ROLES.filter(r=>prep.lineup[r]!==DEF_LINEUP[r]).map(r=>`<button data-act="goprep" title="Remplaçant : se change dans Préparation">${roleIcon(r,14)}${esc(prep.lineup[r])}</button>`).join("")}</div></div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
@@ -916,7 +917,7 @@ function simRealistic(c,role){ if(!CHAMPS[c]||!CHAMPS[c].roles.includes(role)) r
   return !m.off&&pres>=3&&((ps&&ps.n>=1)||pres>=8); }
 let _simT=null;
 function simTick(){ clearTimeout(_simT); if(!ui.sim||ui.simPause||!sideOk()||ui.tab!=="draft"||ui.viewGame!=null) return; const i=targetIndex(); if(i<0||STEPS[i][1]===live.draft.side) return;
-  _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c) addChamp(c.name,c.role||null); /* rôle pour lequel il a été choisi : un flex évalué jungle reste jungle */ },350); }
+  _simT=setTimeout(()=>{ if(!ui.sim||ui.simPause) return; const c=simEnemyChoice(); if(c){ live.series.sim=true; /* simulation : jamais archivée (historique = notes) */ } if(c) addChamp(c.name,c.role||null); /* rôle pour lequel il a été choisi : un flex évalué jungle reste jungle */ },350); }
 // Rôle fixé par quelqu'un : si un autre pick de la même équipe y était verrouillé, c'est lui qui est à replacer
 function lockRole(a,r,s){ teamPicks(live.draft,s).forEach(b=>{ if(b!==a&&b.lock&&b.role===r) delete b.lock; }); a.role=r; a.lock=true; a.flex=false; delete a.fm; }
 function addChamp(name,role){
@@ -976,6 +977,7 @@ document.addEventListener("click",e=>{
   else if(act==="nextgame"){ if(live.series.games.length+2>5) return; /* une série LoL : 5 games maximum */ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
     live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log});
     live.draft={side:live.draft.side,actions:Array(20).fill(null)}; ui.edit=null; ui.pending=null; ui.viewGame=null; saveLocal(); flash(names.length+" champions verrouillés"); render(); }
+  else if(act==="endseries"&&live.series.sim){ flash("Simulation : rien n'est enregistré. « Nouvelle série » pour repartir de zéro"); return; }
   else if(act==="endseries"){ const n=live.series.games.length+(live.draft.actions.every(Boolean)?1:0); archiveSeries(true);
     const S0=history.series[0]; if(S0){ S0.id=S0.id||Date.now(); S0.pendingExport={n, at:Date.now()}; }
     // La série voyage avec le lien : le script du PC l'ajoute (avec les stats) à team.json sur GitHub pour toute l'équipe
