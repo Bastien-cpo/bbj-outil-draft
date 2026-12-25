@@ -395,10 +395,52 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 .tbal{display:grid;grid-template-columns:80px 1fr;gap:7px 12px;align-items:center;font-size:13px}.tbal div{display:flex;gap:2px;border-radius:7px;overflow:hidden}.tbal i{font:600 12.5px/26px Inter,sans-serif;text-align:center;color:#fff}.q0{background:#54803a}.q1{background:#7c4a94}.q2{background:#3f62a8}.q3{background:#8a6a35}.tbk{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;padding:10px 0 0 92px}.tbk i{width:11px;height:11px;border-radius:3px;margin-left:8px}
 .ttr{display:grid;grid-template-columns:142px 1fr;gap:14px 18px}.ttr b{font:700 17px/1.25 Rajdhani,sans-serif;letter-spacing:.4px}
 @media(max-width:1000px){.neo .cbar{width:auto}.cslot{flex:1;min-width:0}.neo .cbar .btn{white-space:nowrap}.neo .cbar .btn.confirm{padding:0 14px}.dtop{grid-template-columns:1fr}.dtop>*{grid-column:1!important}.dmid{flex-wrap:wrap}.simset{left:0;transform:none}.subp{justify-self:start}.pteam{flex-wrap:wrap;margin-left:0}.ttm{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ttn{flex-direction:row;flex-wrap:wrap;padding:10px;border-right:0}.ttn b{display:none}.ttr{grid-template-columns:1fr;gap:4px}.ttr p{margin-bottom:10px}.ttm section{padding:18px 16px}}
+/* v4.38 : la draft remplit l'écran. Conseils en vignettes splash art (splash/mini), cases de picks et duels agrandis. Écrans plus petits : bulles d'avant */
+.lig{flex:none}
+@media(min-width:1001px){
+body.drafting.neo main{max-width:1880px}
+.neo .colw .col{display:flex;flex-direction:column}.neo .col .bans,.neo .col .scout,.neo .col .kpro{flex:none}
+.neo .col .pk,.neo .col .pk.empty,.neo .col .pk.kidea{flex:1 1 0;height:auto;min-height:56px;max-height:150px}.neo .col .pk.kidea{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.neo .pk .fxl{white-space:normal;margin-right:0;line-height:15px}
+}
+@media(min-width:1401px){.neo .lig{display:flex;align-items:center;justify-content:center;gap:12px}.neo .lig .cbar{margin:0}.neo .lig .rrow.cpb{margin:0 auto 0 0}}
+@media(max-width:1400px){.bub .kw i{display:none}}.bub .kw i{font-style:normal}
+@media(min-width:1401px) and (max-width:1700px){.neo .lig .cslot:not(.on){display:none}.neo .lig .cbar .btn.confirm{padding:9px 20px}.neo .lig .cpb{gap:6px}.neo .lig .cpb .rl{width:104px}.neo .lig .cpat{width:130px}}
+@media(min-width:1701px){.neo .arena{grid-template-columns:310px minmax(0,1fr) 310px;gap:16px}.neo .prb{gap:6px}.neo .pred .av.md{--d:42px;width:42px;height:42px}.neo .prl{font-size:13px}.neo .kfp .kc .av.md{--d:48px;width:48px;height:48px}.neo .kpair .kc .av.md{--d:41px;width:41px;height:41px}}
+@media(min-width:1401px) and (min-height:800px){
+.neo .sugg{flex:1 1 auto;gap:6px}
+.neo .sugg .rrow:has(>.bubs.fill),.neo .sugg .rrow:has(>.bangs){flex:1 1 0;min-height:82px;max-height:300px;padding:6px 8px 6px 0;gap:0;align-items:stretch}
+.neo .sugg .rrow:has(>.bubs.fill)>.rl,.neo .sugg .rrow:has(>.bangs)>.rl{width:92px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.neo .sugg .rrow:has(>.bubs.fill)>.rl b{font-size:14.5px;flex-direction:column;gap:5px}.neo .sugg .rrow>.rl .ricon{width:24px;height:24px}
+.neo .sugg .bubs.fill,.neo .sugg .bangs{display:grid;grid-template-columns:repeat(var(--nv,12),minmax(0,1fr));grid-template-rows:100%;grid-auto-rows:0;gap:0 7px;padding:0;overflow:hidden;flex:1;justify-content:stretch}
+.neo .sugg .bangs{--nv:10}.neo .sugg .brl{height:100%;min-height:0}.neo .sugg .brl>.ricon{top:5px;left:5px;z-index:3}.neo .sugg .brs{justify-content:center}
+.neo .sugg .bubs.fill .bub,.neo .sugg .bangs .bub{width:100%;height:100%;padding:0;border-radius:9px;overflow:hidden;display:block;border:1px solid #ffffff26;background:var(--v,none) 50% 0/cover no-repeat #0d1014;background-clip:padding-box}
+.neo .sugg .bubs.fill .bub .av,.neo .sugg .bangs .bub .av{display:none}
+.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d101400 calc(100% - 62px),#0d1014d0 calc(100% - 24px),#0d1014f5)}
+.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{z-index:2;top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:21px;font:700 23px/24px Rajdhani,Inter,sans-serif;padding:0 9px;border-radius:7px;box-shadow:none}
+.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{position:absolute;z-index:2;left:0;right:0;bottom:4px;margin:0;font:600 12.5px/15px Inter,sans-serif;letter-spacing:-.2px;text-align:center}
+.neo .sugg .fill .bub .kw.kwl{color:#c6c9d0}.neo .sugg .fill .bub .kw.neg,.neo .sugg .bangs .bub .kw.neg{color:#f7a898}
+.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{z-index:2;top:4px;bottom:auto;left:4px;right:auto;transform:none;font:700 11px/16px Inter,sans-serif}
+.neo .sugg .fill .bub:hover,.neo .sugg .fill .bub.prep,.neo .sugg .bangs .bub:hover,.neo .sugg .bangs .bub.prep{border-color:var(--gold)}
+.neo .sugg .fill .bub.sel,.neo .sugg .bangs .bub.sel{outline:3px solid var(--gold);outline-offset:-3px}
+.neo .sugg .fill .bub.ring-exploit,.neo .sugg .bangs .bub.ring-exploit{border:2px solid #3ecf8e}.neo .sugg .fill .bub.ring-strat,.neo .sugg .bangs .bub.ring-strat{border:2px solid #4da3ff}
+/* vignette basse (bans, game 2, liste ouverte) : la note passe dans le coin pour laisser voir le visage */
+.neo .sugg .fill .bub,.neo .sugg .bangs .bub{container-type:size}
+@container (max-height:96px){.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{background:linear-gradient(180deg,#0d101400 calc(100% - 36px),#0d1014c0 calc(100% - 14px),#0d1014e6)}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{top:3px;right:3px;bottom:auto;left:auto;transform:none;font-size:18px;line-height:18px;padding:0 6px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{bottom:2px}.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{left:3px;top:3px;padding:0 4px}}
+.neo .sugg .prevb{padding:0 8px}
+/* duels : mêmes vignettes */
+.neo .flanes.now{flex:1 1 0;min-height:150px;max-height:370px}.neo .flanes.now .flane{display:flex;flex-direction:column}.neo .flanes.now .flane em{font-size:14px}.neo .flanes.now .flv{flex:1;min-height:0;gap:8px;align-items:stretch;margin:8px 0 10px}
+.neo .flanes.now .twd{flex:1;min-height:0}.neo .flanes.now .twd>div{display:flex;flex-direction:column;min-height:0}.neo .flanes.now .lnr{align-self:center}
+.neo .flanes.now .fls{flex:1 1 0;min-width:0;justify-content:flex-end;padding-bottom:4px;border-radius:9px;border:1px solid #ffffff26;background:linear-gradient(180deg,#0d101400 calc(100% - 54px),#0d1014e6 calc(100% - 20px)),var(--v,none) 50% 0/cover no-repeat #0d1014}
+.neo .flanes.now .fls.us{border-color:color-mix(in srgb,var(--us) 60%,transparent)}.neo .flanes.now .fls.th{border-color:color-mix(in srgb,var(--th) 60%,transparent)}
+.neo .flanes.now .fls.no{background:none;border-style:dashed;justify-content:center}.neo .flanes.now .fls:not(.no) .av{display:none}
+.neo .flanes.now .fls b{font-size:17px;opacity:.85}.neo .flanes.now .fls.w b{font-size:21px;opacity:1}
+}
+@media(min-width:1401px) and (max-width:1700px) and (min-height:800px){.neo .sugg .bubs.fill{--nv:11}.neo .sugg .rrow:has(>.bubs.fill)>.rl,.neo .sugg .rrow:has(>.bangs)>.rl{width:78px}.neo .sugg .rrow:has(>.bubs.fill)>.rl b{font-size:13px;letter-spacing:.3px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{font-size:11.5px;letter-spacing:-.4px}.neo .flanes.now .fls b{font-size:14px}.neo .flanes.now .fls.w b{font-size:17px}.neo .flanes.now .flane em{font-size:12px}}
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.37 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.38 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>

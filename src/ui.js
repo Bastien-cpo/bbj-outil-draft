@@ -327,10 +327,10 @@ function viewCenter(){
   const who=editing?"CORRECTION":(ours?ourName():theirName());
   let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}" style="--dl:-${Date.now()%5000}ms">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
 
-  if(!editing) h+=safe(compoRow);
+  h+=`<div class="lig">${editing?"":safe(compoRow)}${confirmBar()}</div>`; // v4.38 : compos et Confirmer sur une ligne, au même endroit toute la draft
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles):safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`;
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -339,8 +339,8 @@ function safe(f,...a){ try{ return f(...a); }catch(e){ console.error(e); return 
 function bubble(x,role,dim,wait){ // wait : pas notre tour, cliquer note ce champion pour eux (ou le bannit), sans imposer notre rôle
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
-  return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}">
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
+  return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}" aria-label="${esc(x.name)}"${vig(x.name)}>
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.replace(/<.*/,"").length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Rôles des 10 picks, recalculés à chaque étape (v3.31). Un rôle choisi à la main, par un conseil cliqué ou confirmé par Drafter est verrouillé (lock).
 // Adversaire : « flex » avec ses pourcentages tant qu'on n'est pas sûr, puis on tranche toujours au 5e pick. Nous : jamais de flex, sauf bouton *.
@@ -364,7 +364,7 @@ function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R
   const I=ctrIndex(cfg), L=analyzeDraft(cfg,d).lanes, W=x=>String(Math.round(x*10)/10).replace(".",",")+"\u00a0%", un=(P,r)=>P.find(p=>p.role===r&&!p.flex), bot=["A","S"].every(r=>un(A,r)&&un(T,r));
   const st=(known,wr)=>`<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"Gagnant":wr<50?"Perdant":"50\u00a0%"}</strong>`, cl=wr=>wr==null?"":wr>50?"us":wr<50?"th":"";
   const cell=k=>{ const o=un(A,k), t=un(T,k), known=!!(o&&t), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o.name,t.name,k):l?l.wr:null, est=!!(l&&l.est);
-    const side=(p,c,v)=>`<div class="fls ${c}${cl(wr)===c?" w":""}"><span>${p?av(p.name,"md"):'<i class="lnq">?</i>'}</span><b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
+    const side=(p,c,v)=>`<div class="fls ${c}${cl(wr)===c?" w":""}${p?"":" no"}"${p?vig(p.name):""}><span>${p?av(p.name,"md"):'<i class="lnq">?</i>'}</span><b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
     const duo=bot&&(k==="A"||k==="S"), mid=duo?`<i class="lnr">${roleIcon(k,16)}${ROLE_NAMES[k]}</i>`:"", v=`<div class="flv">${d.side==="R"?th+mid+us:us+mid+th}</div>${duelBar(wr,d.side==="R")}`;
     return duo?`<div>${v}</div>`:`<div class="flane ${cl(wr)}"><em>${roleIcon(k,16)}${ROLE_NAMES[k]}${st(known,wr)}</em>${v}</div>`; };
   const two=()=>{ const l=L.find(x=>x.role==="B"), wr=l?l.wr:null, P=[["us",wr],["th",wr==null?null:100-wr]].map(([c,v])=>v==null?"":`<b class="${c}${cl(wr)===c?" w":""}">${l.est?"≈ ":""}${W(v)}</b>`); if(d.side==="R") P.reverse();
@@ -474,7 +474,10 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   const ded=[]; A.forEach(t=>{ const k=key(t), j=ded.findIndex(u=>key(u)===k||key(u).startsWith(k)||k.startsWith(key(u))); if(j<0) ded.push(t); else if(t.length>ded[j].length) ded[j]=t; });
   return {...x, args:ded, kw, who:x.prep?null:who}; }
 const PICK_KW=[[/^★ Exceptionnel/,"Exceptionnel"],[/^Bon contre/,"Bon contre"],[/^Bloque leurs/,"Anti-dash"],[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter |^Dernier pick : counter/,"Counter"],[/^Bat leur/,"Bat leur plan"],[/^Comble|^Apporte : /,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
-function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
+// v4.38 : la raison de l'alerte en deux mots, à la place d'un ⚠ qui couvrait tout ; « Peu joué » n'est pas un danger, donc en gris
+const ALERT_KW=[[/^Perd contre |^Déjà perdu/,"Lane perdue"],[/^Top en blind : ([^,]+?)(?:,| encore)/,"Craint $"],[/^Risqué en blind : craint ([^,]+)/,"Craint $"],[/^Craint ([^(,]+?)(?: \(|,|$)/,"Craint $"],[/^Risqué en blind|^Rarement pické/,"Trop tôt"],[/^Anti-synergie/,"Mauvais duo"],[/^Dégâts/,"Dégâts"],[/^Mono-plan/,"Mono-plan"],[/^Faible dans la méta/,"Hors méta"],[/^Top : à garder|^Lane exposée/,"À garder"],[/^Compo/,"Compo"]];
+function alertKw(t){ const a=t.split(" · ")[0]; if(/^Peu joué/.test(a)) return {w:"Peu joué",lv:1}; for(const [re,w] of ALERT_KW){ const m=re.exec(a); if(m) return {w:w.replace(" $",m[1]&&m[1].length<8?` <i>${esc(m[1])}</i>`:""),neg:true}; } return {w:"Attention",neg:true}; }
+function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?alertKw(x.alert):null); const a=x.args[0]; if(!a) return x.alert?alertKw(x.alert):null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 // Le duel est déjà en tête de l'infobulle : ne pas le répéter dans les arguments ni dans l'alerte
 const noDuel=(x,L)=>x.foe?L.filter(a=>!["Counter ","Perd contre ","Dernier pick : counter de "].some(p=>a.startsWith(p+x.foe+" ("))):L;
@@ -574,6 +577,7 @@ function boardCol(team,d,ro){
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${compoCard(d,team)}</div></div>`;
 }
 // Splash arts centrés, rangés dans splash/ (v4.2) ; s'il en manque un, le portrait habituel reste
+const vig=c=>ICON_INDEX[c]!=null?` style="--v:url(splash/mini/${ICON_KEYS[ICON_INDEX[c]]}.webp)"`:""; // vignette des conseils et des duels (tools/vignettes.py)
 const splash=c=>ICON_INDEX[c]!=null?`<img class="spl" alt="" src="splash/${ICON_KEYS[ICON_INDEX[c]]}.webp" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
 // Profil d'une compo sous ses picks, dès 3 picks (v4.31). Jauges : place parmi 25 562 compos pro 2026 (vide = la plus faible, moitié = moyenne, pleine = la plus forte) ; [moyenne, écart-type] à 5 champions, élargi s'il en manque
@@ -621,7 +625,8 @@ const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris
   <span class="tsa"><i class="tkf"><i style="width:84%"></i></i></span><p><b>Jauge de compo</b> : à moitié, dans la moyenne des pros. En rouge, un manque.</p>
   <span class="tsa twd2">Blind</span><p>Sûr à prendre avant de connaître son adversaire.</p>
   <span class="tsa twd2">Counter</span><p>Gagne sa lane. <b>Bon contre</b> : fort contre un de leurs autres picks.</p>
-  <span class="tsa twd2">Comble</span><p>Apporte ce qui manque à notre compo.</p></div>`],
+  <span class="tsa twd2">Comble</span><p>Apporte ce qui manque à notre compo.</p>
+  <span class="tsa twd2" style="color:#f7a898">Craint</span><p>En rouge : le défaut du pick (lane perdue, mauvais duo, champion à craindre). Le détail est au survol.</p></div>`],
  ["Les notes",()=>`<div class="tscale"><span style="flex:20"><b>Moins de 62</b>À éviter</span><span style="flex:20"><b>62-74</b>Correct</span><span style="flex:20"><b>75-84</b>Très bon</span><span style="flex:20"><b>85 et plus</b>Excellent</span></div>
   <p class="ttk">Presque jamais 90 avec une lane perdante. <b>★ Exceptionnel</b> est une mention à part, pour un pick fait pour cette draft précise (Poppy contre trois dashs).</p>
   <h4>Ce qui fait la note, selon le moment</h4><div class="tbal">${[["1er pick",28,49,23,0],["Picks 2-3",34,27,33,6],["Picks 4-5",28,14,33,25]].map(([l,...v])=>`<b>${l}</b><div>${v.map((x,k)=>x?`<i class="q${k}" style="flex:${x}">${x}</i>`:"").join("")}</div>`).join("")}</div>

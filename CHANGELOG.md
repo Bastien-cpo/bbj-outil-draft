@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.38 (25/12)
+- Draft refaite en plein écran : les conseils sont des vignettes splash art (12 par poste, du meilleur à gauche au moins bon à droite), avec la note et le mot-clé, sans nom. Elles grandissent quand il reste moins de postes.
+- Les cases de picks des deux équipes descendent jusqu'en bas, et les duels de lane sont agrandis avec les mêmes vignettes.
+- Le ⚠ sous un champion est remplacé par sa raison : « Lane perdue », « Craint Diana », « Mauvais duo », « Trop tôt »… « Peu joué » est en gris, ce n'est pas un danger.
+- « Compos » et « Confirmer » sur une même ligne, au même endroit toute la draft (bans compris). « Full A » réécrit « Full AD » ou « Full AP ». Écrans de moins de 1 400 × 800 : bulles d'avant. Notes inchangées.
+
 ## v4.37 (25/12)
 - « Fin de série » n'est plus bloqué après l'adversaire auto : ce bouton ne sert qu'aux vraies séries, il enregistre et lance l'import. « Nouvelle série » continue d'ignorer les simulations. Notes inchangées.
 

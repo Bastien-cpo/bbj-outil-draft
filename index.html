@@ -395,10 +395,52 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 .tbal{display:grid;grid-template-columns:80px 1fr;gap:7px 12px;align-items:center;font-size:13px}.tbal div{display:flex;gap:2px;border-radius:7px;overflow:hidden}.tbal i{font:600 12.5px/26px Inter,sans-serif;text-align:center;color:#fff}.q0{background:#54803a}.q1{background:#7c4a94}.q2{background:#3f62a8}.q3{background:#8a6a35}.tbk{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;padding:10px 0 0 92px}.tbk i{width:11px;height:11px;border-radius:3px;margin-left:8px}
 .ttr{display:grid;grid-template-columns:142px 1fr;gap:14px 18px}.ttr b{font:700 17px/1.25 Rajdhani,sans-serif;letter-spacing:.4px}
 @media(max-width:1000px){.neo .cbar{width:auto}.cslot{flex:1;min-width:0}.neo .cbar .btn{white-space:nowrap}.neo .cbar .btn.confirm{padding:0 14px}.dtop{grid-template-columns:1fr}.dtop>*{grid-column:1!important}.dmid{flex-wrap:wrap}.simset{left:0;transform:none}.subp{justify-self:start}.pteam{flex-wrap:wrap;margin-left:0}.ttm{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ttn{flex-direction:row;flex-wrap:wrap;padding:10px;border-right:0}.ttn b{display:none}.ttr{grid-template-columns:1fr;gap:4px}.ttr p{margin-bottom:10px}.ttm section{padding:18px 16px}}
+/* v4.38 : la draft remplit l'écran. Conseils en vignettes splash art (splash/mini), cases de picks et duels agrandis. Écrans plus petits : bulles d'avant */
+.lig{flex:none}
+@media(min-width:1001px){
+body.drafting.neo main{max-width:1880px}
+.neo .colw .col{display:flex;flex-direction:column}.neo .col .bans,.neo .col .scout,.neo .col .kpro{flex:none}
+.neo .col .pk,.neo .col .pk.empty,.neo .col .pk.kidea{flex:1 1 0;height:auto;min-height:56px;max-height:150px}.neo .col .pk.kidea{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.neo .pk .fxl{white-space:normal;margin-right:0;line-height:15px}
+}
+@media(min-width:1401px){.neo .lig{display:flex;align-items:center;justify-content:center;gap:12px}.neo .lig .cbar{margin:0}.neo .lig .rrow.cpb{margin:0 auto 0 0}}
+@media(max-width:1400px){.bub .kw i{display:none}}.bub .kw i{font-style:normal}
+@media(min-width:1401px) and (max-width:1700px){.neo .lig .cslot:not(.on){display:none}.neo .lig .cbar .btn.confirm{padding:9px 20px}.neo .lig .cpb{gap:6px}.neo .lig .cpb .rl{width:104px}.neo .lig .cpat{width:130px}}
+@media(min-width:1701px){.neo .arena{grid-template-columns:310px minmax(0,1fr) 310px;gap:16px}.neo .prb{gap:6px}.neo .pred .av.md{--d:42px;width:42px;height:42px}.neo .prl{font-size:13px}.neo .kfp .kc .av.md{--d:48px;width:48px;height:48px}.neo .kpair .kc .av.md{--d:41px;width:41px;height:41px}}
+@media(min-width:1401px) and (min-height:800px){
+.neo .sugg{flex:1 1 auto;gap:6px}
+.neo .sugg .rrow:has(>.bubs.fill),.neo .sugg .rrow:has(>.bangs){flex:1 1 0;min-height:82px;max-height:300px;padding:6px 8px 6px 0;gap:0;align-items:stretch}
+.neo .sugg .rrow:has(>.bubs.fill)>.rl,.neo .sugg .rrow:has(>.bangs)>.rl{width:92px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.neo .sugg .rrow:has(>.bubs.fill)>.rl b{font-size:14.5px;flex-direction:column;gap:5px}.neo .sugg .rrow>.rl .ricon{width:24px;height:24px}
+.neo .sugg .bubs.fill,.neo .sugg .bangs{display:grid;grid-template-columns:repeat(var(--nv,12),minmax(0,1fr));grid-template-rows:100%;grid-auto-rows:0;gap:0 7px;padding:0;overflow:hidden;flex:1;justify-content:stretch}
+.neo .sugg .bangs{--nv:10}.neo .sugg .brl{height:100%;min-height:0}.neo .sugg .brl>.ricon{top:5px;left:5px;z-index:3}.neo .sugg .brs{justify-content:center}
+.neo .sugg .bubs.fill .bub,.neo .sugg .bangs .bub{width:100%;height:100%;padding:0;border-radius:9px;overflow:hidden;display:block;border:1px solid #ffffff26;background:var(--v,none) 50% 0/cover no-repeat #0d1014;background-clip:padding-box}
+.neo .sugg .bubs.fill .bub .av,.neo .sugg .bangs .bub .av{display:none}
+.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d101400 calc(100% - 62px),#0d1014d0 calc(100% - 24px),#0d1014f5)}
+.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{z-index:2;top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:21px;font:700 23px/24px Rajdhani,Inter,sans-serif;padding:0 9px;border-radius:7px;box-shadow:none}
+.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{position:absolute;z-index:2;left:0;right:0;bottom:4px;margin:0;font:600 12.5px/15px Inter,sans-serif;letter-spacing:-.2px;text-align:center}
+.neo .sugg .fill .bub .kw.kwl{color:#c6c9d0}.neo .sugg .fill .bub .kw.neg,.neo .sugg .bangs .bub .kw.neg{color:#f7a898}
+.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{z-index:2;top:4px;bottom:auto;left:4px;right:auto;transform:none;font:700 11px/16px Inter,sans-serif}
+.neo .sugg .fill .bub:hover,.neo .sugg .fill .bub.prep,.neo .sugg .bangs .bub:hover,.neo .sugg .bangs .bub.prep{border-color:var(--gold)}
+.neo .sugg .fill .bub.sel,.neo .sugg .bangs .bub.sel{outline:3px solid var(--gold);outline-offset:-3px}
+.neo .sugg .fill .bub.ring-exploit,.neo .sugg .bangs .bub.ring-exploit{border:2px solid #3ecf8e}.neo .sugg .fill .bub.ring-strat,.neo .sugg .bangs .bub.ring-strat{border:2px solid #4da3ff}
+/* vignette basse (bans, game 2, liste ouverte) : la note passe dans le coin pour laisser voir le visage */
+.neo .sugg .fill .bub,.neo .sugg .bangs .bub{container-type:size}
+@container (max-height:96px){.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{background:linear-gradient(180deg,#0d101400 calc(100% - 36px),#0d1014c0 calc(100% - 14px),#0d1014e6)}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{top:3px;right:3px;bottom:auto;left:auto;transform:none;font-size:18px;line-height:18px;padding:0 6px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{bottom:2px}.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{left:3px;top:3px;padding:0 4px}}
+.neo .sugg .prevb{padding:0 8px}
+/* duels : mêmes vignettes */
+.neo .flanes.now{flex:1 1 0;min-height:150px;max-height:370px}.neo .flanes.now .flane{display:flex;flex-direction:column}.neo .flanes.now .flane em{font-size:14px}.neo .flanes.now .flv{flex:1;min-height:0;gap:8px;align-items:stretch;margin:8px 0 10px}
+.neo .flanes.now .twd{flex:1;min-height:0}.neo .flanes.now .twd>div{display:flex;flex-direction:column;min-height:0}.neo .flanes.now .lnr{align-self:center}
+.neo .flanes.now .fls{flex:1 1 0;min-width:0;justify-content:flex-end;padding-bottom:4px;border-radius:9px;border:1px solid #ffffff26;background:linear-gradient(180deg,#0d101400 calc(100% - 54px),#0d1014e6 calc(100% - 20px)),var(--v,none) 50% 0/cover no-repeat #0d1014}
+.neo .flanes.now .fls.us{border-color:color-mix(in srgb,var(--us) 60%,transparent)}.neo .flanes.now .fls.th{border-color:color-mix(in srgb,var(--th) 60%,transparent)}
+.neo .flanes.now .fls.no{background:none;border-style:dashed;justify-content:center}.neo .flanes.now .fls:not(.no) .av{display:none}
+.neo .flanes.now .fls b{font-size:17px;opacity:.85}.neo .flanes.now .fls.w b{font-size:21px;opacity:1}
+}
+@media(min-width:1401px) and (max-width:1700px) and (min-height:800px){.neo .sugg .bubs.fill{--nv:11}.neo .sugg .rrow:has(>.bubs.fill)>.rl,.neo .sugg .rrow:has(>.bangs)>.rl{width:78px}.neo .sugg .rrow:has(>.bubs.fill)>.rl b{font-size:13px;letter-spacing:.3px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{font-size:11.5px;letter-spacing:-.4px}.neo .flanes.now .fls b{font-size:14px}.neo .flanes.now .fls.w b{font-size:17px}.neo .flanes.now .flane em{font-size:12px}}
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.37 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.38 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1875,7 +1917,7 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
       if(lost.length&&x.ans<0.6) x.why.unshift(`Ils ont banni notre réponse : ${lost.join(", ")}`); else if(x.ans>=0.6) x.why.unshift(`Nos S-tiers le battent : ${Z.slice(0,3).map(y=>`${y[0]} ${f1(laneWR(I,y[0],x.name,r))} %`).join(", ")}`); }); }
   // Bans 4-5 (v4.33) : exactement leurs picks probables affichés à droite, rangés par ce qu'on gagne à les bannir ; leave = le bannir les pousserait vers mieux, ou c'est notre pick
   const per=E.length<=2?5:E.length===3?4:3, likely=new Set(); if(ours.length>=3) E.forEach(R=>{ inPool(R).map(x=>by[x.name]).filter(x=>x&&x.role===R.role).slice(0,per).forEach(x=>likely.add(x)); });
-  const out1=all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:likely.has(x),leave:x.gain<=0?(x.cost>0.3?"Notre pick":(m=>m?"Full "+m[1].slice(14,16):"À laisser")(x.T.find(t=>/^Les enferme/.test(t[1])&&t[0]<=-1.5))):x.ans>=0.8&&(x.role==="T"||x.role==="M")?"On le bat":null})).filter(x=>ours.length<3||x.head);
+  const out1=all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:likely.has(x),leave:x.gain<=0?(x.cost>0.3?"Notre pick":(m=>m?"Full "+(/A[PD]/.exec(m[1])||[""])[0]:"À laisser")(x.T.find(t=>/^Les enferme/.test(t[1])&&t[0]<=-1.5))):x.ans>=0.8&&(x.role==="T"||x.role==="M")?"On le bat":null})).filter(x=>ours.length<3||x.head);
   // « On le bat » : conseillé, jamais dans les 2 premiers tant qu'un autre ban rapporte (Bastien, 25/12)
   const w2=out1.filter(x=>x.leave==="On le bat"), o2=out1.filter(x=>x.leave!=="On le bat"); const k=o2.slice(0,2).filter(x=>x.gain>0).length; return [...o2.slice(0,k),...o2.slice(k).concat(w2).sort((a,b)=>b.gain-a.gain)].slice(0,n); }
 // Sans fiche adverse, les 3 premiers bans restent ceux de la méta
@@ -2853,10 +2895,10 @@ function viewCenter(){
   const who=editing?"CORRECTION":(ours?ourName():theirName());
   let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}" style="--dl:-${Date.now()%5000}ms">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
 
-  if(!editing) h+=safe(compoRow);
+  h+=`<div class="lig">${editing?"":safe(compoRow)}${confirmBar()}</div>`; // v4.38 : compos et Confirmer sur une ligne, au même endroit toute la draft
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles)+confirmBar():confirmBar()+safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`; else h+=confirmBar();
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles):safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`;
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -2865,8 +2907,8 @@ function safe(f,...a){ try{ return f(...a); }catch(e){ console.error(e); return 
 function bubble(x,role,dim,wait){ // wait : pas notre tour, cliquer note ce champion pour eux (ou le bannit), sans imposer notre rôle
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
-  return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}">
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
+  return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}" aria-label="${esc(x.name)}"${vig(x.name)}>
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.replace(/<.*/,"").length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Rôles des 10 picks, recalculés à chaque étape (v3.31). Un rôle choisi à la main, par un conseil cliqué ou confirmé par Drafter est verrouillé (lock).
 // Adversaire : « flex » avec ses pourcentages tant qu'on n'est pas sûr, puis on tranche toujours au 5e pick. Nous : jamais de flex, sauf bouton *.
@@ -2890,7 +2932,7 @@ function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R
   const I=ctrIndex(cfg), L=analyzeDraft(cfg,d).lanes, W=x=>String(Math.round(x*10)/10).replace(".",",")+"\u00a0%", un=(P,r)=>P.find(p=>p.role===r&&!p.flex), bot=["A","S"].every(r=>un(A,r)&&un(T,r));
   const st=(known,wr)=>`<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"Gagnant":wr<50?"Perdant":"50\u00a0%"}</strong>`, cl=wr=>wr==null?"":wr>50?"us":wr<50?"th":"";
   const cell=k=>{ const o=un(A,k), t=un(T,k), known=!!(o&&t), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o.name,t.name,k):l?l.wr:null, est=!!(l&&l.est);
-    const side=(p,c,v)=>`<div class="fls ${c}${cl(wr)===c?" w":""}"><span>${p?av(p.name,"md"):'<i class="lnq">?</i>'}</span><b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
+    const side=(p,c,v)=>`<div class="fls ${c}${cl(wr)===c?" w":""}${p?"":" no"}"${p?vig(p.name):""}><span>${p?av(p.name,"md"):'<i class="lnq">?</i>'}</span><b>${v==null?"–":(est?"≈ ":"")+W(v)}</b></div>`, us=side(o,"us",wr), th=side(t,"th",wr==null?null:100-wr);
     const duo=bot&&(k==="A"||k==="S"), mid=duo?`<i class="lnr">${roleIcon(k,16)}${ROLE_NAMES[k]}</i>`:"", v=`<div class="flv">${d.side==="R"?th+mid+us:us+mid+th}</div>${duelBar(wr,d.side==="R")}`;
     return duo?`<div>${v}</div>`:`<div class="flane ${cl(wr)}"><em>${roleIcon(k,16)}${ROLE_NAMES[k]}${st(known,wr)}</em>${v}</div>`; };
   const two=()=>{ const l=L.find(x=>x.role==="B"), wr=l?l.wr:null, P=[["us",wr],["th",wr==null?null:100-wr]].map(([c,v])=>v==null?"":`<b class="${c}${cl(wr)===c?" w":""}">${l.est?"≈ ":""}${W(v)}</b>`); if(d.side==="R") P.reverse();
@@ -3000,7 +3042,10 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   const ded=[]; A.forEach(t=>{ const k=key(t), j=ded.findIndex(u=>key(u)===k||key(u).startsWith(k)||k.startsWith(key(u))); if(j<0) ded.push(t); else if(t.length>ded[j].length) ded[j]=t; });
   return {...x, args:ded, kw, who:x.prep?null:who}; }
 const PICK_KW=[[/^★ Exceptionnel/,"Exceptionnel"],[/^Bon contre/,"Bon contre"],[/^Bloque leurs/,"Anti-dash"],[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter |^Dernier pick : counter/,"Counter"],[/^Bat leur/,"Bat leur plan"],[/^Comble|^Apporte : /,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
-function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?{w:"⚠",neg:true}:null); const a=x.args[0]; if(!a) return x.alert?{w:"⚠",neg:true}:null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
+// v4.38 : la raison de l'alerte en deux mots, à la place d'un ⚠ qui couvrait tout ; « Peu joué » n'est pas un danger, donc en gris
+const ALERT_KW=[[/^Perd contre |^Déjà perdu/,"Lane perdue"],[/^Top en blind : ([^,]+?)(?:,| encore)/,"Craint $"],[/^Risqué en blind : craint ([^,]+)/,"Craint $"],[/^Craint ([^(,]+?)(?: \(|,|$)/,"Craint $"],[/^Risqué en blind|^Rarement pické/,"Trop tôt"],[/^Anti-synergie/,"Mauvais duo"],[/^Dégâts/,"Dégâts"],[/^Mono-plan/,"Mono-plan"],[/^Faible dans la méta/,"Hors méta"],[/^Top : à garder|^Lane exposée/,"À garder"],[/^Compo/,"Compo"]];
+function alertKw(t){ const a=t.split(" · ")[0]; if(/^Peu joué/.test(a)) return {w:"Peu joué",lv:1}; for(const [re,w] of ALERT_KW){ const m=re.exec(a); if(m) return {w:w.replace(" $",m[1]&&m[1].length<8?` <i>${esc(m[1])}</i>`:""),neg:true}; } return {w:"Attention",neg:true}; }
+function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?alertKw(x.alert):null); const a=x.args[0]; if(!a) return x.alert?alertKw(x.alert):null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 // Le duel est déjà en tête de l'infobulle : ne pas le répéter dans les arguments ni dans l'alerte
 const noDuel=(x,L)=>x.foe?L.filter(a=>!["Counter ","Perd contre ","Dernier pick : counter de "].some(p=>a.startsWith(p+x.foe+" ("))):L;
@@ -3100,6 +3145,7 @@ function boardCol(team,d,ro){
     <div class="bans">${bans.slice(0,3).map(ban).join("")}<i></i>${bans.slice(3).map(ban).join("")}</div>${scoutRow(team,d)}${picks.map(pick).join("")}${compoCard(d,team)}</div></div>`;
 }
 // Splash arts centrés, rangés dans splash/ (v4.2) ; s'il en manque un, le portrait habituel reste
+const vig=c=>ICON_INDEX[c]!=null?` style="--v:url(splash/mini/${ICON_KEYS[ICON_INDEX[c]]}.webp)"`:""; // vignette des conseils et des duels (tools/vignettes.py)
 const splash=c=>ICON_INDEX[c]!=null?`<img class="spl" alt="" src="splash/${ICON_KEYS[ICON_INDEX[c]]}.webp" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
 // Profil d'une compo sous ses picks, dès 3 picks (v4.31). Jauges : place parmi 25 562 compos pro 2026 (vide = la plus faible, moitié = moyenne, pleine = la plus forte) ; [moyenne, écart-type] à 5 champions, élargi s'il en manque
@@ -3147,7 +3193,8 @@ const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris
   <span class="tsa"><i class="tkf"><i style="width:84%"></i></i></span><p><b>Jauge de compo</b> : à moitié, dans la moyenne des pros. En rouge, un manque.</p>
   <span class="tsa twd2">Blind</span><p>Sûr à prendre avant de connaître son adversaire.</p>
   <span class="tsa twd2">Counter</span><p>Gagne sa lane. <b>Bon contre</b> : fort contre un de leurs autres picks.</p>
-  <span class="tsa twd2">Comble</span><p>Apporte ce qui manque à notre compo.</p></div>`],
+  <span class="tsa twd2">Comble</span><p>Apporte ce qui manque à notre compo.</p>
+  <span class="tsa twd2" style="color:#f7a898">Craint</span><p>En rouge : le défaut du pick (lane perdue, mauvais duo, champion à craindre). Le détail est au survol.</p></div>`],
  ["Les notes",()=>`<div class="tscale"><span style="flex:20"><b>Moins de 62</b>À éviter</span><span style="flex:20"><b>62-74</b>Correct</span><span style="flex:20"><b>75-84</b>Très bon</span><span style="flex:20"><b>85 et plus</b>Excellent</span></div>
   <p class="ttk">Presque jamais 90 avec une lane perdante. <b>★ Exceptionnel</b> est une mention à part, pour un pick fait pour cette draft précise (Poppy contre trois dashs).</p>
   <h4>Ce qui fait la note, selon le moment</h4><div class="tbal">${[["1er pick",28,49,23,0],["Picks 2-3",34,27,33,6],["Picks 4-5",28,14,33,25]].map(([l,...v])=>`<b>${l}</b><div>${v.map((x,k)=>x?`<i class="q${k}" style="flex:${x}">${x}</i>`:"").join("")}</div>`).join("")}</div>
