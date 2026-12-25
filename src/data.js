@@ -201,8 +201,6 @@ const TIERS_RAW = { // tier lists à jour du 17/11 (confiance actuelle des joueu
   M: {S:"Ahri,Kassadin,Orianna,Ryze,Syndra,Viktor", A:"Akali,Anivia,Annie,Aurora,Galio,Sylas,Twisted Fate,Yone", B:"Azir,Cassiopeia,LeBlanc,Lissandra,Mel,Swain,Taliyah,Vladimir,Zed", C:"Ambessa,Diana,Naafiri,Renekton,Vex", D:""},
   A: {S:"Corki,Tristana", A:"Ashe,Ezreal,Jhin,Jinx,Kai'Sa,Sivir,Xayah", B:"Caitlyn,Kalista,Lucian,Miss Fortune,Smolder,Syndra,Vayne,Yunara,Zeri,Ziggs", C:"Kog'Maw,Mel,Samira,Senna,Seraphine,Twitch,Varus", D:"Aphelios,Draven,Nilah"},
   S: {S:"Lulu,Nautilus,Zilean", A:"Blitzcrank,Braum,Leona,Milio,Morgana,Nami,Seraphine,Soraka,Xerath,Yuumi", B:"Ashe,Galio,Karma,Kog'Maw,Poppy,Sona,Swain,Taric", C:"Alistar,Pyke,Rakan,Renata Glasc,Thresh", D:""},
-  // Bounty (coach, remplaçant support) : tier list tirée de son op.gg (saison 2026, volume + winrate au support)
-  SUB_S: {S:"Soraka,Leona,Taric,Milio", A:"Sona,Thresh,Braum,Karma,Renata Glasc,Rakan,Swain", B:"Morgana,Yuumi,Seraphine,Blitzcrank,Nami,Lulu,Vel'Koz", C:"Alistar,Zilean,Pyke,Nautilus,Senna", D:""},
   // Yeyozz (remplaçant top) : tier list tirée de son op.gg (2026 + 2025)
   SUB: {S:"Jax,Darius,Aatrox", A:"Zaahen,Ambessa,K'Sante,Olaf", B:"Mordekaiser,Renekton,Yone,Dr. Mundo", C:"Sett,Urgot,Nasus,Camille", D:""},
 };
@@ -210,8 +208,7 @@ const TIERS_RAW = { // tier lists à jour du 17/11 (confiance actuelle des joueu
 // Joueurs : rôle principal + tier list (clé = rôle d'origine dans TIERS_RAW)
 const PLAYERS = [
   {id:"Romain", main:"T", tl:"T"}, {id:"Fabien", main:"J", tl:"J"}, {id:"JH", main:"M", tl:"M"},
-  {id:"Bastien", main:"A", tl:"A"}, {id:"Léo", main:"S", tl:"S"}, {id:"Yeyozz", main:"T", tl:"SUB", sub:true},
-  {id:"Bounty", main:"S", tl:"SUB_S", sub:true}
+  {id:"Bastien", main:"A", tl:"A"}, {id:"Léo", main:"S", tl:"S"}, {id:"Yeyozz", main:"T", tl:"SUB", sub:true}
 ];
 const ROLE_NAMES = {T:"Top", J:"Jungle", M:"Mid", A:"ADC", S:"Support"};
 

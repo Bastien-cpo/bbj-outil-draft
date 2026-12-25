@@ -3,7 +3,7 @@
 À ouvrir quand la tâche touche aux notes, aux bans, aux pools ou à une préparation.
 
 ## L'équipe
-- Titulaires (prénoms dans l'outil) : **Romain** top, **Fabien** jungle, **JH** mid, **Bastien** ADC (co-manager avec JH), **Léo** support. Remplaçants : **Bounty** (coach à mi-temps, support quand Léo est absent → priorité à son confort) et **Yeyozz** (top) ; affinité d'un remplaçant ×1,6.
+- Titulaires (prénoms dans l'outil) : **Romain** top, **Fabien** jungle, **JH** mid, **Bastien** ADC (co-manager avec JH), **Léo** support. Remplaçant : **Yeyozz** (top) ; Bounty a quitté l'équipe (25/12) ; affinité d'un remplaçant ×1,6.
 - Niveau ~Maître → stats sur échantillon Diamant+. Scrims ≈ 3 games ; officiels en BO3 fearless ; infos adverses = nom + op.gg. Éliminés le 26/11 (EQX), l'outil continue d'évoluer avec chaque série.
 - Parthénon = site d'équipe géré par Pascal (archive jusqu'au 17/11) ; depuis, nos games viennent de « Fin de série » (PC de Bastien). Les coéquipiers n'installent que le favori.
 - Le top a un pool peu adapté au counterpick ; le pick 5 rouge n'est pas toujours le top ; à notre niveau les matchups de lane comptent plus que chez les pros. Flex à signaler discrètement (Viktor/Syndra entre Bastien et JH, Ambessa, Mundo…).

@@ -33,7 +33,7 @@ Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `cl
 - Demander avant d'envoyer, publier hors dépôt, acheter ou supprimer.
 
 ## L'équipe
-Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçants Bounty (support) et Yeyozz (top). Niveau Maître : à notre niveau, les matchups de lane comptent plus que chez les pros. Contexte complet et philosophie de draft : `docs/EQUIPE.md`, à lire avant de toucher aux notes ou aux bans.
+Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçant Yeyozz (top). Niveau Maître : à notre niveau, les matchups de lane comptent plus que chez les pros. Contexte complet et philosophie de draft : `docs/EQUIPE.md`, à lire avant de toucher aux notes ou aux bans.
 
 ## Carte du code (fonction → fichier)
 | Fichier | Contenu | Fonctions clés |

@@ -1,7 +1,7 @@
 // Test de solidité du moteur : drafts aléatoires, aucun plantage, aucun champion indisponible proposé, aucune note hors de 0-100.
 const {run,team}=require("./harnais")();
 const E=new Proxy({},{get:(_,k)=>run(k)}), STEPS=E.STEPS, ROLES=E.ROLES, cfg=E.cfg;
-const prep=team.prep, L={T:"Romain",J:"Fabien",M:"JH",A:"Bastien",S:"Bounty"};
+const prep=team.prep, L={T:"Yeyozz",J:"Fabien",M:"JH",A:"Bastien",S:"Léo"};
 const N=E.CHAMP_NAMES; const issues={}; const add=(k,v)=>{issues[k]=issues[k]||[];if(issues[k].length<3)issues[k].push(v)};
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const NB=+process.env.N||50;for(let it=0;it<NB;it++){
