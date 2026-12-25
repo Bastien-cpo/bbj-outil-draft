@@ -6,7 +6,7 @@
 // Limites de la clé personnelle : 20 requêtes / s et 100 / 2 min → on reste à 95 par 2 min.
 const fs = require("fs"), path = require("path");
 const R = path.join(__dirname, ".."), KEY = process.env.RIOT_API_KEY;
-const N = +process.env.RIOT_N || 100;                                  // parties récentes lues par compte adverse (nos joueurs : toute la saison, 1 000 au plus)
+const N = +process.env.RIOT_N || 100;                                  // parties récentes lues par compte adverse (nos joueurs : toute la saison, 2 000 au plus)
 if (!KEY) { console.error("RIOT_API_KEY manquante"); process.exit(1); }
 
 // Noms de champions : numéro Riot → nom de l'outil (RIOT_KEYS_RAW de src/gen4.js)
@@ -105,7 +105,7 @@ async function nous() {
   const C = JSON.parse(fs.readFileSync(path.join(R, "tools/riot-comptes.json"), "utf8")), depuis = Date.parse(C.depuis || "2026-01-01");
   const neuf = {};
   for (const [joueur, ids] of Object.entries(C.joueurs)) {
-    let rows = []; for (const id of ids) rows.push(...(await compte(id, +process.env.RIOT_N || 1000, depuis)).rows); // toute la saison : sinon les totaux (Ornn 327 games) fondraient
+    let rows = []; for (const id of ids) rows.push(...(await compte(id, +process.env.RIOT_N || 2000, depuis)).rows); // toute la saison : sinon les totaux (Ornn 327 games) fondraient
     const ch = parChamp(rows.filter(r => r[1] >= depuis)).filter(x => x[1] >= 3).map(x => `${x[0]}:${x[1]}:${x[2]}`).join("|");
     if (ch) neuf[joueur] = ch; else console.log(`${joueur} : aucune partie, ligne actuelle gardée`);
   }
