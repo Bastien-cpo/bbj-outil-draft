@@ -537,11 +537,6 @@ function scorePick(cfg,c,role,ctx){
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
     if(h&&h.g>=2){ const pop=Math.min(1,h.gr/5), wr=(h.wr+1)/(h.gr+2), v=clamp01(pop*2*(wr-0.5)); if(v>0.1){ const add=Math.round(7*v); score+=add; habit={opp:opp.name,...h,add}; } }
     const pen=h?lessonPen(h,role):0; if(pen>=0.5){ score-=pen; warn.push([-0.4,`Déjà perdu contre ${opp.name} : 0 V / ${h.sg} games, lane −${(-h.gd/h.sg/1000).toFixed(1).replace(".",",")}k`]); } }
-  // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
-  { const fd=fixedDuos(c,role); if(fd){ const L=fd.strong.concat(fd.weak), pen=fd.strong.length?7:3, ally=(ctx.allies||[]).length&&(ctx.alliesObj||[]).find(a=>a.role===fd.role);
-      if(ally&&!L.includes(ally.name)){ score=Math.max(1,score-pen); warn.unshift([-98,`Duo inhabituel : ${c} se joue surtout avec ${L.slice(0,2).join(" / ")}`]); }
-      else if(!ally&&fd.strong.length&&(ctx.open||[]).includes(fd.role)&&!(ctx.alliesRoles||[]).includes(fd.role)&&fd.strong.every(x=>ctx.un&&ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-98,`Sans ${fd.strong.slice(0,2).join(" / ")} (indisponible) : duo habituel impossible`]); }
-      else if(!ally&&fd.strong.length&&!(ctx.alliesRoles||[]).includes(fd.role)&&(ctx.after||0)>0) { score=Math.max(1,score-2); } /* le partenaire n'est pas encore à nous : léger risque */ } }
   { const dp=depPartners(cfg,c,role); if(dp&&!warn.some(w=>w[0]===-98)&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   if(habit) key.push([0.05+0.01*habit.add,`Notre réponse à ${habit.opp} : ${habit.w} V / ${habit.g} games`]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
