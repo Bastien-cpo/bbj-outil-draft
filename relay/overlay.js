@@ -25,7 +25,9 @@ function scan(){ let HOV=null;
   const phase=(txt.match(/(Pick|Ban) (bleu|rouge)/)||[""])[0];
   const okp=!!document.getElementById("blue-pick-1")&&!!document.getElementById("red-pick-5"); // cases visibles ? sinon page en chargement, ou Drafter a changé
   const st={v:3, ok:okp, game:+(new URL(location.href).searchParams.get("game")||1), url:location.href, blue:blue.trim(), red:red.trim(), phase,
-    bb:slot("blue-ban","ban"), rb:slot("red-ban","ban"), bp:slot("blue-pick","pick"), rp:slot("red-pick","pick"), bpr:lanes("blue"), rpr:lanes("red")}; st.hov=HOV; return st;
+    bb:slot("blue-ban","ban"), rb:slot("red-ban","ban"), bp:slot("blue-pick","pick"), rp:slot("red-pick","pick"), bpr:lanes("blue"), rpr:lanes("red")}; st.hov=HOV;
+  const tm=[...document.querySelectorAll("#timer")].map(e=>(e.textContent||"").trim().match(/^(?:(\d+):)?(\d{1,3})$/)).find(Boolean); st.t=tm?60*(+tm[1]||0)+ +tm[2]:null; // temps restant affiché par Drafter, null entre deux games
+  return st;
 }
 // Game suivante : Drafter l'ouvre dans une nouvelle fenêtre (lien « Partie N », target=_blank). On ouvre nous-mêmes cette fenêtre
 // (même site) pour y réinjecter le relais et lui passer la fenêtre de l'outil : la synchro continue sans recliquer le favori.

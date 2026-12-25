@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.40 (25/12)
+- Minuteur : le temps restant de Drafter s'affiche dans le bandeau « BBJ PICK », en rouge à 10 secondes ou moins. Le favori se met à jour tout seul, il suffit de recliquer dessus.
+- Bandeau « Grillés » : les champions déjà joués dans la série, par poste, dès la game 2.
+- Case en cours : éclat de lumière à deux coins opposés, avec les postes qu'il nous reste. Numéros B1 à R5 sur les cases.
+- Un pick ou un ban validé s'affiche avec une animation d'une demi-seconde. Avant, tous les splash arts réapparaissaient à chaque pick : corrigé.
+- Style des diffusions esport : vignettes collées, angles droits. Notes inchangées.
+
 ## v4.39 (25/12)
 - « Craint Bard » sous un top ou un jungler disparaît : la crainte d'un champion d'un autre poste reste au survol seulement. Le mot reste quand le danger vient du même poste (Poppy top : « Craint Darius »).
 - Cadres de couleur expliqués au-dessus des picks : vert « Bat leur poke » (ou engage, dive…), bleu « Manque engage ». Le cadre vert n'avait jamais eu de légende.

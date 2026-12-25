@@ -72,11 +72,17 @@ const RELAY_CODE="(()=>{const U='https://bastien-cpo.github.io/bbj-outil-draft/'
 const RIOT_KEY={}; RIOT_KEYS_RAW.split("|").forEach(t=>{ const [k,n]=t.split(":"); RIOT_KEY[k]=findChamp(n)||n; });
 const DRAFTER_ALIAS={monkeyking:"Wukong",nunu:"Nunu"};
 let drafterLast=0, drafterOk=true;
+// v4.40 : temps restant lu sur Drafter (relay/overlay.js). Mis à jour sans redessiner l'écran ; caché si plus rien n'arrive depuis 3 s
+let clk=null, clkAt=0;
+const clockHtml=()=>clk!=null&&Date.now()-clkAt<3000?`<b>${clk}</b>`:"", clockCls=()=>"tclk"+(clk!=null&&clk<=10?" low":"");
+function drafterClock(t){ clk=typeof t==="number"&&isFinite(t)?t:null; clkAt=Date.now(); paintClock(); }
+function paintClock(){ const e=document.querySelector(".tclk"); if(!e) return; const h=clockHtml(), c=clockCls(); if(e.innerHTML!==h) e.innerHTML=h; if(e.className!==c) e.className=c; }
+setInterval(()=>{ if(clk!=null&&Date.now()-clkAt>=3000){ clk=null; paintClock(); } },1000);
 function drafterChamp(x){ if(x==null) return null; x=String(x); if(/^\d+$/.test(x)) return RIOT_KEY[x]||null; return DRAFTER_ALIAS[x.toLowerCase()]||findChamp(x); }
 // Diagnostic (tests) : renvoie l'état de l'outil à la fenêtre qui le demande
 window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-ping"||!e.source) return; let sug=[]; try{ sug=[...document.querySelectorAll(".center [data-n]")].slice(0,6).map(x=>x.dataset.n); }catch(err){}
   e.source.postMessage({type:"bbj-state", s:{side:live.draft.side, sideHow:live.sideHow, sideOk:sideOk(), game:curGameNo(), acts:live.draft.actions.map(a=>a?(a.miss?"∅":a.name+(a.role?"/"+a.role:"")):null), games:live.series.games.length, locked:live.series.locked, opp:prep.opponent, hist:(history.series||[]).length, sug, prompt:!!document.querySelector(".sidepick")}},"*"); });
-window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-drafter"||!m.state||window.__bbjYield) return; if(!drafterLast) flash("Drafter connecté ✓"); drafterLast=Date.now(); drafterOk=m.state.ok!==false; applyDrafter(m.state); announceActive(); });
+window.addEventListener("message",e=>{ const m=e.data; if(!m||m.type!=="bbj-drafter"||!m.state||window.__bbjYield) return; if(!drafterLast) flash("Drafter connecté ✓"); drafterLast=Date.now(); drafterOk=m.state.ok!==false; drafterClock(m.state.t); applyDrafter(m.state); announceActive(); });
 // Plusieurs fenêtres de l'outil (ex. favori recliqué sur la game 2 quand Drafter l'ouvre sans lien avec la game 1) :
 // la fenêtre qui suit la game la plus récente (puis la plus récente ouverte) garde la synchro, les autres se ferment
 const WIN_ID=Math.random().toString(36).slice(2), WIN_START=Date.now(); let _annT=0;
@@ -304,13 +310,21 @@ const curGameNo=()=>live.series.games.length+1;
 const sideOk=()=>live.sideHow==="nom"||live.sideManual===curGameNo();
 function sidePrompt(){ return `<div class="sidepick"><h2>Game ${curGameNo()} : de quel côté joue ${esc(ourName())} ?</h2>
   <div class="sidebtns"><button class="sbB" data-act="side" data-v="B">Blue</button><button class="sbR" data-act="side" data-v="R">Red</button></div></div>`; }
-function viewDraft(){
+// v4.40 : champions déjà joués dans la série (fearless), par poste
+function burnt(){ if(ui.viewGame!=null) return ""; const S={}, seen=new Set(), add=(n,r)=>{ if(!n||seen.has(n)||!CHAMPS[n]) return; seen.add(n); r=ROLES.includes(r)?r:CHAMPS[n].roles[0]; (S[r]=S[r]||[]).push(n); };
+  live.series.games.forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(a&&STEPS[k][0]==="pick") add(a.name,a.role); })); live.series.locked.forEach(n=>add(n)); if(!seen.size) return "";
+  return `<div class="ser${seen.size>20?" row":""}"><b>Grillés</b>${ROLES.filter(r=>S[r]).map(r=>`<span>${roleIcon(r,15)}${S[r].map(n=>`<i title="${esc(n)}">${av(n,"sm")}</i>`).join("")}</span>`).join("")}</div>`; }
+// Champion qui vient d'être validé : animation d'une demi-seconde. Rien au chargement ni quand plusieurs arrivent d'un coup
+let _lk={}, _lkN=null;
+function lockAnim(d){ if(d!==live.draft) return; const now={}, neu=[]; d.actions.forEach((a,k)=>{ if(a&&a.name){ now[k]=a.name; if(!_lkN||_lkN[k]!==a.name) neu.push(k); } }); if(_lkN&&neu.length===1) _lk={[neu[0]]:Date.now()}; _lkN=now; }
+const lockCls=(k,ro)=>!ro&&_lk[k]&&Date.now()-_lk[k]<600?" lockin":"", lockSt=(k,ro)=>lockCls(k,ro)?` style="--ld:-${Date.now()-_lk[k]}ms"`:"";
+function viewDraft(){ lockAnim(live.draft);
   const d=live.draft, gameNo=Math.max(live.drafterGame||1,live.series.games.length+1);
   const top=`<div class="dtop"><div class="dleft">
     <div class="gtabs">${live.series.games.map((g,k)=>`<button class="gtab ${ui.viewGame===k?"on":""} ${g.result==="W"?"w":g.result==="L"?"l":""}" data-act="viewgame" data-k="${k}">G${k+1}${g.result?(g.result==="W"?" ✓":" ✗"):""}</button>`).join("")}<button class="gtab ${ui.viewGame==null?"on":""}" data-act="viewgame" data-k="-1">Game ${gameNo}</button></div>
     ${ui.viewGame==null?`<div class="seg">${["B","R"].map(s=>`<button data-act="side" data-v="${s}" class="${d.side===s&&sideOk()?"on "+s:""}">${s==="B"?"Blue":"Red"}</button>`).join("")}</div>`:""}
     </div><div class="dmid">${drafterLinked()?"":`<span class="simgrp"><button class="btn sm${ui.sim?" pri":""}" data-act="sim" title="L'outil joue les bans et picks adverses. ↶ Retour le met en pause.">Adversaire auto${ui.sim?(ui.simPause?" · en pause":" · actif"):""}</button><button class="btn sm gear${ui.simMenu?" on":""}" data-act="simmenu" aria-label="Options de l'adversaire auto" title="Options de l'adversaire auto"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2.5v3.3M12 18.2v3.3M2.5 12h3.3M18.2 12h3.3M5.3 5.3l2.3 2.3M16.4 16.4l2.3 2.3M5.3 18.7l2.3-2.3M16.4 7.6l2.3-2.3"/></svg></button>${ui.simMenu?simMenuHtml():""}</span>`}${ui.confirmNew?`<span class="muted">${live.series.sim?"Effacer la simulation et repartir de zéro ?":"Archiver la série et repartir de zéro ?"}</span><button class="btn sm pri" data-act="newseries">Oui</button><button class="btn sm" data-act="cancelnew">Non</button>`:`<button class="btn sm" data-act="newseries" title="Archive la série en cours (la préparation adverse est gardée)">Nouvelle série</button>`}</div>
-    <div class="subp">${ROLES.filter(r=>prep.lineup[r]!==DEF_LINEUP[r]).map(r=>`<button data-act="goprep" title="Remplaçant : se change dans Préparation">${roleIcon(r,14)}${esc(prep.lineup[r])}</button>`).join("")}</div></div>`;
+    <div class="dright">${burnt()}<div class="subp">${ROLES.filter(r=>prep.lineup[r]!==DEF_LINEUP[r]).map(r=>`<button data-act="goprep" title="Remplaçant : se change dans Préparation">${roleIcon(r,14)}${esc(prep.lineup[r])}</button>`).join("")}</div></div></div>`;
   if(ui.viewGame!=null){ const g=live.series.games[ui.viewGame];
     return top+`<section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,true)}</div>${boardCol("R",g,true)}</section>`; }
   return top+`<section class="arena">${boardCol("B",d)}<div class="center${drafterLinked()?" linked":""}">${sideOk()?mStrip(d)+viewCenter():sidePrompt()}</div>${boardCol("R",d)}</section>`+(ui.scout?scoutModal():"");
@@ -325,7 +339,7 @@ function viewCenter(){
   if(i===-1) return safe(finalHtml,d,false);
   const [t,s]=STEPS[i], ours=s===d.side, editing=ui.edit!=null;
   const who=editing?"CORRECTION":(ours?ourName():theirName());
-  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}" style="--dl:-${Date.now()%5000}ms">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
+  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}" style="--dl:-${Date.now()%5000}ms">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span><span class="${clockCls()}" title="Temps restant sur Drafter">${clockHtml()}</span></div>`;
 
   h+=`<div class="lig">${editing?"":safe(compoRow)}${confirmBar()}</div>`; // v4.38 : compos et Confirmer sur une ligne, au même endroit toute la draft
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
@@ -551,7 +565,7 @@ function boardCol(team,d,ro){
   const bans=slots.filter(x=>x.s[0]==="ban"), picks=slots.filter(x=>x.s[0]==="pick");
   const hv=k=>!ro&&!(k===i&&ui.pending)&&ui.hover&&ui.hover.k===k&&!d.actions[k]&&d===live.draft;
   const pv=k=>!ro&&k===i&&ui.pending?ui.pending.name:hv(k)?ui.hover.name:null;
-  const ban=x=>{const a=d.actions[x.k], p=pv(x.k); return `<button class="ban ${x.k===i?"cur":""} ${p?"pv":""}${hv(x.k)?" hov":""}" ${hv(x.k)?`title="${esc(p)} survolé sur Drafter (pas encore validé)"`:""} ${ro?"disabled":""} data-act="editslot" data-k="${x.k}">${p?av(p,"md"):a&&a.miss?`<span class="miss" title="Ban raté">∅</span>`:a?av(a.name,"md"):""}</button>`;};
+  const ban=x=>{const a=d.actions[x.k], p=pv(x.k); return `<button${lockSt(x.k,ro)} class="ban ${x.k===i?"cur":""} ${p?"pv":""}${hv(x.k)?" hov":""}${lockCls(x.k,ro)}" ${hv(x.k)?`title="${esc(p)} survolé sur Drafter (pas encore validé)"`:""} ${ro?"disabled":""} data-act="editslot" data-k="${x.k}">${p?av(p,"md"):a&&a.miss?`<span class="miss" title="Ban raté">∅</span>`:a?av(a.name,"md"):""}</button>`;};
   // Pool restant de l'adversaire : pour chaque rôle encore libre, ses champions les plus joués encore disponibles
   let pools=null, pi=0;
   if(!ro&&team!==d.side){ try{ pools=(prep.players||[]).length?predictEnemy(cfg,live.series,{...d,actions:d.actions.map(a=>a&&a.flex?{...a,flex:false}:a)},prep,prep.lineup,99).map(q=>({...q,list:inPool(q).slice(0,6).map(c=>({name:c.name,why:c.why,danger:c.danger}))})):null; }catch(e){ pools=null; } }
@@ -559,19 +573,20 @@ function boardCol(team,d,ro){
   let ideas=null; const pk0=d.actions.findIndex(a=>!a);
   if(!ro&&team===d.side&&pk0>=0&&pk0<=(team==="B"?6:8)&&sideOk()&&live.draft===d){ try{ ideas=memo("ideas",()=>pickIdeas(cfg,live.series,d,prep.lineup,5)); }catch(e){ ideas=null; } }
   let ii=0; const full=draftComplete(d)&&(ro||i===-1);
+  const num=x=>`<span class="sl">${team}${picks.indexOf(x)+1}</span>`, gl=`--gl:-${Date.now()%1400}ms`;
   const pick=x=>{const a=d.actions[x.k], p=pv(x.k);
     if(!a&&!p&&ideas&&ideas.list.length&&ii<1){ ii++; const R=ideas.kind==="R", go=STEPS[pk0][0]==="pick"&&STEPS[pk0][1]===team, sure=!R||go;
       const c=(x,r)=>`<${go?"button":"span"} class="kc" ${go?`data-act="choose" data-n="${esc(x.name)}" data-r="${r}"`:""} title="${esc(x.name+" · "+ROLE_NAMES[r]+(sure?" · "+x.score:""))}">${av(x.name,"md")}${sure?`<em>${x.score}</em>`:""}</${go?"button":"span"}>`;
-      return `<div class="pk empty kidea${x.k===i?" cur":""}"><b class="kt">${R?"Paires R1-R2":team==="B"?"First pick":"Avec "+esc(d.actions[7].name)}</b><div class="${R?"kpair":"kfp"}">${ideas.list.slice(0,R?3:5).map(y=>R?`<span>${c(y.a,y.roles[0])}${c(y.b,y.roles[1])}</span>`:c(y,y.role)).join("")}</div></div>`; }
+      return `<div class="pk empty kidea${x.k===i?" cur":""}" style="${gl}"><b class="kt">${R?"Paires R1-R2":team==="B"?"First pick":"Avec "+esc(d.actions[7].name)}</b><div class="${R?"kpair":"kfp"}">${ideas.list.slice(0,R?3:5).map(y=>R?`<span>${c(y.a,y.roles[0])}${c(y.b,y.roles[1])}</span>`:c(y,y.role)).join("")}</div></div>`; }
     // un champion présélectionné (pas encore confirmé) occupe la case : il « consomme » la ligne de son rôle pour ne pas décaler les suivantes
     if(!a&&p&&pools&&pools.length>pi){ const rs=CHAMPS[p]?CHAMPS[p].roles:[]; let j=pools.findIndex((q,k)=>k>=pi&&rs[0]===q.role); if(j<0) j=pools.findIndex((q,k)=>k>=pi&&rs.includes(q.role)); if(j<0) j=pi; pools.splice(pi,0,pools.splice(j,1)[0]); pi++; }
     if(!a&&!p&&pools&&pools[pi]){ const q=pools[pi++];
-      return `<div class="pk empty pred ${x.k===i?"cur":""}"><div class="prl">${ROLE_NAMES[q.role]}${q.player?` · ${esc(q.player)}`:""}</div><div class="prb">${q.list.length?q.list.map(c=>`<span class="prc${c.danger?" dgr":""}" title="${esc((c.danger?"⚠ Dangereux pour nous · ":"")+c.name+" · "+(c.why||[]).slice(0,3).join(" · "))}">${av(c.name,"md")}</span>`).join(""):'<span class="muted">pool épuisé</span>'}</div></div>`; }
-    if(!a&&!p) return `<div class="pk empty ${x.k===i?"cur":""}"></div>`;
+      return `<div class="pk empty pred ${x.k===i?"cur":""}" style="${gl}">${num(x)}<div class="prl">${ROLE_NAMES[q.role]}${q.player?` · ${esc(q.player)}`:""}</div><div class="prb">${q.list.length?q.list.map(c=>`<span class="prc${c.danger?" dgr":""}" title="${esc((c.danger?"⚠ Dangereux pour nous · ":"")+c.name+" · "+(c.why||[]).slice(0,3).join(" · "))}">${av(c.name,"md")}</span>`).join(""):'<span class="muted">pool épuisé</span>'}</div></div>`; }
+    if(!a&&!p) return `<div class="pk empty ${x.k===i?"cur":""}" style="${gl}">${num(x)}${x.k===i&&team===d.side?`<span class="left">${openRoles(teamPicks(d,team)).map(r=>roleIcon(r,40)).join("")}</span>`:""}</div>`;
     if(a&&a.miss&&!p) return `<div class="pk miss ${x.k===i?"cur":""}" ${ro?"":`data-act="editslot" data-k="${x.k}" title="Clique pour indiquer le champion"`}><span class="miss">∅</span><div class="pki"><span class="muted">Pick raté : clique pour corriger</span></div></div>`;
     if(p) return `<div class="pk cur pv${hv(x.k)?" hov":""}">${splash(p)}${av(p,"xl")}<div class="pki"><span class="nm">${esc(p)}</span><span class="muted">${hv(x.k)?"survolé sur Drafter":"à confirmer"}</span></div></div>`;
     const bk=full&&team===d.side;
-    return `<div class="pk rl-${a.role||""} ${x.k===i?"cur":""}${bk?" bk":""}">${splash(a.name)}<button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}</span>
+    return `<div${lockSt(x.k,ro)} class="pk rl-${a.role||""} ${x.k===i?"cur":""}${bk?" bk":""}${lockCls(x.k,ro)}">${splash(a.name)}${num(x)}<button class="pkb" ${ro&&!bk?"disabled":""} data-act="${bk?"bld":"editslot"}" data-k="${x.k}" title="${bk?"Voir le build adapté à la draft":"Corriger"}">${av(a.name,"xl")}${bk?'<i class="bkb">build</i>':""}</button><div class="pki"><span class="nm">${esc(a.name)}</span>
       <div class="pkrow">${ro?`<span class="muted">${ROLE_NAMES[a.role]||""}</span>`:`<select data-act="role" data-k="${x.k}" ${!a.lock&&a.p?`title="${esc(`${ROLE_NAMES[a.role]} : ${pct(a.p[a.role])} de chances. Change-le s'il est faux.`)}"`:""}>${ROLES.map(r=>`<option value="${r}" ${a.role===r?"selected":""}>${ROLE_NAMES[r]}</option>`).join("")}</select>`}</div>${showFlex(a)?`<div class="fxl" title="${esc(flexWho(a)||"D'après la solo Q, les pros et leurs autres picks")}">${flexTxt(a)}</div>`:""}</div>
       ${ro?"":`<button class="flex ${a.flex?"on":""}" data-act="flex" data-k="${x.k}" title="${a.flex?"Rôle incertain : clique pour garder "+ROLE_NAMES[a.role]:"Marquer ce rôle comme incertain"}">*</button>`}</div>`;};
   const name=d.side===team?ourName():theirName();
