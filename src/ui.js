@@ -397,7 +397,7 @@ function pickBubbles(wait){
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
   const LP=lastPickInfo(), LT=LP?lastPickTip(LP):null, ord=Object.keys(r); if(LP&&!LT.near){ ord.sort((a,b)=>(a===LP.now.r?-1:a===LP.keep.r?1:0)-(b===LP.now.r?-1:b===LP.keep.r?1:0)); }
   const tag=role=>!LP||LT.near?"":role===LP.now.r?`<i class="rtag now" title="${esc(LT.tip)}">À prendre</i>`:role===LP.keep.r?`<i class="rtag keep" title="${esc(LT.tip)}">À garder</i>`:"";
-  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
+  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny" title="Anneau bleu : comble ce manque (hors pool compris)">${gaps.map(g=>`<span class="gapc"><i></i>Manque ${FAMS[g].s}</span>`).join("")}</div>`:"");
   return banner+ord.map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b>${tag(role)}</div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false,wait)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }

@@ -4,6 +4,7 @@ Chaque version résume ce qui a été ajouté ou changé concrètement. Les poin
 
 ## v4.35 (25/12)
 - Côté rouge, 4e pick : la phrase « Garde le … pour la fin » disparaît. Le poste à prendre passe en première ligne (étiquette « À prendre »), celui à garder en dernière (« À garder ») ; le détail chiffré est dans l'infobulle de l'étiquette. Notes inchangées.
+- Manques de compo : « Il manque à notre … → en bleu (hors pool compris) » devient un rond bleu « Manque dive » par manque ; l'explication passe dans l'infobulle.
 - « Counter » sous un pick : seulement s'il bat son vis-à-vis direct quand celui-ci est connu. Sinon le duel croisé (ex. ADC contre leur support) peut l'afficher. Le calcul garde tous les duels.
 - Hors pool jamais joué en pro à ce rôle (< 10 games) : sa méta, venue du solo Q seul, est tirée à moitié vers le neutre (ex. Katarina ADC 92 → 91).
 
