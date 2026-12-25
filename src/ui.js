@@ -995,7 +995,9 @@ document.addEventListener("click",e=>{
       c.games=c.games.filter((g,i,A)=>g.actions.some(Boolean)&&!A.slice(0,i).some(h=>JSON.stringify(h.actions)===JSON.stringify(g.actions))); c.cids=c.games.map(g=>g.actions.filter((x,i)=>x&&x.name&&STEPS[i][0]==="pick").map(x=>KEY[x.name]||0));
       const bl=new Blob([JSON.stringify({v:1,serie:c})],{type:"application/json"}), a=document.createElement("a");
       a.href=URL.createObjectURL(bl); a.download="bbj-serie-"+c.id+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-      flash("Série enregistrée dans Téléchargements : lance « Importer les series » (dossier BBJ) pour importer les parties"); }
+      // v4.36 : lance l'import une seule fois sur le PC (lien bbj-import://, « Installer import Fin de serie.bat »). Sans lien installé, rien ne se passe : « Importer les series » marche toujours à la main
+      setTimeout(()=>{ const l=document.createElement("a"); l.href="bbj-import://serie"; document.body.appendChild(l); l.click(); l.remove(); },1500);
+      flash("Série enregistrée : l'import se lance sur le PC (sinon « Importer les series » dans le dossier BBJ)"); }
     catch(e){ const a=document.createElement("a"); a.href="bbj-export://run?n="+n+sp; document.body.appendChild(a); a.click(); a.remove(); }
     clearPrep(); flash("Série enregistrée dans Téléchargements · profils adverses retirés"); ui.tab="hist"; render(); }
   else if(act==="hdelno"){ ui.delS=null; render(); }

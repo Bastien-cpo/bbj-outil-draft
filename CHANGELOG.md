@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.36 (25/12)
+- « Fin de série » lance l'import sur le PC (lien bbj-import://, à installer une fois avec « Installer import Fin de serie.bat ») : une seule passe, rien ne tourne en arrière-plan. Sans lien installé, « Importer les series » marche toujours à la main. Notes inchangées.
+
 ## v4.35 (25/12)
 - Côté rouge, 4e pick : la phrase « Garde le … pour la fin » disparaît. Le poste à prendre passe en première ligne (étiquette « À prendre »), celui à garder en dernière (« À garder ») ; le détail chiffré est dans l'infobulle de l'étiquette. Notes inchangées.
 - Manques de compo : « Il manque à notre … → en bleu (hors pool compris) » devient un rond bleu « Manque dive » par manque ; l'explication passe dans l'infobulle.
