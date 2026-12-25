@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.32)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.33)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -62,7 +62,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 ### Échelle (v3.15, nos conseils)
 - La note est d'abord un nombre libre `x` : 55 (neutre) + écart × 170, + jusqu'à 3 par vrai argument, progressif (lane, synergie, counters ; 9 au plus), + counters entre rôles, + risque de réponse, + bonus et malus du tableau ci-dessous. Le classement suit `x`.
 - `noteOf` l'affiche. Picks 1 à 3 : exacte jusqu'à 80, puis de plus en plus serrée vers 94. Picks 4 et 5 (v4.18) : deux repères mesurés sur 52 drafts (`NOTE_REF`), le meilleur conseil habituel vaut 88 et le milieu de nos pools 55, 94 au plus ; l'ordre ne change pas.
-- **Lane perdante** (v4.18) : si le vis-à-vis est connu et que le duel est sous 50 %, la note s'arrête à 89 (`loseMax`). Seule exception : l'anti-dash contre 3 dashs avec un duel au-dessus de 49 %.
+- **Lane perdante** (v4.18) : si le vis-à-vis est connu et que le duel est sous 50 %, la note s'arrête à 89 (`loseMax`). Seule exception : l'anti-dash contre 3 dashs avec un duel au-dessus de 49 %. Même plafond quand les counters entre rôles atteignent −2 au total (v4.33).
 - **Mention « Exceptionnel »** (`excWhy`, v3.38) : elle dépend de cette draft, jamais des autres scores, et ne change pas la note. Il faut `x` ≥ 80 (une note ≥ 88 aux picks 4 et 5), au moins un pick à nous, aucune alerte de counter ou de synergie, et un déclencheur : anti-dash contre 3 champions à dash ; sinon, avec un pick qui va avec les nôtres (synergie ≥ 0,6, ou compo sans faiblesse aux picks 4-5), 2 de leurs picks battus hors de sa lane (somme ≥ 2,5) ou une lane à 54 % et plus. Seul l'anti-dash ajoute des points après l'échelle : 2 par dash, 98 au plus.
 - **Risque de réponse** (`crossRisk`) : champions courants des autres rôles, encore disponibles, qui gênent ce pick, comparé à la moyenne du rôle pour les mêmes rôles adverses ouverts. 6 points par point de winrate, × part des picks adverses à venir.
 - **Alertes** : tirées des champions déjà pickés ou bannis. Aux picks 4-5, deux alertes au plus, faiblesses générales comprises.
@@ -78,7 +78,7 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 | Anti-AP / anti-AD contre une compo mono-dégâts | 0 à +6, progressif : de 50 à 60 % d'AP, de 56 à 72 % d'AD (v4.18) | |
 | Lane plus exposée que nos autres rôles ouverts, dès le 3e pick, s'il nous reste un tour de pick (v4.8, tous les rôles) | 0 à −8 | 4 × écart de `laneRisk` ; réduit si un flex adverse est peut-être déjà sur la lane. Adversaire auto : −8 au top seulement |
 | Duel exact perdu à chaque fois chez nous (`lessonPen`, v4.9) : 2 games ou plus, titulaire, lane à −500 or ou pire à 15 min | jusqu'à −5 | moitié en jungle et en bot ; dépend de l'ampleur, du nombre de games et de leur ancienneté |
-| Jarvan IV avant leurs carries (`j4Pen`, v4.9) | −4 par carry adverse inconnu (mid, ADC) | 0 dès qu'un carry sans dash est montré. Choix, pas une mesure |
+| Jarvan IV avant leurs carries (`j4Pen`, v4.9) | −4 par carry adverse inconnu (mid, ADC) | 0 dès qu'un carry sans dash est montré (sauf Taliyah, son E punit les dashs). Choix, pas une mesure |
 | Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
 | Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
@@ -129,13 +129,13 @@ Règles de classement de Bastien :
 - **Prédiction** (`enemyCandidates`) : 60 % pool, 40 % contexte, plus la lecture de leurs bans, leurs habitudes contre notre laner et les counters directs. Joueur scouté : 0 game ×0,25, 1 à 4 games ×0,6. Dès qu'il a un champion à son rôle, ses champions d'un autre rôle ne comptent plus. Compo à plus de 75 % d'un seul type de dégâts ×0,45.
 - Un champion déjà joué ou banni ne justifie jamais un ban.
 - **Bans 1-3** (`banPlan`) : confort du compte (volume, winrate, KDA, part de ses games). Montent : one-trick, bat nos conforts (≥ 15 games et ≥ 58 %), flex de deux joueurs, meilleur joueur, préparé par leurs bans. Descendent : contrable par nous.
-- **Bans 4-5** (`recommendBans`) : probabilité du pick × danger pour nous. Danger = counters de nos picks, duos à casser, outil qui leur manque (`banStrategy`), enfermement en un type de dégâts. Nos conforts S/A sont réduits, sauf duo adverse très fort.
+- **Bans 4-5** : voir « Bans, v4.33 » plus bas.
 - **Postes d'un ban** (`realRoles`, v3.29) : 10 % de ses games ou plus au poste, en solo Q ou chez les pros. Au survol, `banHits` montre qui il contre chez nous (nos picks, sinon nos S/A disponibles) aux postes encore ouverts en face ; sans effet sur la note aux bans 4-5.
 - **Mono-plan** (v3.29) : alerte et malus à partir du 4e pick (1 792 compos pro alertées au 3e pick : +1,7 % ±2,3 contre l'attendu, aucun effet négatif).
 - **Choix d'équipe** (`banMod`) : enchanteurs ×0,55 en ban, champion jamais vu en pro ×0,92.
 
 ## 6. Adversaire auto et analyse finale
-**Bans 4-5** (v4.20) : un groupe par rôle encore ouvert chez eux, 4 bans par rôle s'il en reste 2, 3 s'il en reste 3 (un flex non tranché garde ses rôles ouverts) ; le numéro est la priorité tous rôles confondus. Leur counter probable de notre pick compte en pente (jusqu'à 0,35 à 52 %). Nous en rouge : bonus jusqu'à 0,5 quand la moyenne de nos 2 meilleurs duels contre ce champion passe de 53 à 50 %.
+**Bans 4-5** (v4.33) : une seule ligne de priorité, leurs picks probables (`inPool`) : 5 par rôle ouvert s'il en reste 2, 4 s'il en reste 3 (un flex non tranché garde ses rôles ouverts). Or sur les 2 premiers numéros.
 
 **Flex de l'adversaire auto** (`simFlexCost`, v4.20) : prendre un rôle qui dévoile son flex coûte jusqu'à 8 (doute perdu) + 12 (rôle peu joué par leur joueur), coût plein à 50 % de winrate dans le duel, nul à 52 %.
 
@@ -180,7 +180,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
 | Méta et évolution depuis les Worlds | `src/meta.js`, `src/data.js` | lolalytics Diamant+, patch seul |
 | Matchups (12 512 lignes, sans écart minimum depuis la v4.18) | `src/gen4.js` | lolalytics Diamant+, 30 jours, écart propre au matchup |
 | Counters entre rôles (10 153 duels) | `src/genbot.js` | lolalytics Diamant+, 30 jours, `tools/croise.py` |
-| Synergies (23 960, sans écart minimum depuis la v4.19) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours. `synVal` y ajoute les duos pro, chaque source pesant selon ses games ; combos connus (`TEAM_SYN`) à parts égales avec la mesure |
+| Synergies (23 960, sans écart minimum depuis la v4.19) et duos bot (897) | `src/gen3.js`, `src/genbot.js` | lolalytics Diamant+, 30 jours. `synVal` y ajoute les duos pro, chaque source pesant selon ses games ; combos connus (`TEAM_SYN`) seulement sous 1 000 games mesurées (v4.33) |
 | Profils de dégâts | `src/gen3.js` | lolalytics Diamant+, 03/12 |
 | Pro : présence, ordre de pick, duos | `src/gen2.js`, `src/gen4.js` | 2025-2026, arrêté aux Worlds |
 | Builds de base | `src/builds.js` | OP.GG 16.23 (= 26.23) |
@@ -200,3 +200,7 @@ Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de
 **Interface, v4.22** : `lastPick` compare, au 4e pick rouge, le duel moyen si on se montre et si on répond, pour chaque poste restant. `lanesNow` affiche les duels connus aux picks 4-5. `banPitch` donne les raisons d'un ban dans la Préparation. `seenBefore` reconnaît un joueur par l'empreinte de son pseudo. Aucun des quatre ne change une note.
 
 **Bans, v4.24** (`banValue`, appelé par `recommendBans` ; `bansMeta` = ancien calcul, gardé pour les 3 premiers bans sans fiche adverse et pour les raisons de compo). Gain = chance que le champion sorte × (menace − menace de ce qu'il jouerait à la place). Menace : duel 0,8 par point, duel entre postes 0,45, synergie 0,5, maîtrise du joueur selon la part de ses games, force du moment 0,5, présence solo Q et pro (`BAN_META`). Niveau du joueur visé (v4.26, `LV_K` 2,5) : gain × 2,5 à 400 LP au-dessus de la moyenne de leur équipe, ÷ 2,5 à 400 LP en dessous, malus effacé pour un OTP (50 % de ses games) ; environ 30 % de la décision. Coût : `BAN_OWN` 1,5 partagé sur les champions S et A de notre joueur avant nos picks, puis l'écart avec notre 2e choix. `PRO_LOW` : moins de 60 games pro, gain réduit, surtout en jungle. Mesuré : 13 bans sur 16 d'un exercice, 10 sur 15 de nos vrais premiers bans (ancien : 8 et 10). `BAN_META`, `BAN_OWN` et `PRO_LOW` sont des choix, pas des mesures. `PROTECT` : étiquette seule.
+
+**Bans, v4.33** (`banValue`, à partir de nos 3 picks). 1) Réponse : `ans` = nos S-tiers disponibles qui battent le champion (pleins à 51,3 %), divisés par les bans qu'il leur reste plus un ; gain × (1 − 0,9 `ans`) au top et au mid, 0,5 ailleurs ; « On le bat » dès 0,8, jamais dans les 2 premiers tant qu'un autre ban rapporte. Notre réponse bannie : jusqu'à +50 %. 2) Enfermement (`dmgShare`) : part d'AP finale en prenant, à leurs autres postes ouverts, le plus équilibrant de leurs 6 picks probables ; 0 point jusqu'à 7,5 points d'écart autour de 47,5 %, 3 points à 22,5, × 4/3 si un de nos postes ouverts a un champion `ANTI_AP` ou `ANTI_AD` ; retire de l'intérêt au champion concerné, n'en donne pas aux autres. Mesuré sur 12 781 games pro : −2,8 (±2,1) au-dessus de 60 % d'AP, −1,5 (±1,9) de 25 à 35 %. Les dosages de 1) et le × 4/3 sont des choix.
+
+**Synergie, v4.33** : un duo pro déjà mesuré dans `synVal` n'a plus de bonus (`duoAdj`), adversaire auto compris ; `teamDuoAdj` × 0,5 pour nous.

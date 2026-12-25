@@ -211,9 +211,9 @@ function synVal(cfg,a,ra,b,rb){
   const L=(_synIdx[a+"|"+b]||[]).filter(x=>(!x.pr||!ra||x.pr===ra)&&(!x.qr||!rb||x.qr===rb));
   if(!L.length){ const bk=ra==="A"&&rb==="S"?a+"+"+b:ra==="S"&&rb==="A"?b+"+"+a:null, bv=bk&&BOT_SYN[bk]; return bv?{v:bv.v, src:`Diamant+ ${bv.n*100} g. (botlane)`, n:1}:null; }
   // Solo Q et pro réunies, chaque source pèse selon ses games (v4.19) : une synergie pro mesurée sur une moitié des 12 781 games ne se retrouve pas dans l'autre (corrélation 0,03), ses 100 à 200 games ne suffisent pas. Chaque écart est déjà ramené vers 0 par g/(g+300) : on l'annule avant d'additionner
-  const D=L.filter(x=>x.g), M=L.filter(x=>!x.g), avg=A=>A.reduce((s,x)=>s+x.v,0)/A.length; // M : combos connus et ajouts à la main, à parts égales avec les mesures
+  const D=L.filter(x=>x.g), nD=D.reduce((t,x)=>t+x.g,0), M=L.filter(x=>!x.g&&(x.src!=="pro"||nD<1000)), avg=A=>A.reduce((s,x)=>s+x.v,0)/A.length; // M : ajouts à la main, à parts égales avec les mesures ; combos connus seulement sous 1 000 games mesurées (v4.33 : sinon la même synergie compte deux fois)
   const mes=D.length?D.reduce((s,x)=>s+x.v*(x.g+300),0)/(D.reduce((s,x)=>s+x.g,0)+300):null, v=mes==null?avg(M):M.length?(mes+avg(M))/2:mes;
-  return {v:Math.round(v*10)/10, src:L.map(x=>x.src).join(" + "), n:L.length};
+  return {v:Math.round(v*10)/10, src:D.concat(M).map(x=>x.src).join(" + "), n:L.length};
 }
 // Poids d'une synergie selon les rôles : botlane (ADC+support) = toute la lane ensemble ; jungle avec chaque lane (top moins gangké aujourd'hui) ; mid+support ;
 // les autres paires (ADC+top, top+mid…) ne se croisent qu'en teamfight → presque rien
@@ -225,8 +225,8 @@ function synergy(cfg,c,role,allies){
   allies.forEach(a=>{ const x=synVal(cfg,c,role,a.name,a.role);
     const d=provenDuo(cfg,c,role,a.name,a.role);
     const w=synRoleW(role,a.role);
-    if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?duoAdj(pd):d==="solo Q"&&!SIMW?0:3 /* duo solo Q : sa synergie mesurée est déjà ajoutée plus bas, la même statistique ne compte pas deux fois */; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
-    s+=teamDuoAdj(c,role,a.name,a.role)*w; // duo déjà joué par l'équipe : compte dans le score, sans affichage
+    if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?(x&&/ pro \d/.test(x.src)?0:duoAdj(pd)):d==="solo Q"&&!SIMW?0:3 /* duo solo Q : sa synergie mesurée est déjà ajoutée plus bas, la même statistique ne compte pas deux fois */; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
+    s+=teamDuoAdj(c,role,a.name,a.role)*(SIMW?1:0.5)*w; // duo déjà joué par l'équipe : compte dans le score, sans affichage
     if(!x) return;
     s+=x.v*w; if(Math.abs(x.v)>=1&&w>=0.6) (x.v>0?why:bad).push(a.name+" "+(x.v>0?"+":"")+x.v+"%"); });
   return {v:clamp01(0.5+s/10), why, bad, duos};
@@ -372,7 +372,7 @@ const lessonPen=(h,role)=>h.sg>=2&&!h.sw&&h.gd/h.sg<=-500?5*Math.min(1,h.sr/3)*M
 // Jarvan IV (règle de Bastien) : il perd en valeur tant que leurs carries peuvent encore prendre un dash, plus rien dès qu'un carry sans dash est montré
 const J4_PEN=4, TOP_ALERT=4; // écart de winrate du counter qui déclenche l'alerte de top en blind (2,5 s'il est un pick probable de leur joueur)
 function j4Pen(c,role,ctx){ if(SIMW||c!=="Jarvan IV"||role!=="J") return 0;
-  if((ctx.enemies||[]).some(e=>e.roles.every(r=>r==="M"||r==="A")&&(NODASH.has(e.name)||NODASH_SPEED.has(e.name)))) return 0;
+  if((ctx.enemies||[]).some(e=>e.roles.every(r=>r==="M"||r==="A")&&e.name!=="Taliyah"/* son E punit les dashs */&&(NODASH.has(e.name)||NODASH_SPEED.has(e.name)))) return 0;
   return J4_PEN*(ctx.theirOpen||[]).filter(r=>r==="M"||r==="A").length; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
@@ -550,6 +550,7 @@ function scorePick(cfg,c,role,ctx){
   // Lane connue et perdante : la note s'arrête à 89, « très bon pick » (90+) demande de ne pas perdre sa lane (v4.18, Bastien). Seule exception, l'anti-dash quand la lane est presque à égalité
   const foe=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role), foeW=foe?laneWR(ctrIndex(cfg),c,foe.name,role):null;
   if(!SIMW&&foeW!=null&&foeW<50&&!(dashN>=3&&foeW>49))score=Math.min(score,loseMax(n));
+  if(!SIMW&&cx.v<=-2) score=Math.min(score,loseMax(n)); // v4.33 : même plafond quand il craint nettement leurs autres picks (même seuil que l'alerte « Craint »)
   const x=score, exc=excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,n,x,alert); if(!SIMW) score=noteOf(x,n);
   if(exc&&dashN>=3) score=Math.min(98,score+2*dashN); // la mécanique vaut plus que ses duels pris un par un : +6 pour 3 dashs, +8 pour 4, +10 pour 5
   if(exc) args.unshift("★ Exceptionnel : "+exc), args.splice(3);
@@ -685,6 +686,8 @@ function teamDmg(known,dists){ let M=0,T=0,W=0;
 function enemyDists(cands){ return cands.map(R=>{ const L=R.list.slice(0,10).filter(x=>x.s>0), S=L.reduce((t,x)=>t+x.s*x.s,0)||1; return {role:R.role, list:L.map(x=>({name:x.name,p:x.s*x.s/S}))}; }); }
 const ANTI_AP=new Set(["Galio","Kassadin"]), ANTI_AD=new Set(["Malphite","Rammus","Jax"]);
 // ---- Prédiction des picks adverses restants ----
+// Picks probables sans sortir du pool du joueur quand on a sa fiche (v4.33)
+const inPool=R=>{ const L=R.list.slice().sort((a,b)=>b.s-a.s), P=L.filter(x=>x.pg>0); return P.length?P:L; };
 function predictEnemy(cfg,series,draft,prep,lineup,k=4){ return enemyCandidates(cfg,series,draft,prep,lineup).map(x=>({...x,list:x.list.slice(0,k)})); }
 function enemyCandidates(cfg,series,draft,prep,lineup){
   const us=draft.side, them=us==="B"?"R":"B";
@@ -938,6 +941,11 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
   // Niveau du joueur visé (v4.26, Bastien : un quart à un tiers de la décision ; vrai OTP moins bien classé : rien à perdre). LP et pic comparés à la moyenne de leur équipe : ×LV_K à +400 LP, ÷LV_K à −400 (choix, non mesuré)
   const LP=P.map(p=>playerStrength(p).lp).filter(x=>x!=null), lpM=LP.reduce((t,x)=>t+x,0)/(LP.length||1);
   const lvK=(pl,sh)=>{ const lp=pl&&playerStrength(pl).lp; if(lp==null) return 1; const d=Math.max(-1,Math.min(1,(lp-lpM)/400)); return LV_K**(d<0?d*(1-Math.min(1,sh/0.5)):d); };
+  const known=theirs.map(t=>({name:t.name,role:t.flex?null:t.role})), dmgShare=(c,r)=>{ // part d'AP dans le meilleur des cas pour eux (Bastien, 25/12) : à chaque autre poste ouvert, le pick de leurs 6 plus probables qui équilibre le mieux
+    const far=k=>Math.abs(k-0.475), sh=X=>{ const D=teamDmg(X); return D.ap+D.ad?D.ap/(D.ap+D.ad):0.5; }; let best=null;
+    const go=(X,Q)=>{ if(!Q.length){ const k=sh(X); if(!best||far(k)<far(best.k)) best={k,by:X.slice(known.length+1).map(y=>y.name)}; return; } const L=inPool(Q[0]).filter(y=>!X.some(z=>z.name===y.name)).slice(0,6); if(!L.length) return go(X,Q.slice(1)); L.forEach(y=>go(X.concat([{name:y.name,role:Q[0].role}]),Q.slice(1))); };
+    go(known.concat([{name:c,role:r}]),E.filter(Q=>Q.role!==r)); return best; },
+    antiOK=S=>ROLES.some(r=>!ours.some(o=>o.role===r)&&poolOf(cfg,lineup[r],r).some(b=>S.has(b)&&!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[r],r,b)))), aAP=antiOK(ANTI_AP), aAD=antiOK(ANTI_AD);
   E.forEach(R=>{ const r=R.role, pl=P.find(p=>p.role===r), mine=ours.find(o=>!o.flex&&o.role===r), all=pl?(pl.all||pl.list):[], tot=all.reduce((t,x)=>t+x.g,0), avg=tot?all.reduce((t,x)=>t+x.g*(x.wr==null?50:x.wr),0)/tot:50;
     const pool=mine?[]:poolOf(cfg,lineup[r],r).filter(b=>!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[r],r,b)));
     const L=R.list.map(x=>{ const c=x.name, m=metaInfo(c,r), ps=PRO_SLOT[c+"|"+r], pop=(m.off?0:(m.pres||0)/15)+(ps?ps.n/60:0)+0.05, /* avec fiche : prédiction × racine des games */ w=pl?x.s*Math.sqrt(x.pg+1):pop*x.s;
@@ -954,10 +962,12 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
         const o1=(OPGG[c]||{})[r], pk=o1?(o1.m||o1.e)[1]:0, rare=sh*(1-Math.min(1,pk/6))*3; /* rare en solo Q mais très joué par lui : on ne sait pas le jouer (idée de Bastien, poids non mesuré) */ if(rare>=0.2) T.push([rare,`Rare en solo Q (${f1(pk)} %) : on le connaît mal`]); }
       if(m.wr!=null&&!m.off) T.push([0.5*(m.wr-50),`${m.wr>=50?"Fort":"Faible"} en ce moment : ${f1(m.wr)} %`]);
       if(m.wr!=null&&!m.off) T.push([0.6*BAN_META*(Math.min(1,Math.sqrt((m.pres||0)/20))+(ps?Math.min(1,Math.sqrt(ps.n/150)):0)-0.9),"Très méta : jouable dans beaucoup de compos"]); // idée de Bastien : ce qui va partout est ce qui est méta
-      return {c,w,T,v:T.reduce((t,y)=>t+y[0],0)}; });
+      // Dégâts d'un seul type (idée de Bastien, 25/12) : un pick qui les y enferme nous arrange. Même pente pour l'AP et l'AD autour de 47,5 %. 12 781 games pro : au-dessus de 60 % d'AP −2,8 points (±2,1), de 25 à 35 % −1,5 (±1,9). Un tiers de plus si un de nos postes ouverts a un champion fait pour ça (Malphite contre l'AD, Galio contre l'AP) : 6 points de note ≈ 1 point de victoire
+      let mz=0; if(theirs.length>=3){ const B=dmgShare(c,r), k=B.k, ap=k>0.5; mz=3*clamp01((Math.abs(k-0.475)-0.075)/0.15)*((ap?aAP:aAD)?4/3:1); T.push([-mz,`Les enferme en ${ap?"AP":"AD"} : au moins ${Math.round(100*(ap?k:1-k))} %${B.by.length?` même avec ${B.by.join(" et ")}`:""}`]); }
+      return {c,w,T,mz,v:T.reduce((t,y)=>t+y[0],0)+mz}; });
     const W=L.reduce((t,x)=>t+x.w,0)||1; L.forEach(x=>x.p=0.8*x.w/W); const V=L.reduce((t,x)=>t+x.p*x.v,0)/0.8, o=open(r);
-    L.forEach(x=>{ const rest=L.filter(y=>y!==x), wr=rest.reduce((t,y)=>t+y.w,0)||1, next=rest.reduce((t,y)=>t+y.w*y.v,0)/wr, alt=rest.slice().sort((a,b)=>b.p-a.p)[0];
-      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:lvK(pl,tot?((all.find(y=>y.c===x.c)||{g:0}).g/tot):0)*o*x.p*(x.v-next),alt:alt&&alt.c,why:x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0]).map(y=>y[1]),T:x.T}); }); });
+    L.forEach(x=>{ const rest=L.filter(y=>y!==x), wr=rest.reduce((t,y)=>t+y.w,0)||1, lock=Math.max(0,x.mz-rest.reduce((t,y)=>t+y.w*y.mz,0)/wr) /* retire de l'intérêt à bannir ce qui les enferme, sans en donner aux autres */, next=rest.reduce((t,y)=>t+y.w*y.v,0)/wr, alt=rest.slice().sort((a,b)=>b.p-a.p)[0];
+      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:lvK(pl,tot?((all.find(y=>y.c===x.c)||{g:0}).g/tot):0)*o*x.p*(x.v-next-lock),alt:alt&&alt.c,why:[...x.T.filter(y=>x.mz>=1&&/^Les enferme/.test(y[1])),...x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0])].map(y=>y[1]),T:x.T}); }); });
   // Un champion joué par deux de leurs joueurs : un seul ban coupe les deux
   const by={}; out.forEach(x=>{ const y=by[x.name]; if(!y){ by[x.name]=x; return; } const [a,b]=x.gain>y.gain?[x,y]:[y,x]; if(b.gain>0.05){ a.gain+=b.gain; a.why.unshift(`Flex : ${ROLE_NAMES[a.role].toLowerCase()} ou ${ROLE_NAMES[b.role].toLowerCase()}`); } by[x.name]=a; }); const all1=Object.values(by);
   // OTP d'un champion presque absent en pro : moins gênant en équipe, surtout en jungle (avis de Bastien, poids non mesuré ; Shaco : 18 games pro sur 12 781)
@@ -967,7 +977,18 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
   else try{ Object.values(recommendPicks(cfg,series,draft,lineup,3)).forEach(Q=>{ const L=Q.list.filter(x=>!x.offpool), z=L.length>1&&by[L[0].name]; if(z){ z.cost=(L[0].x-L[1].x)/6; z.gain-=z.cost; z.why.push("Notre meilleur pick du moment"); } }); }catch(e){}
   // Phase 2 : garder les raisons de compo (ce qui comble ou renforce leur plan) et la lecture de leurs bans
   if(theirs.length>=3||ours.length>=3) bansMeta(cfg,series,draft,prep,lineup,60).forEach(m=>{ const z=by[m.name]; if(!z) return; z.fam=m.fam; (m.why||[]).filter(w=>/^(Compléterait|Renforcerait|Enferme|Ils ont banni|Banni par eux|Nous a souvent|Contre nos)/.test(w)).slice(0,2).forEach(w=>z.why.splice(1,0,w)); });
-  const cnt={}, per=E.length<=2?4:E.length===3?3:Math.max(2,Math.floor(9/E.length)); return all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:(cnt[x.role]=(cnt[x.role]||0)+1)<=per})).filter(x=>ours.length<3||x.head).slice(0,n); }
+  // Bans 4-5 : un pick que nos S-tiers battent n'est pas une priorité, on aura encore une réponse (Bastien, 25/12). Il faut autant de réponses que de bans qu'il leur reste, plus une. Réduction de 90 % au plus sur une lane, 50 % en jungle et en bot où le duel décide moins (choix, non mesuré)
+  if(ours.length>=3){ const B=draft.actions.map((a,i)=>a&&a.name&&i>=12&&STEPS[i][0]==="ban"&&STEPS[i][1]===them?a.name:null).filter(Boolean), left=STEPS.filter((s,i)=>s[0]==="ban"&&s[1]===them&&!draft.actions[i]).length;
+    all1.forEach(x=>{ const r=x.role; if(ours.some(o=>!o.flex&&o.role===r)) return; const beat=b=>{ const w=laneWR(I,b,x.name,r); return w==null?0:clamp01((w-50)/1.3); }, S=b=>b!==x.name&&tierFor(cfg,lineup[r],r,b)==="S";
+      const Z=poolOf(cfg,lineup[r],r).filter(b=>S(b)&&!un.has(b)).map(b=>[b,beat(b)]).filter(y=>y[1]>0).sort((a,b)=>b[1]-a[1]), lost=B.filter(b=>S(b)&&beat(b)>=0.5);
+      x.ans=Math.min(1,Z.reduce((t,y)=>t+y[1],0)/(1+left)); if(x.gain<=0) return;
+      x.gain*=(1-(r==="T"||r==="M"?0.9:0.5)*x.ans)*(lost.length?1+0.5*(1-x.ans):1); // ils ont banni notre réponse et il nous en reste peu : ils préparent ce pick (+50 % au plus, choix)
+      if(lost.length&&x.ans<0.6) x.why.unshift(`Ils ont banni notre réponse : ${lost.join(", ")}`); else if(x.ans>=0.6) x.why.unshift(`Nos S-tiers le battent : ${Z.slice(0,3).map(y=>`${y[0]} ${f1(laneWR(I,y[0],x.name,r))} %`).join(", ")}`); }); }
+  // Bans 4-5 (v4.33) : exactement leurs picks probables affichés à droite, rangés par ce qu'on gagne à les bannir ; leave = le bannir les pousserait vers mieux, ou c'est notre pick
+  const per=E.length<=2?5:E.length===3?4:3, likely=new Set(); if(ours.length>=3) E.forEach(R=>{ inPool(R).map(x=>by[x.name]).filter(x=>x&&x.role===R.role).slice(0,per).forEach(x=>likely.add(x)); });
+  const out1=all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:likely.has(x),leave:x.gain<=0?(x.cost>0.3?"Notre pick":(m=>m?"Full "+m[1].slice(14,16):"À laisser")(x.T.find(t=>/^Les enferme/.test(t[1])&&t[0]<=-1.5))):x.ans>=0.8&&(x.role==="T"||x.role==="M")?"On le bat":null})).filter(x=>ours.length<3||x.head);
+  // « On le bat » : conseillé, jamais dans les 2 premiers tant qu'un autre ban rapporte (Bastien, 25/12)
+  const w2=out1.filter(x=>x.leave==="On le bat"), o2=out1.filter(x=>x.leave!=="On le bat"); const k=o2.slice(0,2).filter(x=>x.gain>0).length; return [...o2.slice(0,k),...o2.slice(k).concat(w2).sort((a,b)=>b.gain-a.gain)].slice(0,n); }
 // Sans fiche adverse, les 3 premiers bans restent ceux de la méta
 function recommendBans(cfg,series,draft,prep,lineup,n=10){ const ph2=draft.actions.filter((a,i)=>a&&STEPS[i][0]==="pick").length>=6; return ph2||prepPlayers(prep).length?banValue(cfg,series,draft,prep,lineup,n):bansMeta(cfg,series,draft,prep,lineup,n); }
 function bansMeta(cfg,series,draft,prep,lineup,n=10){

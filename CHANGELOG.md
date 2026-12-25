@@ -2,6 +2,15 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.33 (25/12)
+24 listes de picks sur 210, 24 listes de bans sur 70 et 5 choix de l'adversaire auto sur 70 changent.
+- Synergies : chacune ne compte plus qu'une fois. Les duos pros recevaient un bonus en plus de leur mesure, et 21 combos écrits à la main pesaient la moitié malgré des milliers de games mesurées. Bonus des duos de l'équipe divisé par deux. Ex. Jarvan IV avec Orianna, 93 → 86. À revoir : le bonus d'équipe, sur peu de games.
+- Un pick qui craint nettement leurs autres picks (2 points ou plus) s'arrête à 89. Taliyah n'est plus une proie facile pour Jarvan IV.
+- Bans 4-5 : leurs picks probables, 5 par rôle, sur une seule ligne de priorité. Un champion battu par nos S-tiers n'est plus prioritaire ; il le redevient s'ils bannissent notre réponse. À revoir : les dosages, choisis et non mesurés.
+- Bans 4-5 : un pick qui les enferme en AP ou en AD, même avec leur meilleur rééquilibrage, perd de l'intérêt à être banni.
+- 6 picks probables par joueur adverse au lieu de 5, jamais hors de son pool.
+- Cadre animé autour du tour en cours. Early / Late toujours coloré, pâle si l'écart est faible.
+
 ## v4.32 (25/12)
 Affichage seul, aucune note ne change.
 - Draft : traits et titres de BBJ, du centre et de l'adversaire sur la même ligne. Barre de confirmation réduite et centrée : Retour, champion choisi, Confirmer.

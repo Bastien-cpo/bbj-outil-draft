@@ -324,7 +324,7 @@ function viewCenter(){
   if(i===-1) return safe(finalHtml,d,false);
   const [t,s]=STEPS[i], ours=s===d.side, editing=ui.edit!=null;
   const who=editing?"CORRECTION":(ours?ourName():theirName());
-  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
+  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}" style="--dl:-${Date.now()%5000}ms">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
 
   if(!editing) h+=safe(compoRow);
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
@@ -339,7 +339,7 @@ function bubble(x,role,dim,wait){ // wait : pas notre tour, cliquer note ce cham
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
   return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}">
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=keyOf(x); return k?`<span class="kw ${k.neg?"neg":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Rôles des 10 picks, recalculés à chaque étape (v3.31). Un rôle choisi à la main, par un conseil cliqué ou confirmé par Drafter est verrouillé (lock).
 // Adversaire : « flex » avec ses pourcentages tant qu'on n'est pas sûr, puis on tranche toujours au 5e pick. Nous : jamais de flex, sauf bouton *.
@@ -425,8 +425,8 @@ function banBubbles(){
     const pb=STEPS.map((s,k)=>({s,k})).filter(x=>x.k<6&&x.s[0]==="ban"&&x.s[1]===g.side).map(x=>g.actions[x.k]).filter(a=>a&&a.name&&!a.miss).map(a=>a.name);
     const items=pb.filter(n=>!un.has(n)).map(n=>{ const x=r.find(y=>y.name===n); return {...(x||{name:n,why:[]}),rank:x?x.rank:null,score:"–",ring:null,why:[`Banni par nous en game ${G.length}`,...((x&&x.why)||[])]}; });
     if(pb.length) prevRow=`<div class="rrow prevb"><div class="rl"><b>Game ${G.length}</b><span>nos bans 1-3</span></div><div class="bubs">${items.length?items.map(x=>bubble(x,null,false)).join(""):'<span class="muted">déjà bannis ou joués</span>'}</div></div>`; }
-  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b class="rlban">Bans</b>${phase2?"<span>picks 4-5</span>":""}</div>
-    ${phase2&&r.some(x=>x.head)?`<div class="bangs">${ROLES.filter(q=>r.some(x=>x.head&&x.role===q)).map(q=>`<div class="bang" title="${ROLE_NAMES[q]}">${roleIcon(q,18)}${r.filter(x=>x.head&&x.role===q).map(x=>bubble(x,null,false)).join("")}</div>`).join("")}</div>`
+  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b class="rlban">Bans</b></div>
+    ${phase2&&r.some(x=>x.head)?`<div class="brs">${ROLES.filter(q=>r.some(x=>x.head&&x.role===q)).map(q=>`<span title="${ROLE_NAMES[q]}">${roleIcon(q,20)}</span>`).join("")}</div><div class="bangs">${r.filter(x=>x.head).map(x=>`<span class="brl" title="${ROLE_NAMES[x.role]}">${roleIcon(x.role,14)}${bubble(x,null,false)}</span>`).join("")}</div>`
       :`<div class="bubs fill">${r.map(x=>bubble(x,null,false)).join("")}</div>`}</div>`;
 }
 const weDone=()=>teamPicks(live.draft,live.draft.side).length>=5; // nos 5 picks sont faits : plus de score à montrer
@@ -542,7 +542,7 @@ function boardCol(team,d,ro){
   const ban=x=>{const a=d.actions[x.k], p=pv(x.k); return `<button class="ban ${x.k===i?"cur":""} ${p?"pv":""}${hv(x.k)?" hov":""}" ${hv(x.k)?`title="${esc(p)} survolé sur Drafter (pas encore validé)"`:""} ${ro?"disabled":""} data-act="editslot" data-k="${x.k}">${p?av(p,"md"):a&&a.miss?`<span class="miss" title="Ban raté">∅</span>`:a?av(a.name,"md"):""}</button>`;};
   // Pool restant de l'adversaire : pour chaque rôle encore libre, ses champions les plus joués encore disponibles
   let pools=null, pi=0;
-  if(!ro&&team!==d.side){ try{ pools=(prep.players||[]).length?predictEnemy(cfg,live.series,{...d,actions:d.actions.map(a=>a&&a.flex?{...a,flex:false}:a)},prep,prep.lineup,5).map(q=>({...q,list:q.list.map(c=>({name:c.name,why:c.why,danger:c.danger}))})):null; }catch(e){ pools=null; } }
+  if(!ro&&team!==d.side){ try{ pools=(prep.players||[]).length?predictEnemy(cfg,live.series,{...d,actions:d.actions.map(a=>a&&a.flex?{...a,flex:false}:a)},prep,prep.lineup,99).map(q=>({...q,list:inPool(q).slice(0,6).map(c=>({name:c.name,why:c.why,danger:c.danger}))})):null; }catch(e){ pools=null; } }
   // Idées dans notre première case vide (v4.31). Une note n'est affichée que si elle ne bougera plus : first pick dès les bans (1 point d'écart au plus sur 29 drafts), paires seulement une fois leur B1 connu
   let ideas=null; const pk0=d.actions.findIndex(a=>!a);
   if(!ro&&team===d.side&&pk0>=0&&pk0<=(team==="B"?6:8)&&sideOk()&&live.draft===d){ try{ ideas=memo("ideas",()=>pickIdeas(cfg,live.series,d,prep.lineup,5)); }catch(e){ ideas=null; } }
@@ -578,7 +578,7 @@ function compoCard(d,team){ const P=teamPicks(d,team).filter(p=>CHAMPS[p.name]),
   const pr=compProfile(N).p, W=compTags(N).weak, R=planRead(N), us=team===d.side, lo={engage:W.includes("Peu d'engage"),teamfight:W.includes("Teamfight faible")};
   const G=P.map(p=>lateGain(p.name,p.role)).filter(x=>x!=null), late=G.length?Math.round(100*proRank(G.reduce((a,x)=>a+x,0)/G.length,PRO_LATE,G.length)):null;
   const D=teamDmg(P), ap=D&&D.ap+D.ad>0?Math.round(100*D.ap/(D.ap+D.ad)):50;
-  const split=(c,a,b,x,t)=>`<div class="ksplit ${c}" title="${esc(t)}"><i class="${x<=40?"on":""}" style="flex:${Math.max(26,100-x)}">${a}</i><i class="${x>=60?"on":""}" style="flex:${Math.max(26,x)}">${b}</i></div>`;
+  const split=(c,a,b,x,t)=>`<div class="ksplit ${c}" title="${esc(t)}"><i class="${x<50?"on":""}${x>40?" sf":""}" style="flex:${Math.max(26,100-x)}">${a}</i><i class="${x>50?"on":""}${x<60?" sf":""}" style="flex:${Math.max(26,x)}">${b}</i></div>`;
   return `<div class="kpro ${us?"us":"th"}">${R.conf>=0.45?`<div class="kh">Plan<b>${esc(FAMS[R.main].s+(R.second?" + "+FAMS[R.second].s:""))}</b></div>`:""}
     <div class="kfills">${KAX.map(([a,l])=>{ const v=proRank(pr[a]/n,PRO_AXE[a],n); return `<div class="kfill${lo[a]?" lo":v>=.8?" hi":""}" title="${esc(`${l} : plus que ${Math.round(100*v)} % des compos pro`)}"><span>${l}</span><div><i style="width:${Math.round(100*v)}%"></i></div></div>`; }).join("")}</div>
     ${late==null?"":split("kt2","Early","Late",late,"Quand la compo gagne le plus, d'après les winrates selon la durée (solo Q Diamant+)")}${split("kd",`AD ${100-ap}`,`AP ${ap}`,ap,"Dégâts aux champions attendus, hors dégâts bruts")}</div>`; }
@@ -610,7 +610,7 @@ function scoutProfile(p,P){
 const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris</b><p>Ctrl + Maj + B</p></li><li><b>Glisse ce bouton dedans</b><p><a class="btn pri bm" href="javascript:${encodeURIComponent(RELAY_CODE)}">BBJ ➜ Drafter</a></p></li><li><b>Dans la room Drafter, clique le favori</b><p>Autorise les pop-ups la première fois. L'outil s'ouvre à côté et se remplit tout seul.</p></li></ol>
   <p class="ttk">Les games suivantes suivent sans rien faire. Reclique le favori seulement si tu recharges la page Drafter.</p>
   <details><summary>Le bouton ne se glisse pas ?</summary><p>Crée un favori à la main et colle ce texte comme adresse.</p><textarea class="relaycode" readonly>javascript:${esc(encodeURIComponent(RELAY_CODE))}</textarea></details>`],
- ["La draft",()=>`<ol class="ttb"><li><b>Bans 1-3</b><p>Nos bans au centre, nos first picks ou nos paires dans notre première case.</p></li><li><b>Picks</b><p>Nos champions classés par rôle. Survole pour le détail, double-clique pour confirmer.</p></li><li><b>Bans 4-5</b><p>Ce qui gêne le plus notre compo aux rôles qu'il leur reste.</p></li><li><b>Fin de draft</b><p>Les lanes, puis comment jouer la partie. Ensuite : partie suivante ou fin de série.</p></li></ol>
+ ["La draft",()=>`<ol class="ttb"><li><b>Bans 1-3</b><p>Nos bans au centre, nos first picks ou nos paires dans notre première case.</p></li><li><b>Picks</b><p>Nos champions classés par rôle. Survole pour le détail, double-clique pour confirmer.</p></li><li><b>Bans 4-5</b><p>Leurs picks probables aux rôles qu'il leur reste, du ban le plus utile au moins utile. En gris : on le bat, à laisser, ou c'est notre pick.</p></li><li><b>Fin de draft</b><p>Les lanes, puis comment jouer la partie. Ensuite : partie suivante ou fin de série.</p></li></ol>
   <h4>Lire l'écran</h4><div class="tleg"><span class="tsa"><i class="tdg">${av("Jax","md")}</i></span><p><b>Cercle rouge</b> : leur pick probable qui nous contre, lane à 52 % ou plus.</p>
   <span class="tsa">${duelBar(51.2,false)}</span><p><b>Barre d'un duel</b> : elle part vers celui qui gagne. Vert = nous, violet = eux.</p>
   <span class="tsa"><i class="tkf"><i style="width:84%"></i></i></span><p><b>Jauge de compo</b> : à moitié, dans la moyenne des pros. En rouge, un manque.</p>

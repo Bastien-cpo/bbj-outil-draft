@@ -75,7 +75,8 @@ label{display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--mu)}
 .why{color:var(--mu);font-size:12px;margin-top:3px}
 .kargs{margin:6px 0 0;padding:0;list-style:none}.kargs li{position:relative;padding-left:12px;font-size:12px;line-height:1.3;margin:1px 0}.kargs li:before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .kwarn{margin-top:6px;color:#f08a7a;font-size:12.5px}.kwho{color:var(--mu);font-size:12px;margin-top:2px}
-.bub .kw{font:600 11px Inter;color:var(--gold);line-height:12px;margin-top:2px;white-space:nowrap}.bub .kw.neg{color:#f08a7a}.bub .kw.lg{font-size:10px}
+.bub .kw{font:600 11px Inter;color:var(--gold);line-height:12px;margin-top:2px;white-space:nowrap}.bub .kw.kwl{color:#9aa1ad}
+.bub .kw.neg{color:#f08a7a}.bub .kw.lg{font-size:10px}
 .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px}
 .bars span{position:relative;height:16px;background:#1a202b;border-radius:4px;overflow:hidden}
 .bars i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#6b5520,var(--gold));opacity:.75}
@@ -202,7 +203,7 @@ body.drafting .arena{height:calc(100vh - 104px);align-items:stretch}
 .bubs.fill .bub{width:var(--bw,56px);padding-bottom:3px}
 @media(max-width:560px){.neo .sugg .rl b{font-size:12px;letter-spacing:0;gap:4px}}
 /* Bans 4-5 : un groupe par rôle encore ouvert chez eux */
-.bangs{display:flex;flex-wrap:wrap;gap:4px 16px;flex:1;min-width:0;padding:3px 0 0}.bang{display:flex;align-items:center;gap:2px}.bang .bub{width:64px;padding-bottom:3px}.bang+.bang{border-left:1px solid var(--line);padding-left:14px}@media(max-width:560px){.bang+.bang{border-left:0;padding-left:0}.bang .bub{width:56px}}
+.bangs{display:flex;flex-wrap:wrap;gap:4px 0;flex:1;min-width:0;padding:3px 0 0}.brl{flex:0 1 74px}.brl .bub{width:100%;padding-bottom:3px}@media(min-width:1001px){.bangs{flex-wrap:nowrap}.brl{min-width:0}}@media(min-width:1001px) and (max-width:1400px){.sugg.big .bangs .bub .av.lg{--d:48px}.sugg.big .bangs .bub .kw{font-size:10px}}@media(max-width:1000px){.brl{flex:0 0 58px}}
 .duom{position:absolute;top:-2px;left:0;background:var(--gold);color:#111;font:700 10px Inter;border-radius:6px;padding:0 3px;line-height:13px}
 .it{--d:32px;display:inline-block;width:var(--d);height:var(--d);flex:none;vertical-align:middle;border-radius:6px;background:#1d2330 url(items.webp) no-repeat;background-size:calc(var(--d)*12) auto;background-position:calc(var(--c)*var(--d)*-1) calc(var(--r)*var(--d)*-1);border:1px solid #2c3445}.it.sm{--d:22px;border-radius:4px}.it.lg{--d:46px;border-radius:8px}.it.none{display:inline-flex;align-items:center;justify-content:center;background:#1d2330;color:var(--mu)}
 
@@ -346,6 +347,13 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 .fact{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;background:#101318;border-top:1px solid var(--line);padding:9px 0 5px}.fact .btn{padding:9px 20px;font-size:15px}.fres{display:flex;margin-right:14px}.fres .btn{border-radius:8px 0 0 8px;min-width:104px}.fres .btn+.btn{border-radius:0 8px 8px 0;border-left:0}.neo .fres .btn.w{color:#86efac;border-color:#3f9a63}.neo .fres .btn.l{color:#fca5a5;border-color:#b4524f}.neo .fres .btn.w.on{background:#2f7d52;color:#fff}.neo .fres .btn.l.on{background:#9b3b38;color:#fff}
 @media(max-width:1400px){.fact .btn{padding:8px 13px;font-size:14px}.fres{margin-right:6px}.fres .btn{min-width:84px}.fls .av.md{--d:36px}.flane em strong{font-size:11px}.fhow{padding:2px 12px 0}.fhow b{font-size:25px}.fph li{font-size:13.5px}.fcr .av.lg{--d:34px}.fcr{gap:6px}.fcr b{font-size:15px}.fcrs{gap:8px}.fbox{padding:7px 9px 8px}.flane{padding:7px 8px 9px}}
 @media(max-width:760px){.flanes{grid-template-columns:1fr 1fr}.flane .fls .av.md{--d:32px}.flane em{flex-wrap:wrap}.fphs{grid-auto-flow:row}.fkey{grid-template-columns:1fr}.fph+.fph{border-left:0;border-top:1px solid var(--line)}.fact .btn{padding:10px 12px;font-size:14px}.fres{margin:0}}
+/* Cadre du tour en cours (v4.33) : reflet qui glisse vers le camp qui joue */
+.neo .turn{position:relative;border-radius:12px 12px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 13%,transparent),transparent)}
+.neo .turn:not(.edit):before{content:"";position:absolute;inset:0 0 -2px;border-radius:inherit;padding:2px;pointer-events:none;background:linear-gradient(100deg,var(--tc) 0 40%,var(--tt) 47%,#fff 50%,var(--tt) 53%,var(--tc) 60%) 0 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:tsweep 5s linear infinite;animation-delay:var(--dl)}
+.neo .turn.ours:before{animation-direction:reverse}
+@keyframes tsweep{from{background-position:100% 0}to{background-position:0 0}}
+.brl{position:relative;display:block}.brl>:first-child{position:absolute;left:2px;top:36px;z-index:1;padding:2px;border-radius:5px;background:#14171c;pointer-events:none;box-sizing:content-box}.brs{display:flex;flex-direction:column;gap:4px;flex:none;margin-right:8px}.brs span{display:grid;place-items:center;padding:4px;border:1px solid var(--gold);border-radius:6px;background:var(--card2)}.neo .rlban{font-size:24px!important;line-height:1}
+.ksplit.kt2 i.on.sf{background:color-mix(in srgb,var(--c) 28%,#13161b)}
 @media(prefers-reduced-motion:reduce){.neo *,.neo *:before,.neo *:after{animation:none!important}}
 @media(max-width:1000px){.neo .arena{grid-template-columns:1fr 1fr}.neo .pk{height:78px;min-height:78px}.neo .pk .nm{font-size:17px}.neo .sugg .rl{width:78px}.neo .ban{width:30px;height:30px}.neo .ban .av{--d:28px!important}.neo .gridbox:not(.open){flex-wrap:wrap}.neo .gridbox:not(.open) .gtools{flex:1 1 100%}.neo .tname{font-size:18px;letter-spacing:1px}.neo .wl{width:80px;font-size:15px}}
 @media(min-width:1001px) and (max-height:780px){.neo .pk{height:76px;min-height:76px}.neo .pk.empty{min-height:56px}}
@@ -390,7 +398,7 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.32 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.33 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1094,9 +1102,9 @@ function synVal(cfg,a,ra,b,rb){
   const L=(_synIdx[a+"|"+b]||[]).filter(x=>(!x.pr||!ra||x.pr===ra)&&(!x.qr||!rb||x.qr===rb));
   if(!L.length){ const bk=ra==="A"&&rb==="S"?a+"+"+b:ra==="S"&&rb==="A"?b+"+"+a:null, bv=bk&&BOT_SYN[bk]; return bv?{v:bv.v, src:`Diamant+ ${bv.n*100} g. (botlane)`, n:1}:null; }
   // Solo Q et pro réunies, chaque source pèse selon ses games (v4.19) : une synergie pro mesurée sur une moitié des 12 781 games ne se retrouve pas dans l'autre (corrélation 0,03), ses 100 à 200 games ne suffisent pas. Chaque écart est déjà ramené vers 0 par g/(g+300) : on l'annule avant d'additionner
-  const D=L.filter(x=>x.g), M=L.filter(x=>!x.g), avg=A=>A.reduce((s,x)=>s+x.v,0)/A.length; // M : combos connus et ajouts à la main, à parts égales avec les mesures
+  const D=L.filter(x=>x.g), nD=D.reduce((t,x)=>t+x.g,0), M=L.filter(x=>!x.g&&(x.src!=="pro"||nD<1000)), avg=A=>A.reduce((s,x)=>s+x.v,0)/A.length; // M : ajouts à la main, à parts égales avec les mesures ; combos connus seulement sous 1 000 games mesurées (v4.33 : sinon la même synergie compte deux fois)
   const mes=D.length?D.reduce((s,x)=>s+x.v*(x.g+300),0)/(D.reduce((s,x)=>s+x.g,0)+300):null, v=mes==null?avg(M):M.length?(mes+avg(M))/2:mes;
-  return {v:Math.round(v*10)/10, src:L.map(x=>x.src).join(" + "), n:L.length};
+  return {v:Math.round(v*10)/10, src:D.concat(M).map(x=>x.src).join(" + "), n:L.length};
 }
 // Poids d'une synergie selon les rôles : botlane (ADC+support) = toute la lane ensemble ; jungle avec chaque lane (top moins gangké aujourd'hui) ; mid+support ;
 // les autres paires (ADC+top, top+mid…) ne se croisent qu'en teamfight → presque rien
@@ -1108,8 +1116,8 @@ function synergy(cfg,c,role,allies){
   allies.forEach(a=>{ const x=synVal(cfg,c,role,a.name,a.role);
     const d=provenDuo(cfg,c,role,a.name,a.role);
     const w=synRoleW(role,a.role);
-    if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?duoAdj(pd):d==="solo Q"&&!SIMW?0:3 /* duo solo Q : sa synergie mesurée est déjà ajoutée plus bas, la même statistique ne compte pas deux fois */; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
-    s+=teamDuoAdj(c,role,a.name,a.role)*w; // duo déjà joué par l'équipe : compte dans le score, sans affichage
+    if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?(x&&/ pro \d/.test(x.src)?0:duoAdj(pd)):d==="solo Q"&&!SIMW?0:3 /* duo solo Q : sa synergie mesurée est déjà ajoutée plus bas, la même statistique ne compte pas deux fois */; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
+    s+=teamDuoAdj(c,role,a.name,a.role)*(SIMW?1:0.5)*w; // duo déjà joué par l'équipe : compte dans le score, sans affichage
     if(!x) return;
     s+=x.v*w; if(Math.abs(x.v)>=1&&w>=0.6) (x.v>0?why:bad).push(a.name+" "+(x.v>0?"+":"")+x.v+"%"); });
   return {v:clamp01(0.5+s/10), why, bad, duos};
@@ -1255,7 +1263,7 @@ const lessonPen=(h,role)=>h.sg>=2&&!h.sw&&h.gd/h.sg<=-500?5*Math.min(1,h.sr/3)*M
 // Jarvan IV (règle de Bastien) : il perd en valeur tant que leurs carries peuvent encore prendre un dash, plus rien dès qu'un carry sans dash est montré
 const J4_PEN=4, TOP_ALERT=4; // écart de winrate du counter qui déclenche l'alerte de top en blind (2,5 s'il est un pick probable de leur joueur)
 function j4Pen(c,role,ctx){ if(SIMW||c!=="Jarvan IV"||role!=="J") return 0;
-  if((ctx.enemies||[]).some(e=>e.roles.every(r=>r==="M"||r==="A")&&(NODASH.has(e.name)||NODASH_SPEED.has(e.name)))) return 0;
+  if((ctx.enemies||[]).some(e=>e.roles.every(r=>r==="M"||r==="A")&&e.name!=="Taliyah"/* son E punit les dashs */&&(NODASH.has(e.name)||NODASH_SPEED.has(e.name)))) return 0;
   return J4_PEN*(ctx.theirOpen||[]).filter(r=>r==="M"||r==="A").length; }
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
@@ -1433,6 +1441,7 @@ function scorePick(cfg,c,role,ctx){
   // Lane connue et perdante : la note s'arrête à 89, « très bon pick » (90+) demande de ne pas perdre sa lane (v4.18, Bastien). Seule exception, l'anti-dash quand la lane est presque à égalité
   const foe=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role), foeW=foe?laneWR(ctrIndex(cfg),c,foe.name,role):null;
   if(!SIMW&&foeW!=null&&foeW<50&&!(dashN>=3&&foeW>49))score=Math.min(score,loseMax(n));
+  if(!SIMW&&cx.v<=-2) score=Math.min(score,loseMax(n)); // v4.33 : même plafond quand il craint nettement leurs autres picks (même seuil que l'alerte « Craint »)
   const x=score, exc=excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,n,x,alert); if(!SIMW) score=noteOf(x,n);
   if(exc&&dashN>=3) score=Math.min(98,score+2*dashN); // la mécanique vaut plus que ses duels pris un par un : +6 pour 3 dashs, +8 pour 4, +10 pour 5
   if(exc) args.unshift("★ Exceptionnel : "+exc), args.splice(3);
@@ -1568,6 +1577,8 @@ function teamDmg(known,dists){ let M=0,T=0,W=0;
 function enemyDists(cands){ return cands.map(R=>{ const L=R.list.slice(0,10).filter(x=>x.s>0), S=L.reduce((t,x)=>t+x.s*x.s,0)||1; return {role:R.role, list:L.map(x=>({name:x.name,p:x.s*x.s/S}))}; }); }
 const ANTI_AP=new Set(["Galio","Kassadin"]), ANTI_AD=new Set(["Malphite","Rammus","Jax"]);
 // ---- Prédiction des picks adverses restants ----
+// Picks probables sans sortir du pool du joueur quand on a sa fiche (v4.33)
+const inPool=R=>{ const L=R.list.slice().sort((a,b)=>b.s-a.s), P=L.filter(x=>x.pg>0); return P.length?P:L; };
 function predictEnemy(cfg,series,draft,prep,lineup,k=4){ return enemyCandidates(cfg,series,draft,prep,lineup).map(x=>({...x,list:x.list.slice(0,k)})); }
 function enemyCandidates(cfg,series,draft,prep,lineup){
   const us=draft.side, them=us==="B"?"R":"B";
@@ -1821,6 +1832,11 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
   // Niveau du joueur visé (v4.26, Bastien : un quart à un tiers de la décision ; vrai OTP moins bien classé : rien à perdre). LP et pic comparés à la moyenne de leur équipe : ×LV_K à +400 LP, ÷LV_K à −400 (choix, non mesuré)
   const LP=P.map(p=>playerStrength(p).lp).filter(x=>x!=null), lpM=LP.reduce((t,x)=>t+x,0)/(LP.length||1);
   const lvK=(pl,sh)=>{ const lp=pl&&playerStrength(pl).lp; if(lp==null) return 1; const d=Math.max(-1,Math.min(1,(lp-lpM)/400)); return LV_K**(d<0?d*(1-Math.min(1,sh/0.5)):d); };
+  const known=theirs.map(t=>({name:t.name,role:t.flex?null:t.role})), dmgShare=(c,r)=>{ // part d'AP dans le meilleur des cas pour eux (Bastien, 25/12) : à chaque autre poste ouvert, le pick de leurs 6 plus probables qui équilibre le mieux
+    const far=k=>Math.abs(k-0.475), sh=X=>{ const D=teamDmg(X); return D.ap+D.ad?D.ap/(D.ap+D.ad):0.5; }; let best=null;
+    const go=(X,Q)=>{ if(!Q.length){ const k=sh(X); if(!best||far(k)<far(best.k)) best={k,by:X.slice(known.length+1).map(y=>y.name)}; return; } const L=inPool(Q[0]).filter(y=>!X.some(z=>z.name===y.name)).slice(0,6); if(!L.length) return go(X,Q.slice(1)); L.forEach(y=>go(X.concat([{name:y.name,role:Q[0].role}]),Q.slice(1))); };
+    go(known.concat([{name:c,role:r}]),E.filter(Q=>Q.role!==r)); return best; },
+    antiOK=S=>ROLES.some(r=>!ours.some(o=>o.role===r)&&poolOf(cfg,lineup[r],r).some(b=>S.has(b)&&!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[r],r,b)))), aAP=antiOK(ANTI_AP), aAD=antiOK(ANTI_AD);
   E.forEach(R=>{ const r=R.role, pl=P.find(p=>p.role===r), mine=ours.find(o=>!o.flex&&o.role===r), all=pl?(pl.all||pl.list):[], tot=all.reduce((t,x)=>t+x.g,0), avg=tot?all.reduce((t,x)=>t+x.g*(x.wr==null?50:x.wr),0)/tot:50;
     const pool=mine?[]:poolOf(cfg,lineup[r],r).filter(b=>!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[r],r,b)));
     const L=R.list.map(x=>{ const c=x.name, m=metaInfo(c,r), ps=PRO_SLOT[c+"|"+r], pop=(m.off?0:(m.pres||0)/15)+(ps?ps.n/60:0)+0.05, /* avec fiche : prédiction × racine des games */ w=pl?x.s*Math.sqrt(x.pg+1):pop*x.s;
@@ -1837,10 +1853,12 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
         const o1=(OPGG[c]||{})[r], pk=o1?(o1.m||o1.e)[1]:0, rare=sh*(1-Math.min(1,pk/6))*3; /* rare en solo Q mais très joué par lui : on ne sait pas le jouer (idée de Bastien, poids non mesuré) */ if(rare>=0.2) T.push([rare,`Rare en solo Q (${f1(pk)} %) : on le connaît mal`]); }
       if(m.wr!=null&&!m.off) T.push([0.5*(m.wr-50),`${m.wr>=50?"Fort":"Faible"} en ce moment : ${f1(m.wr)} %`]);
       if(m.wr!=null&&!m.off) T.push([0.6*BAN_META*(Math.min(1,Math.sqrt((m.pres||0)/20))+(ps?Math.min(1,Math.sqrt(ps.n/150)):0)-0.9),"Très méta : jouable dans beaucoup de compos"]); // idée de Bastien : ce qui va partout est ce qui est méta
-      return {c,w,T,v:T.reduce((t,y)=>t+y[0],0)}; });
+      // Dégâts d'un seul type (idée de Bastien, 25/12) : un pick qui les y enferme nous arrange. Même pente pour l'AP et l'AD autour de 47,5 %. 12 781 games pro : au-dessus de 60 % d'AP −2,8 points (±2,1), de 25 à 35 % −1,5 (±1,9). Un tiers de plus si un de nos postes ouverts a un champion fait pour ça (Malphite contre l'AD, Galio contre l'AP) : 6 points de note ≈ 1 point de victoire
+      let mz=0; if(theirs.length>=3){ const B=dmgShare(c,r), k=B.k, ap=k>0.5; mz=3*clamp01((Math.abs(k-0.475)-0.075)/0.15)*((ap?aAP:aAD)?4/3:1); T.push([-mz,`Les enferme en ${ap?"AP":"AD"} : au moins ${Math.round(100*(ap?k:1-k))} %${B.by.length?` même avec ${B.by.join(" et ")}`:""}`]); }
+      return {c,w,T,mz,v:T.reduce((t,y)=>t+y[0],0)+mz}; });
     const W=L.reduce((t,x)=>t+x.w,0)||1; L.forEach(x=>x.p=0.8*x.w/W); const V=L.reduce((t,x)=>t+x.p*x.v,0)/0.8, o=open(r);
-    L.forEach(x=>{ const rest=L.filter(y=>y!==x), wr=rest.reduce((t,y)=>t+y.w,0)||1, next=rest.reduce((t,y)=>t+y.w*y.v,0)/wr, alt=rest.slice().sort((a,b)=>b.p-a.p)[0];
-      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:lvK(pl,tot?((all.find(y=>y.c===x.c)||{g:0}).g/tot):0)*o*x.p*(x.v-next),alt:alt&&alt.c,why:x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0]).map(y=>y[1]),T:x.T}); }); });
+    L.forEach(x=>{ const rest=L.filter(y=>y!==x), wr=rest.reduce((t,y)=>t+y.w,0)||1, lock=Math.max(0,x.mz-rest.reduce((t,y)=>t+y.w*y.mz,0)/wr) /* retire de l'intérêt à bannir ce qui les enferme, sans en donner aux autres */, next=rest.reduce((t,y)=>t+y.w*y.v,0)/wr, alt=rest.slice().sort((a,b)=>b.p-a.p)[0];
+      out.push({name:x.c,role:r,p:o*x.p,threat:x.v,next,gain:lvK(pl,tot?((all.find(y=>y.c===x.c)||{g:0}).g/tot):0)*o*x.p*(x.v-next-lock),alt:alt&&alt.c,why:[...x.T.filter(y=>x.mz>=1&&/^Les enferme/.test(y[1])),...x.T.filter(y=>y[0]>=0.15).sort((a,b)=>b[0]-a[0])].map(y=>y[1]),T:x.T}); }); });
   // Un champion joué par deux de leurs joueurs : un seul ban coupe les deux
   const by={}; out.forEach(x=>{ const y=by[x.name]; if(!y){ by[x.name]=x; return; } const [a,b]=x.gain>y.gain?[x,y]:[y,x]; if(b.gain>0.05){ a.gain+=b.gain; a.why.unshift(`Flex : ${ROLE_NAMES[a.role].toLowerCase()} ou ${ROLE_NAMES[b.role].toLowerCase()}`); } by[x.name]=a; }); const all1=Object.values(by);
   // OTP d'un champion presque absent en pro : moins gênant en équipe, surtout en jungle (avis de Bastien, poids non mesuré ; Shaco : 18 games pro sur 12 781)
@@ -1850,7 +1868,18 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
   else try{ Object.values(recommendPicks(cfg,series,draft,lineup,3)).forEach(Q=>{ const L=Q.list.filter(x=>!x.offpool), z=L.length>1&&by[L[0].name]; if(z){ z.cost=(L[0].x-L[1].x)/6; z.gain-=z.cost; z.why.push("Notre meilleur pick du moment"); } }); }catch(e){}
   // Phase 2 : garder les raisons de compo (ce qui comble ou renforce leur plan) et la lecture de leurs bans
   if(theirs.length>=3||ours.length>=3) bansMeta(cfg,series,draft,prep,lineup,60).forEach(m=>{ const z=by[m.name]; if(!z) return; z.fam=m.fam; (m.why||[]).filter(w=>/^(Compléterait|Renforcerait|Enferme|Ils ont banni|Banni par eux|Nous a souvent|Contre nos)/.test(w)).slice(0,2).forEach(w=>z.why.splice(1,0,w)); });
-  const cnt={}, per=E.length<=2?4:E.length===3?3:Math.max(2,Math.floor(9/E.length)); return all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:(cnt[x.role]=(cnt[x.role]||0)+1)<=per})).filter(x=>ours.length<3||x.head).slice(0,n); }
+  // Bans 4-5 : un pick que nos S-tiers battent n'est pas une priorité, on aura encore une réponse (Bastien, 25/12). Il faut autant de réponses que de bans qu'il leur reste, plus une. Réduction de 90 % au plus sur une lane, 50 % en jungle et en bot où le duel décide moins (choix, non mesuré)
+  if(ours.length>=3){ const B=draft.actions.map((a,i)=>a&&a.name&&i>=12&&STEPS[i][0]==="ban"&&STEPS[i][1]===them?a.name:null).filter(Boolean), left=STEPS.filter((s,i)=>s[0]==="ban"&&s[1]===them&&!draft.actions[i]).length;
+    all1.forEach(x=>{ const r=x.role; if(ours.some(o=>!o.flex&&o.role===r)) return; const beat=b=>{ const w=laneWR(I,b,x.name,r); return w==null?0:clamp01((w-50)/1.3); }, S=b=>b!==x.name&&tierFor(cfg,lineup[r],r,b)==="S";
+      const Z=poolOf(cfg,lineup[r],r).filter(b=>S(b)&&!un.has(b)).map(b=>[b,beat(b)]).filter(y=>y[1]>0).sort((a,b)=>b[1]-a[1]), lost=B.filter(b=>S(b)&&beat(b)>=0.5);
+      x.ans=Math.min(1,Z.reduce((t,y)=>t+y[1],0)/(1+left)); if(x.gain<=0) return;
+      x.gain*=(1-(r==="T"||r==="M"?0.9:0.5)*x.ans)*(lost.length?1+0.5*(1-x.ans):1); // ils ont banni notre réponse et il nous en reste peu : ils préparent ce pick (+50 % au plus, choix)
+      if(lost.length&&x.ans<0.6) x.why.unshift(`Ils ont banni notre réponse : ${lost.join(", ")}`); else if(x.ans>=0.6) x.why.unshift(`Nos S-tiers le battent : ${Z.slice(0,3).map(y=>`${y[0]} ${f1(laneWR(I,y[0],x.name,r))} %`).join(", ")}`); }); }
+  // Bans 4-5 (v4.33) : exactement leurs picks probables affichés à droite, rangés par ce qu'on gagne à les bannir ; leave = le bannir les pousserait vers mieux, ou c'est notre pick
+  const per=E.length<=2?5:E.length===3?4:3, likely=new Set(); if(ours.length>=3) E.forEach(R=>{ inPool(R).map(x=>by[x.name]).filter(x=>x&&x.role===R.role).slice(0,per).forEach(x=>likely.add(x)); });
+  const out1=all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:likely.has(x),leave:x.gain<=0?(x.cost>0.3?"Notre pick":(m=>m?"Full "+m[1].slice(14,16):"À laisser")(x.T.find(t=>/^Les enferme/.test(t[1])&&t[0]<=-1.5))):x.ans>=0.8&&(x.role==="T"||x.role==="M")?"On le bat":null})).filter(x=>ours.length<3||x.head);
+  // « On le bat » : conseillé, jamais dans les 2 premiers tant qu'un autre ban rapporte (Bastien, 25/12)
+  const w2=out1.filter(x=>x.leave==="On le bat"), o2=out1.filter(x=>x.leave!=="On le bat"); const k=o2.slice(0,2).filter(x=>x.gain>0).length; return [...o2.slice(0,k),...o2.slice(k).concat(w2).sort((a,b)=>b.gain-a.gain)].slice(0,n); }
 // Sans fiche adverse, les 3 premiers bans restent ceux de la méta
 function recommendBans(cfg,series,draft,prep,lineup,n=10){ const ph2=draft.actions.filter((a,i)=>a&&STEPS[i][0]==="pick").length>=6; return ph2||prepPlayers(prep).length?banValue(cfg,series,draft,prep,lineup,n):bansMeta(cfg,series,draft,prep,lineup,n); }
 function bansMeta(cfg,series,draft,prep,lineup,n=10){
@@ -2823,7 +2852,7 @@ function viewCenter(){
   if(i===-1) return safe(finalHtml,d,false);
   const [t,s]=STEPS[i], ours=s===d.side, editing=ui.edit!=null;
   const who=editing?"CORRECTION":(ours?ourName():theirName());
-  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
+  let h=`<div class="turn ${s}${ours?" ours":""}${editing?" edit":""}" style="--dl:-${Date.now()%5000}ms">${ours?`<img class="tlogo" src="${LOGO}" alt="">`:""}<span class="tw">${esc(who)}</span><span class="ta">${editing?(t==="ban"?"ban":"pick"):(t==="ban"?"BAN":"PICK")}</span></div>`;
 
   if(!editing) h+=safe(compoRow);
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
@@ -2838,7 +2867,7 @@ function bubble(x,role,dim,wait){ // wait : pas notre tour, cliquer note ce cham
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
   return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}">
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=3?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=keyOf(x); return k?`<span class="kw ${k.neg?"neg":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Rôles des 10 picks, recalculés à chaque étape (v3.31). Un rôle choisi à la main, par un conseil cliqué ou confirmé par Drafter est verrouillé (lock).
 // Adversaire : « flex » avec ses pourcentages tant qu'on n'est pas sûr, puis on tranche toujours au 5e pick. Nous : jamais de flex, sauf bouton *.
@@ -2924,8 +2953,8 @@ function banBubbles(){
     const pb=STEPS.map((s,k)=>({s,k})).filter(x=>x.k<6&&x.s[0]==="ban"&&x.s[1]===g.side).map(x=>g.actions[x.k]).filter(a=>a&&a.name&&!a.miss).map(a=>a.name);
     const items=pb.filter(n=>!un.has(n)).map(n=>{ const x=r.find(y=>y.name===n); return {...(x||{name:n,why:[]}),rank:x?x.rank:null,score:"–",ring:null,why:[`Banni par nous en game ${G.length}`,...((x&&x.why)||[])]}; });
     if(pb.length) prevRow=`<div class="rrow prevb"><div class="rl"><b>Game ${G.length}</b><span>nos bans 1-3</span></div><div class="bubs">${items.length?items.map(x=>bubble(x,null,false)).join(""):'<span class="muted">déjà bannis ou joués</span>'}</div></div>`; }
-  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b class="rlban">Bans</b>${phase2?"<span>picks 4-5</span>":""}</div>
-    ${phase2&&r.some(x=>x.head)?`<div class="bangs">${ROLES.filter(q=>r.some(x=>x.head&&x.role===q)).map(q=>`<div class="bang" title="${ROLE_NAMES[q]}">${roleIcon(q,18)}${r.filter(x=>x.head&&x.role===q).map(x=>bubble(x,null,false)).join("")}</div>`).join("")}</div>`
+  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b class="rlban">Bans</b></div>
+    ${phase2&&r.some(x=>x.head)?`<div class="brs">${ROLES.filter(q=>r.some(x=>x.head&&x.role===q)).map(q=>`<span title="${ROLE_NAMES[q]}">${roleIcon(q,20)}</span>`).join("")}</div><div class="bangs">${r.filter(x=>x.head).map(x=>`<span class="brl" title="${ROLE_NAMES[x.role]}">${roleIcon(x.role,14)}${bubble(x,null,false)}</span>`).join("")}</div>`
       :`<div class="bubs fill">${r.map(x=>bubble(x,null,false)).join("")}</div>`}</div>`;
 }
 const weDone=()=>teamPicks(live.draft,live.draft.side).length>=5; // nos 5 picks sont faits : plus de score à montrer
@@ -3041,7 +3070,7 @@ function boardCol(team,d,ro){
   const ban=x=>{const a=d.actions[x.k], p=pv(x.k); return `<button class="ban ${x.k===i?"cur":""} ${p?"pv":""}${hv(x.k)?" hov":""}" ${hv(x.k)?`title="${esc(p)} survolé sur Drafter (pas encore validé)"`:""} ${ro?"disabled":""} data-act="editslot" data-k="${x.k}">${p?av(p,"md"):a&&a.miss?`<span class="miss" title="Ban raté">∅</span>`:a?av(a.name,"md"):""}</button>`;};
   // Pool restant de l'adversaire : pour chaque rôle encore libre, ses champions les plus joués encore disponibles
   let pools=null, pi=0;
-  if(!ro&&team!==d.side){ try{ pools=(prep.players||[]).length?predictEnemy(cfg,live.series,{...d,actions:d.actions.map(a=>a&&a.flex?{...a,flex:false}:a)},prep,prep.lineup,5).map(q=>({...q,list:q.list.map(c=>({name:c.name,why:c.why,danger:c.danger}))})):null; }catch(e){ pools=null; } }
+  if(!ro&&team!==d.side){ try{ pools=(prep.players||[]).length?predictEnemy(cfg,live.series,{...d,actions:d.actions.map(a=>a&&a.flex?{...a,flex:false}:a)},prep,prep.lineup,99).map(q=>({...q,list:inPool(q).slice(0,6).map(c=>({name:c.name,why:c.why,danger:c.danger}))})):null; }catch(e){ pools=null; } }
   // Idées dans notre première case vide (v4.31). Une note n'est affichée que si elle ne bougera plus : first pick dès les bans (1 point d'écart au plus sur 29 drafts), paires seulement une fois leur B1 connu
   let ideas=null; const pk0=d.actions.findIndex(a=>!a);
   if(!ro&&team===d.side&&pk0>=0&&pk0<=(team==="B"?6:8)&&sideOk()&&live.draft===d){ try{ ideas=memo("ideas",()=>pickIdeas(cfg,live.series,d,prep.lineup,5)); }catch(e){ ideas=null; } }
@@ -3077,7 +3106,7 @@ function compoCard(d,team){ const P=teamPicks(d,team).filter(p=>CHAMPS[p.name]),
   const pr=compProfile(N).p, W=compTags(N).weak, R=planRead(N), us=team===d.side, lo={engage:W.includes("Peu d'engage"),teamfight:W.includes("Teamfight faible")};
   const G=P.map(p=>lateGain(p.name,p.role)).filter(x=>x!=null), late=G.length?Math.round(100*proRank(G.reduce((a,x)=>a+x,0)/G.length,PRO_LATE,G.length)):null;
   const D=teamDmg(P), ap=D&&D.ap+D.ad>0?Math.round(100*D.ap/(D.ap+D.ad)):50;
-  const split=(c,a,b,x,t)=>`<div class="ksplit ${c}" title="${esc(t)}"><i class="${x<=40?"on":""}" style="flex:${Math.max(26,100-x)}">${a}</i><i class="${x>=60?"on":""}" style="flex:${Math.max(26,x)}">${b}</i></div>`;
+  const split=(c,a,b,x,t)=>`<div class="ksplit ${c}" title="${esc(t)}"><i class="${x<50?"on":""}${x>40?" sf":""}" style="flex:${Math.max(26,100-x)}">${a}</i><i class="${x>50?"on":""}${x<60?" sf":""}" style="flex:${Math.max(26,x)}">${b}</i></div>`;
   return `<div class="kpro ${us?"us":"th"}">${R.conf>=0.45?`<div class="kh">Plan<b>${esc(FAMS[R.main].s+(R.second?" + "+FAMS[R.second].s:""))}</b></div>`:""}
     <div class="kfills">${KAX.map(([a,l])=>{ const v=proRank(pr[a]/n,PRO_AXE[a],n); return `<div class="kfill${lo[a]?" lo":v>=.8?" hi":""}" title="${esc(`${l} : plus que ${Math.round(100*v)} % des compos pro`)}"><span>${l}</span><div><i style="width:${Math.round(100*v)}%"></i></div></div>`; }).join("")}</div>
     ${late==null?"":split("kt2","Early","Late",late,"Quand la compo gagne le plus, d'après les winrates selon la durée (solo Q Diamant+)")}${split("kd",`AD ${100-ap}`,`AP ${ap}`,ap,"Dégâts aux champions attendus, hors dégâts bruts")}</div>`; }
@@ -3109,7 +3138,7 @@ function scoutProfile(p,P){
 const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris</b><p>Ctrl + Maj + B</p></li><li><b>Glisse ce bouton dedans</b><p><a class="btn pri bm" href="javascript:${encodeURIComponent(RELAY_CODE)}">BBJ ➜ Drafter</a></p></li><li><b>Dans la room Drafter, clique le favori</b><p>Autorise les pop-ups la première fois. L'outil s'ouvre à côté et se remplit tout seul.</p></li></ol>
   <p class="ttk">Les games suivantes suivent sans rien faire. Reclique le favori seulement si tu recharges la page Drafter.</p>
   <details><summary>Le bouton ne se glisse pas ?</summary><p>Crée un favori à la main et colle ce texte comme adresse.</p><textarea class="relaycode" readonly>javascript:${esc(encodeURIComponent(RELAY_CODE))}</textarea></details>`],
- ["La draft",()=>`<ol class="ttb"><li><b>Bans 1-3</b><p>Nos bans au centre, nos first picks ou nos paires dans notre première case.</p></li><li><b>Picks</b><p>Nos champions classés par rôle. Survole pour le détail, double-clique pour confirmer.</p></li><li><b>Bans 4-5</b><p>Ce qui gêne le plus notre compo aux rôles qu'il leur reste.</p></li><li><b>Fin de draft</b><p>Les lanes, puis comment jouer la partie. Ensuite : partie suivante ou fin de série.</p></li></ol>
+ ["La draft",()=>`<ol class="ttb"><li><b>Bans 1-3</b><p>Nos bans au centre, nos first picks ou nos paires dans notre première case.</p></li><li><b>Picks</b><p>Nos champions classés par rôle. Survole pour le détail, double-clique pour confirmer.</p></li><li><b>Bans 4-5</b><p>Leurs picks probables aux rôles qu'il leur reste, du ban le plus utile au moins utile. En gris : on le bat, à laisser, ou c'est notre pick.</p></li><li><b>Fin de draft</b><p>Les lanes, puis comment jouer la partie. Ensuite : partie suivante ou fin de série.</p></li></ol>
   <h4>Lire l'écran</h4><div class="tleg"><span class="tsa"><i class="tdg">${av("Jax","md")}</i></span><p><b>Cercle rouge</b> : leur pick probable qui nous contre, lane à 52 % ou plus.</p>
   <span class="tsa">${duelBar(51.2,false)}</span><p><b>Barre d'un duel</b> : elle part vers celui qui gagne. Vert = nous, violet = eux.</p>
   <span class="tsa"><i class="tkf"><i style="width:84%"></i></i></span><p><b>Jauge de compo</b> : à moitié, dans la moyenne des pros. En rouge, un manque.</p>
