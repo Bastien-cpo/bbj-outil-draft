@@ -425,7 +425,7 @@ function compoRow(){ if(teamPicks(live.draft,live.draft.side).length>=3) return 
   if(ui.compoOv&&ui.compoOv.id===x.id) ROLES.forEach((r,i)=>{ const c=ui.compoOv[r]; if(c&&!x.fix[i]&&!un.has(c)&&!L.some((y,j)=>y===c&&j!==i)) L[i]=c; });
   const sel=ROLES.indexOf(ui.compoSel), alt=sel>=0&&!x.fix[sel]?compoOpts(B,L,sel,un).slice(0,3):[], jinx=L[3]==="Jinx"&&targetIndex()<6&&!un.has("Jarvan IV");
   const at=compoAttr(L), menu=alt.length?`<span class="cpm">${alt.map(o=>{ const s=compoScore(B,o.v); return `<button class="cpc alt" data-act="composet" data-r="${ROLES[sel]}" data-n="${esc(o.c)}" aria-label="${esc(o.c)}, synergie ${s}">${av(o.c)}<i class="${s>=85?"hi":s>=72?"md":"lo"}">${s}</i></button>`; }).join("")}</span>`:"";
-  return `<div class="rrow cpb"><div class="rl"><b>Compos <em>${k+1}/${I.length}</em></b><span>${(n=>`Gagnée ${n?"":"le "}${x.date.slice(0,5)}${n?` · ${n} modif`:""}`)(L.filter((c,i)=>c!==x.from[i]).length)}</span></div>
+  return `<div class="rrow cpb"><div class="rl"><b>Compos <em>${k+1}/${I.length}</em></b><span>${(n=>`Gagnée ${n?"":"le "}${x.date.slice(0,5)}${n?` · ${n} modif`:""}`)(L.filter((c,i)=>c!==x.from[i]).length)}</span>${x.fix.some(Boolean)?'<span class="cpg"><i></i>Déjà pris</span>':""}</div>
     <button class="cpa" data-act="compogo" data-k="-1" aria-label="Compo précédente">‹</button>
     <div class="cpat"><b>${esc(at.plan)}${jinx?`<span class="cpban" title="Avec Jinx : bannir Jarvan IV à la place du moins utile de vos 3 bans">${av("Jarvan IV")}</span>`:""}</b><span>${at.forces.map(f=>`<i>${f}</i>`).join("")}</span></div>
     <div class="cph">${L.map((c,i)=>`<span class="cpw"><button class="cpc${x.fix[i]?" got":i===sel?" now":""}" ${x.fix[i]?"":`data-act="composel" data-r="${ROLES[i]}" aria-expanded="${i===sel}"`} aria-label="${esc(c)}">${av(c)}</button>${i===sel?menu:""}</span>`).join("")}</div>
@@ -573,7 +573,7 @@ function boardCol(team,d,ro){
   let ideas=null; const pk0=d.actions.findIndex(a=>!a);
   if(!ro&&team===d.side&&pk0>=0&&pk0<=(team==="B"?6:8)&&sideOk()&&live.draft===d){ try{ ideas=memo("ideas",()=>pickIdeas(cfg,live.series,d,prep.lineup,5)); }catch(e){ ideas=null; } }
   let ii=0; const full=draftComplete(d)&&(ro||i===-1);
-  const num=x=>`<span class="sl">${team}${picks.indexOf(x)+1}</span>`, gl=`--gl:-${Date.now()%1400}ms`;
+  const num=x=>`<span class="sl">${team}${picks.indexOf(x)+1}</span>`, gl=`--gl:-${Date.now()%2800}ms`;
   const pick=x=>{const a=d.actions[x.k], p=pv(x.k);
     if(!a&&!p&&ideas&&ideas.list.length&&ii<1){ ii++; const R=ideas.kind==="R", go=STEPS[pk0][0]==="pick"&&STEPS[pk0][1]===team, sure=!R||go;
       const c=(x,r)=>`<${go?"button":"span"} class="kc" ${go?`data-act="choose" data-n="${esc(x.name)}" data-r="${r}"`:""} title="${esc(x.name+" · "+ROLE_NAMES[r]+(sure?" · "+x.score:""))}">${av(x.name,"md")}${sure?`<em>${x.score}</em>`:""}</${go?"button":"span"}>`;
@@ -581,7 +581,7 @@ function boardCol(team,d,ro){
     // un champion présélectionné (pas encore confirmé) occupe la case : il « consomme » la ligne de son rôle pour ne pas décaler les suivantes
     if(!a&&p&&pools&&pools.length>pi){ const rs=CHAMPS[p]?CHAMPS[p].roles:[]; let j=pools.findIndex((q,k)=>k>=pi&&rs[0]===q.role); if(j<0) j=pools.findIndex((q,k)=>k>=pi&&rs.includes(q.role)); if(j<0) j=pi; pools.splice(pi,0,pools.splice(j,1)[0]); pi++; }
     if(!a&&!p&&pools&&pools[pi]){ const q=pools[pi++];
-      return `<div class="pk empty pred ${x.k===i?"cur":""}" style="${gl}">${num(x)}<div class="prl">${ROLE_NAMES[q.role]}${q.player?` · ${esc(q.player)}`:""}</div><div class="prb">${q.list.length?q.list.map(c=>`<span class="prc${c.danger?" dgr":""}" title="${esc((c.danger?"⚠ Dangereux pour nous · ":"")+c.name+" · "+(c.why||[]).slice(0,3).join(" · "))}">${av(c.name,"md")}</span>`).join(""):'<span class="muted">pool épuisé</span>'}</div></div>`; }
+      return `<div class="pk empty pred ${x.k===i?"cur":""}" style="${gl}">${num(x)}<div class="prl">${ROLE_NAMES[q.role]}${q.player?` · ${esc(q.player)}`:""}${q.list.some(c=>c.danger)?'<span class="dgl" title="Cercle rouge : nous contre, lane à 52 % ou plus pour lui"><i></i>Nous contre</span>':""}</div><div class="prb">${q.list.length?q.list.map(c=>`<span class="prc${c.danger?" dgr":""}" title="${esc((c.danger?"⚠ Dangereux pour nous · ":"")+c.name+" · "+(c.why||[]).slice(0,3).join(" · "))}">${av(c.name,"md")}</span>`).join(""):'<span class="muted">pool épuisé</span>'}</div></div>`; }
     if(!a&&!p) return `<div class="pk empty ${x.k===i?"cur":""}" style="${gl}">${num(x)}${x.k===i&&team===d.side?`<span class="left">${openRoles(teamPicks(d,team)).map(r=>roleIcon(r,40)).join("")}</span>`:""}</div>`;
     if(a&&a.miss&&!p) return `<div class="pk miss ${x.k===i?"cur":""}" ${ro?"":`data-act="editslot" data-k="${x.k}" title="Clique pour indiquer le champion"`}><span class="miss">∅</span><div class="pki"><span class="muted">Pick raté : clique pour corriger</span></div></div>`;
     if(p) return `<div class="pk cur pv${hv(x.k)?" hov":""}">${splash(p)}${av(p,"xl")}<div class="pki"><span class="nm">${esc(p)}</span><span class="muted">${hv(x.k)?"survolé sur Drafter":"à confirmer"}</span></div></div>`;

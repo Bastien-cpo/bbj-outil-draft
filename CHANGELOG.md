@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.41 (25/12)
+- Case en cours : éclat deux fois plus lent (2,8 s) et 15 % plus grand, un peu plus lumineux.
+- Cercle rouge sur leurs picks probables : légende « Nous contre » à côté du poste ; cercle vert du bandeau « Compos » : « Déjà pris ». Tous les cadres de couleur de la draft ont maintenant leur explication à l'écran. Notes inchangées.
+
 ## v4.40 (25/12)
 - Minuteur : le temps restant de Drafter s'affiche dans le bandeau « BBJ PICK », en rouge à 10 secondes ou moins. Le favori se met à jour tout seul, il suffit de recliquer dessus.
 - Bandeau « Grillés » : les champions déjà joués dans la série, par poste, dès la game 2.
