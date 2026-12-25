@@ -16,6 +16,13 @@ on:
       joueurs:
         description: "prep : lien multi op.gg, ou Pseudo#TAG séparés par des virgules (rôle facultatif : T:Pseudo#TAG)"
         required: false
+      remplacant:
+        description: "prep : remplaçant seulement (garde les autres joueurs déjà préparés)"
+        type: boolean
+        default: false
+      parties:
+        description: "prep : parties lues par joueur (100 ≈ 2 min par joueur, 50 ≈ 1 min)"
+        default: "100"
   schedule:
     - cron: "17 5 * * 1"
 permissions:
@@ -36,8 +43,10 @@ jobs:
           MODE: ${{ inputs.mode || 'nous' }}
           ADV: ${{ inputs.adversaire }}
           JOUEURS: ${{ inputs.joueurs }}
+          RIOT_AJOUT: ${{ inputs.remplacant && '1' || '' }}
+          RIOT_PREP_N: ${{ inputs.parties }}
         run: |
-          if [ "$MODE" = prep ]; then node tools/riot-collect.js prep "${ADV:-Adversaire}" "$JOUEURS"; else node tools/riot-collect.js nous; fi
+          if [ "$MODE" = prep ]; then RIOT_N="${RIOT_PREP_N:-100}" node tools/riot-collect.js prep "${ADV:-Adversaire}" "$JOUEURS"; else node tools/riot-collect.js nous; fi
       - name: Tests et publication
         env:
           GH_TOKEN: ${{ github.token }}

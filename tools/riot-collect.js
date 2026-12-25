@@ -71,12 +71,20 @@ function lireJoueurs(s) {
 
 async function prep(opp, joueurs, lien) {
   const L = lireJoueurs(joueurs); if (!L.length) throw new Error("Aucun joueur lu");
-  const out = [`opponent: ${opp}`, `link: ${lien || (/op\.gg/.test(joueurs) ? joueurs : "")}`];
-  for (const j of L) {
-    const c = await compte(j.id), role = j.role || posteMajeur(c.rows), rows = c.rows.filter(r => !r[4] || r[4] === role);
+  const ajout = !!process.env.RIOT_AJOUT, old = ajout ? JSON.parse(fs.readFileSync(path.join(R, "team.json"), "utf8")).prep || {} : {};
+  const out = [`opponent: ${ajout && old.opponent ? old.opponent : opp}`, `link: ${lien || (/op\.gg/.test(joueurs) ? joueurs : "") || (ajout ? old.link || "" : "")}`];
+  const nouveaux = []; for (const j of L) { const c = await compte(j.id); nouveaux.push({ j, c, role: j.role || posteMajeur(c.rows) }); }
+  // Remplaçant de dernière minute : on garde les joueurs déjà préparés aux autres postes
+  if (ajout) for (const q of old.players || []) if (!nouveaux.some(n => n.role === q.role)) {
+    out.push(`@${q.role} ${q.name} | ${q.rank || "-"} | ${q.peak || "-"} | ${q.w || 0} ${q.l || 0}`, (q.champs || []).map(x => x.join(" ")).join("; "));
+    if (q.note) out.push("note: " + q.note);
+    for (const [cn, V] of Object.entries(q.vs || {})) out.push(`vs ${cn}: ${V.map(v => v.join(" ")).join(", ")}`);
+  }
+  for (const { j, c, role } of nouveaux) {
+    const rows = c.rows.filter(r => !r[4] || r[4] === role);
     const ch = parChamp(rows).slice(0, 25);
     out.push(`@${role} ${c.id} | ${c.rank} | - | ${c.w} ${c.l}`, ch.map(x => x.join(" ")).join("; "));
-    for (const [cn] of ch.slice(0, 5)) {                               // « vs » des 5 champions les plus joués, comme sur op.gg
+    for (const [cn] of ch.slice(0, 10)) {                              // « vs » des 10 champions les plus joués (op.gg : 5) ; sans requête de plus
       const V = {}; rows.filter(r => r[3] === cn && r[9]).forEach(r => { const v = V[r[9]] = V[r[9]] || [0, 0]; v[0]++; v[1] += r[5]; });
       const vs = Object.entries(V).sort((a, b) => b[1][0] - a[1][0]).map(([o, [g, w]]) => `${o} ${g} ${Math.round(100 * w / g)}`);
       if (vs.length) out.push(`vs ${cn}: ${vs.join(", ")}`);
