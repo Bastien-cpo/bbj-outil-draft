@@ -81,7 +81,7 @@ async def barres(b):
     if not await pg.evaluate("!!live.draft.actions[0]"): E.append(f'barres {W} : double-clic sans effet')
     await pg.click('[data-act=undo]')
     if await pg.evaluate("!!live.draft.actions[0]"): E.append(f'barres {W} : retour sans effet')
-    await pg.click('[data-tab=prep]'); await pg.select_option('.pteam [data-r=S]','Bounty'); await pg.click('[data-tab=draft]')
+    await pg.click('[data-tab=prep]'); await pg.select_option('.pteam [data-r=T]','Yeyozz'); await pg.click('[data-tab=draft]')
     if await pg.locator('.subp button').count()!=1: E.append(f'barres {W} : remplaçant pas signalé')
     await pg.click('[data-act=tuto]')
     for k in range(6):

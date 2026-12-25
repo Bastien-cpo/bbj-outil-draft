@@ -60,7 +60,7 @@ label{display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--mu)}
 .banner span{font-size:13px;color:var(--mu);font-family:Inter}.banner.B{border-left:6px solid var(--blue)}.banner.R{border-left:6px solid var(--red)}
 .banner.ours{background:linear-gradient(90deg,rgba(212,173,82,.18),var(--card));color:var(--gold)}.banner.done{color:var(--ok)}
 .rrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
-.rl{width:78px;flex:none;display:flex;flex-direction:column}.rl b{font:700 15px Rajdhani,sans-serif;color:var(--gold);letter-spacing:.5px}.rl span{font-size:11px;color:var(--mu)}
+.rl{width:78px;flex:none;display:flex;flex-direction:column}.rtag{font-style:normal;font-size:11px;font-weight:600;margin-top:4px;padding:1px 7px;border-radius:9px;width:fit-content;cursor:help}.rtag.now{background:#2f4a2a;color:#b9e3a3}.rtag.keep{background:#2a2f3a;color:#aab3c2}.rl b{font:700 15px Rajdhani,sans-serif;color:var(--gold);letter-spacing:.5px}.rl span{font-size:11px;color:var(--mu)}
 .bubs{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
 .bub{position:relative;background:none;border:0;padding:4px 2px 0;width:66px;flex:none;cursor:pointer;color:var(--tx);display:flex;flex-direction:column;align-items:center;border-radius:10px}
 .bub:hover{background:#1b2130}.bub .av{border:2px solid #2c3445}.bub.prep .av{border-color:var(--gold);box-shadow:0 0 8px rgba(212,173,82,.5)}
@@ -398,7 +398,7 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.34 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.35 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1264,14 +1264,14 @@ function j4Pen(c,role,ctx){ if(SIMW||c!=="Jarvan IV"||role!=="J") return 0;
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   if(!SIMW&&ctx.enemyAfter&&ctx.src&&!ctx.foes) addFoes(cfg,ctx);
-  const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
+  const af=affinity(cfg,pid,role,c), fo=(f=>ctx.noAff&&(PRO_FP[c+"|"+role]||[0])[0]<10?(f+0.5)/2:f)(force(cfg,c,role)), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
   const duo=(role==="A"||role==="S")&&ctx.alliesRoles.includes(role==="A"?"S":"A");
   // Poids ajustés selon le côté et le moment de la draft
   const n=ctx.pickGrp||ctx.pickNo, side=ctx.side||"B";
   const mMeta=ctx.firstPick?1.25:(n<=2?1.1:SIMW?(ctx.lastPick?0.8:1):[0.9,0.7,0.6][Math.min(2,n-3)]); // la force solo Q ne domine plus les premiers picks : c'est le « prouvé en pro » qui compte
   // Remplaçant : on priorise son confort → son affinité pèse 1,6×
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
-  // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
+  // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité. v4.35 (Bastien) : jamais joué en pro à ce rôle (< 10 games) → sa méta ne vient que du solo Q, tirée à moitié vers le neutre
   const parts=ctx.noAff?[["Méta",fo,W.force*mMeta]]:[["Affinité",af.v,W.affinite*(isSub?1.6:1)],["Méta",fo,W.force*mMeta]];
   if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(SIMW?1:0.6)*(duo?1.2:1)*(n<=3?1.2:1)]);
   const tW=[1,0.7,0.4,0.15,0][Math.min(4,n-1)]*(ctx.firstPick?1.2:1);
@@ -1391,10 +1391,12 @@ function scorePick(cfg,c,role,ctx){
   const tfp=!SIMW&&(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score+=3*tfp.v; // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
+  // v4.35 (Bastien) : « Counter » seulement contre le vis-à-vis direct quand il est connu ; sinon le duel croisé (ex. leur support) peut l'être. Le calcul, lui, garde tout
+  const vis=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role), ctrG=vis?mu.good.filter(g=>g.startsWith(vis.name+" ")):mu.good;
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
   parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
     if(lab==="Matchup"&&mu.swap){ const [A,a]=mu.swap.a,[B,b]=mu.swap.b; const t=`Échange possible : ${A} ${a} % · ${B} ${b} %`; if(Math.min(a,b)>=51) key.push([im+0.01,"Bat les deux : "+t.replace("Échange possible : ","")]); else if(Math.min(a,b)<49) warn.push([Math.min(im,-0.01),t]); else if(a>=51||b>=51) key.push([im,t]); }
-    else if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
+    else if(lab==="Matchup"){ if(im>0&&ctrG.length) key.push([im,"Counter "+ctrG[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
     else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role), ct=!SIMW&&role==="T"&&lr&&n>=3?lr.top.filter(x=>x.e>=(x.p>=0.15?2.5:TOP_ALERT)):[]; if(ct.length) warn.push([-0.3,"Top en blind : "+ct.map(x=>x.n).join(", ")+" encore possible"+(ct.length>1?"s":"")]); else if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
     else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+String(sy.bad[0]).replace(/\s*-(\d+(\.\d+)?)%$/," (−$1 %)")]); }
     else if(lab==="Dégâts"&&dmgB){ const t=dmgB.b0>=0.5?"physiques":"magiques"; if(v>=0.62) key.push([im+0.02,`Équilibre les dégâts : apporte des dégâts ${t}`]); else if(v<=0.38) warn.push([im,`Dégâts déséquilibrés : il manque des dégâts ${t}`]); }
@@ -1413,7 +1415,7 @@ function scorePick(cfg,c,role,ctx){
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
-  if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
+  if(ctx.lastPick&&mu.mode==="lane"&&ctrG.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+ctrG[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
   // Lane à garder pour plus tard : l'adversaire auto garde l'ancienne règle (top seulement, −8)
   if(SIMW&&role==="T"&&(ctx.after!=null?ctx.after>0:(ctx.open||[]).length>=2)&&(ctx.allies||[]).length>=2&&!strong&&!(ctx.enemies||[]).some(e=>e.roles.length===1&&e.roles[0]==="T")){ /* top adverse déjà connu : plus rien à garder */ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
   // Nos conseils (T12) : la lane la plus exposée se garde, quel que soit le rôle. Malus fluide selon l'écart avec le risque de nos autres rôles ouverts, réduit si un flex adverse occupe peut-être déjà la lane
@@ -2895,12 +2897,14 @@ function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R
     return `<div class="flane flbot ${cl(wr)}"><em>Botlane<span class="botw">${P.join("")}</span>${st(true,wr)}</em><div class="twd">${cell("A")}${cell("S")}</div></div>`; };
   return `<div class="flanes now">${["T","J","M"].map(cell).join("")}${bot?two():cell("A")+cell("S")}</div>`; }
 // Côté rouge, au 4e pick seulement : quel poste garder pour répondre en dernier, avec les chiffres
-function lastPickHtml(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return "";
-  const L=memo("last",()=>lastPick(cfg,live.series,live.draft,prep,prep.lineup)); if(!L) return "";
+function lastPickInfo(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return null; return memo("last",()=>lastPick(cfg,live.series,live.draft,prep,prep.lineup)); }
+// v4.35 (Bastien) : plus de phrase ; l'ordre des lignes et une étiquette disent quel poste prendre maintenant. Le détail chiffré reste dans l'infobulle de l'étiquette
+function lastPickTip(L){
+
   const f=x=>(Math.round(x*10)/10).toString().replace(".",",")+" %", K=L.keep, N=L.now, k=ROLE_NAMES[K.r], n=ROLE_NAMES[N.r], near=!N.known&&K.gain-N.gain<0.2;
   const why=[N.known?`leur ${n.toLowerCase()} est déjà là (${esc(N.known)}) : ils ne peuvent plus répondre au nôtre`:N.show?`${n} perd moins à se montrer : ${f(N.show.w)} avec ${esc(N.show.b)}, ${f(N.rep)} en répondant`:"",
     K.show?`${k} : ${f(K.show.w)} de moyenne si on montre ${esc(K.show.b)}, ${f(K.rep)} si on répond ; pire cas ${esc(K.show.bad.f)}, ${f(K.show.bad.w)}`:""].filter(Boolean);
-  return `<div class="stratl lastp"><b>${near?"Ordre presque égal":`Garde ${k==="ADC"?"l'":"le "}${k} pour la fin`}</b><span>${why.map(t=>t[0].toUpperCase()+t.slice(1)).join(". ")}.</span></div>`; }
+  return {near, tip:why.map(t=>t[0].toUpperCase()+t.slice(1)).join(". ")+"."}; }
 function pickBubbles(wait){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24));
   // Conseils affichés à ce pick, gardés avec la game : la revue compare à ce que l'équipe a vu, pas à un recalcul fait plus tard
@@ -2917,8 +2921,10 @@ function pickBubbles(wait){
   const fxb=flexBanner();
   { let bx=null; Object.values(r).forEach(R=>R.list.forEach(x=>{ if(!x.offpool&&(!bx||x.score>bx.score)) bx=x; })); if(bx) bx.top1=true; }
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
-  const banner=fxb+lastPickHtml()+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
-  return banner+Object.keys(r).map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b></div>
+  const LP=lastPickInfo(), LT=LP?lastPickTip(LP):null, ord=Object.keys(r); if(LP&&!LT.near){ ord.sort((a,b)=>(a===LP.now.r?-1:a===LP.keep.r?1:0)-(b===LP.now.r?-1:b===LP.keep.r?1:0)); }
+  const tag=role=>!LP||LT.near?"":role===LP.now.r?`<i class="rtag now" title="${esc(LT.tip)}">À prendre</i>`:role===LP.keep.r?`<i class="rtag keep" title="${esc(LT.tip)}">À garder</i>`:"";
+  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
+  return banner+ord.map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b>${tag(role)}</div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false,wait)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 // Flex surprise : clic = le champion déjà pris change de rôle, le nouveau pick est prêt à confirmer

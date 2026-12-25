@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.35 (25/12)
+- Côté rouge, 4e pick : la phrase « Garde le … pour la fin » disparaît. Le poste à prendre passe en première ligne (étiquette « À prendre »), celui à garder en dernière (« À garder ») ; le détail chiffré est dans l'infobulle de l'étiquette. Notes inchangées.
+- « Counter » sous un pick : seulement s'il bat son vis-à-vis direct quand celui-ci est connu. Sinon le duel croisé (ex. ADC contre leur support) peut l'afficher. Le calcul garde tous les duels.
+- Hors pool jamais joué en pro à ce rôle (< 10 games) : sa méta, venue du solo Q seul, est tirée à moitié vers le neutre (ex. Katarina ADC 92 → 91).
+
 ## v4.34 (25/12)
 - Simulations hors historique : une série où l'adversaire auto a joué n'est jamais archivée. « Nouvelle série » l'efface, « Fin de série » est bloqué. Elles faussaient les stats d'équipe (et donc les notes). Notes inchangées.
 

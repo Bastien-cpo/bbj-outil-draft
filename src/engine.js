@@ -377,14 +377,14 @@ function j4Pen(c,role,ctx){ if(SIMW||c!=="Jarvan IV"||role!=="J") return 0;
 function scorePick(cfg,c,role,ctx){
   const W=cfg.weights, pid=ctx.lineup[role];
   if(!SIMW&&ctx.enemyAfter&&ctx.src&&!ctx.foes) addFoes(cfg,ctx);
-  const af=affinity(cfg,pid,role,c), fo=force(cfg,c,role), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
+  const af=affinity(cfg,pid,role,c), fo=(f=>ctx.noAff&&(PRO_FP[c+"|"+role]||[0])[0]<10?(f+0.5)/2:f)(force(cfg,c,role)), sy=synergy(cfg,c,role,ctx.alliesObj), mu=matchup(cfg,c,role,ctx.enemies);
   const duo=(role==="A"||role==="S")&&ctx.alliesRoles.includes(role==="A"?"S":"A");
   // Poids ajustés selon le côté et le moment de la draft
   const n=ctx.pickGrp||ctx.pickNo, side=ctx.side||"B";
   const mMeta=ctx.firstPick?1.25:(n<=2?1.1:SIMW?(ctx.lastPick?0.8:1):[0.9,0.7,0.6][Math.min(2,n-3)]); // la force solo Q ne domine plus les premiers picks : c'est le « prouvé en pro » qui compte
   // Remplaçant : on priorise son confort → son affinité pèse 1,6×
   const isSub=(PLAYERS.find(p=>p.id===pid)||{}).sub;
-  // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité
+  // hors pool exceptionnel : jugé uniquement sur la draft (counter, synergie, compo, méta), sans affinité. v4.35 (Bastien) : jamais joué en pro à ce rôle (< 10 games) → sa méta ne vient que du solo Q, tirée à moitié vers le neutre
   const parts=ctx.noAff?[["Méta",fo,W.force*mMeta]]:[["Affinité",af.v,W.affinite*(isSub?1.6:1)],["Méta",fo,W.force*mMeta]];
   if(ctx.allies.length) parts.push(["Synergie",sy.v,W.synergie*(SIMW?1:0.6)*(duo?1.2:1)*(n<=3?1.2:1)]);
   const tW=[1,0.7,0.4,0.15,0][Math.min(4,n-1)]*(ctx.firstPick?1.2:1);
@@ -504,10 +504,12 @@ function scorePick(cfg,c,role,ctx){
   const tfp=!SIMW&&(ctx.firstPick||ctx.redDuo)&&TEAM_FP[c]&&TEAM_FP[c].roles.includes(role)?TEAM_FP[c]:null; if(tfp) score+=3*tfp.v; // v3.6 : 4 → 9 (« il gagne avec nous » compte au 1er pick)
   // Arguments clés (affichage) : 1 à 3 raisons qui font vraiment monter le score + 1 alerte max. L'affinité compte dans le calcul
   // mais n'est pas un argument (le joueur connaît ses champions) : elle n'apparaît qu'en alerte si le champion est peu joué.
+  // v4.35 (Bastien) : « Counter » seulement contre le vis-à-vis direct quand il est connu ; sinon le duel croisé (ex. leur support) peut l'être. Le calcul, lui, garde tout
+  const vis=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role), ctrG=vis?mu.good.filter(g=>g.startsWith(vis.name+" ")):mu.good;
   const key=[], warn=[], fx=x=>String(x).replace(/\s*\(.*$/,"").replace(/\s+\d+(\.\d+)?%$/,"");
   parts.forEach(([lab,v,w])=>{ const im=(v-0.5)*w;
     if(lab==="Matchup"&&mu.swap){ const [A,a]=mu.swap.a,[B,b]=mu.swap.b; const t=`Échange possible : ${A} ${a} % · ${B} ${b} %`; if(Math.min(a,b)>=51) key.push([im+0.01,"Bat les deux : "+t.replace("Échange possible : ","")]); else if(Math.min(a,b)<49) warn.push([Math.min(im,-0.01),t]); else if(a>=51||b>=51) key.push([im,t]); }
-    else if(lab==="Matchup"){ if(im>0&&mu.good.length) key.push([im,"Counter "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
+    else if(lab==="Matchup"){ if(im>0&&ctrG.length) key.push([im,"Counter "+ctrG[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]); else if(im<0&&mu.bad.length) warn.push([im,"Perd contre "+mu.bad[0].replace(/ (\d+(\.\d+)?)%$/," ($1 % pour lui)")]); }
     else if(lab==="Blind"){ const bi=blindInfo(cfg,c,role), ct=!SIMW&&role==="T"&&lr&&n>=3?lr.top.filter(x=>x.e>=(x.p>=0.15?2.5:TOP_ALERT)):[]; if(ct.length) warn.push([-0.3,"Top en blind : "+ct.map(x=>x.n).join(", ")+" encore possible"+(ct.length>1?"s":"")]); else if(bi.badge==="B") key.push([Math.max(im,0.01)*1.2,"Sûr en blind : pas de gros counter"]); else if(bi.badge==="C") warn.push([Math.min(im,-0.01),"Risqué en blind"+(bi.hard.length?" : craint "+bi.hard.slice(0,2).map(h=>fx(h.n||h)).join(", "):"")]); }
     else if(lab==="Synergie"){ if(sy.duos&&sy.duos.length) key.push([Math.max(im,0.03),"Duo avéré avec "+sy.duos[0]]); else if(im>0&&sy.why.length) key.push([im*(mu.mode==="lane"?0.45:1),"Synergie avec "+String(sy.why[0]).replace(/\s*\+?(\d+(\.\d+)?)%$/," (+$1 %)")]); else if(im<0&&sy.bad.length) warn.push([im,"Anti-synergie avec "+String(sy.bad[0]).replace(/\s*-(\d+(\.\d+)?)%$/," (−$1 %)")]); }
     else if(lab==="Dégâts"&&dmgB){ const t=dmgB.b0>=0.5?"physiques":"magiques"; if(v>=0.62) key.push([im+0.02,`Équilibre les dégâts : apporte des dégâts ${t}`]); else if(v<=0.38) warn.push([im,`Dégâts déséquilibrés : il manque des dégâts ${t}`]); }
@@ -526,7 +528,7 @@ function scorePick(cfg,c,role,ctx){
   if(breaker) key.unshift([9,"Pick de génie : "+breaker]);
   if(antiDmg) key.push([0.07,antiDmg]);
   if(tfp) key.push([0.06,tfp.why]);
-  if(ctx.lastPick&&mu.mode==="lane"&&mu.good.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+mu.good[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
+  if(ctx.lastPick&&mu.mode==="lane"&&ctrG.length&&!key.some(k=>/^Counter/.test(k[1]))) key.push([0.02,"Dernier pick : counter de "+ctrG[0].replace(/ (\d+(\.\d+)?)%$/," ($1 %)")]);
   // Lane à garder pour plus tard : l'adversaire auto garde l'ancienne règle (top seulement, −8)
   if(SIMW&&role==="T"&&(ctx.after!=null?ctx.after>0:(ctx.open||[]).length>=2)&&(ctx.allies||[]).length>=2&&!strong&&!(ctx.enemies||[]).some(e=>e.roles.length===1&&e.roles[0]==="T")){ /* top adverse déjà connu : plus rien à garder */ const bt=blindInfo(cfg,c,"T").badge; if(bt!=="B"){ score=Math.max(1,score-8); warn.push([-0.5,"Top : à garder pour le dernier pick (counter)"]); } }
   // Nos conseils (T12) : la lane la plus exposée se garde, quel que soit le rôle. Malus fluide selon l'écart avec le risque de nos autres rôles ouverts, réduit si un flex adverse occupe peut-être déjà la lane

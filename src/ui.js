@@ -371,12 +371,14 @@ function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R
     return `<div class="flane flbot ${cl(wr)}"><em>Botlane<span class="botw">${P.join("")}</span>${st(true,wr)}</em><div class="twd">${cell("A")}${cell("S")}</div></div>`; };
   return `<div class="flanes now">${["T","J","M"].map(cell).join("")}${bot?two():cell("A")+cell("S")}</div>`; }
 // Côté rouge, au 4e pick seulement : quel poste garder pour répondre en dernier, avec les chiffres
-function lastPickHtml(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return "";
-  const L=memo("last",()=>lastPick(cfg,live.series,live.draft,prep,prep.lineup)); if(!L) return "";
+function lastPickInfo(){ const i=targetIndex(); if(ui.edit!=null||i<0||i<12||STEPS[i][0]!=="pick"||STEPS[i][1]!=="R"||live.draft.side!=="R") return null; return memo("last",()=>lastPick(cfg,live.series,live.draft,prep,prep.lineup)); }
+// v4.35 (Bastien) : plus de phrase ; l'ordre des lignes et une étiquette disent quel poste prendre maintenant. Le détail chiffré reste dans l'infobulle de l'étiquette
+function lastPickTip(L){
+
   const f=x=>(Math.round(x*10)/10).toString().replace(".",",")+" %", K=L.keep, N=L.now, k=ROLE_NAMES[K.r], n=ROLE_NAMES[N.r], near=!N.known&&K.gain-N.gain<0.2;
   const why=[N.known?`leur ${n.toLowerCase()} est déjà là (${esc(N.known)}) : ils ne peuvent plus répondre au nôtre`:N.show?`${n} perd moins à se montrer : ${f(N.show.w)} avec ${esc(N.show.b)}, ${f(N.rep)} en répondant`:"",
     K.show?`${k} : ${f(K.show.w)} de moyenne si on montre ${esc(K.show.b)}, ${f(K.rep)} si on répond ; pire cas ${esc(K.show.bad.f)}, ${f(K.show.bad.w)}`:""].filter(Boolean);
-  return `<div class="stratl lastp"><b>${near?"Ordre presque égal":`Garde ${k==="ADC"?"l'":"le "}${k} pour la fin`}</b><span>${why.map(t=>t[0].toUpperCase()+t.slice(1)).join(". ")}.</span></div>`; }
+  return {near, tip:why.map(t=>t[0].toUpperCase()+t.slice(1)).join(". ")+"."}; }
 function pickBubbles(wait){
   const r=memo("picks",()=>recommendPicks(cfg,live.series,live.draft,prep.lineup,24));
   // Conseils affichés à ce pick, gardés avec la game : la revue compare à ce que l'équipe a vu, pas à un recalcul fait plus tard
@@ -393,8 +395,10 @@ function pickBubbles(wait){
   const fxb=flexBanner();
   { let bx=null; Object.values(r).forEach(R=>R.list.forEach(x=>{ if(!x.offpool&&(!bx||x.score>bx.score)) bx=x; })); if(bx) bx.top1=true; }
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
-  const banner=fxb+lastPickHtml()+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
-  return banner+Object.keys(r).map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b></div>
+  const LP=lastPickInfo(), LT=LP?lastPickTip(LP):null, ord=Object.keys(r); if(LP&&!LT.near){ ord.sort((a,b)=>(a===LP.now.r?-1:a===LP.keep.r?1:0)-(b===LP.now.r?-1:b===LP.keep.r?1:0)); }
+  const tag=role=>!LP||LT.near?"":role===LP.now.r?`<i class="rtag now" title="${esc(LT.tip)}">À prendre</i>`:role===LP.keep.r?`<i class="rtag keep" title="${esc(LT.tip)}">À garder</i>`:"";
+  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny"><i></i>Il manque à notre ${FAMS[planRead(mine).main].s} : ${gaps.map(g=>FAMS[g].s).join(" + ")} → en bleu (hors pool compris)</div>`:"");
+  return banner+ord.map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b>${tag(role)}</div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false,wait)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
 // Flex surprise : clic = le champion déjà pris change de rôle, le nouveau pick est prêt à confirmer

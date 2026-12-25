@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.33)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.35)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -95,7 +95,9 @@ Mots affichés : ≥ 85 « Excellent », ≥ 75 « Très bon », ≥ 62 « Corre
 
 ### Autour de la note
 - `flexIdeas` (v3.17) : aux picks 4-5, déplace un champion déjà pris vers un rôle ouvert et cherche le meilleur pick pour sa lane. Proposé si la somme des deux `x` gagne au moins 6 points (`FLEX_MIN`) et si la fin de draft (`analyzeFinal`, compos du moment) ne baisse pas (v3.18). Aucun bonus de « surprise » : jouer un rôle inhabituel ne gagne pas plus chez les pros.
-- `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque.
+- `recommendPicks` : pool du joueur sans les tiers D ; dès 3 picks, 2 champions hors pool au plus s'ils comblent un manque. Hors pool sans affinité ; s'il n'a jamais été joué en pro à ce rôle (< 10 games), sa méta (solo Q seul) est tirée à moitié vers le neutre (v4.35).
+- Étiquette « Counter » (v4.35) : seulement s'il bat son vis-à-vis direct quand celui-ci est connu ; sinon le duel croisé peut la donner. Le calcul garde tous les duels.
+- Côté rouge, 4e pick (`lastPick`) : le poste à prendre s'affiche en première ligne (« À prendre »), celui à garder en dernière (« À garder ») ; aucune note ne change.
 - Premier pick : la ligne ADC s'affiche avant la jungle (`rolePriority`, v4.9), sans effet sur les notes.
 - Top en blind (v4.9), dès le 3e pick : alerte si un counter à 54 % ou plus est encore possible, ou à 52,5 % s'il est un pick probable de leur joueur.
 - Picks simultanés (`pickGroup`) : B2-B3, B4-B5, R1-R2 ont les mêmes bonus de timing.
