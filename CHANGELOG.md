@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.42 (25/12)
+- Duels de lane réduits d'un tiers et calés en bas, avec un espace avant eux. Les vignettes de conseils ont une hauteur maximale : au dernier pick, elles ne s'étirent plus et le vide reste vide.
+- « Compo » sous un champion remplacé par la vraie raison : « Peu d'engage », « Peu d'early », « Peu de late » ou « Teamfight bas ». Notes inchangées.
+
 ## v4.41 (25/12)
 - Case en cours : éclat deux fois plus lent (2,8 s) et 15 % plus grand, un peu plus lumineux.
 - Cercle rouge sur leurs picks probables : légende « Nous contre » à côté du poste ; cercle vert du bandeau « Compos » : « Déjà pris ». Tous les cadres de couleur de la draft ont maintenant leur explication à l'écran. Notes inchangées.
