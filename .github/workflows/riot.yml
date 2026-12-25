@@ -1,0 +1,64 @@
+# Données API Riot (tools/riot-collect.js). Clé : secret RIOT_API_KEY du dépôt.
+#  - « Run workflow » → prep : préparation adverse, publiée tout de suite (comme un lien multi op.gg)
+#  - « Run workflow » → nous, ou chaque lundi : solo Q de nos joueurs, proposée en pull request (les notes bougent)
+name: API Riot
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "prep (adversaire) ou nous (notre solo Q)"
+        type: choice
+        options: [prep, nous]
+        default: prep
+      adversaire:
+        description: "prep : nom de l'équipe adverse"
+        required: false
+      joueurs:
+        description: "prep : lien multi op.gg, ou Pseudo#TAG séparés par des virgules (rôle facultatif : T:Pseudo#TAG)"
+        required: false
+  schedule:
+    - cron: "17 5 * * 1"
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: { group: riot, cancel-in-progress: false }
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Collecte
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          MODE: ${{ inputs.mode || 'nous' }}
+          ADV: ${{ inputs.adversaire }}
+          JOUEURS: ${{ inputs.joueurs }}
+        run: |
+          if [ "$MODE" = prep ]; then node tools/riot-collect.js prep "${ADV:-Adversaire}" "$JOUEURS"; else node tools/riot-collect.js nous; fi
+      - name: Tests et publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode || 'nous' }}
+        run: |
+          git config user.name "BBJ Riot"; git config user.email "actions@users.noreply.github.com"
+          python3 build.py
+          node tests/engine_fuzz.js | tee /tmp/m.txt; grep -q "Moteur : OK" /tmp/m.txt
+          node tests/cas.js; node tests/controle.js
+          node tests/notes.js | tee /tmp/notes.txt || true
+          git add -A
+          git diff --cached --quiet && { echo "Rien de nouveau"; exit 0; }
+          if [ "$MODE" = prep ]; then
+            git commit -q -m "Préparation adverse (API Riot)"
+            git pull --rebase -q origin main && git push -q origin HEAD:main
+          else
+            B="riot-$(date +%Y%m%d-%H%M)"; git checkout -q -b "$B"
+            git commit -q -m "Solo Q de nos joueurs (API Riot)"; git push -q origin "$B"
+            gh pr create --base main --head "$B" --title "Solo Q de nos joueurs (API Riot)" --body "Notes qui ont bougé :
+          \`\`\`
+          $(tail -40 /tmp/notes.txt)
+          \`\`\`
+          À relire avant de fusionner."
+          fi

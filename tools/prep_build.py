@@ -39,7 +39,7 @@ for raw in txt:
         m = re.match(r"\s*(.+?) (\d+) (\d+) ([\d.]+)\s*$", it)
         if m: p["champs"].append([m[1], int(m[2]), int(m[3]), float(m[4])])
 # Hors rôle : on retire les champions que le moteur ne connaît pas à ce rôle (ex. Caitlyn pour un top)
-js_roles = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const C=vm.runInContext('CHAMPS',x),F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);const o={};N.forEach(n=>{const k=F(n);o[n]=k&&C[k]?C[k].roles:null});console.log(JSON.stringify(o))" % R
+js_roles = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','genbot','fams','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const C=vm.runInContext('CHAMPS',x),F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);const o={};N.forEach(n=>{const k=F(n);o[n]=k&&C[k]?C[k].roles:null});console.log(JSON.stringify(o))" % R
 allc = sorted({c for q in prep["players"] for c, *_ in q["champs"]})
 RL = json.loads(subprocess.run(["node", "-e", js_roles, json.dumps(allc)], capture_output=True, text=True).stdout)
 for q in prep["players"]:
@@ -52,7 +52,7 @@ team["at"] = int(time.time() * 1000)  # sinon les navigateurs qui ont déjà vu 
 json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 # Contrôle des noms (moteur)
 names = sorted({c for q in prep["players"] for c, *_ in q["champs"]} | {o for q in prep["players"] for L in q["vs"].values() for o, *_ in L} | {c for q in prep["players"] for c in q["vs"]})
-js = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);console.log(N.filter(n=>!F(n)).join(', ')||'aucun')" % R
+js = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','genbot','fams','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);console.log(N.filter(n=>!F(n)).join(', ')||'aucun')" % R
 print("Noms inconnus du moteur :", subprocess.run(["node", "-e", js, json.dumps(names)], capture_output=True, text=True).stdout.strip())
 for q in prep["players"]: print(q["role"], q["name"], len(q["champs"]), "champions,", len(q["vs"]), "vs")
 print("→ team.json mis à jour")
