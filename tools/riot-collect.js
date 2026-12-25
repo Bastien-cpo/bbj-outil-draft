@@ -64,6 +64,9 @@ function parChamp(rows) {
 }
 const posteMajeur = rows => { const n = {}; rows.forEach(r => r[4] && (n[r[4]] = (n[r[4]] || 0) + 1)); return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || "M"; };
 
+// Par champion : [games à son poste, games à un autre poste]. op.gg ne fait pas la différence
+const postes = j => { const o = {}; j.rows.forEach(r => { if (r[4]) { const z = o[r[3]] = o[r[3]] || [0, 0]; z[r[4] === j.role ? 0 : 1]++; } }); return o; };
+
 function lireJoueurs(s) {
   if (/op\.gg/.test(s)) { const q = decodeURIComponent((/summoners=([^&]+)/.exec(s) || [, ""])[1]).replace(/\+/g, " "); return q.split(",").map(x => ({ id: x.trim().replace(/-([^-]+)$/, "#$1") })).filter(x => x.id); }
   return s.split(",").map(x => x.trim()).filter(Boolean).map(x => { const m = /^([TJMAS]):(.+)$/.exec(x); return m ? { role: m[1], id: m[2].trim() } : { id: x }; });
@@ -84,7 +87,7 @@ async function complement(joueurs) {
     }
     const ids = new Set(j.rows.map(r => r[0])), duos = [];
     for (const k of J) if (k !== j) { const C = k.rows.filter(r => ids.has(r[0])); if (C.length >= 3) duos.push([k.id, C.length]); }  // même partie : ensemble (deux adversaires d'une même équipe ne s'affrontent quasi jamais en solo Q)
-    out.players[j.id.toLowerCase()] = { role: j.role, vs, recent: parChamp(rows.filter(r => r[1] >= mois)).slice(0, 8).map(x => x.slice(0, 3)), duos, n: j.rows.length };
+    out.players[j.id.toLowerCase()] = { role: j.role, vs, recent: parChamp(rows.filter(r => r[1] >= mois)).slice(0, 8).map(x => x.slice(0, 3)), duos, n: j.rows.length, pos: postes(j) };
   }
   // Parties d'équipe : Clash (700) et Flex (440)
   const puuid = {}, cpt = {};
