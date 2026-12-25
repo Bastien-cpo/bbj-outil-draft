@@ -8,7 +8,7 @@ description: Préparer un adversaire BBJ quand Bastien envoie un multi op.gg (ou
 Le lien multi = scrim ou match confirmé, parfois 30 min avant : aller vite, **publier sans demander**. Coût cible : ~11 appels navigateur par joueur, **aucune capture d'écran** sauf blocage. Navigateur intégré du PC de Bastien (`Claude_Browser`), refuser les cookies, jamais de CAPTCHA.
 
 ## 0. Lancer le complément API Riot (en premier, il tourne pendant op.gg)
-Dans le navigateur intégré : `https://github.com/Bastien-cpo/bbj-outil-draft/actions/workflows/riot.yml` → « Run workflow » → mode `complement`, joueurs = le lien multi op.gg (ou `T:Pseudo#TAG,…`) → bouton vert. ≈ 11 min pour 5 joueurs. Il écrit `db/riot/prep-api.json` : « vs » des 10 champions les plus joués, forme récente (30 j), duos, parties Clash / Flex jouées ensemble. **L'API ne remplace pas op.gg** (saison, saisons passées, pic) : décision du 25/12.
+Dans le navigateur intégré : `https://github.com/Bastien-cpo/bbj-outil-draft/actions/workflows/riot.yml` → « Run workflow » → mode `complement`, joueurs = le lien multi op.gg (ou `T:Pseudo#TAG,…`) → bouton vert. ≈ 11 min pour 5 joueurs. Il écrit le fichier `prep-api.json` (dossier `db/riot`, créé par la tâche) : « vs » des 10 champions les plus joués, forme récente (30 j), duos, parties Clash / Flex jouées ensemble. **L'API ne remplace pas op.gg** (saison, saisons passées, pic) : décision du 25/12.
 
 ## 1. Profils (1 lecture)
 Ouvrir le lien multisearch, **une** lecture de texte (`get_page_text`) → pour chaque joueur : rôle, rang actuel, pic (saisons passées), victoires/défaites.
@@ -29,7 +29,7 @@ note: une phrase
 <ligne K=0 des champions>
 vs Champ: Adv 8 63, Adv 8 25
 ```
-Avant : `git pull --rebase` pour récupérer `db/riot/prep-api.json` (attendre la fin de la tâche, pastille verte ; s'il manque, publier sans et refaire cette étape quand il arrive). Puis `python3 tools/prep_build.py /tmp/prep.txt` (fusionne le complément s'il a moins de 24 h et les mêmes pseudos ; il l'annonce) → met à jour `team.json["prep"]` (et sa date `at`) et signale les noms de champions inconnus du moteur (les corriger dans le fichier, relancer).
+Avant : `git pull --rebase` pour récupérer le fichier `prep-api.json` (dossier `db/riot`, créé par la tâche) (attendre la fin de la tâche, pastille verte ; s'il manque, publier sans et refaire cette étape quand il arrive). Puis `python3 tools/prep_build.py /tmp/prep.txt` (fusionne le complément s'il a moins de 24 h et les mêmes pseudos ; il l'annonce) → met à jour `team.json["prep"]` (et sa date `at`) et signale les noms de champions inconnus du moteur (les corriger dans le fichier, relancer).
 
 ## 4. Notes (une phrase par joueur)
 Main, style, faiblesse chiffrée ; jamais le pseudo d'un des nôtres. Flex au format « Karma (mid) ». Un champion sans game en solo Q ne sort quasi jamais : ni ban ni prédiction dessus.
