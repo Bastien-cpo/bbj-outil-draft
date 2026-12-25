@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.45 (25/12)
+- Analyse de compo : la barre Early / Late disparaît. Le mot « Early » ou « Late » s'ajoute aux mots-clés seulement si c'est marquant (les 15 % de compos pro les plus nets de chaque côté).
+- Dégâts d'un seul type (65 % ou plus), compo complète : contre nous, bandeau doré « Prendre de l'armure » (ou de la résistance magique) ; chez nous, « Trop d'AD » en rouge. Notes inchangées.
+
 ## v4.44 (25/12)
 - Analyse de compo : les 4 jauges (Engage, Teamfight, Poke, Protection) deviennent des mots-clés centrés, 3 au plus. Un manque s'affiche en rouge, seulement s'il est réel. Sur 25 562 compos pro, aucune des 4 jauges n'avait d'effet net sur la victoire, et une barre basse passait pour un défaut. Notes inchangées.
 

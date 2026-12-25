@@ -611,9 +611,13 @@ function compoCard(d,team){ const P=teamPicks(d,team).filter(p=>CHAMPS[p.name]),
   const KW={"Engage / teamfight":["Engage","Teamfight"],"Poke / siège":["Poke"],"Pick / dive":["Pick / dive"],"Early game":[],"Scaling":[],"Réception / protection":["Protection"]}, kw=[], put=x=>{ if(!kw.includes(x)) kw.push(x); };
   if(R.conf>=0.45) put({E:"Engage",P:"Pick",D:"Dive",K:"Poke",F:"Front-to-back",S:"Split"}[R.main]);
   T.strong.flatMap(x=>KW[x]||[x]).forEach(x=>{ if(x!=="Pick / dive"||!(kw.includes("Pick")||kw.includes("Dive"))) put(x); });
-  const miss=[lo.engage&&"Manque engage",lo.teamfight&&"Manque teamfight"].filter(Boolean), tags=kw.slice(0,3).map(x=>`<i>${esc(x)}</i>`).join("")+miss.map(x=>`<i class="m">${x}</i>`).join("");
+  // Early / Late : le mot seulement si c'est marquant (15 % des compos pro de chaque côté). À 3 picks, 3 % seulement changent de côté ensuite
+  if(late!=null&&(late>=85||late<=15)) kw.splice(2,9,late>=85?"Late":"Early");
+  // Dégâts d'un seul type : seulement compo complète (à 4 picks, 4 alertes sur 5 disparaissent au 5e)
+  const heavy=n<5?null:ap>=65?"AP":ap<=35?"AD":null;
+  const miss=[heavy&&us&&`Trop d'${heavy}`,lo.engage&&"Manque engage",lo.teamfight&&"Manque teamfight"].filter(Boolean), tags=kw.slice(0,3).map(x=>`<i>${esc(x)}</i>`).join("")+miss.map(x=>`<i class="m">${x}</i>`).join("");
   return `<div class="kpro ${us?"us":"th"}">${tags?`<div class="kwd">${tags}</div>`:""}
-    ${late==null?"":split("kt2","Early","Late",late,"Quand la compo gagne le plus, d'après les winrates selon la durée (solo Q Diamant+)")}${split("kd",`AD ${100-ap}`,`AP ${ap}`,ap,"Dégâts aux champions attendus, hors dégâts bruts")}</div>`; }
+    ${split("kd"+(heavy?" hv"+heavy:""),`AD ${100-ap}`,`AP ${ap}`,ap,"Dégâts aux champions attendus, hors dégâts bruts")}${heavy&&!us?`<div class="kal">${heavy==="AP"?"Prendre de la résistance magique":"Prendre de l'armure"}</div>`:""}</div>`; }
 
 // ---------- Fiches des joueurs adverses (icônes sous les bans adverses) ----------
 const ROLE_SVG={
