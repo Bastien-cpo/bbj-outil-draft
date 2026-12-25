@@ -36,7 +36,7 @@ async def run():
           if W==1280:
             for r in "TJMAS":
               res=await pg.evaluate(f"""(()=>{{ ui.scout='{r}'; render(); const m=document.querySelector('.scbox'); if(!m) return null;
-                const un=unavailable(live.series,live.draft); const names=[...m.querySelectorAll('.scc b, .scduel span')].map(e=>e.innerText.trim());
+                const un=unavailable(live.series,live.draft); const names=[...m.querySelectorAll('[data-c]')].map(e=>e.dataset.c);
                 const atRole=live.draft.actions.filter((a,k)=>a&&a.name&&STEPS[k][0]==='pick'&&a.role==='{r}').map(a=>a.name); const bad=names.filter(n=>un.has(n)&&!atRole.includes(n)); const me=(m.querySelector('.schead b')||{{}}).innerText||''; if(me&&m.innerText.includes('et '+me+' aussi')) bad.push('flex avec lui-même'); ui.scout=null; render(); return bad.length?bad:null; }})()""")
               if res: errs.append(f'{side} étape {i} fiche {r}: indisponibles affichés {res}')
           if i==20:
@@ -121,16 +121,16 @@ async def preparation(b):
       if not await pg.locator('.pch1').count(): E.append('préparation : dernier adversaire non rechargé')
     if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'préparation {W} : texte cassé')
     await pg.locator('.pch1').first.click(); ok=await pg.locator('.scbox').is_visible(); await pg.keyboard.press('Escape')
-    await pg.click('.poth'); ok=ok and await pg.locator('.pplc').count()==5
+    await pg.click('[data-act=planopen]'); await pg.click('.poth'); ok=ok and await pg.locator('.pplc').count()==5
     await pg.click('[data-act=preptrain]'); await pg.click('[data-act=trainpick][data-k="1"]')
     if 'Zeri' not in await pg.inner_text('#view') or await pg.locator('.pplc').count()!=10 or await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'préparation {W} : compo à travailler en panne')
     await pg.click('[data-act=preptrain]')
     # Atelier : 3 bans au clic, jamais 4, la fiche au survol, un pick du plan qu'on change puis qu'on annule
     for k in range(3): await pg.locator('.bcp').first.click()
-    n=await pg.locator('.bslot.on').count(); await pg.locator('.bcp').first.click()
+    n=await pg.locator('.bslot.on').count(); await pg.locator('.both .bcp').first.click()
     if n!=3 or await pg.locator('.bslot.on').count()!=3: E.append(f'préparation {W} : choix des bans en panne')
-    b2=await pg.locator('.bslot.on b').nth(1).inner_text(); await pg.locator('.bslot.on').nth(1).locator('[data-d="-1"]').click()
-    if await pg.locator('.bslot.on b').first.inner_text()!=b2: E.append(f'préparation {W} : ordre des bans en panne')
+    b2=await pg.locator('.bslot.on header>b').nth(1).inner_text(); await pg.locator('.bslot.on').nth(1).locator('[data-d="-1"]').click()
+    if await pg.locator('.bslot.on header>b').first.inner_text()!=b2: E.append(f'préparation {W} : ordre des bans en panne')
     p1=await pg.locator('.ppi b').first.inner_text(); await pg.locator('.pmv button').first.click()
     if await pg.locator('.ppi b').first.inner_text()==p1: E.append(f'préparation {W} : ordre des picks en panne')
     await pg.click('[data-act=planreset]')
@@ -141,7 +141,7 @@ async def preparation(b):
     await pg.click('[data-act=planreset]')
     if await pg.evaluate("[...document.querySelectorAll('.bslot.on')].some(e=>e.scrollHeight>e.clientHeight+1)"): E.append(f'préparation {W} : texte hors du cadre des bans')
     if await pg.locator('.ppi b').first.inner_text()!=p1: E.append(f'préparation {W} : ordre proposé non retrouvé')
-    await pg.locator('.pcc').nth(1).hover(); await pg.wait_for_timeout(60)
+    await pg.keyboard.press('Escape'); await pg.locator('.pcc').nth(1).evaluate("e=>e.scrollIntoView({block:'center'})"); await pg.locator('.pcc').nth(1).hover(); await pg.wait_for_timeout(60)
     if not await pg.locator('#tip .fch').is_visible(): E.append(f'préparation {W} : fiche au survol absente')
     a=await pg.locator('.ppi b').first.inner_text(); await pg.locator('.ppi').first.click(); await pg.locator('.palts button').first.click()
     if await pg.locator('[data-act=planreset]').count()!=1: E.append(f'préparation {W} : pick du plan non changé')
