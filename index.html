@@ -397,10 +397,12 @@ body.neo{--tx:#f4f4f2;--mu:#a9adb6;--gold:#ddae6c;--us:#7db658;--ust:#a9da8b;--t
 @media(max-width:1000px){.neo .cbar{width:auto}.cslot{flex:1;min-width:0}.neo .cbar .btn{white-space:nowrap}.neo .cbar .btn.confirm{padding:0 14px}.dtop{grid-template-columns:1fr}.dtop>*{grid-column:1!important}.dmid{flex-wrap:wrap}.simset{left:0;transform:none}.subp{justify-self:start}.pteam{flex-wrap:wrap;margin-left:0}.ttm{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ttn{flex-direction:row;flex-wrap:wrap;padding:10px;border-right:0}.ttn b{display:none}.ttr{grid-template-columns:1fr;gap:4px}.ttr p{margin-bottom:10px}.ttm section{padding:18px 16px}}
 /* v4.38 : la draft remplit l'écran. Conseils en vignettes splash art (splash/mini), cases de picks et duels agrandis. Écrans plus petits : bulles d'avant */
 .lig{flex:none}
+.pleg{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;flex:none}.pleg .gapc{margin:0}.pleg .gapc.ex{color:#a8efcd}.pleg .gapc.ex i{border-color:#3ecf8e}
+.pleg .waitl{margin:0;font:700 16px/20px Rajdhani,Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--ust)}.banr~.pleg{margin-top:6px}.pleg:has(.waitl):after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--us) 60%,transparent),transparent)}
 @media(min-width:1001px){
 body.drafting.neo main{max-width:1880px}
 .neo .colw .col{display:flex;flex-direction:column}.neo .col .bans,.neo .col .scout,.neo .col .kpro{flex:none}
-.neo .col .pk,.neo .col .pk.empty,.neo .col .pk.kidea{flex:1 1 0;height:auto;min-height:56px;max-height:150px}.neo .col .pk.kidea{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.neo .col .pk,.neo .col .pk.empty,.neo .col .pk.kidea{flex:1 1 0;height:auto;min-height:56px;max-height:190px}.neo .col .pk.kidea{display:flex;flex-direction:column;justify-content:center;gap:4px}
 .neo .pk .fxl{white-space:normal;margin-right:0;line-height:15px}
 }
 @media(min-width:1401px){.neo .lig{display:flex;align-items:center;justify-content:center;gap:12px}.neo .lig .cbar{margin:0}.neo .lig .rrow.cpb{margin:0 auto 0 0}}
@@ -424,6 +426,8 @@ body.drafting.neo main{max-width:1880px}
 .neo .sugg .fill .bub:hover,.neo .sugg .fill .bub.prep,.neo .sugg .bangs .bub:hover,.neo .sugg .bangs .bub.prep{border-color:var(--gold)}
 .neo .sugg .fill .bub.sel,.neo .sugg .bangs .bub.sel{outline:3px solid var(--gold);outline-offset:-3px}
 .neo .sugg .fill .bub.ring-exploit,.neo .sugg .bangs .bub.ring-exploit{border:2px solid #3ecf8e}.neo .sugg .fill .bub.ring-strat,.neo .sugg .bangs .bub.ring-strat{border:2px solid #4da3ff}
+/* bans : encadré rouge sombre et moins haut, pour ne pas les lire comme une ligne de picks ; titre et trait avant nos picks */
+.neo .sugg .rrow.banr{background:#ff6b6b14;border-color:#ff6b6b66;max-height:136px;flex-grow:.8}
 /* vignette basse (bans, game 2, liste ouverte) : la note passe dans le coin pour laisser voir le visage */
 .neo .sugg .fill .bub,.neo .sugg .bangs .bub{container-type:size}
 @container (max-height:96px){.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{background:linear-gradient(180deg,#0d101400 calc(100% - 36px),#0d1014c0 calc(100% - 14px),#0d1014e6)}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{top:3px;right:3px;bottom:auto;left:auto;transform:none;font-size:18px;line-height:18px;padding:0 6px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{bottom:2px}.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{left:3px;top:3px;padding:0 4px}}
@@ -440,7 +444,7 @@ body.drafting.neo main{max-width:1880px}
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.38 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.39 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -2898,7 +2902,7 @@ function viewCenter(){
   h+=`<div class="lig">${editing?"":safe(compoRow)}${confirmBar()}</div>`; // v4.38 : compos et Confirmer sur une ligne, au même endroit toute la draft
   // v3.30 : nos scores restent affichés toute la draft (leurs tours et les bans compris), pour en parler pendant qu'ils choisissent
   const wait=!ours||t==="ban"; lastRecs={};
-  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles):safe(flexRow)}${wait?'<div class="waitl">Nos prochains picks</div>':""}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`;
+  if(!editing&&!weDone()) h+=`<div class="sugg${wait?" wait":""}${openRoles(teamPicks(d,d.side)).length<=2?" big":""}">${ours&&t==="ban"?safe(banBubbles):safe(flexRow)}${safe(pickBubbles,wait)}${safe(lanesNow,d)}</div>`;
   return missBanner()+h+grid();
 }
 let lastRecs={};
@@ -2965,7 +2969,10 @@ function pickBubbles(wait){
   const nStrat=Object.values(r).reduce((t,R)=>t+R.list.filter(x=>x.ring==="strat").length,0);
   const LP=lastPickInfo(), LT=LP?lastPickTip(LP):null, ord=Object.keys(r); if(LP&&!LT.near){ ord.sort((a,b)=>(a===LP.now.r?-1:a===LP.keep.r?1:0)-(b===LP.now.r?-1:b===LP.keep.r?1:0)); }
   const tag=role=>!LP||LT.near?"":role===LP.now.r?`<i class="rtag now" title="${esc(LT.tip)}">À prendre</i>`:role===LP.keep.r?`<i class="rtag keep" title="${esc(LT.tip)}">À garder</i>`:"";
-  const banner=fxb+(gaps.length&&nStrat?`<div class="stratl deny" title="Anneau bleu : comble ce manque (hors pool compris)">${gaps.map(g=>`<span class="gapc"><i></i>Manque ${FAMS[g].s}</span>`).join("")}</div>`:"");
+  // v4.39 : une seule ligne au-dessus des picks, avec le sens de chaque cadre de couleur affiché
+  const nExp=Object.values(r).some(R=>R.list.some(x=>x.ring==="exploit")), their=nExp?planRead(teamPicksNames(live.draft,live.draft.side==="B"?"R":"B")):null;
+  const leg=(their?`<span class="gapc ex" title="Cadre vert : ce champion bat leur plan de jeu"><i></i>Bat leur ${their.main==="F"?"front-to-back":esc(FAMS[their.main].s)}</span>`:"")+(gaps.length&&nStrat?gaps.map(g=>`<span class="gapc" title="Cadre bleu : comble ce manque (hors pool compris)"><i></i>Manque ${FAMS[g].s}</span>`).join(""):"");
+  const banner=fxb+(wait||leg?`<div class="stratl deny pleg">${wait?'<b class="waitl">Nos prochains picks</b>':""}${leg}</div>`:"");
   return banner+ord.map(role=>`<div class="rrow rl-${role}"><div class="rl"><b>${roleIcon(role,18)}${ROLE_NAMES[role]}</b>${tag(role)}</div>
     <div class="bubs fill">${r[role].list.map(x=>bubble(x,role,false,wait)).join("")||'<span class="muted">Pool vide</span>'}</div></div>`).join("");
 }
@@ -2998,7 +3005,7 @@ function banBubbles(){
     const pb=STEPS.map((s,k)=>({s,k})).filter(x=>x.k<6&&x.s[0]==="ban"&&x.s[1]===g.side).map(x=>g.actions[x.k]).filter(a=>a&&a.name&&!a.miss).map(a=>a.name);
     const items=pb.filter(n=>!un.has(n)).map(n=>{ const x=r.find(y=>y.name===n); return {...(x||{name:n,why:[]}),rank:x?x.rank:null,score:"–",ring:null,why:[`Banni par nous en game ${G.length}`,...((x&&x.why)||[])]}; });
     if(pb.length) prevRow=`<div class="rrow prevb"><div class="rl"><b>Game ${G.length}</b><span>nos bans 1-3</span></div><div class="bubs">${items.length?items.map(x=>bubble(x,null,false)).join(""):'<span class="muted">déjà bannis ou joués</span>'}</div></div>`; }
-  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow"><div class="rl"><b class="rlban">Bans</b></div>
+  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow banr"><div class="rl"><b class="rlban">Bans</b></div>
     ${phase2&&r.some(x=>x.head)?`<div class="brs">${ROLES.filter(q=>r.some(x=>x.head&&x.role===q)).map(q=>`<span title="${ROLE_NAMES[q]}">${roleIcon(q,20)}</span>`).join("")}</div><div class="bangs">${r.filter(x=>x.head).map(x=>`<span class="brl" title="${ROLE_NAMES[x.role]}">${roleIcon(x.role,14)}${bubble(x,null,false)}</span>`).join("")}</div>`
       :`<div class="bubs fill">${r.map(x=>bubble(x,null,false)).join("")}</div>`}</div>`;
 }
@@ -3043,8 +3050,9 @@ function banArgs(x){ if(x.args) return x; const w=(x.why||[]).map(t=>t.replace(/
   return {...x, args:ded, kw, who:x.prep?null:who}; }
 const PICK_KW=[[/^★ Exceptionnel/,"Exceptionnel"],[/^Bon contre/,"Bon contre"],[/^Bloque leurs/,"Anti-dash"],[/^Bat les deux/,"Counter ×2"],[/^Notre réponse à/,"Habitude"],[/^Équilibre les dégâts/,"Dégâts"],[/^Pick de génie/,"Génie"],[/^Contre leur compo AP/,"Anti-AP"],[/^Contre leur compo AD/,"Anti-AD"],[/^Counter |^Dernier pick : counter/,"Counter"],[/^Bat leur/,"Bat leur plan"],[/^Comble|^Apporte : /,"Comble"],[/^Duo avéré/,"Duo"],[/^Synergie/,"Synergie"],[/^Sûr en blind/,"Blind"],[/^1er pick prouvé|^First pick/,"1er pick"],[/^Notre first pick|^Main qui gagne|^Banni \d+ fois|^Souvent banni/,"Confiance"] ];
 // v4.38 : la raison de l'alerte en deux mots, à la place d'un ⚠ qui couvrait tout ; « Peu joué » n'est pas un danger, donc en gris
-const ALERT_KW=[[/^Perd contre |^Déjà perdu/,"Lane perdue"],[/^Top en blind : ([^,]+?)(?:,| encore)/,"Craint $"],[/^Risqué en blind : craint ([^,]+)/,"Craint $"],[/^Craint ([^(,]+?)(?: \(|,|$)/,"Craint $"],[/^Risqué en blind|^Rarement pické/,"Trop tôt"],[/^Anti-synergie/,"Mauvais duo"],[/^Dégâts/,"Dégâts"],[/^Mono-plan/,"Mono-plan"],[/^Faible dans la méta/,"Hors méta"],[/^Top : à garder|^Lane exposée/,"À garder"],[/^Compo/,"Compo"]];
-function alertKw(t){ const a=t.split(" · ")[0]; if(/^Peu joué/.test(a)) return {w:"Peu joué",lv:1}; for(const [re,w] of ALERT_KW){ const m=re.exec(a); if(m) return {w:w.replace(" $",m[1]&&m[1].length<8?` <i>${esc(m[1])}</i>`:""),neg:true}; } return {w:"Attention",neg:true}; }
+const ALERT_KW=[[/^Perd contre |^Déjà perdu/,"Lane perdue"],[/^Top en blind : ([^,]+?)(?:,| encore)/,"Craint $"],[/^Risqué en blind : craint ([^,]+)/,"Craint $"],[/^Risqué en blind|^Rarement pické/,"Trop tôt"],[/^Anti-synergie/,"Mauvais duo"],[/^Dégâts/,"Dégâts"],[/^Mono-plan/,"Mono-plan"],[/^Faible dans la méta/,"Hors méta"],[/^Top : à garder|^Lane exposée/,"À garder"],[/^Compo/,"Compo"]];
+// « Craint Bard » sur un top (autre poste) reste au survol seulement (Bastien, 25/12) : on passe au défaut suivant, s'il y en a un
+function alertKw(t){ const a=t.split(" · ").find(y=>!/^Craint /.test(y)); if(!a) return null; if(/^Peu joué/.test(a)) return {w:"Peu joué",lv:1}; for(const [re,w] of ALERT_KW){ const m=re.exec(a); if(m) return {w:w.replace(" $",m[1]&&m[1].length<8?` <i>${esc(m[1])}</i>`:""),neg:true}; } return {w:"Attention",neg:true}; }
 function keyOf(x){ if(x.args&&x.verdict){ if("kwPick" in x) return x.kwPick?{w:x.kwPick}:(x.alert&&!x.args.length?alertKw(x.alert):null); const a=x.args[0]; if(!a) return x.alert?alertKw(x.alert):null; const k=PICK_KW.find(([re])=>re.test(a)); return k?{w:k[1]}:null; }
   const b=banArgs(x); return b.kw?{w:b.kw}:null; }
 // Le duel est déjà en tête de l'infobulle : ne pas le répéter dans les arguments ni dans l'alerte

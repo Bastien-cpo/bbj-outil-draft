@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.39 (25/12)
+- « Craint Bard » sous un top ou un jungler disparaît : la crainte d'un champion d'un autre poste reste au survol seulement. Le mot reste quand le danger vient du même poste (Poppy top : « Craint Darius »).
+- Cadres de couleur expliqués au-dessus des picks : vert « Bat leur poke » (ou engage, dive…), bleu « Manque engage ». Le cadre vert n'avait jamais eu de légende.
+- Bans séparés des picks : encadré rouge sombre, ligne moins haute, puis titre « Nos prochains picks » avec un trait. Notes inchangées.
+
 ## v4.38 (25/12)
 - Draft refaite en plein écran : les conseils sont des vignettes splash art (12 par poste, du meilleur à gauche au moins bon à droite), avec la note et le mot-clé, sans nom. Elles grandissent quand il reste moins de postes.
 - Les cases de picks des deux équipes descendent jusqu'en bas, et les duels de lane sont agrandis avec les mêmes vignettes.
