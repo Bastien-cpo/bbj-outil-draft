@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.47 (25/12)
+- Fin de draft refaite dans le style de la draft : « Plan de jeu », barre d'avantage sous les noms d'équipe (détail au survol), mêmes cartes de lanes, carries en vignettes, portraits dans les consignes. Même écran dans l'Historique.
+- Carries : les 2 plus gros dégâts mesurés, ni support ni tank. Le 1er en dégâts est annoncé 79 % du temps, contre 66 % avant. « Early » ou « Late » seulement si c'est net.
+- Côté à jouer : le bot, sauf top nettement favorable avec un bot sous 50 %. Botlane devant à 15 min : 72 % de victoires, 32 % sinon (85 games).
+- Consignes : phrases vagues retirées ; une phase sans information sûre disparaît.
+- Bans, game 2 et suivantes : l'encadré à part disparaît, une étiquette « G1 » marque nos bans précédents. Notes et bans conseillés inchangés.
+
 ## v4.46 (25/12)
 - Critères « early » et « late » retirés de la note, des alertes et de l'analyse finale (moteur d'équipe et adversaire auto). Ils venaient de valeurs mises à la main et contredisaient les winrates par durée : Trundle perdait 6 points pour un « scaling limité » dans une compo plutôt late.
 - Cinq versions du critère essayées sur 12 781 games pro, compos extrêmes comprises : aucune n'annonce la victoire. Les mots « Early » et « Late » restent sous la compo, pour savoir quand jouer.

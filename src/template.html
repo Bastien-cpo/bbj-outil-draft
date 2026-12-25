@@ -428,7 +428,6 @@ body.drafting.neo main{max-width:1880px}
 /* vignette basse (bans, game 2, liste ouverte) : la note passe dans le coin pour laisser voir le visage */
 .neo .sugg .fill .bub,.neo .sugg .bangs .bub{container-type:size}
 @container (max-height:96px){.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{background:linear-gradient(180deg,#0d101400 calc(100% - 36px),#0d1014c0 calc(100% - 14px),#0d1014e6)}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{top:3px;right:3px;bottom:auto;left:auto;transform:none;font-size:18px;line-height:18px;padding:0 6px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{bottom:2px}.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{left:3px;top:3px;padding:0 4px}}
-.neo .sugg .prevb{padding:0 8px}
 /* duels : mêmes vignettes */
 .neo .flanes.now{flex:0 1 240px;box-sizing:border-box;min-height:150px;margin-top:auto;padding-top:18px}.neo .sugg:has(.banr) .flanes.now{flex-basis:205px}.neo .flanes.now .flane{display:flex;flex-direction:column}.neo .flanes.now .flane em{font-size:14px}.neo .flanes.now .flv{flex:1;min-height:0;gap:8px;align-items:stretch;margin:8px 0 10px}
 .neo .flanes.now .twd{flex:1;min-height:0}.neo .flanes.now .twd>div{display:flex;flex-direction:column;min-height:0}.neo .flanes.now .lnr{align-self:center}
@@ -471,10 +470,25 @@ body.drafting.neo main{max-width:1880px}
 .neo .sugg .bubs.fill .bub,.neo .sugg .bangs .bub{border-radius:0;border-width:0}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{border-radius:4px}.neo .flanes.now .fls{border-radius:3px}
 .neo .sugg .fill .bub.ring-exploit,.neo .sugg .bangs .bub.ring-exploit,.neo .sugg .fill .bub.ring-strat,.neo .sugg .bangs .bub.ring-strat{border-width:2px}
 .neo .sugg .fill .bub:hover,.neo .sugg .fill .bub.prep,.neo .sugg .bangs .bub:hover,.neo .sugg .bangs .bub.prep{border:2px solid var(--gold)}}
+/* v4.47 : fin de draft dans le style de la draft */
+.fcv{position:relative;width:96px;height:104px;border-radius:4px;overflow:hidden;border:1px solid color-mix(in srgb,var(--th) 60%,transparent);background:var(--v,none) 50% 0/cover no-repeat #0d1014}.fbox.us .fcv{border-color:color-mix(in srgb,var(--us) 60%,transparent)}
+.fcv b{position:absolute;left:0;right:0;bottom:0;padding:16px 0 4px;text-align:center;font:600 13px/16px Inter,sans-serif;color:#fff;background:linear-gradient(180deg,#0d101400,#0d1014e6 60%)}
+.dcs{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap}.dc{--k:var(--us);--kt:var(--ust);width:124px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.dc.th{--k:var(--th);--kt:var(--tht)}.dc em{font:500 13px/16px Inter,sans-serif;color:#d5d8de;white-space:nowrap}.dc b{grid-row:1;grid-column:2;font:700 13px/16px Inter,sans-serif;color:var(--kt)}.dc u{grid-column:1/-1;height:7px;border-radius:4px;background:#ffffff14;overflow:hidden}.dc i{display:block;height:100%;border-radius:4px;background:var(--k)}
+.nmk{white-space:nowrap;font-weight:600;color:var(--ust)}.nmk.th{color:var(--tht)}.neo .nmk .av{--d:20px;border:0;border-radius:3px;display:inline-block;vertical-align:-5px;margin-right:4px}
+.neo .final{gap:14px}.neo .fbox h4{text-align:center;font:700 15px/18px Rajdhani,Inter,sans-serif;letter-spacing:1px;text-transform:uppercase}.neo .fcrs{justify-content:center}.neo .fside{justify-content:center}.neo .mmap{width:92px;height:92px}.neo .fph>b{justify-content:center}
+@media(max-width:1400px),(max-height:799px){.fcv{width:72px;height:62px}.fcv b{font-size:12px;padding:8px 0 2px}.neo .mmap{width:56px;height:56px}.neo .final{gap:8px}}
+@media(min-width:1401px) and (min-height:800px){.neo .final>.flanes.now{flex:none;height:200px;padding-top:0;margin-top:0}.neo .fkey{grid-template-columns:1.2fr 1fr 1fr;gap:14px}.neo .fhow{margin-bottom:8px}}
+@media(max-height:900px) and (min-width:1401px){.neo .final>.flanes.now{height:165px}.fcv{height:82px}.neo .mmap{width:72px;height:72px}.neo .final{gap:9px}}
+.fttl{margin:0;height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 23px/1 Rajdhani,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,var(--us),var(--th)) 1}.arena:has(.col.R.us) .fttl{border-image:linear-gradient(90deg,var(--th),var(--us)) 1}
+.neo .winbox{position:relative;height:28px;box-sizing:border-box;padding:0;background:none;border:0;cursor:help}.wmid{position:absolute;left:0;right:0;text-align:center;font:600 13px/24px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}.fhow .nmk .av{--d:22px}
+.wtip{display:none;position:absolute;z-index:20;top:32px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(94%,620px);padding:12px 18px 14px;background:#161a21;border:1px solid #ffffff2e;border-radius:4px;box-shadow:0 10px 30px #000a}.wtip>b{display:block;margin-bottom:10px;text-align:center;font:700 15px/18px Rajdhani,Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}.winbox:hover .wtip,.winbox:focus .wtip{display:block}
+@media(min-width:1001px){.winbox .wl{display:none}}@media(max-width:1000px){.wmid{display:none}}
+.neo .bub .duom.pg{background:var(--gold);color:#14171d;font-weight:700}.fside small{text-wrap:balance}.neo .banr .pgl{font-size:10.5px;letter-spacing:-.2px}.pgl{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.pgl i{font:700 10px/14px Inter,sans-serif;padding:0 3px;border-radius:3px;background:var(--gold);color:#14171d}
+body.neo main:has(.arena){max-width:1880px}
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.46 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.47 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>

@@ -428,7 +428,6 @@ body.drafting.neo main{max-width:1880px}
 /* vignette basse (bans, game 2, liste ouverte) : la note passe dans le coin pour laisser voir le visage */
 .neo .sugg .fill .bub,.neo .sugg .bangs .bub{container-type:size}
 @container (max-height:96px){.neo .sugg .fill .bub:after,.neo .sugg .bangs .bub:after{background:linear-gradient(180deg,#0d101400 calc(100% - 36px),#0d1014c0 calc(100% - 14px),#0d1014e6)}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{top:3px;right:3px;bottom:auto;left:auto;transform:none;font-size:18px;line-height:18px;padding:0 6px}.neo .sugg .fill .bub .kw,.neo .sugg .bangs .bub .kw{bottom:2px}.neo .sugg .fill .bub .duom,.neo .sugg .bangs .bub .duom{left:3px;top:3px;padding:0 4px}}
-.neo .sugg .prevb{padding:0 8px}
 /* duels : mêmes vignettes */
 .neo .flanes.now{flex:0 1 240px;box-sizing:border-box;min-height:150px;margin-top:auto;padding-top:18px}.neo .sugg:has(.banr) .flanes.now{flex-basis:205px}.neo .flanes.now .flane{display:flex;flex-direction:column}.neo .flanes.now .flane em{font-size:14px}.neo .flanes.now .flv{flex:1;min-height:0;gap:8px;align-items:stretch;margin:8px 0 10px}
 .neo .flanes.now .twd{flex:1;min-height:0}.neo .flanes.now .twd>div{display:flex;flex-direction:column;min-height:0}.neo .flanes.now .lnr{align-self:center}
@@ -471,10 +470,25 @@ body.drafting.neo main{max-width:1880px}
 .neo .sugg .bubs.fill .bub,.neo .sugg .bangs .bub{border-radius:0;border-width:0}.neo .sugg .fill .bub .sc,.neo .sugg .bangs .bub .sc{border-radius:4px}.neo .flanes.now .fls{border-radius:3px}
 .neo .sugg .fill .bub.ring-exploit,.neo .sugg .bangs .bub.ring-exploit,.neo .sugg .fill .bub.ring-strat,.neo .sugg .bangs .bub.ring-strat{border-width:2px}
 .neo .sugg .fill .bub:hover,.neo .sugg .fill .bub.prep,.neo .sugg .bangs .bub:hover,.neo .sugg .bangs .bub.prep{border:2px solid var(--gold)}}
+/* v4.47 : fin de draft dans le style de la draft */
+.fcv{position:relative;width:96px;height:104px;border-radius:4px;overflow:hidden;border:1px solid color-mix(in srgb,var(--th) 60%,transparent);background:var(--v,none) 50% 0/cover no-repeat #0d1014}.fbox.us .fcv{border-color:color-mix(in srgb,var(--us) 60%,transparent)}
+.fcv b{position:absolute;left:0;right:0;bottom:0;padding:16px 0 4px;text-align:center;font:600 13px/16px Inter,sans-serif;color:#fff;background:linear-gradient(180deg,#0d101400,#0d1014e6 60%)}
+.dcs{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap}.dc{--k:var(--us);--kt:var(--ust);width:124px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.dc.th{--k:var(--th);--kt:var(--tht)}.dc em{font:500 13px/16px Inter,sans-serif;color:#d5d8de;white-space:nowrap}.dc b{grid-row:1;grid-column:2;font:700 13px/16px Inter,sans-serif;color:var(--kt)}.dc u{grid-column:1/-1;height:7px;border-radius:4px;background:#ffffff14;overflow:hidden}.dc i{display:block;height:100%;border-radius:4px;background:var(--k)}
+.nmk{white-space:nowrap;font-weight:600;color:var(--ust)}.nmk.th{color:var(--tht)}.neo .nmk .av{--d:20px;border:0;border-radius:3px;display:inline-block;vertical-align:-5px;margin-right:4px}
+.neo .final{gap:14px}.neo .fbox h4{text-align:center;font:700 15px/18px Rajdhani,Inter,sans-serif;letter-spacing:1px;text-transform:uppercase}.neo .fcrs{justify-content:center}.neo .fside{justify-content:center}.neo .mmap{width:92px;height:92px}.neo .fph>b{justify-content:center}
+@media(max-width:1400px),(max-height:799px){.fcv{width:72px;height:62px}.fcv b{font-size:12px;padding:8px 0 2px}.neo .mmap{width:56px;height:56px}.neo .final{gap:8px}}
+@media(min-width:1401px) and (min-height:800px){.neo .final>.flanes.now{flex:none;height:200px;padding-top:0;margin-top:0}.neo .fkey{grid-template-columns:1.2fr 1fr 1fr;gap:14px}.neo .fhow{margin-bottom:8px}}
+@media(max-height:900px) and (min-width:1401px){.neo .final>.flanes.now{height:165px}.fcv{height:82px}.neo .mmap{width:72px;height:72px}.neo .final{gap:9px}}
+.fttl{margin:0;height:52px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 23px/1 Rajdhani,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff;border-bottom:2px solid;border-image:linear-gradient(90deg,var(--us),var(--th)) 1}.arena:has(.col.R.us) .fttl{border-image:linear-gradient(90deg,var(--th),var(--us)) 1}
+.neo .winbox{position:relative;height:28px;box-sizing:border-box;padding:0;background:none;border:0;cursor:help}.wmid{position:absolute;left:0;right:0;text-align:center;font:600 13px/24px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}.fhow .nmk .av{--d:22px}
+.wtip{display:none;position:absolute;z-index:20;top:32px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(94%,620px);padding:12px 18px 14px;background:#161a21;border:1px solid #ffffff2e;border-radius:4px;box-shadow:0 10px 30px #000a}.wtip>b{display:block;margin-bottom:10px;text-align:center;font:700 15px/18px Rajdhani,Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--gold)}.winbox:hover .wtip,.winbox:focus .wtip{display:block}
+@media(min-width:1001px){.winbox .wl{display:none}}@media(max-width:1000px){.wmid{display:none}}
+.neo .bub .duom.pg{background:var(--gold);color:#14171d;font-weight:700}.fside small{text-wrap:balance}.neo .banr .pgl{font-size:10.5px;letter-spacing:-.2px}.pgl{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.pgl i{font:700 10px/14px Inter,sans-serif;padding:0 3px;border-radius:3px;background:var(--gold);color:#14171d}
+body.neo main:has(.arena){max-width:1880px}
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.46 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.47 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -922,44 +936,39 @@ const splitOf=L=>[L[0],L[2]].find(c=>{ const p=FAM2[c]&&FAM2[c].plan, s=p&&p.S||
 // Qui gagne quand la partie dure : écart moyen des deux compos. Moins de 2,5 points : on ne dit rien (environ 6 games sur 10)
 function lateRead(us,th){ const R="TJMAS", f=L=>L.map((c,i)=>[c,lateGain(c,R[i])]).filter(x=>x[1]!=null), a=f(us), b=f(th), m=L=>L.reduce((t,x)=>t+x[1],0)/L.length, up=L=>L.filter(x=>x[1]>=2.5).sort((x,y)=>y[1]-x[1]).map(x=>x[0]), dn=L=>L.filter(x=>x[1]<=-2.5).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
   if(a.length<4||b.length<4) return null; const d=m(a)-m(b), top=L=>L.slice().sort((x,y)=>y[1]-x[1])[0]; return {d,who:d>0?[up(a),dn(b)]:[up(b),dn(a)],ours:top(a),theirs:top(b),st:Math.abs(d)>=2.5?Math.sign(d):0}; }
-// Carry tôt : sa lane d'abord, puis son winrate dans les parties courtes et ses dégâts. Carry tard : sa montée en puissance et ses dégâts. Un support ne compte pas
-function carriesOf(P,lanes,us){ const sg=us?1:-1, e=r=>{ const l=lanes.find(x=>x.role===(r==="A"?"B":r)); return l?sg*(l.wr-50)*(l.est?0.6:1):0; }, D=P.filter(p=>p.role&&p.role!=="S"&&CHAMPS[p.name]).map(p=>{ const c=CHAMPS[p.name], w=dmgOf(p.name,p.role).w; return {name:p.name,role:p.role,edge:e(p.role),early:e(p.role)+earlyOf(p.name,p.role)+1.5*w-(p.role==="J"?0.8:0),late:lateOf(p.name,p.role)+3.2*w-(p.role==="J"||p.role==="T"?1.2:0)}; });
-  const best=k=>D.slice().sort((a,b)=>b[k]-a[k])[0]; return D.length?{early:best("early"),late:best("late")}:null; }
+// Carries (v4.47) : les 2 champions aux plus gros dégâts mesurés (0,9 fois la moyenne ou plus), jamais un support ni un tank. Compo « Protéger » : l'ADC d'abord.
+// Sur nos 85 games : le 1er en dégâts est dans la liste 79 % du temps (ancienne règle, lane + montée en puissance : 66 %). Moment = winrate selon la durée, ±2,5 points
+const momentOf=(c,r)=>{ const g=lateGain(c,r); return g==null||Math.abs(g)<2.5?"":g>0?"Late":"Early"; };
+const dE=n=>(/^[AEIOU]/.test(n)?"d'":"de ")+n;
+function carriesOf(P,first){ const D=P.filter(p=>p.role&&p.role!=="S"&&CHAMPS[p.name]).map(p=>({name:p.name,role:p.role,w:dmgOf(p.name,p.role).w,when:momentOf(p.name,p.role)})).sort((a,b)=>(b.name===first)-(a.name===first)||b.w-a.w);
+  const C=D.filter(p=>p.name===first||(p.w>=0.9&&CHAMPS[p.name].dmg!=="TK")); return (C.length?C:D).slice(0,C.length?2:1); }
 function gamePlan(ours,theirs,lanes){
   const by=(L,r)=>(L.find(p=>p.role===r&&!p.flex)||L.find(p=>p.role===r)||{}).name, us=["T","J","M","A","S"].map(r=>by(ours,r)), th=["T","J","M","A","S"].map(r=>by(theirs,r));
   if(ours.length<5||theirs.length<5||!us.every(Boolean)||!th.every(Boolean)) return null;
-  const pu=compProfile(us).p, pt=compProfile(th).p, d=a=>pu[a]-pt[a], how=planRead(us).main, RT=planRead(th).main, [ut,uj,um,ua,up]=us, [tt,tj,tm,ta]=th, C=carriesOf(ours,lanes,true), K=carriesOf(theirs,lanes,false);
-  if(compoAttr(us).plan.startsWith("Protéger")) C.late={name:ua,role:"A"}; // compo faite pour protéger l'ADC : c'est lui le carry de fin de partie
-  const edge=r=>{ const l=lanes.find(x=>x.role===r); return l?(l.wr-50)*(l.est?0.6:1):0; }, st=r=>{ const l=lanes.find(x=>x.role===r); return l?laneState(l):0; }, fam=(L,k)=>L.filter(c=>FAM2[c]&&(FAM2[c].plan[k]||0)>=2), et=L=>L.slice(0,2).join(" et "), eng=L=>L.filter(c=>CHAMPS[c].engage>=3), v=(L,a,b)=>L.length>1?b:a;
-  const sp=splitOf(us), es=splitOf(th), W1=x=>x.toFixed(1).replace(".",",")+" %";
-  // Le côté : celui de notre carry de début de partie ; sinon la meilleure des deux lanes, un split-pusher au top départage. Aucun écart : on le dit
-  const gap=edge("T")-edge("B")+(sp===ut?1:0), side=C.early.role==="T"&&edge("T")>=edge("B")-0.5?"T":C.early.role==="A"&&edge("B")>=edge("T")-0.5?"B":Math.abs(gap)<1||(gap>0&&st("T")<0)?null:gap>0?"T":"B", bot=`${ua} et ${up}`;
-  const lw=r=>{ const l=lanes.find(x=>x.role===r); return l?String(l.wr).replace(".",",")+" %":""; }, sideWhy=side?st(side)>0?`${side==="T"?`${ut} est favorable`:`${bot} sont favorables`} (${lw(side)})`:side==="T"&&sp===ut?`${ut} prend les tours seul`:side===(C.early.role==="A"?"B":C.early.role)?`${C.early.name} est notre carry du début`:`${side==="T"?ut:bot} : notre meilleure side (${lw(side)})`:st("M")>0?`${um} est favorable (${lw("M")})`:"Top et bot se valent";
-  const early=[], mid=[], late=[];
-  // Early : pour qui joue le jungler, quel objectif (les larves ne passent d'abord que pour un split-pusher), quelle lane tient seule
-  if(side==="B") early.push(`${uj} joue pour ${ua} : ganks bot${sp||es?"":", puis les premiers drakes"}.`); else if(side==="T") early.push(`${uj} joue pour ${ut} : ganks top.`); else if(st("M")>0) early.push(`${um} a le mid : bouger en premier avec ${uj}.`);
-  const spLow=sp&&st(sp===ut?"T":"M")<0; if(sp) early.push(spLow?`${sp} tient sa lane sans aide, puis se rattrape sur les tours : larves avant les drakes.`:`Larves avant les drakes : ${sp} s'en sert pour prendre les tours.`); else if(es) early.push(`Ne pas donner les larves : ${es} prend les tours avec.`);
-  if(side!=="T"&&st("T")<0&&sp!==ut) early.push(`${ut} tient sa lane seul contre ${tt} : ne pas l'aider à perte.`); else if(side!=="B"&&st("B")<0) early.push(`${bot} jouent sous tour : laisser le premier drake si besoin.`); else if(st("M")<0&&sp!==um) early.push(`${um} subit ${tm} : ${uj} passe au mid avant de partir en side.`);
-  // Mid : d'abord notre plan (split, sinon la famille principale), puis la réponse au leur
-  const uE=eng(us).filter(c=>c!==C.late.name&&c!==sp), tE=eng(th), soft=[ta,tm].find(c=>NODASH.has(c))||[ta,tm].find(c=>NODASH_SPEED.has(c)), prey=soft||K.late.name, mine=k=>fam(us,k).filter(c=>c!==sp), nd=NODASH.has(prey)?" (pas de dash)":"";
-  if(sp){ mid.push(`${sp} pousse la side opposée à l'objectif. ${uE.length?`${et(uE)} ${v(uE,"engage","engagent")} seulement`:"Combattre seulement"} si 2 joueurs partent sur ${sp}.`); }
-  else if(how==="D"&&mine("D").length>1) mid.push(`${et(mine("D"))} plongent ensemble sur ${prey}${nd}.`);
-  else if(how==="P"&&mine("P").length) mid.push(`Vision d'abord, puis ${et(mine("P"))} ${v(mine("P"),"attrape","attrapent")} ${prey}${nd} avant l'objectif.`);
-  else if(how==="K"&&mine("K").length) mid.push(`Arriver tôt sur l'objectif : ${et(mine("K"))} ${v(mine("K"),"use","usent")} avant le combat.`);
-  else if(d("teamfight")<=-3) mid.push(`Leur compo est meilleure à 5 contre 5 : attraper ${prey}${nd} avant l'objectif.`);
-  else if(uE.length) mid.push(`${et(uE)} ${v(uE,"engage","engagent")} sur ${prey}${nd}, ${C.late.name===uE[0]?ua:C.late.name} suit.`);
-  const pl=us.filter(c=>c!==C.late.name&&c!==sp&&CHAMPS[c].peel>=2), dv=fam(th,"D"), pk=fam(th,"P"), po=fam(th,"K"); let prot=false;
+  const how=planRead(us).main, RT=planRead(th).main, at=compoAttr(us), prt=at.plan.startsWith("Protéger"), [ut,uj,um,ua,up]=us, [tt,,tm,ta]=th, C=carriesOf(ours,prt?ua:null), K=carriesOf(theirs), still=(L,a)=>(L.find(x=>x.name===a||!FAM2[x.name]||(FAM2[x.name].plan.D||0)<2)||{name:a}).name, me=still(C,ua); // carry à protéger (ou à viser) : jamais un champion qui plonge
+  const wr=r=>{ const l=lanes.find(x=>x.role===r); return l?l.wr:50; }, W=x=>x.toFixed(1).replace(/\.0$/,"").replace(".",",")+" %", fam=(L,k)=>L.filter(c=>FAM2[c]&&(FAM2[c].plan[k]||0)>=2), et=L=>L.slice(0,2).join(" et "), v=(L,a,b)=>L.length>1?b:a, eng=(L,n)=>L.filter(c=>CHAMPS[c].engage>=n);
+  const sp=splitOf(us), es=splitOf(th);
+  // Le côté : le bot, sauf top nettement favorable (52 % ou plus) avec un bot sous 50 %. Mesuré sur 85 de nos games : botlane devant à 15 min = 72 % de victoires (41/57), derrière = 32 % (9/28) ; top devant = 68 %, derrière = 50 %
+  const side=wr("T")>=52&&wr("B")<50?"T":"B", sideWhy=side==="T"?`${ut} est favorable (${W(wr("T"))}), notre bot non (${W(wr("B"))})`:"Botlane devant à 15 min : on gagne 72 % du temps, 32 % sinon";
+  // Consignes : seulement ce qui est mesuré ou réglé par Bastien. Pas de phrase pour remplir : une phase vide disparaît
+  const early=[side==="B"?`${uj} joue pour ${ua} et ${up}.`:`${uj} joue pour ${ut}.`], mid=[], late=[];
+  if(sp) early.push(`Larves avant les drakes : ${sp} s'en sert pour prendre les tours.`); else if(es) early.push(`Ne pas donner les larves : ${es} s'en sert pour prendre les tours.`);
+  if(side==="B"&&wr("T")<=48.5) early.push(`${ut} a un duel difficile contre ${tt} et joue sans ${uj}.`);
+  // Notre plan en une phrase, sous « Comment on gagne » : qui commence, sur qui
+  const soft=[ta,tm].find(c=>NODASH.has(c)), prey=soft?`${soft} (pas de dash)`:still(K,ta), mine=k=>fam(us,k).filter(c=>c!==sp), oth=L=>L.filter(c=>c!==me&&c!==sp), E1=oth(eng(us,3)).length?oth(eng(us,3)):oth(eng([uj,up,ut],2)).slice(0,1), front=oth(us.filter(c=>CHAMPS[c].dmg==="TK")), pl=oth(us).filter(c=>!C.some(x=>x.name===c)&&CHAMPS[c].peel>=2);
+  const line=sp?`${sp} pousse seul, les 4 autres restent ensemble autour ${dE(me===sp?ua:me)}.`:prt?`${pl.length?`${et(pl)} ${v(pl,"reste","restent")}`:"L'équipe reste"} à côté ${dE(me)} pendant les combats.`:how==="F"?(front.length?`${et(front)} devant, ${me} derrière.`:`L'équipe reste à côté ${dE(me)} pendant les combats.`):how==="D"&&mine("D").length>1?`${et(mine("D"))} plongent ensemble sur ${prey}.`:how==="P"&&mine("P").length?`${et(mine("P"))} ${v(mine("P"),"attrape","attrapent")} ${prey} avant l'objectif.`:how==="K"&&mine("K").length?`${et(mine("K"))} ${v(mine("K"),"attaque","attaquent")} de loin avant le combat.`:E1.length?`${et(E1)} ${v(E1,"engage","engagent")} sur ${prey}, ${me} suit.`:`L'équipe reste à côté ${dE(me)} pendant les combats.`;
+  // Mid : le split, puis la réponse à leur plan
+  if(sp) mid.push(`${sp} pousse la lane opposée à l'objectif.`,`Le Héraut (15 min) peut aider ${sp} à prendre une tour.`);
   // Leur split-pusher : c'est un joueur avec TP qui répond, le top d'abord, puis le mid
-  if(es) mid.push(`${es} poussera ${sp?"aussi":"seul"} : ${ut} répond en TP, sinon ${um} (si TP).${!sp&&uE.length?` Ou ${et(uE)} ${v(uE,"engage","engagent")} à 5 contre 4 quand il est loin.`:""}`);
-  if(RT==="D"&&dv.length){ mid.push(`${et(dv)} ${v(dv,"plonge","plongent")} : ${pl.length?et(pl)+" "+v(pl,"reste","restent"):"rester groupés"} sur ${C.late.name}.`); prot=true; } else if(RT==="P"&&pk.length) mid.push(`${et(pk)} ${v(pk,"cherche","cherchent")} un joueur seul : ${sp?`${sp} pousse avec la vision posée`:"bouger à deux"}.`); else if(RT==="K"&&po.length) mid.push(`${et(po)} ${v(po,"use","usent")} de loin : ${uE.length&&!sp?et(uE)+" "+v(uE,"engage","engagent")+" tôt":"les contourner"}, pas de siège.`);
-  if(sp&&mid.length<3) mid.unshift(`Le Héraut (15 min) peut aider ${sp} à ouvrir une side.`); // un plus, pas une priorité : il cède la place aux autres consignes
-  // Late : notre façon de jouer, puis ce que disent les winrates selon la durée, puis la protection s'ils ont de quoi venir
-  if(sp) late.push(`Éviter le 5 contre 5 : ${sp} pousse seul, Baron dès que 2 joueurs partent en side.`);
-  const Z=lateRead(us,th), moins=L=>L.length?`${et(L)} ${v(L,"baisse","baissent")}`:"", plus=L=>L.length?`${et(L)} ${v(L,"monte","montent")}`:"";
-  if(Z&&Z.st){ const w=[plus(Z.who[0]),moins(Z.who[1])].filter(Boolean).join(", "); late.push(Z.st>0?`La durée est pour nous : ${w}. Pas de combat forcé.`:`La durée est pour eux : ${w}. Baron et fin de game avant 35 min.`); }
-  else if(Z&&Z.theirs[1]>=8) late.push(`${Z.theirs[0]} est leur champion de fin de partie (${W1(DUREE[Z.theirs[0]+"|"+"TJMAS"[th.indexOf(Z.theirs[0])]][2])} après 35 min).`); else if(Z&&Z.ours[1]>=8) late.push(`${Z.ours[0]} est notre champion de fin de partie (${W1(DUREE[Z.ours[0]+"|"+"TJMAS"[us.indexOf(Z.ours[0])]][2])} après 35 min).`);
-  if(!prot&&tE.length&&pl.length) late.push(`${et(pl)} ${v(pl,"reste","restent")} sur ${C.late.name} quand ${et(tE)} ${v(tE,"engage","engagent")}.`);
-  return {early,mid:mid.slice(0,3),late,how,us,split:sp,side:side||(st("M")>0?"M":null),sideWhy,carry:C,threat:K}; }
+  if(es) mid.push(`${es} poussera ${sp?"aussi":"seul"} : ${ut} répond en TP, sinon ${um} (si TP).`);
+  const dv=fam(th,"D"), pk=fam(th,"P"), po=fam(th,"K"), tE=eng(th,3), guard=L=>`Protéger ${me} contre ${et(L)}${pl.length&&!prt?` : ${et(pl)} ${v(pl,"reste","restent")} à côté`:""}.`;
+  if(RT==="D"&&dv.length) mid.push(guard(dv)); else if(RT==="P"&&pk.length) mid.push(`Ne pas se déplacer seul : ${et(pk)} ${v(pk,"attrape","attrapent")} les joueurs isolés.`); else if(RT==="K"&&po.length) mid.push(`${et(po)} ${v(po,"attaque","attaquent")} de loin : ne pas rester face à ${po.length>1?"eux":"ce champion"} sans combattre.`); else if(tE.length&&!sp) mid.push(guard(tE));
+  // Late : le split, puis les winrates mesurés selon la durée
+  if(sp) late.push(`Éviter le 5 contre 5 : ${sp} continue de pousser seul.`);
+  const Z=lateRead(us,th), long=(L,o)=>{ const i=L.indexOf(o[0]); return `${o[0]} gagne ${W(DUREE[o[0]+"|"+"TJMAS"[i]][2])} de ses parties après 35 min.`; };
+  if(Z&&Z.st){ const w=[Z.who[0].length?`${et(Z.who[0])} ${v(Z.who[0],"gagne","gagnent")} plus souvent`:"",Z.who[1].length?`${et(Z.who[1])} moins souvent`:""].filter(Boolean).join(", "); late.push(`Une partie longue ${Z.st>0?"nous":"les"} avantage${w?` : après 35 min, ${w}`:""}.`); }
+  else if(Z&&Z.theirs[1]>=8) late.push(long(th,Z.theirs)); else if(Z&&Z.ours[1]>=8) late.push(long(us,Z.ours));
+  return {early,mid:mid.slice(0,3),late,how,us,split:sp,side,sideWhy,line,carry:C,threat:K}; }
 
 // ===== Moteur de draft v7 (logique pure, sans DOM) =====
 const ROLES = ["T","J","M","A","S"];
@@ -2956,7 +2965,7 @@ function bubble(x,role,dim,wait){ // wait : pas notre tour, cliquer note ce cham
   const hk=x.name+"|"+(role||""); lastRecs[hk]=x; const sel=ui.pending&&ui.pending.name===x.name;
   const ring=x.ring?` ring-${x.ring}`:"";
   return `<button class="bub${dim?" dim":""}${x.prep?" prep":""}${sel?" sel":""}${ring}" data-act="choose" data-n="${esc(x.name)}" ${role&&!wait?`data-r="${role}"`:""} data-h="${esc(hk)}" aria-label="${esc(x.name)}"${vig(x.name)}>
-    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.replace(/<.*/,"").length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
+    ${av(x.name,"lg")}${x.rank?`<span class="sc rank${x.rank<=(x.head!=null?2:3)?" hi":""}">${x.rank}</span>`:`<span class="sc ${x.top1?"top1":x.score>=85?"hi":x.score>=72?"md":""}" ${x.top1?'title="Meilleure suggestion de l\'outil à ce moment de la draft"':""}>${x.score}</span>`}${x.pg?`<span class="duom pg" title="Banni par nous en game ${x.pg}">G${x.pg}</span>`:""}${x.duo?'<span class="duom" title="Duo avéré avec un de vos picks">duo</span>':""}${x.offpool?'<span class="duom off" title="Hors de son pool, mais comble notre faiblesse">hors pool</span>':""}${x.ourFlex&&!x.duo&&!x.offpool&&teamPicksNames(live.draft,live.draft.side).length<3?`<span class="duom ofx" title="${esc("Flex chez nous : aussi joué "+x.ourFlex.map(r=>"en "+ROLE_NAMES[r]+" par "+((prep.lineup||{})[r]||ROLE_NAMES[r])).join(" et ")+". Pické tôt, il cache notre rôle.")}">flex</span>`:""}${(()=>{ const k=x.leave?{w:x.leave,lv:1}:keyOf(x); return k?`<span class="kw ${k.neg?"neg":k.lv?"kwl":""}${k.w.replace(/<.*/,"").length>11?" lg":""}">${k.w}</span>`:""; })()}</button>`;
 }
 // Rôles des 10 picks, recalculés à chaque étape (v3.31). Un rôle choisi à la main, par un conseil cliqué ou confirmé par Drafter est verrouillé (lock).
 // Adversaire : « flex » avec ses pourcentages tant qu'on n'est pas sûr, puis on tranche toujours au 5e pick. Nous : jamais de flex, sauf bouton *.
@@ -2976,7 +2985,7 @@ function flexBanner(){ return teamPicks(live.draft,live.draft.side==="B"?"R":"B"
 // Picks 4-5 : les duels déjà connus, poste par poste. Botlane connue des deux côtés : ADC et support réunis dans une carte, 2 contre 2 en tête, les deux duels dessous (v4.27)
 // Barre d'un duel (v4.28, Bastien) : part du milieu vers le gagnant, pleine à 5 points de 50 %. Puissance 0,65 : 0,2 point se voit à peine (12 %), 0,6 clairement (25 %)
 const duelBar=(wr,right)=>{ if(wr==null) return '<div class="dbar"></div>'; const g=Math.round(100*Math.pow(Math.min(1,Math.abs(wr-50)/5),0.65))/2, us=wr>50; return `<div class="dbar">${g?`<i class="${us?"us":"th"}" style="${us===right?"left":"right"}:50%;width:${g}%"></i>`:""}</div>`; };
-function lanesNow(d){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R":"B"); if(A.length<3||T.length<3||A.length>=5) return "";
+function lanesNow(d,all){ const A=teamPicks(d,d.side), T=teamPicks(d,d.side==="B"?"R":"B"); if(A.length<3||T.length<3||(A.length>=5&&!all)) return ""; // all : fin de draft, mêmes cartes
   const I=ctrIndex(cfg), L=analyzeDraft(cfg,d).lanes, W=x=>String(Math.round(x*10)/10).replace(".",",")+"\u00a0%", un=(P,r)=>P.find(p=>p.role===r&&!p.flex), bot=["A","S"].every(r=>un(A,r)&&un(T,r));
   const st=(known,wr)=>`<strong>${!known?"À venir":wr==null?"Pas de donnée":wr>50?"Gagnant":wr<50?"Perdant":"50\u00a0%"}</strong>`, cl=wr=>wr==null?"":wr>50?"us":wr<50?"th":"";
   const cell=k=>{ const o=un(A,k), t=un(T,k), known=!!(o&&t), l=L.find(x=>x.role===k), wr=!known?null:k==="A"||k==="S"?laneWR(I,o.name,t.name,k):l?l.wr:null, est=!!(l&&l.est);
@@ -3043,15 +3052,12 @@ function banBubbles(){
   // Bans 4-5 : la stratégie (les priver de ce qui manque / casser leur synergie) et un anneau bleu sur les bans qui la servent
   const strat=phase2?memo("bstrat",()=>banStrategy(cfg,live.series,live.draft,prep.lineup,prep)):null;
   let nRing=0; if(strat) r.forEach(x=>{ if(x.fam===strat.mode){ x.ring="strat"; nRing++; } }); // tous les bans affichés qui servent la stratégie
-  // Bans 1-3 : rappel de nos 3 premiers bans de la game précédente (souvent les mêmes), à part des autres suggestions
-  let prevRow=""; const G=live.series.games, ti=targetIndex();
-  if(!phase2&&G.length&&ti>=0&&ti<6&&STEPS[ti][1]===live.draft.side){ const g=G[G.length-1], un=unavailable(live.series,live.draft);
-    const pb=STEPS.map((s,k)=>({s,k})).filter(x=>x.k<6&&x.s[0]==="ban"&&x.s[1]===g.side).map(x=>g.actions[x.k]).filter(a=>a&&a.name&&!a.miss).map(a=>a.name);
-    const items=pb.filter(n=>!un.has(n)).map(n=>{ const x=r.find(y=>y.name===n); return {...(x||{name:n,why:[]}),rank:x?x.rank:null,score:"–",ring:null,why:[`Banni par nous en game ${G.length}`,...((x&&x.why)||[])]}; });
-    if(pb.length) prevRow=`<div class="rrow prevb"><div class="rl"><b>Game ${G.length}</b><span>nos bans 1-3</span></div><div class="bubs">${items.length?items.map(x=>bubble(x,null,false)).join(""):'<span class="muted">déjà bannis ou joués</span>'}</div></div>`; }
-  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}${prevRow}<div class="rrow banr"><div class="rl"><b class="rlban">Bans</b></div>
+  // Bans 1-3 : nos 3 premiers bans de la game précédente (souvent les mêmes) portent une étiquette dans la liste ; mal classés, ils remontent en 9e place pour rester visibles, avec leur vrai rang
+  const G=live.series.games, g=G[G.length-1], pgN=!phase2&&g&&targetIndex()<6?STEPS.map((x,k)=>k<6&&x[0]==="ban"&&x[1]===g.side&&g.actions[k]&&!g.actions[k].miss?g.actions[k].name:null).filter(Boolean):[];
+  r.forEach(x=>{ x.pg=pgN.includes(x.name)?G.length:null; }); const far=r.filter((x,k)=>x.pg&&k>8), list=far.length?[...r.slice(0,9-far.length),...far,...r.slice(9-far.length).filter(x=>!far.includes(x))]:r, pgOn=r.some(x=>x.pg);
+  return `${flexBanner()}${strat&&nRing?`<div class="stratl ${strat.mode}"><i></i>${esc(strat.label)}</div>`:""}<div class="rrow banr"><div class="rl"><b class="rlban">Bans</b>${pgOn?`<span class="pgl"><i>G${G.length}</i>déjà banni</span>`:""}</div>
     ${phase2&&r.some(x=>x.head)?`<div class="brs">${ROLES.filter(q=>r.some(x=>x.head&&x.role===q)).map(q=>`<span title="${ROLE_NAMES[q]}">${roleIcon(q,20)}</span>`).join("")}</div><div class="bangs">${r.filter(x=>x.head).map(x=>`<span class="brl" title="${ROLE_NAMES[x.role]}">${roleIcon(x.role,14)}${bubble(x,null,false)}</span>`).join("")}</div>`
-      :`<div class="bubs fill">${r.map(x=>bubble(x,null,false)).join("")}</div>`}</div>`;
+      :`<div class="bubs fill">${list.map(x=>bubble(x,null,false)).join("")}</div>`}</div>`;
 }
 const weDone=()=>teamPicks(live.draft,live.draft.side).length>=5; // nos 5 picks sont faits : plus de score à montrer
 const gridOpen=()=>!!(ui.gridOpen||ui.gridQ||ui.edit!=null||(weDone()&&!drafterLinked())); // liste complète : seulement si on la demande (recherche, rôle, correction)
@@ -3109,29 +3115,26 @@ function tipHtml(x){
   const parts=(x.parts||[]).filter(p=>!p[3]);
   return `${x.prep&&x.rank&&x.role?`<b class="kban">Ban n°${x.rank} : ${esc(ROLE_NAMES[x.role])}</b>`:`<b>${esc(x.name)}</b> <span class="sc">${x.rank?"ban n°"+x.rank:x.score+"/100"}</span>`}${parts.length?`<div class="bars b${parts.length}">${parts.map(p=>`<span><i style="width:${Math.round(p[1]*100)}%"></i><em>${p[0]}</em></span>`).join("")}</div>`:""}<div class="why">${x.why.map(esc).join("<br>")}</div>`;
 }
-// Duel critère par critère : la barre part du centre vers l'équipe avantagée, en points du pourcentage affiché au-dessus
+// Critère par critère, en points du pourcentage affiché en haut : la couleur dit quelle équipe y gagne
 const DUEL={"Matchups de lane":"Lanes","Counters entre rôles":"Duels croisés","Plans de jeu":"Plan de jeu","Synergies":"Synergies","Méta / force des picks":"Force des picks","Cohérence de compo":"Équilibre","Expérience des joueurs":"Maîtrise"};
-function duelHtml(A,us){ const L=Object.keys(DUEL).map(k=>{ const f=A.factors.find(x=>x.label===k); return f&&!/^Pas de préparation/.test(f.detail)?{k,f,v:Math.round(f.pts*0.6*10)/10}:null; }).filter(x=>x&&Math.abs(x.v)>=0.3).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)); // seulement ce qui fait une différence, le plus important en premier
+function duelHtml(A){ const L=Object.keys(DUEL).map(k=>{ const f=A.factors.find(x=>x.label===k); return f&&!/^Pas de préparation/.test(f.detail)?{k,f,v:Math.round(f.pts*0.6*10)/10}:null; }).filter(x=>x&&Math.abs(x.v)>=0.3).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)); // seulement ce qui fait une différence, le plus important en premier
   if(!L.length) return `<p class="muted">Rien ne sépare les deux drafts.</p>`;
-  return `<div class="duel">${L.map(({k,f,v})=>{ const ours=v>0, left=ours===(us==="B"), side=on=>`<div class="ds${on?(ours?" us":" th"):""}">${on?`<b>+${Math.abs(v).toFixed(1).replace(".",",")}</b><i style="width:${Math.min(100,Math.abs(v)/5*100)}%"></i>`:""}</div>`;
-    return `<div class="dr" title="${esc(f.detail)}">${side(left)}<em>${DUEL[k]}</em>${side(!left)}</div>`; }).join("")}</div>`; }
+  return `<div class="dcs">${L.map(({k,f,v})=>`<div class="dc ${v>0?"us":"th"}" title="${esc(f.detail)}"><em>${DUEL[k]}</em><u><i style="width:${Math.min(100,Math.abs(v)/5*100)}%"></i></u><b>+${Math.abs(v).toFixed(1).replace(".",",")}</b></div>`).join("")}</div>`; }
 // Mini-carte : le côté à jouer ressort
 const mapSvg=sd=>{ const c=k=>k===sd?'stroke="#ddae6c" stroke-width="7"':'stroke="#ffffff40" stroke-width="3"'; return `<svg class="mmap" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="8" fill="#0d1014" stroke="#ffffff2e"/><path d="M11 50V12h38" ${c("T")}/><path d="M15 49L49 15" ${c("M")}/><path d="M14 53h39V15" ${c("B")}/></svg>`; };
-// Fin de draft (v4.3) : les picks sont faits, l'écran prépare la game. Ordre : confiance, comment on gagne, lanes, côté et carries, consignes par phase, détail du pourcentage, résultat
+// Fin de draft (v4.3) : les picks sont faits, l'écran prépare la game. Ordre : confiance (détail au survol), comment on gagne, lanes, côté et carries, consignes par phase, résultat
 function finalHtml(d,ro){
   const hs=ro==="hist"?histAll()[(ui.hist||{}).s]:null, A=analyzeFinal(cfg,d,hs?prepFor(hs):prep,hs?hs.lineup||{}:prep.lineup), us=d.side, G=gamePlan(teamPicks(d,us),teamPicks(d,us==="B"?"R":"B"),A.lanes), W=x=>String(Math.round(x*10)/10).replace(".",",")+" %"; // Historique : même contexte que la revue
-  // Une lane : chaque camp de son côté de l'écran, son winrate sous lui, et une barre qui penche vers celui qui gagne, dans sa couleur
-  const lane=l=>{ const st=laneState(l), side=o=>`<div class="fls ${o?"us":"th"}${st===(o?1:-1)?" win":""}"><span>${av(o?l.ours:l.theirs,"md")}${l.ours2?av(o?l.ours2:l.theirs2,"md"):""}</span><b>${W(o?l.wr:100-l.wr)}</b></div>`, k=Math.min(50,Math.max(st?9:0,Math.abs(l.wr-50)*9)), left=(l.wr>50)===(us==="B");
-    return `<div class="flane ${st>0?"us":st<0?"th":""}" title="${esc((l.detail?l.detail+" · ":"")+(l.est?"Winrate estimé : trop peu de parties de ce duel":"Winrate de ce duel, Diamant+"))}"><em>${roleIcon(l.role==="B"?"A":l.role,16)}${l.role==="B"?"Botlane":ROLE_NAMES[l.role]}<strong>${st>0?`Avantage ${esc(ourName())}`:st<0?"Avantage adverse":l.wr>50?`Léger avantage ${esc(ourName())}`:l.wr<50?"Léger avantage adverse":"Équilibré"}</strong></em><div class="flv">${us==="R"?side(false)+side(true):side(true)+side(false)}</div><div class="fltug"><i class="${l.wr>50?"us":"th"}" style="width:${k}%;${left?"right":"left"}:50%"></i></div></div>`; };
-  const ph=(t,m,L)=>!L.length?"":`<div class="fph"><b>${t}<small>${m}</small></b><ul>${L.map(x=>`<li>${esc(x).replace(/ :/g,"\u00a0:")}</li>`).join("")}</ul></div>`, at=G?compoAttr(G.us):null, sp=G&&G.split, how=!at?"":sp?`${sp} pousse seul, les 4 autres tiennent autour de ${G.carry.late.name===sp?G.us[3]:G.carry.late.name}.`:PLAN_HOW[at.plan.startsWith("Protéger")?"F":G.how](G.us);
-  const car=(x,t)=>`<div class="fcr">${av(x.name,"lg")}<span><small>${t}</small><b>${esc(x.name)}</b></span></div>`, cars=(C,cls,t)=>`<div class="fbox ${cls}"><h4>${t}</h4><div class="fcrs">${C.early.name===C.late.name?car(C.early,"Early et late"):car(C.early,"Early")+car(C.late,"Late")}</div></div>`;
-  const SD={T:"Top",B:"Bot",M:"Mid"}, res=d===live.draft||live.series.games.includes(d);
-  return `<div class="final"><div class="winbox"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}" title="Avantage de draft : nos picks comparés aux leurs. Le gameplay n'y est pas."><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
-    ${at?`<div class="fhow"><small>Comment on gagne</small><b>${esc(at.plan+(sp&&at.plan!==FAMS.S.fr?`, ${sp} en split`:""))}</b><p>${esc(how)}</p></div>`:""}
-    ${A.lanes.length?`<div class="flanes">${A.lanes.map(lane).join("")}</div>`:""}
-    ${G?`<div class="fkey"><div class="fbox gold"><h4>Côté à jouer</h4><div class="fside">${mapSvg(G.side)}<span><b>${SD[G.side]||"À décider"}</b><small>${esc(G.sideWhy)}</small></span></div></div>${cars(G.carry,"us","Nos carries")}${cars(G.threat,"th","Leurs carries")}</div>
+  // Consignes : portrait devant chaque champion, vert ou violet selon le camp, pour les lire en diagonale
+  const NM=[...teamPicks(d,us).map(p=>[p.name,"us"]),...teamPicks(d,us==="B"?"R":"B").map(p=>[p.name,"th"])].sort((a,b)=>b[0].length-a[0].length), named=t=>NM.reduce((h,[n,c],i)=>h.split(esc(n)).join(`\u0001${i}\u0002`),t).replace(/\u0001(\d+)\u0002/g,(m,i)=>`<span class="nmk ${NM[i][1]}">${av(NM[i][0],"sm")}${esc(NM[i][0])}</span>`);
+  const ph=(t,m,L)=>!L.length?"":`<div class="fph"><b>${t}<small>${m}</small></b><ul>${L.map(x=>`<li>${named(esc(x).replace(/ :/g,"\u00a0:"))}</li>`).join("")}</ul></div>`, at=G?compoAttr(G.us):null, sp=G&&G.split;
+  const cars=(C,cls,t)=>`<div class="fbox ${cls}"><h4>${t}</h4><div class="fcrs">${C.map(x=>`<div class="fcv" title="${esc(`${x.name} : dégâts ${String(Math.round(x.w*100)/100).replace(".",",")} fois la moyenne`)}"${vig(x.name)}>${x.when?`<b>${x.when}</b>`:""}</div>`).join("")}</div></div>`;
+  const SD={T:"Top",B:"Bot"}, res=d===live.draft||live.series.games.includes(d);
+  return `<div class="final"><h3 class="fttl">Plan de jeu</h3><div class="winbox" tabindex="0" aria-label="Avantage de draft et son détail"><div class="wl${us==="R"?" th":""}">${esc(us==="R"?theirName():ourName())}</div><div class="wbar${us==="R"?" rev":""}"><i style="width:${A.win}%"></i><b>${us==="R"?100-A.win:A.win} %</b><b class="r">${us==="R"?A.win:100-A.win} %</b></div><span class="wmid">Avantage de draft ⓘ</span><div class="wtip"><b>D'où vient notre ${A.win} %</b>${duelHtml(A)}</div><div class="wl r${us==="R"?"":" th"}">${esc(us==="R"?ourName():theirName())}</div></div>
+    ${at?`<div class="fhow"><small>Comment on gagne</small><b>${esc(at.plan+(sp&&at.plan!==FAMS.S.fr?`, ${sp} en split`:""))}</b><p>${named(esc(G.line).replace(/ :/g,"\u00a0:"))}</p></div>`:""}
+    ${lanesNow(d,true)}
+    ${G?`<div class="fkey"><div class="fbox gold"><h4>Côté à jouer</h4><div class="fside">${mapSvg(G.side)}<span><b>${SD[G.side]}</b><small>${esc(G.sideWhy)}</small></span></div></div>${cars(G.carry,"us","Nos carries")}${cars(G.threat,"th","Leurs carries")}</div>
     <div class="fphs">${ph("Early game","0 à 14 min",G.early)}${ph("Mid game","14 à 25 min",G.mid)}${ph("Late game","après 25 min",G.late)}</div>`:""}
-    <div class="fbox fdet"><h4>D'où vient notre ${A.win} %</h4>${duelHtml(A,us)}</div>
     ${ro==="hist"?"":`<div class="fact">${res?`<div class="fres" role="group" aria-label="Résultat de la game"><button class="btn w${d.result==="W"?" on":""}" data-act="result" data-v="W">Victoire</button><button class="btn l${d.result==="L"?" on":""}" data-act="result" data-v="L">Défaite</button></div>`:""}${ro?`<button class="btn" data-act="viewgame" data-k="-1">Retour à la draft en cours</button>`:`${live.series.games.length+2<=5?`<button class="btn pri" data-act="nextgame" title="${d.result?"":"Indique d'abord Victoire ou Défaite"}">Partie suivante → game ${live.series.games.length+2}</button>`:""}<button class="btn" data-act="endseries" title="Archive la série et lance l'export des stats depuis le client LoL">Fin de série</button><button class="btn" data-act="undo" title="Revenir à l'étape précédente. Pour corriger un pick : clique-le dans la colonne.">↶ Retour</button>`}</div>`}</div>`;
 }
 // Builds adaptés (fin de draft) : un clic sur un de nos champions ouvre son build (icônes), items adaptés surlignés et expliqués
