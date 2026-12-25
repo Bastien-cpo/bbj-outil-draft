@@ -514,6 +514,8 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
+  // « Comble : peu d'engage » et « Apporte : engage » disent la même chose : on garde « Comble » (Bastien, 26/12). Affichage seul
+  if(key.some(k=>/^Comble : .*peu d'engage/.test(k[1]))){ const i=key.findIndex(k=>k[1]==="Apporte : "+FAMS.E.s); if(i>=0) key.splice(i,1); }
   { const g=cx.hits.filter(h=>h.v>=1), b=cx.hits.filter(h=>h.v<=-1), f=h=>`${h.name} (${h.v>0?"+":"−"}${String(Math.abs(h.v)).replace(".",",")})`;
     if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<=-2) /* v4.26, Bastien : alerte seulement si le total est important (déjà compté dans la note) */ warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
   if(dashN>=3) key.push([0.2,`Bloque leurs ${dashN} champions à dash`]);

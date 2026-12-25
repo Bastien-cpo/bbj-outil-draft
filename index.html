@@ -518,7 +518,7 @@ body.prepping.neo main{max-width:1880px;padding-bottom:44px}.bmain header{flex-w
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.50 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.51 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1516,6 +1516,8 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
+  // « Comble : peu d'engage » et « Apporte : engage » disent la même chose : on garde « Comble » (Bastien, 26/12). Affichage seul
+  if(key.some(k=>/^Comble : .*peu d'engage/.test(k[1]))){ const i=key.findIndex(k=>k[1]==="Apporte : "+FAMS.E.s); if(i>=0) key.splice(i,1); }
   { const g=cx.hits.filter(h=>h.v>=1), b=cx.hits.filter(h=>h.v<=-1), f=h=>`${h.name} (${h.v>0?"+":"−"}${String(Math.abs(h.v)).replace(".",",")})`;
     if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<=-2) /* v4.26, Bastien : alerte seulement si le total est important (déjà compté dans la note) */ warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
   if(dashN>=3) key.push([0.2,`Bloque leurs ${dashN} champions à dash`]);

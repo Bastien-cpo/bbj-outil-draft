@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.51 (26/12)
+- Survol d'un pick : « Comble : peu d'engage » et « Apporte : engage » disaient la même chose, seul « Comble » reste. Aucune note ne change.
+
 ## v4.50 (26/12)
 - « Duo inhabituel » supprimé, texte et malus (jusqu'à −8) : la règle regardait quels ADC et supports sont pick ensemble en pro, pas s'ils gagnent (Lulu était pénalisée sans Yunara). Sur 12 781 games pro, ces champions gagnent autant que prévu avec un autre partenaire, et la synergie mesurée compte déjà le duo.
 - Effet : Seraphine, Kalista, Ashe, Lucian, Milio et Lulu remontent, souvent d'un à trois points.
