@@ -59,7 +59,7 @@ if os.path.exists(api_f):
             if not a: continue
             n += 1
             if a.get("vs"): q["vs"] = {c: L for c, L in a["vs"].items() if RL.get(c) is None or q["role"] in RL[c]} or q["vs"]
-            q["recent"] = a.get("recent", []); q["duos"] = a.get("duos", [])
+            q["recent"] = a.get("recent", []); q["duos"] = a.get("duos", []); q["pos"] = a.get("pos", {})
         if n: prep["teamGames"] = api.get("teamGames", [])
         print(f"Complément API : {n} joueur(s) sur {len(prep['players'])}, {len(prep.get('teamGames', []))} partie(s) d'équipe")
     else: print("Complément API trop ancien (> 24 h) : ignoré")

@@ -642,7 +642,7 @@ const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris
   <h4>Ce qui fait la note, selon le moment</h4><div class="tbal">${[["1er pick",28,49,23,0],["Picks 2-3",34,27,33,6],["Picks 4-5",28,14,33,25]].map(([l,...v])=>`<b>${l}</b><div>${v.map((x,k)=>x?`<i class="q${k}" style="flex:${x}">${x}</i>`:"").join("")}</div>`).join("")}</div>
   <p class="tbk"><i class="q0"></i>Notre équipe <i class="q1"></i>Pros <i class="q2"></i>Solo Q <i class="q3"></i>Compo</p>
   <p class="ttk">Part de chaque source, en %, mesurée sur nos drafts. Une note compare des picks à un moment donné : elle change dès qu'un champion est pris ou banni.</p>`],
- ["Préparation",()=>`<div class="ttr"><b>L'équipe</b><p>En haut de l'onglet, choisis qui joue ce soir. Un remplaçant apparaît en doré, ici et pendant la draft.</p><b>Nos 3 bans</b><p>Clique les champions, range-les dans l'ordre. Ils s'affichent en petit pendant la draft.</p><b>Les joueurs adverses</b><p>Clique un nom pour sa fiche : ce qu'il joue et ce qu'on peut répondre.</p><b>Le plan</b><p>Clique un champion pour le changer, glisse-le pour changer l'ordre.</p><b>Nos pools</b><p>Les tier lists de S à D. À tenir à jour : tous les conseils en partent.</p><b>Historique</b><p>Notre bilan et chaque game : sa draft, ses stats, et ce que la préparation avait vu juste.</p></div>`],
+ ["Préparation",()=>`<div class="ttr"><b>L'équipe</b><p>En haut de l'onglet, choisis qui joue ce soir. Un remplaçant apparaît en doré, ici et pendant la draft.</p><b>Nos 3 bans</b><p>Trois candidats avec leurs preuves, les autres au survol. Valide-en trois : ils s'affichent en petit pendant la draft.</p><b>Les joueurs adverses</b><p>Clique un nom pour sa fiche : ce qu'il joue et avec quoi on le bat. Elle s'ouvre aussi pendant la draft.</p><b>Le plan</b><p>Une idée pour la prochaine game. « Modifier » ouvre le détail et permet de changer les champions ou l'ordre.</p><b>Nos pools</b><p>Les tier lists de S à D. À tenir à jour : tous les conseils en partent.</p><b>Historique</b><p>Notre bilan et chaque game : sa draft, ses stats, et ce que la préparation avait vu juste.</p></div>`],
  ["S'entraîner",()=>`<div class="ttr"><b>Adversaire auto</b><p>L'outil joue les bans et les picks d'en face. Avec un adversaire préparé, il pioche dans les pools de ses joueurs.</p><b>Niveau</b><p>Réaliste hésite, Fort hésite peu, Extrême prend toujours son meilleur choix.</p><b>Style</b><p>Libre, ou une compo imposée : dive, poke, engage…</p><b>Rejouer</b><p>Mêmes choix de notre côté, même adversaire. Pratique pour comparer deux drafts.</p><b>Autres choix</b><p>Même niveau, même style, mais il ne refera pas les mêmes picks.</p><b>Retour</b><p>Revient en arrière et met l'adversaire en pause.</p></div>`],
  ["Les sources",()=>`<div class="ttr"><b>Solo Q</b><p>Lolalytics, Diamant et plus : duels, synergies, dégâts, winrate selon la durée.</p><b>Pros</b><p>12 781 games de 2026 : ordre des picks, présence, compos.</p><b>Nous</b><p>Nos scrims, nos compétitions et nos tier lists.</p><b>Adversaires</b><p>Leur op.gg, relevé avant chaque match.</p></div>
   <p class="ttk">Le pourcentage de fin de draft tombe juste sur les games pro : 58 % ou plus annoncé, 60 % de victoires. Il ne connaît ni la forme du jour, ni la communication, ni l'exécution.</p>`]];
@@ -654,7 +654,7 @@ function scoutModal(){
   // Fiche vivante : on suit la draft. Notre pick à ce rôle déjà locké → c'est lui seul qu'on compare ; un champion indisponible (pick, ban, fearless) disparaît de la fiche
   const usSide=live.draft.side, myPick=live.draft.actions.find((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===usSide&&a.role===r&&!a.flex);
   const theirPick=live.draft.actions.find((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]!==usSide&&a.role===r&&!a.flex);
-  const pool=(p.all||p.list).filter(x=>!un.has(x.c)), L=pool.slice().sort((a,b)=>b.g-a.g), fv=ui.fv||"A", faceC=(p.list[0]||pool[0]||{}).c, mine=myPick&&myPick.name, R=playerRead(p,p.list.filter(x=>!un.has(x.c)));
+  const pool=(p.all||p.list).filter(x=>!un.has(x.c)), all=pool.slice().sort((a,b)=>b.g-a.g), sure=all.filter(x=>sureRole(p,x.c)), L=ui.scMore?all:sure.slice(0,12), faceC=(p.list[0]||pool[0]||{}).c, mine=myPick&&myPick.name, R=playerRead(p,sure);
   const habits=mine?vsAgainst(p,mine).filter(x=>!un.has(x.c)&&x.g>=2).slice(0,6):[], flex=p.list.filter(x=>x.g>=10&&!un.has(x.c)).map(x=>{ const o=P.filter(q=>q!==p&&q.list.some(y=>y.c===x.c&&y.g>=10)).map(q=>ROLE_NAMES[q.role].toLowerCase()); return o.length?`${x.c} (${o.join(", ")})`:null; }).filter(Boolean).slice(0,4).join(", ");
   const bubs=(k,L,cl)=>L.length?`<div><dt>${k}</dt><dd class="fjb">${L.map(x=>`<span data-c="${esc(x.c)}" data-f="t|${esc(x.c)}|${r}">${av(x.c,"sm")}<i class="${cl}">${x.wr}&nbsp;%</i></span>`).join("")}</dd></div>`:"";
   const line=(k,t,cl="")=>t?`<div class="${cl}"><dt>${k}</dt><dd>${nb(t)}</dd></div>`:"";
@@ -663,7 +663,8 @@ function scoutModal(){
    <div class="scstats">${p.rank?`<span><em>Rang</em>${esc(p.rank)}</span>`:""}${p.peak?`<span><em>Pic</em>${esc(p.peak)}</span>`:""}${S.games?`<span><em>Games</em>${S.games}</span>`:""}${S.wr!=null?`<span><em>Victoires</em>${S.wr} %</span>`:""}</div></div>
    ${theirPick?`<p class="flx">A pické <b data-c="${esc(theirPick.name)}">${esc(theirPick.name)}</b>.</p>`:""}
    <dl class="fjr">${bubs("Il gagne avec",R.up,"good")}${bubs("Il perd avec",R.dn,"bad")}${line("Point faible",R.wk)}${line("Flex",flex)}</dl>
-   ${fv==="B"?poolTiles(p,L,un,mine):`<div class="fjl ${fv}" style="--n:${Math.ceil(L.length/2)}">${L.map(x=>poolRow(p,x,L[0].g,un,fv==="A"?2:3,mine)).join("")}</div>`}
+   <div class="fjl">${L.map(x=>poolRow(p,x,all[0].g,un,3,mine)).join("")}</div>
+   ${all.length>L.length||ui.scMore?`<button class="btn sm fjmore" data-act="scoutmore">${ui.scMore?"Afficher moins":`Afficher les ${all.length-L.length} autres`}</button>`:""}
    ${habits.length?`<div class="fjseen"><span>Ce qu'il joue contre ${esc(mine)}</span>${habits.map(x=>`<span data-c="${esc(x.c)}">${av(x.c,"sm")} ${x.g} g, ${x.wr}&nbsp;%</span>`).join("")}</div>`:""}
    ${mine?"":'<p class="fjleg"><i class="rr"></i>Peu joué chez nous</p>'}${seenHtml(p.name)}
   </div></div>`;
@@ -720,9 +721,9 @@ function prepBans(P,plan){ const B=myBans(), done=bansDone(), free=plan.filter(x
 // Un champion de leur pool sur une ligne : games, victoires, nos réponses. Ce qu'il bat chez nous est au survol. m = notre pick déjà fait à ce poste
 const ansOne=(y,w,r,few)=>`<span data-c="${esc(y)}" data-f="u|${esc(y)}|${r}"${few?' class="rare"':""}>${av(y,"sm")}<i>${wr1(w)}</i></span>`;
 function poolRow(p,x,max,un,big,mine){ const r=p.role, m=mine&&laneWR(ctrIndex(cfg),mine,x.c,r);
-  return `<div class="prow${myBans().includes(x.c)?" isb":""}"><button class="pcc" data-act="${big?"none":"myban"}" data-c="${esc(x.c)}" data-n="${esc(x.c)}" data-f="t|${esc(x.c)}|${r}"${vig(x.c)}></button><span class="pbarw"><i style="width:${Math.max(3,Math.round(56*x.g/max))}px"></i><b>${x.g}</b></span><em class="${x.g>=10?wrCls(x.wr):"few"}">${x.wr!=null?x.wr+"&nbsp;%":""}</em><span class="prep1">${mine?m==null?"–":`<i class="${m>=50?"good":"bad"}">${wr1(m)}</i>`:prepReply(x.c,r,un).slice(0,big||1).map(y=>ansOne(y.c,y.w,r,y.few)).join("")||"–"}</span></div>`; }
-// Tout son pool en vignettes, du plus joué au moins joué, de gauche à droite
-function poolTiles(p,L,un,mine){ const r=p.role; return `<p class="fjleg">À gauche ses games, à droite son winrate, dessous nos réponses</p><div class="fjt">${L.map(x=>{ const m=mine&&laneWR(ctrIndex(cfg),mine,x.c,r); return `<div class="${myBans().includes(x.c)?"isb":""}"><button class="pcc" data-act="none" data-c="${esc(x.c)}" data-f="t|${esc(x.c)}|${r}"${vig(x.c)}><b>${x.g}</b><u class="${x.g>=10?wrCls(x.wr):""}">${x.wr!=null?x.wr+"&nbsp;%":""}</u></button><span class="prep1">${mine?m==null?"–":`<i class="${m>=50?"good":"bad"}">${wr1(m)}</i>`:prepReply(x.c,r,un).slice(0,3).map(y=>`<span data-c="${esc(y.c)}" data-f="u|${esc(y.c)}|${r}" class="${y.few?"rare":""}">${av(y.c,"sm")}</span>`).join("")||"–"}</span></div>`; }).join("")}</div>`; }
+  return `<div class="prow${myBans().includes(x.c)?" isb":""}"><button class="pcc" data-act="${big?"none":"myban"}" data-c="${esc(x.c)}" data-n="${esc(x.c)}" data-f="t|${esc(x.c)}|${r}"${vig(x.c)}></button><span class="pbarw"><i style="width:${Math.max(3,Math.round(56*x.g/max))}px"></i><b>${x.g}</b></span><em class="${x.g>=10?wrCls(x.wr):"few"}">${x.wr!=null?x.wr+"&nbsp;%":""}</em><span class="prep1">${mine?m==null?"–":`<i class="${m>=50?"good":"bad"}">${wr1(m)}</i>`:prepReply(x.c,r,un).slice(0,big||1).map(y=>ansOne(y.c,y.w,r,y.few)).join("")||"–"}</span>${big&&!sureRole(p,x.c)?'<small title="op.gg ne dit pas à quel poste ces games ont été jouées">Poste incertain</small>':""}</div>`; }
+// Vraiment joué à son poste ? op.gg compte tous les postes ensemble. D'abord ses parties relevées par l'API Riot ([games à son poste, games ailleurs]), sinon les postes où ce champion se joue vraiment (10 %)
+function sureRole(p,c){ const k=Object.keys(p.pos||{}).find(x=>findChamp(x)===c), z=k&&p.pos[k]; return z&&z[0]+z[1]?z[0]>0:realRoles(c).includes(p.role); }
 // Forces et faiblesses d'un joueur, mesurées sur ses games (winrate ramené vers 50 % quand il a peu joué le champion)
 function playerRead(p,L){ const w=x=>(x.wr*x.g+50*20)/(x.g+20), Q=L.filter(x=>x.g>=15&&x.wr!=null).sort((a,b)=>b.g-a.g);
   return {up:Q.filter(x=>w(x)>=52.5).slice(0,6),dn:Q.filter(x=>w(x)<=47).slice(0,6),wk:playerWeak({...p,list:L})}; }
@@ -940,7 +941,7 @@ function parseManual(txt){
 document.addEventListener("click",e=>{
   if(ui.simMenu&&!e.target.closest(".simgrp")){ ui.simMenu=false; const m=$(".simset"); if(m) m.remove(); const g=$(".gear"); if(g) g.classList.remove("on"); } // clic ailleurs : le menu se ferme
   const sc=e.target.closest("[data-act]"); if(sc&&sc.dataset.act==="none") return;
-  if(sc&&sc.dataset.act==="scout"){ ui.scout=sc.dataset.r; render(); return; }
+  if(sc&&sc.dataset.act==="scout"){ ui.scout=sc.dataset.r; ui.scMore=false; render(); return; }
   if(sc&&sc.dataset.act==="scoutclose"){ ui.scout=null; render(); return; }
   if(sc&&sc.dataset.act==="bld"){ ui.bld={k:+sc.dataset.k,src:ui.tab==="hist"?"hist":ui.viewGame!=null?"vg":"live"}; render(); return; }
   if(sc&&sc.dataset.act==="bldclose"){ ui.bld=null; render(); return; }
@@ -1027,6 +1028,7 @@ document.addEventListener("click",e=>{
   else if(act==="myban") toggleBan(b.dataset.n);
   else if(act==="planopen"){ ui.planOpen=!ui.planOpen; render(); }
   else if(act==="banedit"){ ui.banEdit=!ui.banEdit; render(); }
+  else if(act==="scoutmore"){ ui.scMore=!ui.scMore; render(); }
   else if(act==="seengame"){ ui.scout=null; ui.tab="hist"; ui.hist={s:+b.dataset.s,g:+b.dataset.g}; render(); }
   else if(act==="plansel"){ ui.planSel=ui.planSel===b.dataset.r?null:b.dataset.r; render(); }
   else if(act==="planreset"){ ui.planSel=null; setPlan(planSide(),ui.planK||0,null); }

@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.49 (25/12)
+- Préparation refaite dans le style de la draft : trois bans à choisir, chacun avec ses preuves (pour le bannir, pour le laisser, ce qu'il joue sinon). Un ban validé monte en haut et le candidat suivant avance ; aux 3 bans, la place va aux joueurs et à l'idée de game.
+- Leurs joueurs : games, winrate et notre meilleure réponse, champion par champion.
+- Fiche d'un joueur : une seule liste du plus joué au moins joué, 12 champions puis « Afficher les autres ». « Il gagne avec » et « Il perd avec » dès 15 games. Déjà affronté : date, champion, V ou D, avec un lien vers la partie.
+- Poste incertain signalé : op.gg mélange les postes. À partir de la prochaine préparation, les parties de l'API Riot servent à vérifier (aucun appel en plus).
+- Aucune note ne change.
+
 ## v4.48 (25/12)
 - Fin de draft : le carry à protéger ou à viser est un champion à distance (Jhin), plus un assassin comme Zed.
 
