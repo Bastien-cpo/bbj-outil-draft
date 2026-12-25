@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.43 (25/12)
+- Bas de l'écran : 52 px laissés libres, la barre des tâches de Windows peut remonter sans cacher la recherche ni l'analyse de compo.
+- Écart entre les 5 picks et l'analyse de compo. Numéros B1 à R5 retirés. Notes inchangées.
+
 ## v4.42 (25/12)
 - Duels de lane réduits d'un tiers et calés en bas, avec un espace avant eux. Les vignettes de conseils ont une hauteur maximale : au dernier pick, elles ne s'étirent plus et le vide reste vide.
 - « Compo » sous un champion remplacé par la vraie raison : « Peu d'engage », « Peu d'early », « Peu de late » ou « Teamfight bas ». Notes inchangées.
