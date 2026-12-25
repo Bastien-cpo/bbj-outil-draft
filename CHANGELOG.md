@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.48 (25/12)
+- Fin de draft : le carry à protéger ou à viser est un champion à distance (Jhin), plus un assassin comme Zed.
+
 ## v4.47 (25/12)
 - Fin de draft refaite dans le style de la draft : « Plan de jeu », barre d'avantage sous les noms d'équipe (détail au survol), mêmes cartes de lanes, carries en vignettes, portraits dans les consignes. Même écran dans l'Historique.
 - Carries : les 2 plus gros dégâts mesurés, ni support ni tank. Le 1er en dégâts est annoncé 79 % du temps, contre 66 % avant. « Early » ou « Late » seulement si c'est net.

@@ -121,7 +121,7 @@ function carriesOf(P,first){ const D=P.filter(p=>p.role&&p.role!=="S"&&CHAMPS[p.
 function gamePlan(ours,theirs,lanes){
   const by=(L,r)=>(L.find(p=>p.role===r&&!p.flex)||L.find(p=>p.role===r)||{}).name, us=["T","J","M","A","S"].map(r=>by(ours,r)), th=["T","J","M","A","S"].map(r=>by(theirs,r));
   if(ours.length<5||theirs.length<5||!us.every(Boolean)||!th.every(Boolean)) return null;
-  const how=planRead(us).main, RT=planRead(th).main, at=compoAttr(us), prt=at.plan.startsWith("Protéger"), [ut,uj,um,ua,up]=us, [tt,,tm,ta]=th, C=carriesOf(ours,prt?ua:null), K=carriesOf(theirs), still=(L,a)=>(L.find(x=>x.name===a||!FAM2[x.name]||(FAM2[x.name].plan.D||0)<2)||{name:a}).name, me=still(C,ua); // carry à protéger (ou à viser) : jamais un champion qui plonge
+  const how=planRead(us).main, RT=planRead(th).main, at=compoAttr(us), prt=at.plan.startsWith("Protéger"), [ut,uj,um,ua,up]=us, [tt,,tm,ta]=th, C=carriesOf(ours,prt?ua:null), K=carriesOf(theirs), still=(L,a)=>(L.find(x=>x.name===a||!B_MELEE.has(x.name))||{name:a}).name, me=still(C,ua); // carry à protéger (ou à viser) : un champion à distance, sinon l'ADC
   const wr=r=>{ const l=lanes.find(x=>x.role===r); return l?l.wr:50; }, W=x=>x.toFixed(1).replace(/\.0$/,"").replace(".",",")+" %", fam=(L,k)=>L.filter(c=>FAM2[c]&&(FAM2[c].plan[k]||0)>=2), et=L=>L.slice(0,2).join(" et "), v=(L,a,b)=>L.length>1?b:a, eng=(L,n)=>L.filter(c=>CHAMPS[c].engage>=n);
   const sp=splitOf(us), es=splitOf(th);
   // Le côté : le bot, sauf top nettement favorable (52 % ou plus) avec un bot sous 50 %. Mesuré sur 85 de nos games : botlane devant à 15 min = 72 % de victoires (41/57), derrière = 32 % (9/28) ; top devant = 68 %, derrière = 50 %
