@@ -981,8 +981,7 @@ document.addEventListener("click",e=>{
   else if(act==="nextgame"){ if(live.series.games.length+2>5) return; /* une série LoL : 5 games maximum */ const names=live.draft.actions.filter((a,i)=>a&&a.name&&STEPS[i][0]==="pick").map(a=>a.name);
     live.series.locked.push(...names); live.series.games.push({side:live.draft.side,actions:live.draft.actions,result:live.draft.result||null,log:live.draft.log});
     live.draft={side:live.draft.side,actions:Array(20).fill(null)}; ui.edit=null; ui.pending=null; ui.viewGame=null; saveLocal(); flash(names.length+" champions verrouillés"); render(); }
-  else if(act==="endseries"&&live.series.sim){ flash("Simulation : rien n'est enregistré. « Nouvelle série » pour repartir de zéro"); return; }
-  else if(act==="endseries"){ const n=live.series.games.length+(live.draft.actions.every(Boolean)?1:0); archiveSeries(true);
+  else if(act==="endseries"){ delete live.series.sim; /* v4.37 (Bastien) : « Fin de série » = vraie série, même si l'adversaire auto a servi ; seules « Nouvelle série » et le changement de room ignorent les simulations */ const n=live.series.games.length+(live.draft.actions.every(Boolean)?1:0); archiveSeries(true);
     const S0=history.series[0]; if(S0){ S0.id=S0.id||Date.now(); S0.pendingExport={n, at:Date.now()}; }
     // La série voyage avec le lien : le script du PC l'ajoute (avec les stats) à team.json sur GitHub pour toute l'équipe
     let sp=""; try{ const c=JSON.parse(JSON.stringify(S0||{})); delete c.pendingExport; if(c.scouting) delete c.scouting.players;

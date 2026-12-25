@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.37 (25/12)
+- « Fin de série » n'est plus bloqué après l'adversaire auto : ce bouton ne sert qu'aux vraies séries, il enregistre et lance l'import. « Nouvelle série » continue d'ignorer les simulations. Notes inchangées.
+
 ## v4.36 (25/12)
 - « Fin de série » lance l'import sur le PC (lien bbj-import://, à installer une fois avec « Installer import Fin de serie.bat ») : une seule passe, rien ne tourne en arrière-plan. Sans lien installé, « Importer les series » marche toujours à la main. Notes inchangées.
 
