@@ -518,7 +518,7 @@ body.prepping.neo main{max-width:1880px;padding-bottom:44px}.bmain header{flex-w
 </style>
 </head>
 <body class="neo">
-<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.49 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
+<header><h1><img id="hlogo" alt="">BBJ <i>DRAFT</i><small>v4.50 · patch 26.24</small></h1><span id="drsync"></span><span id="sync"></span>
 <button class="tutob" data-act="tuto" title="Tuto : comment utiliser l'outil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>Tuto</button>
 <nav class="tabs"><button data-tab="draft">Draft</button><button data-tab="prep">Préparation</button><button data-tab="hist">Historique</button></nav></header>
 <main id="view"></main>
@@ -1327,13 +1327,6 @@ function depPartners(cfg,c,role){ const pr={A:"S",S:"A"}[role]; if(!pr) return n
   let r=null; if(L.length>=8){ const v=L.map(x=>x[1]).sort((a,b)=>a-b), med=v[v.length>>1], good=L.filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]);
     if(good.length&&good.length<=2&&good[0][1]>=3.4&&good[0][1]-med>=4.8&&(L.filter(x=>x[1]>=1).length<=4||good[0][1]>=6)) r={role:pr, list:good.map(x=>x[0]), best:good[0][1], med}; }
   return _dep[k]=r; }
-// Duos fixes en pro (v3.6) : ADC + support presque toujours pickés ensemble (part des picks px, concentration co) : Renata Glasc-Kalista, Rakan-Xayah, Lulu-Yunara, Karma-Ezreal...
-// strong : px ≥ 0,6 et co ≥ 4 ; weak : px ≥ 0,45 et co ≥ 3 (champions assez vus : ≥ 20 picks pro chacun)
-const _fix={};
-function fixedDuos(c,role){ if(role!=="A"&&role!=="S") return null; const k=c+"|"+role; if(k in _fix) return _fix[k]; const strong=[],weak=[];
-  Object.values(PRO_DUOS).forEach(d=>{ if(d.n<20||[d.ra,d.rb].sort().join("")!=="AS") return; const mine=d.a===c&&d.ra===role?d.b:d.b===c&&d.rb===role?d.a:null; if(!mine||(PRO[c]||{p:0}).p<20||(PRO[mine]||{p:0}).p<20) return;
-    if(d.px>=0.6&&d.co>=4) strong.push(mine); else if(d.px>=0.45&&d.co>=3) weak.push(mine); });
-  return _fix[k]=(strong.length||weak.length)?{role:role==="A"?"S":"A",strong,weak}:null; }
 // Note affichée. Picks 1 à 3 : exacte jusqu'à 80, puis de plus en plus serrée vers 94.
 // Picks 4 et 5 (v4.18, Bastien) : x y est plus bas pour tout le monde, donc deux repères mesurés sur 52 drafts de l'équipe : [x médian du n°1 → 88, x médian de tous nos champions → 55, « pas adapté »]. À remesurer si l'échelle de x change
 const NOTE_REF={4:[88,54],5:[81,55]};
@@ -1343,7 +1336,7 @@ const loseMax=n=>{ const R=NOTE_REF[n]; return R?R[0]+(R[0]-R[1])/33:108; };
 const laneTxt=(opp,w)=>w==null?`Matchup contre ${opp} : trop peu de games`:`Matchup ${w>50?"gagnant":w<50?"perdant":"à égalité"} contre ${opp} : ${String(Math.round(w*10)/10).replace(".",",")} %`;
 // « Exceptionnel » (règle de Bastien, 23/12) : une simple mention, qui dépend de cette draft précise et jamais des autres scores. Il faut un déclencheur contre leurs picks, un pick qui va avec les nôtres, et aucune alerte.
 // Déclencheurs : la mécanique (anti-dash contre 3 champions à dash ou plus), deux de leurs picks battus en dehors de sa lane, ou une lane gagnée à 54 % et plus
-function excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,n,x,alert){ if(SIMW||!(ctx.allies||[]).length||noteOf(x,n)<(NOTE_REF[n]?88:80)||sy.v<0.5||/Perd contre|Anti-synergie|Craint|Sans |Duo inhabituel/.test(alert||"")) return null;
+function excWhy(cfg,c,role,ctx,mu,sy,coh,cx,dashN,n,x,alert){ if(SIMW||!(ctx.allies||[]).length||noteOf(x,n)<(NOTE_REF[n]?88:80)||sy.v<0.5||/Perd contre|Anti-synergie|Craint|Sans /.test(alert||"")) return null;
   if(dashN>=3) return `bloque leurs ${dashN} dashs`; if(sy.v<0.6&&!(coh>=0.6)) return null; // va avec nos picks : synergie, ou compo sans faiblesse
   const h=cx.hits.filter(y=>y.v>=1); if(h.length>=2&&cx.v>=2.5) return "fort contre "+h.slice(0,2).map(y=>y.name).join(" et ");
   if(mu.mode==="lane"&&!mu.swap&&mu.laner){ const w=laneWR(ctrIndex(cfg),c,mu.laner,role); if(w>=54) return `écrase ${mu.laner} (${String(w).replace(".",",")} %)`; } return null; }
@@ -1539,12 +1532,7 @@ function scorePick(cfg,c,role,ctx){
     const opp=(ctx.enemies||[]).find(e=>e.roles&&e.roles.length===1&&e.roles[0]===role); const h=opp&&TEAM_VS[c+"|"+role+"|"+opp.name];
     if(h&&h.g>=2){ const pop=Math.min(1,h.gr/5), wr=(h.wr+1)/(h.gr+2), v=clamp01(pop*2*(wr-0.5)); if(v>0.1){ const add=Math.round(7*v); score+=add; habit={opp:opp.name,...h,add}; } }
     const pen=h?lessonPen(h,role):0; if(pen>=0.5){ score-=pen; warn.push([-0.4,`Déjà perdu contre ${opp.name} : 0 V / ${h.sg} games, lane −${(-h.gd/h.sg/1000).toFixed(1).replace(".",",")}k`]); } }
-  // Duo dépendant : son partenaire n'est plus disponible pour nous (pris, banni, fearless) et le rôle partenaire est encore à pick → malus
-  { const fd=fixedDuos(c,role); if(fd){ const L=fd.strong.concat(fd.weak), pen=fd.strong.length?7:3, ally=(ctx.allies||[]).length&&(ctx.alliesObj||[]).find(a=>a.role===fd.role);
-      if(ally&&!L.includes(ally.name)){ score=Math.max(1,score-pen); warn.unshift([-98,`Duo inhabituel : ${c} se joue surtout avec ${L.slice(0,2).join(" / ")}`]); }
-      else if(!ally&&fd.strong.length&&(ctx.open||[]).includes(fd.role)&&!(ctx.alliesRoles||[]).includes(fd.role)&&fd.strong.every(x=>ctx.un&&ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-98,`Sans ${fd.strong.slice(0,2).join(" / ")} (indisponible) : duo habituel impossible`]); }
-      else if(!ally&&fd.strong.length&&!(ctx.alliesRoles||[]).includes(fd.role)&&(ctx.after||0)>0) { score=Math.max(1,score-2); } /* le partenaire n'est pas encore à nous : léger risque */ } }
-  { const dp=depPartners(cfg,c,role); if(dp&&!warn.some(w=>w[0]===-98)&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
+  { const dp=depPartners(cfg,c,role); if(dp&&!(ctx.allies||[]).some(a=>(a.role||null)===dp.role)&&ctx.un&&dp.list.every(x=>ctx.un.has(x))){ score=Math.max(1,score-8); warn.unshift([-99,`Sans ${dp.list.join(" / ")} (indisponible) : bien moins fort`]); } }
   if(habit) key.push([0.05+0.01*habit.add,`Notre réponse à ${habit.opp} : ${habit.w} V / ${habit.g} games`]);
   key.sort((a,b)=>b[0]-a[0]); warn.sort((a,b)=>a[0]-b[0]);
   const args=key.filter((k,i)=>i===0||k[0]>0.004).slice(0,3).map(k=>k[1]), 

@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.50 (26/12)
+- « Duo inhabituel » supprimé, texte et malus (jusqu'à −8) : la règle regardait quels ADC et supports sont pick ensemble en pro, pas s'ils gagnent (Lulu était pénalisée sans Yunara). Sur 12 781 games pro, ces champions gagnent autant que prévu avec un autre partenaire, et la synergie mesurée compte déjà le duo.
+- Effet : Seraphine, Kalista, Ashe, Lucian, Milio et Lulu remontent, souvent d'un à trois points.
+
 ## v4.49 (26/12)
 - Préparation refaite dans le style de la draft : trois bans à choisir, chacun avec ses preuves (pour le bannir, pour le laisser, ce qu'il joue sinon). Un ban validé monte en haut et le candidat suivant avance ; aux 3 bans, la place va aux joueurs et à l'idée de game.
 - Leurs joueurs : games, winrate et notre meilleure réponse, champion par champion. Si rien n'est net, la meilleure de nos tier lists, cerclée de violet (peu jouée chez nous).

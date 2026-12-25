@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.48)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.50)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -79,8 +79,6 @@ Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immob
 | Lane plus exposée que nos autres rôles ouverts, dès le 3e pick, s'il nous reste un tour de pick (v4.8, tous les rôles) | 0 à −8 | 4 × écart de `laneRisk` ; réduit si un flex adverse est peut-être déjà sur la lane. Adversaire auto : −8 au top seulement |
 | Duel exact perdu à chaque fois chez nous (`lessonPen`, v4.9) : 2 games ou plus, titulaire, lane à −500 or ou pire à 15 min | jusqu'à −5 | moitié en jungle et en bot ; dépend de l'ampleur, du nombre de games et de leur ancienneté |
 | Jarvan IV avant leurs carries (`j4Pen`, v4.9) | −4 par carry adverse inconnu (mid, ADC) | 0 dès qu'un carry sans dash est montré (sauf Taliyah, son E punit les dashs). Choix, pas une mesure |
-| Duo fixe pro (`fixedDuos`) : autre partenaire en place | −7 (−3 si lien léger) | |
-| Duo fixe pro : tous ses partenaires indisponibles / partenaire pas encore pris | −8 / −2 | |
 | Partenaire indispensable indisponible (`depPartners`) | −8 | |
 
 `TEAM_FP` et `TEAM_VS` se calculent sur l'historique et l'archive Parthénon, chargée au démarrage (`loadArchive`), à chaque affichage.
