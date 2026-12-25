@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.44 (25/12)
+- Analyse de compo : les 4 jauges (Engage, Teamfight, Poke, Protection) deviennent des mots-clés centrés, 3 au plus. Un manque s'affiche en rouge, seulement s'il est réel. Sur 25 562 compos pro, aucune des 4 jauges n'avait d'effet net sur la victoire, et une barre basse passait pour un défaut. Notes inchangées.
+
 ## v4.43 (25/12)
 - Bas de l'écran : 52 px laissés libres, la barre des tâches de Windows peut remonter sans cacher la recherche ni l'analyse de compo.
 - Écart entre les 5 picks et l'analyse de compo. Numéros B1 à R5 retirés. Notes inchangées.

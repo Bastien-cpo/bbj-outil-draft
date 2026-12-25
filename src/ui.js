@@ -599,16 +599,20 @@ function boardCol(team,d,ro){
 const vig=c=>ICON_INDEX[c]!=null?` style="--v:url(splash/mini/${ICON_KEYS[ICON_INDEX[c]]}.webp)"`:""; // vignette des conseils et des duels (tools/vignettes.py)
 const splash=c=>ICON_INDEX[c]!=null?`<img class="spl" alt="" src="splash/${ICON_KEYS[ICON_INDEX[c]]}.webp" onerror="this.parentNode.classList.add('nosp');this.remove()">`:"";
 function teamPicksNames(d,team){ return d.actions.map((a,k)=>a&&a.name&&STEPS[k][0]==="pick"&&STEPS[k][1]===team?a.name:null).filter(Boolean); }
-// Profil d'une compo sous ses picks, dès 3 picks (v4.31). Jauges : place parmi 25 562 compos pro 2026 (vide = la plus faible, moitié = moyenne, pleine = la plus forte) ; [moyenne, écart-type] à 5 champions, élargi s'il en manque
-const PRO_AXE={engage:[1.54,.40],teamfight:[2.15,.32],poke:[.79,.39],peel:[.73,.33]}, PRO_LATE=[1.28,1.9], KAX=[["engage","Engage"],["teamfight","Teamfight"],["poke","Poke"],["peel","Protection"]];
+// Profil d'une compo sous ses picks, dès 3 picks (v4.31). Early / Late : place parmi 25 562 compos pro 2026 ; [moyenne, écart-type] à 5 champions, élargi s'il en manque
+const PRO_LATE=[1.28,1.9];
 const proRank=(v,[m,s],n)=>1/(1+Math.exp(-1.7*(v-m)/(s*Math.sqrt(5/n))));
 function compoCard(d,team){ const P=teamPicks(d,team).filter(p=>CHAMPS[p.name]), N=P.map(p=>p.name), n=N.length; if(n<3) return "";
-  const pr=compProfile(N).p, W=compTags(N).weak, R=planRead(N), us=team===d.side, lo={engage:W.includes("Peu d'engage"),teamfight:W.includes("Teamfight faible")};
+  const T=compTags(N), W=T.weak, R=planRead(N), us=team===d.side, lo={engage:W.includes("Peu d'engage"),teamfight:W.includes("Teamfight faible")};
   const G=P.map(p=>lateGain(p.name,p.role)).filter(x=>x!=null), late=G.length?Math.round(100*proRank(G.reduce((a,x)=>a+x,0)/G.length,PRO_LATE,G.length)):null;
   const D=teamDmg(P), ap=D&&D.ap+D.ad>0?Math.round(100*D.ap/(D.ap+D.ad)):50;
   const split=(c,a,b,x,t)=>`<div class="ksplit ${c}" title="${esc(t)}"><i class="${x<50?"on":""}${x>40?" sf":""}" style="flex:${Math.max(26,100-x)}">${a}</i><i class="${x>50?"on":""}${x<60?" sf":""}" style="flex:${Math.max(26,x)}">${b}</i></div>`;
-  return `<div class="kpro ${us?"us":"th"}">${R.conf>=0.45?`<div class="kh">Plan<b>${esc(FAMS[R.main].s+(R.second?" + "+FAMS[R.second].s:""))}</b></div>`:""}
-    <div class="kfills">${KAX.map(([a,l])=>{ const v=proRank(pr[a]/n,PRO_AXE[a],n); return `<div class="kfill${lo[a]?" lo":v>=.8?" hi":""}" title="${esc(`${l} : plus que ${Math.round(100*v)} % des compos pro`)}"><span>${l}</span><div><i style="width:${Math.round(100*v)}%"></i></div></div>`; }).join("")}</div>
+  // v4.44 : des mots-clés à la place des 4 jauges (aucune n'avait d'effet mesuré sur la victoire, et une barre basse passait pour un défaut). Le plan s'il est net, puis les points marqués ; un manque seulement s'il est réel
+  const KW={"Engage / teamfight":["Engage","Teamfight"],"Poke / siège":["Poke"],"Pick / dive":["Pick / dive"],"Early game":[],"Scaling":[],"Réception / protection":["Protection"]}, kw=[], put=x=>{ if(!kw.includes(x)) kw.push(x); };
+  if(R.conf>=0.45) put({E:"Engage",P:"Pick",D:"Dive",K:"Poke",F:"Front-to-back",S:"Split"}[R.main]);
+  T.strong.flatMap(x=>KW[x]||[x]).forEach(x=>{ if(x!=="Pick / dive"||!(kw.includes("Pick")||kw.includes("Dive"))) put(x); });
+  const miss=[lo.engage&&"Manque engage",lo.teamfight&&"Manque teamfight"].filter(Boolean), tags=kw.slice(0,3).map(x=>`<i>${esc(x)}</i>`).join("")+miss.map(x=>`<i class="m">${x}</i>`).join("");
+  return `<div class="kpro ${us?"us":"th"}">${tags?`<div class="kwd">${tags}</div>`:""}
     ${late==null?"":split("kt2","Early","Late",late,"Quand la compo gagne le plus, d'après les winrates selon la durée (solo Q Diamant+)")}${split("kd",`AD ${100-ap}`,`AP ${ap}`,ap,"Dégâts aux champions attendus, hors dégâts bruts")}</div>`; }
 
 // ---------- Fiches des joueurs adverses (icônes sous les bans adverses) ----------
@@ -641,7 +645,7 @@ const TUTO=[["Installer",()=>`<ol class="ttb"><li><b>Affiche ta barre de favoris
  ["La draft",()=>`<ol class="ttb"><li><b>Bans 1-3</b><p>Nos bans au centre, nos first picks ou nos paires dans notre première case.</p></li><li><b>Picks</b><p>Nos champions classés par rôle. Survole pour le détail, double-clique pour confirmer.</p></li><li><b>Bans 4-5</b><p>Leurs picks probables aux rôles qu'il leur reste, du ban le plus utile au moins utile. En gris : on le bat, à laisser, ou c'est notre pick.</p></li><li><b>Fin de draft</b><p>Les lanes, puis comment jouer la partie. Ensuite : partie suivante ou fin de série.</p></li></ol>
   <h4>Lire l'écran</h4><div class="tleg"><span class="tsa"><i class="tdg">${av("Jax","md")}</i></span><p><b>Cercle rouge</b> : leur pick probable qui nous contre, lane à 52 % ou plus.</p>
   <span class="tsa">${duelBar(51.2,false)}</span><p><b>Barre d'un duel</b> : elle part vers celui qui gagne. Vert = nous, violet = eux.</p>
-  <span class="tsa"><i class="tkf"><i style="width:84%"></i></i></span><p><b>Jauge de compo</b> : à moitié, dans la moyenne des pros. En rouge, un manque.</p>
+  <span class="tsa"><span class="kwd" style="--c:var(--us);--ct:var(--ust)"><i>Engage</i></span></span><p><b>Mots-clés de compo</b> : ce qu'elle fait bien, dès 3 picks. En rouge, un manque.</p>
   <span class="tsa twd2">Blind</span><p>Sûr à prendre avant de connaître son adversaire.</p>
   <span class="tsa twd2">Counter</span><p>Gagne sa lane. <b>Bon contre</b> : fort contre un de leurs autres picks.</p>
   <span class="tsa twd2">Comble</span><p>Apporte ce qui manque à notre compo.</p>
