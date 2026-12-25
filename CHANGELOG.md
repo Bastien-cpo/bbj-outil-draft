@@ -2,6 +2,11 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.46 (25/12)
+- Critères « early » et « late » retirés de la note, des alertes et de l'analyse finale (moteur d'équipe et adversaire auto). Ils venaient de valeurs mises à la main et contredisaient les winrates par durée : Trundle perdait 6 points pour un « scaling limité » dans une compo plutôt late.
+- Cinq versions du critère essayées sur 12 781 games pro, compos extrêmes comprises : aucune n'annonce la victoire. Les mots « Early » et « Late » restent sous la compo, pour savoir quand jouer.
+- Effet sur nos drafts : 36 listes de picks sur 210, 1er conseil changé 3 fois, de −2 à +9 points ; 3 listes de bans sur 70 ; 1 choix de l'adversaire auto sur 70.
+
 ## v4.45 (25/12)
 - Analyse de compo : la barre Early / Late disparaît. Le mot « Early » ou « Late » s'ajoute aux mots-clés seulement si c'est marquant (les 15 % de compos pro les plus nets de chaque côté).
 - Dégâts d'un seul type (65 % ou plus), compo complète : contre nous, bandeau doré « Prendre de l'armure » (ou de la résistance magique) ; chez nous, « Trop d'AD » en rouge. Notes inchangées.

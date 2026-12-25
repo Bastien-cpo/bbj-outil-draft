@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.45)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.46)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -48,7 +48,7 @@ Base : affinité, force et matchup à 25 chacun, synergie à 15.
 | Blind | même poids | laner inconnu et encore à venir | `blindInfo`, lu par rapport à la moyenne du rôle (`blindRel`) |
 | Timing | 25 × (1 · 0,7 · 0,4 · 0,15 · 0) selon le pick | début de draft | `timingScore` : ordre pro ; plancher 0,75 (S) et 0,5 (A). Aux premiers picks, un champion peu vu en pro ne profite plus du timing de son rôle : ramené vers 0,5 au plus, selon games / (games + 25) (v4.25) |
 | 1er pick pro | 25 × 0,85 (B1) ou 0,65 (R1-R2) | premier pick | `proFirst`, table `PRO_FP_RAW` (12 781 games, les récentes comptent plus, par poste ; `tools/premiers-picks.js`) : 55 % part en B1 (ou R1-R2 en rouge), 30 % présence, 15 % winrate ; ramené vers 0,5 selon `proKnown` ; ×0,2 si le laner est connu. Mention « 1er pick » : pris au moins 30 fois en B1 ou R1-R2, et assez souvent |
-| Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses de `compTags` ; les forces ne comptent plus (v4.17, aucun effet sur 12 781 games pro) ; au 3e pick, même valeur pour tous ; les manques ne pénalisent qu'à partir du 4e, progressivement (`lack`, v4.16), avec un poids par manque (`LACK_W`, v4.23 : engage 1,5, réception 0, autres 1) : une demi-faiblesse au seuil, un point de profil en coûte une demie au plus. L'étiquette affichée garde le seuil |
+| Compo | 25 × 0,7 puis × 1 | dès le 3e pick | faiblesses de `compTags` ; les forces ne comptent plus (v4.17, aucun effet sur 12 781 games pro) ; au 3e pick, même valeur pour tous ; les manques ne pénalisent qu'à partir du 4e, progressivement (`lack`, v4.16), avec un poids par manque (`LACK_W`, v4.23 : engage 1,5, réception, early et scaling 0 (v4.46), teamfight et dégâts 1) : une demi-faiblesse au seuil, un point de profil en coûte une demie au plus. L'étiquette affichée garde le seuil |
 | Plan | 25 × 0,25 (adversaire auto 0,5) | dès le 3e pick | apporte un plan absent, un outil manquant ; malus mono-plan sauf dive et poke équipés (`COMMIT_PLANS`) |
 | Réponse | adversaire auto seulement (25 × 0,35 × confiance), retiré de nos conseils en v4.8 | dès leur 2e pick | `exploitOf` : bat ou perd contre leur plan |
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | part magique de la compo projetée : rien entre 35 et 60 %, puis malus progressif, maximum à 22 et 73 % (v4.26). Neutre, il compte quand même dans le poids total |

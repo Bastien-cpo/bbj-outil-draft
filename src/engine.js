@@ -447,7 +447,6 @@ function scorePick(cfg,c,role,ctx){
     if(ew.includes("Peu de réception")&&(C.engage||0)>=3) breaker="punit leur manque de réception";
     else if(ew.includes("Peu d'engage")&&(C.poke||0)>=2) breaker="les poke sans qu'ils puissent engager";
     else if(ew.includes("Teamfight faible")&&(C.teamfight||0)>=3) breaker="gagne les teamfights contre une compo qui n'en veut pas";
-    else if(ew.includes("Early faible")&&(C.early||0)>=3) breaker="punit leur early faible";
     else if(mu.v>=0.99) breaker="écrase sa lane"; }
   const q=strong?(clamp01((af.v-0.75)/0.25)+clamp01((mu.v-0.77)/0.23)+clamp01((synBest-0.65)/0.35))/3:0;
   // Bonus d'arguments : un pick qui cumule de vrais arguments de draft (vrai counter de sa lane, vraie synergie, punit leur compo, comble un manque) monte au-dessus des autres
@@ -1194,8 +1193,9 @@ function traitDanger(c,ours){ // ours = [{name,role}]
 }
 // ---- Analyse des compos : forces, faiblesses, lanes, plan de jeu ----
 // Poids des manques. v4.23, 12 781 games pro, points de victoire par manque : engage −2,9 (±3,1), scaling −0,9, early −1,0, réception +0,1 (±1,6). Sans la réception, le total mesuré (−1,2 ±1,2 par manque) correspond à ce que la note retire (≈ 6 points)
+// v4.46 : early et scaling retirés (accord de Bastien). Cinq versions essayées sur les mêmes games, notes à la main et winrates par durée, extrêmes compris (2 % les plus early : +1,8 ±4,8 ; les plus late : +0,5 ±4,8) : aucune n'annonce la victoire. Le winrate de chaque champion compte déjà ses parties courtes et longues
 // Réception à 0 : nos notes la décrivent mal, et le besoin de l'ADC est déjà compté par la synergie ADC-support
-const LACK_W={engage:1.5,peel:0};
+const LACK_W={engage:1.5,peel:0,early:0,scaling:0};
 function compTags(names){
   if(!names.length) return {strong:[],weak:[],lack:0};
   const p=compProfile(names).p, n=names.length, rel={}; AXES.forEach(a=>rel[a]=p[a]/(AXIS_AVG[a]*n));
@@ -1208,8 +1208,8 @@ function compTags(names){
   if(rel.teamfight>=1.25&&!strong.some(x=>x.includes("teamfight"))) strong.push("Teamfight");
   if(rel.early>=1.25) strong.push("Early game"); if(rel.scaling>=1.25) strong.push("Scaling");
   if(rel.peel>=1.3) strong.push("Réception / protection");
-  if(n>=3){ if(rel.peel<0.7) weak.push("Peu de réception"); if(rel.engage<0.7) weak.push("Peu d'engage"); if(rel.early<0.8) weak.push("Early faible"); if(rel.scaling<0.8) weak.push("Scaling limité"); if(rel.teamfight<0.8) weak.push("Teamfight faible");
-    [["peel",0.7],["engage",0.7],["early",0.8],["scaling",0.8],["teamfight",0.8]].forEach(([a,s])=>ramp(s*AXIS_AVG[a]*n-p[a],1,LACK_W[a]??1)); // en points de profil : un point = une demi-faiblesse au plus
+  if(n>=3){ if(rel.peel<0.7) weak.push("Peu de réception"); if(rel.engage<0.7) weak.push("Peu d'engage"); if(rel.teamfight<0.8) weak.push("Teamfight faible");
+    [["peel",0.7],["engage",0.7],["teamfight",0.8]].forEach(([a,s])=>ramp(s*AXIS_AVG[a]*n-p[a],1,LACK_W[a]??1)); // en points de profil : un point = une demi-faiblesse au plus
     // seulement sur une compo complète : avant, le dernier pick (souvent le top) peut encore équilibrer
     if(n>=5){ const c=compProfile(names); const t=c.ad+c.ap; if(t>=2.5&&c.ad/t>0.8) weak.push("Dégâts presque tous physiques"); if(t>=2.5&&c.ap/t>0.8) weak.push("Dégâts presque tous magiques"); if(t>=2.5) ramp(Math.max(c.ad,c.ap)/t-0.8,0.05); } }
   return {strong,weak,lack};
