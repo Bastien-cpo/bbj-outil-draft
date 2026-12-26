@@ -14,8 +14,10 @@ function hEarly(g){ const T=g.stats&&g.stats.tl; if(!T||!T.g||!T.p) return null;
 
 // --- Bilan de la préparation : leurs picks étaient-ils annoncés par leurs profils, nos bans visaient-ils leurs pools ? ---
 // Le profil gardé avec la série tient en une chaîne par poste, sans pseudo : le dépôt est public
-const packProf=P=>{ const o={}; P.forEach(p=>{ if(p.role) o[p.role]=(p.all||p.list).filter(x=>x.g>=2).slice(0,20).map(x=>`${x.c}:${x.g}:${x.wr==null?"":x.wr}`).join("|"); }); return o; };
-const readProf=o=>{ const R={}; ROLES.forEach(r=>{ R[r]=String((o||{})[r]||"").split("|").filter(Boolean).map(t=>{ const [c,g,w]=t.split(":"); return {c:findChamp(c)||c,g:+g,wr:w===""||w==null?null:+w}; }); }); return R; };
+const packProf=P=>{ const o={}; P.forEach(p=>{ if(p.role) o[p.role]=(p.all||p.list).filter(x=>x.g>=2).slice(0,20).map(x=>`${x.c}:${x.g}:${x.wr==null?"":x.wr}${x.kda==null?"":":"+x.kda}`).join("|"); }); return o; };
+// Rang, pic et bilan du joueur, gardés avec la série pour pouvoir le réaffronter à l'entraînement
+const packRank=L=>Object.fromEntries((L||[]).filter(p=>p.role&&(p.rank||p.peak||p.w!=null)).map(p=>[p.role,[p.rank||"",p.peak||"",p.w??"",p.l??""].join("|")]));
+const readProf=o=>{ const R={}; ROLES.forEach(r=>{ R[r]=String((o||{})[r]||"").split("|").filter(Boolean).map(t=>{ const [c,g,w,k]=t.split(":"); return {c:findChamp(c)||c,g:+g,wr:w===""||w==null?null:+w,kda:k?+k:null}; }); }); return R; };
 // Reconnaître un joueur déjà affronté : seule l'empreinte du pseudo est gardée, le dépôt est public. Sans les espaces ni les majuscules, sinon le même joueur donne deux empreintes
 const nameId=n=>{ let a=0xdeadbeef, b=0x41c6ce57; for(const ch of "bbj|"+String(n||"").toLowerCase().replace(/\s+/g,"")){ const c=ch.codePointAt(0); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } return ((a>>>0).toString(36)+(b>>>0).toString(36)); };
 const packIds=P=>Object.fromEntries(P.filter(p=>p.role&&p.name).map(p=>[p.role,nameId(p.name)]));

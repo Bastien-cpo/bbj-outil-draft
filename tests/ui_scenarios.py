@@ -77,6 +77,8 @@ async def barres(b):
     if x: E.append(f'barres {W} : menu hors écran')
     await pg.click('[data-act=simstyle][data-v=""]'); await pg.click('h1')
     if await pg.locator('.simset').count() or await pg.evaluate("simCfg().fam"): E.append(f'barres {W} : menu resté ouvert')
+    # Entraînement : la vraie préparation revient telle quelle et rien n'entre dans l'historique
+    if not await pg.evaluate("(()=>{const h=history.series.length,av=JSON.stringify(prep),t=trainList()[0];if(!t)return false;pickOpp(trainKey(t));const ok=!!prep.train&&prep.players.length===5;pickOpp('real');const r=ok&&JSON.stringify(prep)===av&&history.series.length===h;live.sideManual=curGameNo();render();return r})()"): E.append(f'barres {W} : entraînement')
     await pg.locator('.sugg .bub').first.dblclick(); await pg.wait_for_timeout(150)
     if not await pg.evaluate("!!live.draft.actions[0]"): E.append(f'barres {W} : double-clic sans effet')
     await pg.click('[data-act=undo]')

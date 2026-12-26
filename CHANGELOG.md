@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.52 (26/12)
+- « Contre : … » dans la barre de la Draft : s'entraîner contre une équipe déjà affrontée (5 fiches) ou contre le bot pro / solo Q. La vraie préparation est mise de côté puis rendue intacte ; l'entraînement reste hors historique.
+- Les prochaines séries gardent le rang, le pic, le bilan et le KDA des joueurs adverses.
+- Emblèmes de rang à la place du mot (fiche, Préparation).
+- Préparation : winrate collé aux games, en vert ou rouge ; légende allégée ; winrate qui passait sous la réponse corrigé (1600 px et moins).
+
 ## v4.51 (26/12)
 - Adversaire auto : il joue toujours. En fin de série, quand ses champions principaux étaient tous grillés, il ne pickait plus ; il prend maintenant le reste de son pool, puis un pick courant au poste.
 - Cercle rouge « Nous contre » : seulement contre notre pick du même poste, une fois qu'il est fait. Avant, une gêne sur un autre poste suffisait.
