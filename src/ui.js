@@ -181,7 +181,7 @@ function paintDrafter(){ if(window.__bbjYield) return; const h=document.getEleme
     else if(age<5){ h.className=drafterOk?"on":"off"; h.textContent=drafterOk?"Drafter connecté · draft remplie automatiquement":"Drafter connecté, mais draft illisible : vérifie les picks"; }
     else { h.className="off"; h.textContent="Drafter déconnecté (il y a "+age+" s)"; } }
   let bn=document.getElementById("drlost"); const t=drafterBanner(); if(t&&!bn){ bn=document.createElement("div"); bn.id="drlost"; document.body.appendChild(bn); }
-  if(bn){ bn.style.display=t?"block":"none"; if(bn._t!==t){ bn._t=t; bn.innerHTML=t; bn.className=live.byHand?"calm":""; } const i=bn.querySelector("i"); if(i) i.textContent=age; } // seules les secondes changent : un clic sur le bouton n'est jamais perdu
+  if(bn){ bn.style.display=t?"block":"none"; if(bn._t!==t){ bn._t=t; bn.innerHTML=t; } const i=bn.querySelector("i"); if(i) i.textContent=age; } // seules les secondes changent : un clic sur le bouton n'est jamais perdu
   const el=document.querySelector(".drstat"); if(el){ el.className="drstat "+(age!=null&&age<5?"on":age!=null?"off":""); el.textContent=age!=null&&age<5?"Drafter ✓":"Drafter"; } }
 setInterval(paintDrafter,1000);
 // ---------- Historique des séries ----------
