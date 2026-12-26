@@ -10,7 +10,7 @@ Projet développé dans **Claude Code**, sur le PC Windows de Bastien ; l'ancien
 | Pourquoi l'outil existe, ce qui serait une réussite | `docs/projet/VISION.md` |
 | Travailler avec Bastien : lots, validation, conversations en parallèle, charte visuelle, pièges | `docs/projet/TRAVAIL.md`, **à lire avant toute tâche** |
 | Quoi faire, dans quel ordre, qui est dessus | `docs/projet/TACHES.md` |
-| Décisions passées et leurs raisons (long : y chercher un mot) | `docs/projet/DECISIONS.md` |
+| Décisions et raisons (long : y chercher un mot), études chiffrées | `docs/projet/DECISIONS.md`, `docs/projet/fiches/README.md` |
 | Avant de toucher au score, puis structure et tests | `docs/projet/PHILOSOPHIE.md`, `docs/CONTEXTE.md`, `docs/METHODE.md` |
 
 Demande sans tâche précise : dire l'état en quelques lignes et proposer le prochain lot. **Chaque décision de Bastien s'écrit dans `DECISIONS.md` dans le même tour.** Ce dépôt est public : aucun secret, aucun jugement sur une personne ; ce qui est privé va dans `CLAUDE.local.md` (jamais envoyé sur GitHub).
@@ -37,10 +37,10 @@ Demande sans tâche précise : dire l'état en quelques lignes et proposer le pr
 - Tests : `tools/release.sh` les lance tous (moteur sur 50 drafts). `N=300` seulement si Bastien le demande ou avant un match officiel. `python3 tests/ui_scenarios.py` si l'affichage ou `relay/` change.
 - Des notes ont bougé : les montrer à Bastien avant de publier. Dire si le changement touche le moteur d'équipe, l'adversaire auto ou les deux.
 - **Ne jamais déplacer** `relay/overlay.js` ni un fichier lu par le site : le favori de chaque joueur pointe dessus.
-- Chaque version : version affichée dans `src/template.html` (« vX.Y · patch 26.xx ») + entrée synthétique en tête de `CHANGELOG.md` (n'en lire que le début).
+- Chaque version : version affichée dans `src/template.html` (« vX.Y · patch 26.xx ») + entrée synthétique en tête de `CHANGELOG.md`.
 - Ne jamais supprimer ni affaiblir les données de matchup solo Q/pro à cause de nos ~80 scrims (trop peu pour conclure). Signaler de soi-même les données ou barèmes bancals.
 - Demander avant d'envoyer, publier hors dépôt, acheter ou supprimer.
-- `docs/projet/MIGRATION.md` présent : la migration n'est pas finie, la terminer d'abord.
+- `docs/projet/MIGRATION.md` présent : finir la migration d'abord.
 
 ## L'équipe
 Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçant Yeyozz (top). Détail et philosophie de draft : `docs/EQUIPE.md`, à lire avant de toucher aux notes ou aux bans.

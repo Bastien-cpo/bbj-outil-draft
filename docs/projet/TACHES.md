@@ -1,6 +1,6 @@
 # Tâches, par ordre de priorité
 
-Repris de `etat.json` et du relais le 26/12/2026 ; les tâches finies restent dans l'archive. Ordre à confirmer par Bastien. Statuts : à faire · en cours (branche) · attente (de quoi) · fait. « Fait » = le critère a été vérifié sur le résultat réel.
+Repris de l'ancien projet le 26/12/2026, sans les tâches finies. Ordre à confirmer par Bastien. Statuts : à faire · en cours (branche) · attente (de quoi) · fait. « Fait » = le critère a été vérifié sur le résultat réel.
 
 État : v4.56 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
 
@@ -24,15 +24,16 @@ Repris de `etat.json` et du relais le 26/12/2026 ; les tâches finies restent da
 |---|---|---|---|
 | T53 | Bans de l'adversaire auto : pondérer les vrais bans contre nous ; bannir le champion d'un de ses joueurs seulement si le nôtre est nettement meilleur | règle validée, en ligne | à faire |
 | T37 | Bans : juger la v4.24+ sur les prochaines séries, comparer bans proposés et bans réels | méthode validée par Bastien | attente (séries) |
-| T47 | Points bancals des bans et des notes (liste : `chantiers.md`, point 5) | chacun mesuré, corrigé ou accepté | à faire |
+| T47 | Points bancals des bans et des notes (liste : `fiches/chantiers.md`) | chacun mesuré, corrigé ou accepté | à faire |
 | T49 | API Riot utile : op.gg jusqu'au 21/11 + parties API ensuite ; nos duels et duos solo Q en infobulle. PR #1 non fusionnée : historique coupé en juillet-août pour 5 joueurs sur 6 | fusion sans perte de games, notes montrées | à faire |
 | T44 | Nettoyer les anciennes simulations dans le navigateur de Bastien, avec son accord | plus aucune simulation dans son historique | à faire |
+| T55 | Résultats des 3 compos à travailler en scrim, puis tests à revoir au patch 27.1 (`fiches/preparation.md`) | jugées sur de vraies games | attente (scrims) |
 | T54 | Page d'une game ouverte (Historique) encore à l'ancien style | pas demandé, à proposer | à faire |
 
 ## 4. Plus tard
 | N° | Tâche | Statut |
 |---|---|---|
-| T39 | Lissage des duels et synergies selon le poste | attente |
+| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu) | attente |
 | T8 | Refonte des builds, quand Bastien apporte le contenu ; garder les builds vraiment joués aiderait | attente |
 | T13 | Petits points : duels jungle souvent estimés, Brand et Udyr provisoires, seuils des duos fixes, Karma-Caitlyn hors liste | à faire |
 | T14 | Alléger `team.json` avant 800 Ko (158 Ko le 26/12) : à 1 Mo l'import casse | attente |

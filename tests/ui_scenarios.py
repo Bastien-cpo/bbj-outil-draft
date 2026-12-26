@@ -6,6 +6,9 @@ from playwright.async_api import async_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT=8799
 SEQ=["Ahri","Kassadin","Jhin","Viktor","Olaf","Corki","Jarvan IV","Diana","Graves","Ornn","Tristana","Ambessa","Rell","Lulu","Nautilus","Milio","Thresh","Leona","Orianna","Galio"]
 ROLE={6:"J",7:"J",8:"A",9:"T",10:"A",11:"T",16:"S",17:"S",18:"M",19:"M"}
+def browser(): # CHROME = chemin d'un navigateur ; sinon Edge sous Windows, Chrome ailleurs
+  c=os.environ.get("CHROME") or (None if sys.platform=="win32" else "/usr/bin/google-chrome")
+  return {"args":["--no-sandbox"],**({"executable_path":c} if c else {"channel":"msedge"})}
 def serve():
   class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -15,7 +18,7 @@ def serve():
 async def run():
   errs=[]
   async with async_playwright() as p:
-    b=await p.chromium.launch(**({"executable_path":os.environ["CHROME"]} if os.environ.get("CHROME") else {"channel":"msedge"} if sys.platform=="win32" else {"executable_path":"/usr/bin/google-chrome"}),args=['--no-sandbox'])
+    b=await p.chromium.launch(**browser())
     for side in "BR":
       for W in (1280,390):
         pg=await b.new_page(viewport={'width':W,'height':900})
