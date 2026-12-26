@@ -12,7 +12,7 @@ Supprimer ce fichier quand tout est coché.
 - [ ] `git`, `node`, `python3`, `playwright` et un navigateur présents (`CHROME=chemin` si ce n'est pas `/usr/bin/google-chrome`).
 - [ ] Sur une branche : `NOPUSH=1 tools/release.sh "Essai"`, puis `python3 tests/ui_scenarios.py`. Tout OK, `index.html` inchangé.
 - [ ] Envoyer une branche et ouvrir une pull request d'essai, puis la fermer. Dire si un fil peut passer sur `main` lui-même ou si Bastien doit cliquer.
-- [ ] Lire `CLAUDE.local.md` dans les fichiers du projet. Les skills du dépôt sont bien proposées.
+- [x] Lire `CLAUDE.local.md` dans les fichiers du projet. Les skills du dépôt sont bien proposées.
 ### Fil sur le PC de Bastien
 - [ ] Lire la fin de `log.txt` dans `C:\Users\basti\Desktop\Perso\BBJ` (jamais `github-token.txt`).
 - [ ] Ouvrir op.gg dans un navigateur. Sinon, dire comment faire la prépa.
