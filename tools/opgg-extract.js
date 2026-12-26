@@ -1,4 +1,4 @@
-// Préparation op.gg — via javascript_tool sur https://op.gg/fr/lol/summoners/euw/<Pseudo>-<TAG>/champions
+// Préparation op.gg — à exécuter dans la page https://op.gg/fr/lol/summoners/euw/<Pseudo>-<TAG>/champions
 // Remplacer la 1re ligne avant exécution :
 //   K = 1..5 → enregistre les « vs » du champion actuellement déplié, refuse les cookies, centre la ligne n°K et renvoie [x,y]
 //             (déjà à l'échelle de la capture : FW = largeur du « coordinate frame » des captures, ex. 800) → faire un CLIC RÉEL (computer left_click) dessus

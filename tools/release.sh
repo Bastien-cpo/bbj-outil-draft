@@ -5,13 +5,15 @@
 #         NOPUSH=1 tools/release.sh "Message"              (commit local seulement)
 set -e
 cd "$(dirname "$0")/.."
+PY=python3; "$PY" -c "" 2>/dev/null || PY=python                      # Windows : python3 peut être un faux raccourci vers le Store
+BR=$(git branch --show-current); [ "$BR" = main ] || [ -n "$NOPUSH" ] || { echo "Branche $BR : publier seulement depuis main."; exit 1; }
 MSG="${1:?Message de commit manquant}"
 git pull --rebase --autostash -q origin main                      # le script du PC pousse team.json et db/raw
-python3 build.py
+"$PY" build.py
 OUT=$(node tests/engine_fuzz.js); echo "$OUT"
 echo "$OUT" | grep -q "Moteur : OK" || { echo "ÉCHEC des tests moteur : rien n'est commité."; exit 1; }
 node tests/cas.js || { echo "Un bug déjà corrigé est revenu : rien n'est commité."; exit 1; }
-if ! git diff --quiet HEAD -- src/ui.js src/template.html src/engine.js relay; then python3 tests/ui_scenarios.py 2>/dev/null || { echo "Affichage ou favori en panne : rien n'est commité."; exit 1; }; fi
+if ! git diff --quiet HEAD -- src/ui.js src/template.html src/engine.js relay; then PYTHONUTF8=1 "$PY" tests/ui_scenarios.py || { echo "Affichage ou favori en panne : rien n'est commité."; exit 1; }; fi
 node tests/controle.js || { echo "Rien n'est commité."; exit 1; }
 node tests/notes.js                                               # n'arrête pas : à montrer à Bastien si des notes ont bougé
 git add -A

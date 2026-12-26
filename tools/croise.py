@@ -25,6 +25,6 @@ def croise(path, date):
     s += (f"\n// Counters entre rôles : lolalytics Diamant+, 30 derniers jours, relevé du {date} (tools/croise.py)\n"
           f"// rôles « JA » = jungle contre ADC ; numéro Riot:adversaire.dixièmes de point de winrate (écart propre au duel, × n/(n+{K}), {ABS} pt mini)\n"
           "const CROSS_RAW={" + ",".join(f'{k}:"{";".join(v)}"' for k, v in out.items()) + "};\n")
-    open(F, "w", encoding="utf-8").write(s)
+    open(F, "w", encoding="utf-8", newline="\n").write(s)
     return f"Counters entre rôles : {kept} gardés sur {tot} duels"
 if __name__ == "__main__": print(croise(sys.argv[1], sys.argv[2]))

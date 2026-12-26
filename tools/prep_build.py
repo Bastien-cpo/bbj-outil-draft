@@ -65,7 +65,7 @@ if os.path.exists(api_f):
     else: print("Complément API trop ancien (> 24 h) : ignoré")
 team["prep"] = prep
 team["at"] = int(time.time() * 1000)  # sinon les navigateurs qui ont déjà vu ce team.json ignorent la nouvelle préparation
-json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(team, open(os.path.join(R, "team.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, separators=(",", ":"))
 # Contrôle des noms (moteur)
 names = sorted({c for q in prep["players"] for c, *_ in q["champs"]} | {o for q in prep["players"] for L in q["vs"].values() for o, *_ in L} | {c for q in prep["players"] for c in q["vs"]})
 js = "const fs=require('fs'),vm=require('vm');const x={console,module:{exports:{}}};vm.createContext(x);for(const f of ['data','meta','gen','gen2','gen3','gen4','genbot','fams','engine'])vm.runInContext(fs.readFileSync('%s/src/'+f+'.js','utf8'),x);const F=vm.runInContext('findChamp',x);const N=JSON.parse(process.argv[1]);console.log(N.filter(n=>!F(n)).join(', ')||'aucun')" % R

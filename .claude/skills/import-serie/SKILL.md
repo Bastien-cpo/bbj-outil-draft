@@ -19,7 +19,7 @@ python3 -c "import json;[print(s['date'],s.get('opponent'),len(s['games']),[g.ge
 Une game sans `stats` = partie non trouvée dans l'historique du client.
 
 ## En cas d'échec
-1. Lire `log.txt` sur le PC (remote-devices : demander l'accès au dossier BBJ si besoin, `device_stage_files` puis lire la fin du fichier). **Ne jamais ouvrir `github-token.txt`.**
+1. Lire `log.txt` sur le PC (`C:\Users\basti\Desktop\Perso\BBJ`, lire la fin du fichier). **Ne jamais ouvrir `github-token.txt`.**
 2. Causes connues :
    - « pas encore importee » : parties pas encore dans l'historique du client → relancer plus tard, client ouvert.
    - fichier de plus de 7 jours → déplacé en `expire-*` dans `series-importees/` : l'importer à la main en relançant `bbj-export.ps1 -Fichier <chemin>` (Bastien le lance).

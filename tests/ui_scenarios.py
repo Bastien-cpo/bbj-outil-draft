@@ -15,7 +15,7 @@ def serve():
 async def run():
   errs=[]
   async with async_playwright() as p:
-    b=await p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome"),args=['--no-sandbox'])
+    b=await p.chromium.launch(**({"executable_path":os.environ["CHROME"]} if os.environ.get("CHROME") else {"channel":"msedge"} if sys.platform=="win32" else {"executable_path":"/usr/bin/google-chrome"}),args=['--no-sandbox'])
     for side in "BR":
       for W in (1280,390):
         pg=await b.new_page(viewport={'width':W,'height':900})

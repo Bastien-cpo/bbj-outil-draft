@@ -2,7 +2,18 @@
 
 Outil de draft LoL (fearless) de l'équipe **BBJ (Blocked by Jungle)**, utilisé avec drafter.lol. Réponses **en français**, concises. Économie de crédits : ne lire que les fichiers utiles à la tâche (voir la carte du code), jamais un fichier `gen*.js` en entier (données sur une ligne de 170 Ko).
 
-Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `claude/relais-outil-draft.md` (état), `claude/etat.json` (tâches), `claude/decisions.md`. **Ce dépôt est public** : ne rien y écrire sur le relais, le coach ou des personnes. Chaque décision de Bastien s'écrit dans `decisions.md` dans le même tour, car le début d'une longue conversation peut être perdu. Calcul des notes : `docs/CONTEXTE.md`, à ouvrir seulement si la tâche touche au moteur. Méthode, structure et tests : `docs/METHODE.md`.
+Projet développé dans **Claude Code**, sur le PC Windows de Bastien ; l'ancien projet claude.ai est une archive.
+
+## Par où commencer
+| Besoin | Fichier |
+|---|---|
+| Pourquoi l'outil existe, ce qui serait une réussite | `docs/projet/VISION.md` |
+| Travailler avec Bastien : lots, validation, conversations en parallèle, charte visuelle, pièges | `docs/projet/TRAVAIL.md`, **à lire avant toute tâche** |
+| Quoi faire, dans quel ordre, qui est dessus | `docs/projet/TACHES.md` |
+| Décisions passées et leurs raisons (long : y chercher un mot) | `docs/projet/DECISIONS.md` |
+| Avant de toucher au score, puis structure et tests | `docs/projet/PHILOSOPHIE.md`, `docs/CONTEXTE.md`, `docs/METHODE.md` |
+
+Demande sans tâche précise : dire l'état en quelques lignes et proposer le prochain lot. **Chaque décision de Bastien s'écrit dans `DECISIONS.md` dans le même tour.** Ce dépôt est public : aucun secret, aucun jugement sur une personne ; ce qui est privé va dans `CLAUDE.local.md` (jamais envoyé sur GitHub).
 
 ## Procédures (skills `.claude/skills/`)
 | Tâche | Skill |
@@ -11,29 +22,28 @@ Le relais de séance est dans le projet claude.ai « Outil de draft BBJ » : `cl
 | Vérifier / réparer l'import d'une série (« Fin de série ») | `import-serie` |
 | Sortir une version (build, tests, changelog, push) | `sortie-version` → `tools/release.sh` |
 | Mettre à jour les données après un patch LoL | `maj-patch` |
-| Écrire ou modifier du code | `ponytail` (le plus petit changement complet) |
-| Relire une version qui touche notes, bans ou Drafter, avant publication | `ponytail-review` |
-| Préciser une idée floue avant de coder | `grill-me` |
-| Clore la séance | `relais` |
+| Coder · relire avant publication · préciser une idée floue | `ponytail` · `ponytail-review` · `grill-me` |
+| Finir un lot ou une séance | `relais` |
 
 ## Accès
-- Dépôt `Bastien-cpo/bbj-outil-draft`, branche `main`, cloné dans `/home/claude/bbj-outil-draft`. Toujours `git pull --rebase` avant de commencer et avant de pousser : le script du PC pousse `team.json` et `db/raw/` directement sur GitHub.
-- Site (GitHub Pages, favori « BBJ ➜ Drafter ») : https://bastien-cpo.github.io/bbj-outil-draft/ — lit `index.html`, `champs.webp`, `items.webp`, `team.json` à la racine. Mise en ligne 1-2 min après le push.
-- PC de Bastien (« pc-bastien », Windows, Firefox) via remote-devices, **sans shell** : `C:\Users\basti\Desktop\Perso\BBJ` (`Importer les series.bat`, `bbj-importer.ps1`, `bbj-export.ps1`, `log.txt`, `parties/`, `series-importees/`) et `C:\Users\basti\Downloads` (lecture). Bastien lance lui-même les `.bat`. **Ne jamais lire ni partager `github-token.txt`.**
-- op.gg : navigateur intégré du PC (`Claude_Browser`), refuser les cookies, jamais de CAPTCHA ni de mot de passe.
-- L'ancienne page artifact Claude n'est plus mise à jour (décision du 12/12) : ne plus la publier.
+- Dépôt `Bastien-cpo/bbj-outil-draft`, branche `main`. Toujours `git pull --rebase` avant de commencer et avant de pousser : le script du PC pousse `team.json` et `db/raw/` directement sur GitHub.
+- Site (GitHub Pages, favori « BBJ ➜ Drafter ») : https://bastien-cpo.github.io/bbj-outil-draft/ — lit `index.html`, `champs.webp`, `items.webp`, `team.json` à la racine.
+- Dossier d'import, hors dépôt : `C:\Users\basti\Desktop\Perso\BBJ` (`Importer les series.bat`, `bbj-importer.ps1`, `bbj-export.ps1`, `log.txt`, `parties/`, `series-importees/`). Lecture libre ; demander avant d'y écrire ou d'y lancer un script. **Ne jamais lire ni partager `github-token.txt`.** Navigateur de Bastien : Firefox.
+- op.gg et lolalytics : panneau navigateur de l'application Claude ; refuser les cookies, jamais de CAPTCHA ni de mot de passe.
+- Outils : Git (avec Git Bash, pour `tools/release.sh`), Node, Python avec `playwright` et `Pillow`.
 
 ## Règles de travail
-- Commits signés Claude : `git -c user.name=Claude -c user.email=noreply@anthropic.com commit` + trailer `Co-Authored-By: Claude <noreply@anthropic.com>`. Push : `git -c push.negotiate=true push origin main`.
-- Tests : `tools/release.sh` lance le moteur (50 drafts), les contrôles et la liste des notes qui ont bougé. `N=300` seulement si Bastien le demande ou avant un match officiel. `python3 tests/ui_scenarios.py` si l'affichage ou `relay/` change.
+- Commits signés Claude, comme dans `tools/release.sh`.
+- Tests : `tools/release.sh` les lance tous (moteur sur 50 drafts). `N=300` seulement si Bastien le demande ou avant un match officiel. `python3 tests/ui_scenarios.py` si l'affichage ou `relay/` change.
 - Des notes ont bougé : les montrer à Bastien avant de publier. Dire si le changement touche le moteur d'équipe, l'adversaire auto ou les deux.
 - **Ne jamais déplacer** `relay/overlay.js` ni un fichier lu par le site : le favori de chaque joueur pointe dessus.
-- Chaque version : version affichée dans `src/template.html` (« vX.Y · patch 26.xx ») + entrée synthétique en tête de `CHANGELOG.md` (ne lire que les ~20 premières lignes du changelog).
+- Chaque version : version affichée dans `src/template.html` (« vX.Y · patch 26.xx ») + entrée synthétique en tête de `CHANGELOG.md` (n'en lire que le début).
 - Ne jamais supprimer ni affaiblir les données de matchup solo Q/pro à cause de nos ~80 scrims (trop peu pour conclure). Signaler de soi-même les données ou barèmes bancals.
 - Demander avant d'envoyer, publier hors dépôt, acheter ou supprimer.
+- `docs/projet/MIGRATION.md` présent : la migration n'est pas finie, la terminer d'abord.
 
 ## L'équipe
-Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçant Yeyozz (top). Niveau Maître : à notre niveau, les matchups de lane comptent plus que chez les pros. Contexte complet et philosophie de draft : `docs/EQUIPE.md`, à lire avant de toucher aux notes ou aux bans.
+Romain top, Fabien jungle, JH mid, Bastien ADC, Léo support ; remplaçant Yeyozz (top). Détail et philosophie de draft : `docs/EQUIPE.md`, à lire avant de toucher aux notes ou aux bans.
 
 ## Carte du code (fonction → fichier)
 | Fichier | Contenu | Fonctions clés |

@@ -1,0 +1,4 @@
+# Mêmes fins de ligne sous Windows et Linux : sinon index.html change en entier et release.sh ne démarre pas
+* text=auto eol=lf
+*.bat -text
+*.ps1 -text

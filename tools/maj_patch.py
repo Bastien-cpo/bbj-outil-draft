@@ -21,7 +21,7 @@ BOT_MIN = 1000                   # duos bot
 META_PR = 0.3                    # méta : pick % mini
 
 def rd(f): return open(P(f), encoding="utf-8").read()
-def wr(f, s): open(P(f), "w", encoding="utf-8").write(s)
+def wr(f, s): open(P(f), "w", encoding="utf-8", newline="\n").write(s)
 
 g4 = rd("gen4.js")
 RIOT = {int(a): b for a, b in (x.split(":", 1) for x in re.search(r'RIOT_KEYS_RAW="([^"]*)"', g4).group(1).split("|"))}

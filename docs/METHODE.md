@@ -6,7 +6,8 @@ But : avancer vite sans casser ce qui marche, et retrouver n'importe quelle règ
 
 | Je cherche | Je regarde |
 |---|---|
-| Où on en est, la prochaine étape | relais du projet Claude (privé, jamais ici) |
+| Où on en est, la prochaine étape | `docs/projet/TACHES.md` |
+| Le but de l'outil, sa philosophie, les décisions | `docs/projet/` |
 | Une règle de travail, un accès | `CLAUDE.md` |
 | Comment une note est calculée | `docs/CONTEXTE.md` |
 | Notre équipe, notre philosophie de draft | `docs/EQUIPE.md` |
@@ -44,7 +45,7 @@ Trajet d'une série : « Fin de série » → fichier téléchargé → script d
 4. **Vérifier.** Voir le tableau ci-dessous.
 5. **Montrer.** Les notes qui bougent sont montrées à Bastien avant d'être acceptées.
 6. **Publier.** `tools/release.sh "vX.Y : résumé"`.
-7. **Noter.** Décision et raison dans le projet Claude, le jour même.
+7. **Noter.** Décision et raison dans `docs/projet/DECISIONS.md`, dans le même tour.
 
 ## 4. Les tests
 

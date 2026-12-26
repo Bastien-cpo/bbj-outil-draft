@@ -1,0 +1,6 @@
+__pycache__/
+/prep.txt
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/worktrees/
+/import-claude-ai/
