@@ -201,8 +201,8 @@ function affinity(cfg,pid,role,c){
 // ---- Synergies & matchups ----
 // Toutes les synergies : [A, rôleA|null, B, rôleB|null, écart %, source]
 // Synergies solo Q : une seule source, lolalytics Diamant+ (toutes paires de rôles)
-const SYN_DP=SYN_DP_RAW.split(";").filter(Boolean).map(t=>{ const [ia,ra,ib,rb,v,n]=t.split(":"); const g=+n*100; return [LOLA_N[+ia],ra,LOLA_N[+ib],rb,+v*(g+300)/(g+kSyn(ra,rb)) /* données déjà ramenées par n/(n+300) */,"Diamant+ "+(+n*100)+" g.",+n*100]; });
-const SYN_DP_IDX={}; SYN_DP.forEach(z=>{ const n=parseInt(z[5].slice(9)); (SYN_DP_IDX[z[0]+"|"+z[2]]=SYN_DP_IDX[z[0]+"|"+z[2]]||[]).push({ra:z[1],rb:z[3],v:z[4],n}); (SYN_DP_IDX[z[2]+"|"+z[0]]=SYN_DP_IDX[z[2]+"|"+z[0]]||[]).push({ra:z[3],rb:z[1],v:z[4],n}); });
+const SYN_DP=SYN_DP_RAW.split(";").filter(Boolean).map(t=>{ const [ia,ra,ib,rb,v,n]=t.split(":"); const g=+n*100; return [LOLA_N[+ia],ra,LOLA_N[+ib],rb,+v*(g+300)/(g+kSyn(ra,rb)) /* données déjà ramenées par n/(n+300) */,"Émeraude+ "+(+n*100)+" g.",+n*100]; });
+const SYN_DP_IDX={}; SYN_DP.forEach(z=>{ const n=z[6]; (SYN_DP_IDX[z[0]+"|"+z[2]]=SYN_DP_IDX[z[0]+"|"+z[2]]||[]).push({ra:z[1],rb:z[3],v:z[4],n}); (SYN_DP_IDX[z[2]+"|"+z[0]]=SYN_DP_IDX[z[2]+"|"+z[0]]||[]).push({ra:z[3],rb:z[1],v:z[4],n}); });
 function synPairs(cfg){
   return SYN_DP
     .concat(Object.values(PRO_DUOS).filter(d=>d.n>=20).map(d=>[d.a,d.ra,d.b,d.rb,d.lift*d.raw/(d.raw+kSyn(d.ra,d.rb)),"pro "+d.raw+" g.",d.raw]))
@@ -212,7 +212,7 @@ let _synIdx=null,_synKey=null;
 function synVal(cfg,a,ra,b,rb){
   cfg=cfg&&cfg.synManual?cfg:{synManual:[]}; const key=cfg.synManual.length; if(_synKey!==key){ _synIdx={}; synPairs(cfg).forEach(x=>{ [[x[0],x[1],x[2],x[3]],[x[2],x[3],x[0],x[1]]].forEach(([p,pr,q,qr])=>{ (_synIdx[p+"|"+q]=_synIdx[p+"|"+q]||[]).push({pr,qr,v:x[4],src:x[5],g:x[6],K:x[6]&&kSyn(x[1],x[3])}); }); }); _synKey=key; }
   const L=(_synIdx[a+"|"+b]||[]).filter(x=>(!x.pr||!ra||x.pr===ra)&&(!x.qr||!rb||x.qr===rb));
-  if(!L.length){ const bk=ra==="A"&&rb==="S"?a+"+"+b:ra==="S"&&rb==="A"?b+"+"+a:null, bv=bk&&BOT_SYN[bk]; return bv?{v:bv.v, src:`Diamant+ ${bv.n*100} g. (botlane)`, n:1}:null; }
+  if(!L.length){ const bk=ra==="A"&&rb==="S"?a+"+"+b:ra==="S"&&rb==="A"?b+"+"+a:null, bv=bk&&BOT_SYN[bk]; return bv?{v:bv.v, src:`Émeraude+ ${bv.n*100} g. (botlane)`, n:1}:null; }
   // Solo Q et pro réunies, chaque source pèse selon ses games (v4.19) : une synergie pro mesurée sur une moitié des 12 781 games ne se retrouve pas dans l'autre (corrélation 0,03), ses 100 à 200 games ne suffisent pas. Chaque écart est déjà ramené vers 0 par g/(g+K) : on l'annule avant d'additionner
   const D=L.filter(x=>x.g), nD=D.reduce((t,x)=>t+x.g,0), M=L.filter(x=>!x.g&&(x.src!=="pro"||nD<1000)), avg=A=>A.reduce((s,x)=>s+x.v,0)/A.length; // M : ajouts à la main, à parts égales avec les mesures ; combos connus seulement sous 1 000 games mesurées (v4.33 : sinon la même synergie compte deux fois)
   const mes=D.length?D.reduce((s,x)=>s+x.v*(x.g+x.K),0)/(nD+D[0].K):null, v=mes==null?avg(M):M.length?(mes+avg(M))/2:mes;

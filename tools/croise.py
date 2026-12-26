@@ -22,7 +22,7 @@ def croise(path, date):
     if not out: return "Counters entre rôles : aucune ligne X, données inchangées"
     s = open(F, encoding="utf-8").read()
     s = re.sub(r"\n?// Counters entre rôles[^\n]*\n(//[^\n]*\n)*const CROSS_RAW=\{.*?\};\n?", "\n", s, flags=re.S).rstrip("\n")
-    s += (f"\n// Counters entre rôles : lolalytics Diamant+, 30 derniers jours, relevé du {date} (tools/croise.py)\n"
+    s += (f"\n// Counters entre rôles : lolalytics Émeraude+, 30 derniers jours, relevé du {date} (tools/croise.py)\n"
           f"// rôles « JA » = jungle contre ADC ; numéro Riot:adversaire.dixièmes de point de winrate (écart propre au duel, × n/(n+{K}), {ABS} pt mini)\n"
           "const CROSS_RAW={" + ",".join(f'{k}:"{";".join(v)}"' for k, v in out.items()) + "};\n")
     open(F, "w", encoding="utf-8", newline="\n").write(s)

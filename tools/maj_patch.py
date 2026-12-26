@@ -107,7 +107,7 @@ for (L, ia, ib), (sd, sn, k) in acc.items():
 old_n = sum(len(v.split(";")) for v in json.loads(re.search(r"const LOLA_RAW\s*=\s*(\{.*?\});", g4).group(1)).values())
 replace_block("gen4.js", "LOLA_NAMES", "", '"' + "|".join(NAMES) + '"')
 replace_block("gen4.js", "LOLA_RAW",
-    f"// Matchups solo Q : lolalytics Diamant+, {WTXT}, relevé du {DATE} (tools/maj_patch.py) — Δ2 (écart propre au matchup), tous rôles + croisés bot (AS = ADC vs support).\n"
+    f"// Matchups solo Q : lolalytics Émeraude+, {WTXT}, relevé du {DATE} (tools/maj_patch.py) — Δ2 (écart propre au matchup), tous rôles + croisés bot (AS = ADC vs support).\n"
     f"// Les deux sens fusionnés (pondérés par les games), non lissés, tous gardés dès {CTR_MIN} games.\n"
     f"// Format : index A . index B . écart de WR de A en dixièmes (recentré sur 50 %) . games/100",
     json.dumps({L: ";".join(v) for L, v in lola.items()}, separators=(",", ":")))
@@ -131,13 +131,13 @@ for ((ia, ra), (ib, rb)), (sd, sn, k) in acc.items():
         bot.append((sup, -n, f"{adc}+{sup}:{raw * n / (n + K_SYN):.1f}:{round(n / 100)}"))
 old_syn = len(re.search(r'SYN_DP_RAW="([^"]*)"', rd("gen3.js")).group(1).split(";"))
 replace_block("gen3.js", "SYN_DP_RAW",
-    f"// Synergies Diamant+ (lolalytics, {WTXT}, relevé du {DATE}, « Normalised Synergy Delta ») : toutes les paires de rôles, les deux sens fusionnés,\n"
+    f"// Synergies Émeraude+ (lolalytics, {WTXT}, relevé du {DATE}, « Normalised Synergy Delta ») : toutes les paires de rôles, les deux sens fusionnés,\n"
     f"// ramenées vers 0 selon l'échantillon (n/(n+{K_SYN})), toutes gardées dès {SYN_MIN} games. Format : iA:rôleA:iB:rôleB:écart:centaines de games",
     '"' + ";".join(syn) + '"')
 old_bot = len(re.search(r'BOT_SYN_RAW="([^"]*)"', rd("genbot.js")).group(1).split(";"))
 bot.sort()
 replace_block("genbot.js", "BOT_SYN_RAW",
-    f"// Synergies botlane Diamant+ (lolalytics, {WTXT}, relevé du {DATE} ; ADC+support, paires ≥ {BOT_MIN} games, Δ2 ramené vers 0 × n/(n+{K_SYN}))",
+    f"// Synergies botlane Émeraude+ (lolalytics, {WTXT}, relevé du {DATE} ; ADC+support, paires ≥ {BOT_MIN} games, Δ2 ramené vers 0 × n/(n+{K_SYN}))",
     '"' + ";".join(b[2] for b in bot) + '"')
 rep.append(f"Synergies : {old_syn} → {len(syn)} · duos bot : {old_bot} → {len(bot)}")
 
