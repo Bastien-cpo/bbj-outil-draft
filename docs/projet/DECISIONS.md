@@ -28,6 +28,7 @@ Format : date · décision · Pourquoi · [Bastien] ou [proposé par Claude]. Un
 - 26/12 · « Côté à jouer » : la règle ne change pas, la raison affichée vient des lanes de cette draft et non d'une moyenne (72 % / 32 %) · [proposé par Claude], validé par [Bastien]
 - 26/12 · Textes : « − » quand un critère est contre nous, une seule part de parties par ban, une raison pour chaque ban, nombre de games en équipe écrit sous un pick peu joué · [proposé par Claude], validé par [Bastien]
 - 26/12 · Lissage des duels et synergies (T39) : après cette version, dans un fil à part, jamais en ligne sans son accord. Ce qu'il veut voir d'abord est dans `TACHES.md` · [Bastien]
+- 26/12 · Première version de l'audit publiée (v4.57), après son essai dans une vraie room Drafter avec le favori d'essai · [Bastien]
 
 ## Avant le passage à Claude Code
 Recopié de l'ancien projet Claude.ai le 26/12/2026, dans l'ordre chronologique par partie. Quelques raisons personnelles ont été retirées (« détail privé »). « Q… » et « T… » : anciens numéros de questions et de tâches.

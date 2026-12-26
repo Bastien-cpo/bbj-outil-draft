@@ -2,6 +2,16 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.57 (26/12)
+Première version après l'audit. Aucune note de pick, aucun ban et aucun choix de l'adversaire auto ne change.
+- Drafter, côté : nom d'équipe inconnu, Blue et Red se cliquent même relié ; l'outil retient notre nom et suit les changements de côté.
+- Drafter ne répond plus ou draft illisible : bouton « Passer en manuel », puis « Reprendre Drafter ».
+- « Fin de série » demande un 2e clic ; « Partie suivante » disparaît quand Drafter est relié.
+- Deux fenêtres ouvertes : celle qui reçoit Drafter garde la main, sinon la plus récente. L'autre prévient et n'enregistre plus.
+- Saisie manuelle des profils : ce qui n'est pas compris est signalé et rien n'est perdu. Bouton « Aucun ban ».
+- Pourcentage de fin de draft : la maîtrise des champions est donnée à côté, hors calcul (54,6 → 50,8 en moyenne sur 13 games). « − » quand un critère est contre nous.
+- « Côté à jouer » : la raison vient des lanes de cette draft. Une seule part de parties et toujours une raison par ban. « 1 game en équipe » sous un pick peu joué.
+
 ## v4.56 (26/12)
 - Import : une draft avec un pick manqué (8 ou 9 champions) ne bloque plus toute la série (script `bbj-export.ps1` à recopier sur le PC) ; les games à moins de 8 picks ne sont plus envoyées.
 - Historique : un nom ou un type de série corrigé à la main n'est plus annulé par la publication suivante (dans ce navigateur).

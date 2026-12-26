@@ -25,4 +25,4 @@ Le même modèle, avec nos documents, répétera nos raisons. Sans aucun context
 - Quatre fils consomment beaucoup : une seule fois avant la compétition.
 
 ## État
-26/12/2026 : étapes 1 à 4 faites, sans autre modèle (Bastien). Lot choisi : voir T56 dans `TACHES.md` et les décisions du 26/12.
+26/12/2026 : étapes 1 à 4 faites, sans autre modèle (Bastien). Lot choisi publié en v4.57 ; voir les décisions du 26/12.

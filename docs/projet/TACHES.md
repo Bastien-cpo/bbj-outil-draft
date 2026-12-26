@@ -2,15 +2,14 @@
 
 Repris de l'ancien projet le 26/12/2026, sans les tâches finies. Statuts : à faire · en cours (branche) · attente (de quoi) · fait. « Fait » = le critère a été vérifié sur le résultat réel.
 
-État : v4.56 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
+État : v4.57 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
 
 ## 1. À faire maintenant, par priorité
 C'est la seule liste qui répond à « qu'est-ce qu'on fait maintenant ? ». Rien qui attende une date ou une série.
 
 | N° | Tâche | Fini quand | Statut |
 |---|---|---|---|
-| T56 | Lot choisi après l'audit : jour de match, puis pourcentage, côté à jouer, textes trompeurs. Aucune note ni aucun ban ne bouge | validé une fois par Bastien, en ligne | en cours (`claude/project-thread-6vjhgu`) |
-| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu). Fil à part, après T56 ; voir « T39 » plus bas | vu par Bastien puis son accord | à faire |
+| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu). Fil à part ; voir « T39 » plus bas | vu par Bastien puis son accord | à faire |
 | T53 | Bans de l'adversaire auto : pondérer les vrais bans contre nous ; bannir le champion d'un de ses joueurs seulement si le nôtre est nettement meilleur | règle validée, en ligne | à faire |
 | T57 | Ban d'Olaf top quand on joue Jinx : surtout en 2e phase, selon le moment où il peut encore être pris et nos réponses au top. Jarvan IV reste le ban de 1re phase | mesuré, notes montrées, en ligne | à faire |
 | T58 | Historique : remettre « Champions qu'on bat » à côté de « Ils nous battent », sans alourdir. Sympa, peu stratégique | en ligne | à faire |
@@ -42,6 +41,7 @@ Ne pas le proposer comme travail du jour ; le rappeler quand la date approche ou
 
 ### À la prochaine vraie série
 - T50 : import en un clic (« Fin de série » → `bbj-import://`), `log.txt` sans erreur. `bbj-export.ps1` du 26/12 n'a jamais été exécuté ; retour possible : `bbj-export avant 26-12.ps1`.
+- « Fin de série » en 2 clics (v4.57) : vérifier que le vrai import part bien.
 - T45 : minuteur dans une vraie room Drafter, affichage dans Firefox.
 - T51 : rang et KDA gardés avec la série (`scouting.rk`).
 - T19 : aucun pseudo dans `db/raw` (13 fichiers vérifiés le 26/12).
