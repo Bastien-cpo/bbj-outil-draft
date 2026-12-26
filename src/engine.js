@@ -13,7 +13,10 @@ const NAME_BY_NORM = {}; CHAMP_NAMES.forEach(n=>NAME_BY_NORM[normName(n)]=n);
 Object.assign(NAME_BY_NORM,{maitreyi:"Master Yi",monkeyking:"Wukong",renata:"Renata Glasc",nunuwillump:"Nunu",nunuetwillump:"Nunu",mundo:"Dr. Mundo",j4:"Jarvan IV",tf:"Twisted Fate",mf:"Miss Fortune",ksante:"K'Sante"});
 function findChamp(s){ const k=normName(s); return NAME_BY_NORM[k]||CHAMP_NAMES.find(n=>normName(n).startsWith(k)&&k.length>=3)||null; }
 // ---- Matchups lolalytics Diamant+ (30 derniers jours, relevé du 02/12/2026) : « Δ2 » = écart propre au matchup, force générale des deux champions retirée.
-//      Les deux sens fusionnés ; ramenés ici vers 50 % selon l'échantillon, n/(n+250) (v3.38 : annoncé depuis longtemps, jamais fait ; 100 games comptaient autant que 5 000) ----
+//      Les deux sens fusionnés ; ramenés ici vers 50 % selon l'échantillon, n/(n+K) ----
+// K = 2500 / variance réelle, le hasard retiré, mesurée sur nos relevés (24 et 26/12/2026, maximum de vraisemblance) : les duels varient vraiment de 2,1 points au top, de 1,3 en jungle et support (AS = ADC contre support).
+// Synergies : seule la botlane varie nettement (1,2 point) ; entre top et mid, ADC ou support, presque tout est du hasard
+const K_DUEL={T:560,J:1430,M:770,A:1350,S:1450,AS:1100}, K_SYN={AS:1800,JM:5300,AJ:6500,AM:7500,JT:9000,MS:9500,JS:10000,ST:30000,MT:30000,AT:60000}, kSyn=(a,b)=>K_SYN[[a,b].sort().join("")];
 const LOLA_N=LOLA_NAMES.split("|").map(n=>findChamp(n)||n);
 const NEXT_DELTA={}; if(!PATCH_NEXT.from||new Date().toISOString().slice(0,10)>=PATCH_NEXT.from) PATCH_NEXT.buff.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=1); if(!PATCH_NEXT.from||new Date().toISOString().slice(0,10)>=PATCH_NEXT.from) PATCH_NEXT.nerf.split(",").filter(Boolean).forEach(c=>NEXT_DELTA[c]=-1);
 // Ajustement patch : buff = +0,07 de force méta et +0,6 % de WR (matchups compris), nerf = -0,09 et -0,8 %
@@ -22,8 +25,8 @@ const BOTX={}; // ADC>support -> WR de l'ADC (matchups croisés en bot)
 const CTR_ALL=(()=>{ const out=[], seen=new Set();
   for(const L in LOLA_RAW){ LOLA_RAW[L].split(";").forEach(t=>{ const [ia,ib,d,n]=t.split(".").map(Number); const a=LOLA_N[ia], b=LOLA_N[ib]; if(!a||!b) return;
     const dd=d+10*(PATCH_WR(a)-PATCH_WR(b));
-    if(L==="AS"){ BOTX[a+">"+b]={wr:50+dd*n*100/(n*100+250)/10,n:n*100}; return; }
-    const de=dd*n*100/(n*100+250), wr=Math.round((50+Math.abs(de)/10)*10)/10; out.push(dd>0?[a,b,wr,n*100,L]:[b,a,wr,n*100,L]); seen.add([a,b].sort().join("+")+"|"+L); }); }
+    if(L==="AS"){ BOTX[a+">"+b]={wr:50+dd*n*100/(n*100+K_DUEL[L])/10,n:n*100}; return; }
+    const de=dd*n*100/(n*100+K_DUEL[L]), wr=Math.round((50+Math.abs(de)/10)*10)/10; out.push(dd>0?[a,b,wr,n*100,L]:[b,a,wr,n*100,L]); seen.add([a,b].sort().join("+")+"|"+L); }); }
   // (anciennes données lolstats retirées : matchups recroisés lolalytics Maître+ et Émeraude+, petits échantillons ramenés vers 50 %)
   return out; })();
 // Counters entre rôles différents (v3.14) : écart propre au duel, en points de winrate (ex. Jarvan IV jungle contre Jinx ADC +1,7)
@@ -198,21 +201,21 @@ function affinity(cfg,pid,role,c){
 // ---- Synergies & matchups ----
 // Toutes les synergies : [A, rôleA|null, B, rôleB|null, écart %, source]
 // Synergies solo Q : une seule source, lolalytics Diamant+ (toutes paires de rôles)
-const SYN_DP=SYN_DP_RAW.split(";").filter(Boolean).map(t=>{ const [ia,ra,ib,rb,v,n]=t.split(":"); return [LOLA_N[+ia],ra,LOLA_N[+ib],rb,+v,"Diamant+ "+(+n*100)+" g.",+n*100]; });
+const SYN_DP=SYN_DP_RAW.split(";").filter(Boolean).map(t=>{ const [ia,ra,ib,rb,v,n]=t.split(":"); const g=+n*100; return [LOLA_N[+ia],ra,LOLA_N[+ib],rb,+v*(g+300)/(g+kSyn(ra,rb)) /* données déjà ramenées par n/(n+300) */,"Diamant+ "+(+n*100)+" g.",+n*100]; });
 const SYN_DP_IDX={}; SYN_DP.forEach(z=>{ const n=parseInt(z[5].slice(9)); (SYN_DP_IDX[z[0]+"|"+z[2]]=SYN_DP_IDX[z[0]+"|"+z[2]]||[]).push({ra:z[1],rb:z[3],v:z[4],n}); (SYN_DP_IDX[z[2]+"|"+z[0]]=SYN_DP_IDX[z[2]+"|"+z[0]]||[]).push({ra:z[3],rb:z[1],v:z[4],n}); });
 function synPairs(cfg){
   return SYN_DP
-    .concat(Object.values(PRO_DUOS).filter(d=>d.n>=20).map(d=>[d.a,d.ra,d.b,d.rb,d.lift*d.raw/(d.raw+300),"pro "+d.raw+" g.",d.raw]))
+    .concat(Object.values(PRO_DUOS).filter(d=>d.n>=20).map(d=>[d.a,d.ra,d.b,d.rb,d.lift*d.raw/(d.raw+kSyn(d.ra,d.rb)),"pro "+d.raw+" g.",d.raw]))
     .concat(TEAM_SYN.map(x=>[x[0],null,x[1],null,x[2],"pro"]), cfg.synManual.map(x=>[x[0],null,x[1],null,x[2],"manuel"]));
 }
 let _synIdx=null,_synKey=null;
 function synVal(cfg,a,ra,b,rb){
-  cfg=cfg&&cfg.synManual?cfg:{synManual:[]}; const key=cfg.synManual.length; if(_synKey!==key){ _synIdx={}; synPairs(cfg).forEach(x=>{ [[x[0],x[1],x[2],x[3]],[x[2],x[3],x[0],x[1]]].forEach(([p,pr,q,qr])=>{ (_synIdx[p+"|"+q]=_synIdx[p+"|"+q]||[]).push({pr,qr,v:x[4],src:x[5],g:x[6]}); }); }); _synKey=key; }
+  cfg=cfg&&cfg.synManual?cfg:{synManual:[]}; const key=cfg.synManual.length; if(_synKey!==key){ _synIdx={}; synPairs(cfg).forEach(x=>{ [[x[0],x[1],x[2],x[3]],[x[2],x[3],x[0],x[1]]].forEach(([p,pr,q,qr])=>{ (_synIdx[p+"|"+q]=_synIdx[p+"|"+q]||[]).push({pr,qr,v:x[4],src:x[5],g:x[6],K:x[6]&&kSyn(x[1],x[3])}); }); }); _synKey=key; }
   const L=(_synIdx[a+"|"+b]||[]).filter(x=>(!x.pr||!ra||x.pr===ra)&&(!x.qr||!rb||x.qr===rb));
   if(!L.length){ const bk=ra==="A"&&rb==="S"?a+"+"+b:ra==="S"&&rb==="A"?b+"+"+a:null, bv=bk&&BOT_SYN[bk]; return bv?{v:bv.v, src:`Diamant+ ${bv.n*100} g. (botlane)`, n:1}:null; }
-  // Solo Q et pro réunies, chaque source pèse selon ses games (v4.19) : une synergie pro mesurée sur une moitié des 12 781 games ne se retrouve pas dans l'autre (corrélation 0,03), ses 100 à 200 games ne suffisent pas. Chaque écart est déjà ramené vers 0 par g/(g+300) : on l'annule avant d'additionner
+  // Solo Q et pro réunies, chaque source pèse selon ses games (v4.19) : une synergie pro mesurée sur une moitié des 12 781 games ne se retrouve pas dans l'autre (corrélation 0,03), ses 100 à 200 games ne suffisent pas. Chaque écart est déjà ramené vers 0 par g/(g+K) : on l'annule avant d'additionner
   const D=L.filter(x=>x.g), nD=D.reduce((t,x)=>t+x.g,0), M=L.filter(x=>!x.g&&(x.src!=="pro"||nD<1000)), avg=A=>A.reduce((s,x)=>s+x.v,0)/A.length; // M : ajouts à la main, à parts égales avec les mesures ; combos connus seulement sous 1 000 games mesurées (v4.33 : sinon la même synergie compte deux fois)
-  const mes=D.length?D.reduce((s,x)=>s+x.v*(x.g+300),0)/(D.reduce((s,x)=>s+x.g,0)+300):null, v=mes==null?avg(M):M.length?(mes+avg(M))/2:mes;
+  const mes=D.length?D.reduce((s,x)=>s+x.v*(x.g+x.K),0)/(nD+D[0].K):null, v=mes==null?avg(M):M.length?(mes+avg(M))/2:mes;
   return {v:Math.round(v*10)/10, src:D.concat(M).map(x=>x.src).join(" + "), n:L.length};
 }
 // Poids d'une synergie selon les rôles : botlane (ADC+support) = toute la lane ensemble ; jungle avec chaque lane (top moins gangké aujourd'hui) ; mid+support ;
@@ -228,7 +231,7 @@ function synergy(cfg,c,role,allies){
     if(d){ const pd=d==="pro"?proDuoInfo(c,role,a.name,a.role):null, adj=d==="pro"?(x&&/ pro \d/.test(x.src)?0:duoAdj(pd)):d==="solo Q"&&!SIMW?0:3 /* duo solo Q : sa synergie mesurée est déjà ajoutée plus bas, la même statistique ne compte pas deux fois */; s+=adj*w; duos.push(a.name+" ("+d+(pd&&pd.lift<=-1?`, perd ${pd.lift} pts ensemble`:"")+")"); }
     s+=teamDuoAdj(c,role,a.name,a.role)*(SIMW?1:0.5)*w; // duo déjà joué par l'équipe : compte dans le score, sans affichage
     if(!x) return;
-    s+=x.v*w; if(Math.abs(x.v)>=1&&w>=0.6) (x.v>0?why:bad).push(a.name+" "+(x.v>0?"+":"")+x.v+"%"); });
+    s+=x.v*w; if(Math.abs(x.v)>=0.5&&w>=0.6) (x.v>0?why:bad).push(a.name+" "+(x.v>0?"+":"")+x.v+"%"); });
   return {v:clamp01(0.5+s/10), why, bad, duos};
 }
 // Matchups par rôle : [fort, faible, WR, games, rôle] ; un ajout manuel (rôle null) vaut pour tous les rôles
@@ -244,7 +247,7 @@ function ctrGet(I,a,b,r){ return I[a+">"+b+"|"+r]||I[a+">"+b+"|*"]||null; }
 let _ctrBy=null,_blindCache={};
 // Seuils du blind (recalés sur les matchups Δ2 Diamant+ : ~15 % « sûr en blind », ~15 % « risqué » parmi les champions joués)
 const BL_WS=0.53, BL_WP=0.47; // plus de méta ici (v4.25) : fort en solo Q ne veut pas dire sûr en blind, et la méta a déjà son critère
-let BL_T=1.0, BL_D=30, BL_P=30, BL_B=0.63, BL_C=0.37;
+let BL_T=1.0, BL_D=30, BL_P=30, BL_B=0.72, BL_C=0.4; // badges recalés le 26/12 : moins de faux counters, donc des notes de blind plus hautes ; même part de « sûr » qu'avant
 function blindInfo(cfg,c,role){
   const k=c+"|"+role; if(_blindCache[k]) return _blindCache[k];
   if(!_ctrBy){ _ctrBy={vs:{},beats:{}}; CTR_ALL.forEach(x=>{ (_ctrBy.vs[x[1]+"|"+x[4]]=_ctrBy.vs[x[1]+"|"+x[4]]||[]).push(x); (_ctrBy.beats[x[0]+"|"+x[4]]=_ctrBy.beats[x[0]+"|"+x[4]]||[]).push(x); }); }
@@ -363,6 +366,8 @@ function laneRiskRef(cfg,role,bansAfter){ const key=role+(bansAfter?1:0); if(_lr
 // Leçons de nos scrims : duel exact perdu à chaque fois (2 games ou plus, titulaire) avec la lane perdue de 500 or ou plus à 15 min. 5 points au plus, moitié en jungle et en bot
 const lessonPen=(h,role)=>h.sg>=2&&!h.sw&&h.gd/h.sg<=-500?5*Math.min(1,h.sr/3)*Math.min(1,-h.gd/h.sg/1500)*(role==="T"||role==="M"?1:0.5):0;
 // Jarvan IV (règle de Bastien) : il perd en valeur tant que leurs carries peuvent encore prendre un dash, plus rien dès qu'un carry sans dash est montré
+// Bans côté rouge : à partir de quel duel moyen on a une bonne réponse. 53 % partout avant ; les duels étant moins exagérés, un repère par poste garde le même effet moyen
+const NO_ANS={T:52.6,J:51.5,M:51.9,A:51.8,S:51.6};
 const J4_PEN=4, TOP_ALERT=4; // écart de winrate du counter qui déclenche l'alerte de top en blind (2,5 s'il est un pick probable de leur joueur)
 function j4Pen(c,role,ctx){ if(SIMW||c!=="Jarvan IV"||role!=="J") return 0;
   if((ctx.enemies||[]).some(e=>e.roles.every(r=>r==="M"||r==="A")&&e.name!=="Taliyah"/* son E punit les dashs */&&(NODASH.has(e.name)||NODASH_SPEED.has(e.name)))) return 0;
@@ -599,7 +604,7 @@ function recommendPicks(cfg,series,draft,lineup,per=5){
   ctx.open.slice().sort((a,b)=>prio[b]-prio[a]||roleOrderOf(cfg).indexOf(a)-roleOrderOf(cfg).indexOf(b)).forEach(role=>{
     const pid=lineup[role];
     const list=poolOf(cfg,pid,role).filter(c=>!un.has(c)).filter(c=>!(cfg.excludeD&&tierFor(cfg,pid,role,c)==="D"))
-      .map(c=>scorePick(cfg,c,role,ctx)).sort((a,b)=>SIMW?b.score-a.score:b.x-a.x).slice(0,per);
+      .map(c=>scorePick(cfg,c,role,ctx)).sort((a,b)=>b.score-a.score||(SIMW?0:b.x-a.x)).slice(0,per) /* la note affichée d'abord : le bonus « Exceptionnel » n'est pas dans x */;
     // Picks 4-5 : ce qui comblerait les faiblesses de NOTRE compo (anneau bleu), y compris 2 champions hors de son pool mais très bons dans la draft actuelle
     const gaps=ctx.allies.length>=3?familyGaps(ctx.allies.map(a=>a.name||a)):[];
     if(gaps.length){ list.forEach(x=>{ const f=gapFill(x.name,gaps); if(f) x.fill=f; });
@@ -641,13 +646,13 @@ function teamDuo(a,b){ return (STATS[a]&&STATS[a].g>=3)&&(STATS[b]&&STATS[b].g>=
 function provenDuo(cfg,a,ra,b,rb){
   // Un duo, c'est une vraie complémentarité : jamais avec une anti-synergie mesurée, et jouer souvent ensemble en pro ne suffit pas
   const pd=proDuoInfo(a,ra,b,rb); if(proDuoNamed(pd)) return "pro"; // duo nommé : l'étiquette reste, le score suit sa performance
-  const q=synVal(cfg,a,ra,b,rb); if(q&&q.v<0.5) return null;
+  const q=synVal(cfg,a,ra,b,rb); if(q&&q.v<0.2) return null;
   if(proDuoOK(pd)) return "pro";
-  // solo Q : seulement si le duo gagne nettement plus ensemble (≥ +2,5 % de WR) sur un gros volume
-  // duo avéré solo Q : Diamant+, ≥ 600 games ensemble et ≥ +2,5 pts (après ramenage vers 0)
+  // solo Q : seulement si le duo gagne nettement plus ensemble (≥ +1,5 % de WR) sur un gros volume
+  // duo avéré solo Q : Diamant+, ≥ 600 games ensemble et ≥ +1,5 pt une fois le hasard retiré (38 duos ; 156 avant, surtout du hasard)
   // seulement entre rôles qui jouent vraiment ensemble tôt (bot, jungle avec une lane) : sinon c'est une synergie, pas un duo
   const lanePair=(x,y)=>["AS","SA","JS","SJ","JM","MJ","JT","TJ"].includes(x+y);
-  const y=(SYN_DP_IDX[a+"|"+b]||[]).filter(z=>lanePair(z.ra,z.rb)).find(z=>(!ra||z.ra===ra)&&(!rb||z.rb===rb)&&z.n>=600&&z.v>=2.5);
+  const y=(SYN_DP_IDX[a+"|"+b]||[]).filter(z=>lanePair(z.ra,z.rb)).find(z=>(!ra||z.ra===ra)&&(!rb||z.rb===rb)&&z.n>=600&&z.v>=1.5);
   return y?"solo Q":null;
 }
 // ---- Botlane croisée : la lane se joue à deux ----
@@ -917,7 +922,7 @@ function solveRoles(picks,w){ const n=picks.length, W=picks.map(a=>{ const o={};
 const FLEX_SURE=0.9; // mesuré sur 170 équipes de nos games : à 90 % ou plus, 99 % de rôles justes ; entre 80 et 90 %, 65 % seulement. Au-dessus : rôle affiché comme acquis ; en dessous : « flex » avec ses pourcentages, jusqu'au 5e pick
 // Nos champions qu'il contre (nos picks, sinon nos S/A encore disponibles), seulement aux postes que l'adversaire peut encore pick
 function banHits(cfg,c,open,ours,lineup,un){ const I=ctrIndex(cfg), H=[]; realRoles(c).filter(r=>open.includes(r)).forEach(r=>{ const p=ours.find(o=>!o.flex&&o.role===r);
-    (p?[p.name]:CHAMP_NAMES.filter(o=>!un.has(o)&&CHAMPS[o].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,o)))).forEach(o=>{ const g=o!==c&&ctrGet(I,c,o,r); if(g&&g[2]>=51.5) H.push([o,g[2],r]); }); });
+    (p?[p.name]:CHAMP_NAMES.filter(o=>!un.has(o)&&CHAMPS[o].roles.includes(r)&&["S","A"].includes(tierFor(cfg,lineup[r],r,o)))).forEach(o=>{ const g=o!==c&&ctrGet(I,c,o,r); if(g&&g[2]>=51) H.push([o,g[2],r]); }); });
   return H.sort((a,b)=>b[1]-a[1]); }
 const hitsWhy=(H,one)=>`Contre nos ${H.slice(0,3).map(h=>`${h[0]}${one?"":" "+(h[2]==="A"?"ADC":ROLE_NAMES[h[2]].toLowerCase())} (${Math.round((100-h[1])*10)/10} % pour nous)`).join(", ")}`;
 // ---- Bans (v4.24) : ce que leur pick attendu à un poste perd si on retire ce champion ----
@@ -1053,8 +1058,8 @@ function bansMeta(cfg,series,draft,prep,lineup,n=10){
     if(x.mine&&x.cw!=null&&x.cw>50&&x.inPool&&x.pg>=5&&x.lockM===1){ danger+=0.35*clamp01((x.cw-50)/2); /* en pente : un duel à 50,4 % n'est pas un counter */ why.unshift(`Son pick probable contre votre ${x.mine} : dans son pool et le contre (${x.cw} %)`); for(let i=why.length-1;i>0;i--) if(String(why[i]).startsWith("Counter de votre")) why.splice(i,1); } // notre laner est pické : sa réponse probable passe devant
     if(x.mine&&x.cw!=null&&x.cw>50){ danger+=clamp01((x.cw-50)/8)*(us==="B"?1.2:1); if(!why.some(w=>w.startsWith("Counter")||w.startsWith("Son pick probable"))) why.push(`Counter de votre ${x.mine} (${x.cw} %)`); }
     if(!x.mine&&us==="R"&&lineup[R.role]){ const L=poolOf(cfg,lineup[R.role],R.role).filter(b=>b!==c&&!un.has(b)&&["S","A","B"].includes(tierFor(cfg,lineup[R.role],R.role,b))).map(b=>[b,laneWR(I,b,c,R.role)]).filter(y=>y[1]!=null).sort((p,q)=>q[1]-p[1]).slice(0,2);
-      // Nous en rouge : on a le dernier pick. Le ban utile est celui auquel nos joueurs n'ont pas de bonne réponse (v4.20, idée de Bastien) : moyenne de nos 2 meilleurs duels, effet nul à 53 %, plein à 50 %
-      if(L.length===2){ noAns=clamp01((53-(L[0][1]+L[1][1])/2)/3); danger+=0.5*noAns; if(noAns>=0.5) why.unshift(`Peu de réponses chez nous : ${L[0][0]} ${L[0][1]} % au mieux`); } }
+      // Nous en rouge : on a le dernier pick. Le ban utile est celui auquel nos joueurs n'ont pas de bonne réponse (v4.20, idée de Bastien) : moyenne de nos 2 meilleurs duels, plein effet à 50 %, nul au repère du poste (NO_ANS)
+      if(L.length===2){ noAns=clamp01((NO_ANS[R.role]-(L[0][1]+L[1][1])/2)/(NO_ANS[R.role]-50)); danger+=0.5*noAns; if(noAns>=0.5) why.unshift(`Peu de réponses chez nous : ${L[0][0]} ${L[0][1]} % au mieux`); } }
     if(!x.mine&&us==="R"){ const bi=blindInfo(cfg,c,R.role); danger+=0.6*bi.v; if(bi.badge==="B"&&!why.includes("Blindable")) why.push("Blindable : les forcer sur un pick contrable"); }
     // Nous en bleu : leurs rôles encore ouverts seront pickés en dernier (R5, souvent le top) → ils contre-pickent, le côté blind ne compte pas
     // … ce qui compte : à quel point il contre notre pool à ce rôle (nos conforts S/A encore dispos)

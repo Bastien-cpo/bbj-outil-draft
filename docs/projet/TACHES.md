@@ -9,7 +9,7 @@ C'est la seule liste qui répond à « qu'est-ce qu'on fait maintenant ? ». Rie
 
 | N° | Tâche | Fini quand | Statut |
 |---|---|---|---|
-| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu). Fil à part ; voir « T39 » plus bas | vu par Bastien puis son accord | à faire |
+| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu). Résultats : `fiches/lissage-2026-12-26.md` | vu par Bastien puis son accord | codé (`claude/project-thread-chykji`), attend son accord |
 | T53 | Bans de l'adversaire auto : pondérer les vrais bans contre nous ; bannir le champion d'un de ses joueurs seulement si le nôtre est nettement meilleur | règle validée, en ligne | à faire |
 | T57 | Ban d'Olaf top quand on joue Jinx : surtout en 2e phase, selon le moment où il peut encore être pris et nos réponses au top. Jarvan IV reste le ban de 1re phase | mesuré, notes montrées, en ligne | à faire |
 | T58 | Historique : remettre « Champions qu'on bat » à côté de « Ils nous battent », sans alourdir. Sympa, peu stratégique | en ligne | à faire |
