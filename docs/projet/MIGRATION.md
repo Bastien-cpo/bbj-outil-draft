@@ -9,10 +9,11 @@ Supprimer ce fichier quand tout est coché.
 
 ## 1. Vérifier les accès, sans rien publier
 ### Fil en ligne
-- [ ] `git`, `node`, `python3`, `playwright` et un navigateur présents (`CHROME=chemin` si ce n'est pas `/usr/bin/google-chrome`).
-- [ ] Sur une branche : `NOPUSH=1 tools/release.sh "Essai"`, puis `python3 tests/ui_scenarios.py`. Tout OK, `index.html` inchangé.
-- [ ] Envoyer une branche et ouvrir une pull request d'essai, puis la fermer. Dire si un fil peut passer sur `main` lui-même ou si Bastien doit cliquer.
-- [x] Lire `CLAUDE.local.md` dans les fichiers du projet. Les skills du dépôt sont bien proposées.
+- [x] `git`, `node`, `python3` et le navigateur (`/usr/bin/google-chrome`) présents. **`playwright` et `Pillow` pour Python manquent** : à installer dans chaque fil, `python3 -m venv /tmp/venv && /tmp/venv/bin/pip install playwright Pillow`, puis `PATH=/tmp/venv/bin:$PATH` devant les commandes.
+- [x] Sur une branche : `NOPUSH=1 tools/release.sh "Essai"`, puis `python3 tests/ui_scenarios.py`. Tout OK, `index.html` inchangé (26/12, 50 drafts, 0 note, ban ou choix adverse changé).
+- [x] Envoyer une branche et ouvrir une pull request d'essai, puis la fermer (n° 2). `main` n'est pas protégée et le compte a les droits, mais l'envoi sur `main` n'a pas été essayé : à confirmer à la première version, après l'accord de Bastien.
+- [x] Lire `CLAUDE.local.md` dans les fichiers du projet. Les 8 skills du dépôt sont bien proposées.
+- Réseau d'un fil en ligne : `drafter.lol` et `bastien-cpo.github.io` sont bloqués. Le favori est testé sur une fausse page Drafter, pas sur une vraie room ; le site publié ne se vérifie pas d'ici.
 ### Fil sur le PC de Bastien
 - [ ] Lire la fin de `log.txt` dans `C:\Users\basti\Desktop\Perso\BBJ` (jamais `github-token.txt`).
 - [ ] Ouvrir op.gg dans un navigateur. Sinon, dire comment faire la prépa.
