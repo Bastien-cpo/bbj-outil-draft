@@ -1048,7 +1048,6 @@ document.addEventListener("click",e=>{
   else if(act==="hbil"){ const k=+b.dataset.s, o=ui.hbil=ui.hbil||{}; o[k]=!o[k]; render(); }
   else if(act==="hmore"){ const k=+b.dataset.s; ui.hmore=ui.hmore===k?null:k; ui.delS=null; render(); }
   else if(act==="hsim"){ const k=b.dataset.v, dirty=live.series.games.length||live.draft.actions.some(Boolean); ui.tab="draft"; ui.hist=null; if(dirty&&ui.oppAsk!==k) ui.oppMenu=true; pickOpp(k); window.scrollTo(0,0); }
-  else if(act==="htool"){ ui.toolChk=!ui.toolChk; render(); }
   else if(act==="harch"){ ui.archOpen=!ui.archOpen; ui.hist=null; render(); }
   else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; saveLocal(); render(); }
   else if(act==="goprep"){ ui.tab="prep"; render(); }

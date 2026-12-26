@@ -83,7 +83,7 @@ function viewHistory(){ const S=histAll();
   let mois=""; const list=lim.map((x,k)=>{ if(k<3) return histSerie(x.s,x.si); const [,m,y]=String(x.s.date).split("/"), t=`${H_MOIS[+m-1]||""} ${y||""}`, head=t===mois?"":`<div class="hmois">${t}</div>`; mois=t; return head+((ui.hopen||{})[x.si]?histSerie(x.s,x.si,true):histRow(x.s,x.si)); }).join("");
   const more=A.length>N?`<button class="hmore" data-act="harch">${ui.archOpen?"Replier les anciennes séries":`Voir les ${A.length-N} séries plus anciennes`}</button>`:"";
   return `<div class="phist">${kpis}<div class="hcols hsubh"><div class="hleg"><span><i class="up"></i>Rôle devant de 300 d'or ou plus à 15 min</span><span><i class="dn"></i>Derrière de 300 ou plus</span><span><i></i>Moins de 300 d'écart</span></div><h2>Ce que disent nos games</h2></div>
-    <div class="hcols"><div class="hlist">${list}${more}</div><div class="hside">${gold}${lanes}<div class="htwo">${champs}${face}</div></div></div>${toolCheckHtml()}</div>`; }
+    <div class="hcols"><div class="hlist">${list}${more}</div><div class="hside">${gold}${lanes}<div class="htwo">${champs}${face}</div></div></div></div>`; }
 const hScore=s=>{ const [w,l]=seriesScore(s.games).split("-"); return `<b class="hsc ${+w>+l?"w":+w<+l?"l":"d"}">${w} – ${l}</b>`; };
 // Bouton d'entraînement : seulement avec les 5 fiches
 const hSim=s=>trainable(s)?`<button class="hbt sim" data-act="hsim" data-v="${esc(trainKey(s))}" title="S'entraîner à drafter contre cette équipe">▶ Simulation</button>`:"";
@@ -101,14 +101,3 @@ function histSerie(s,si,folds){ const edit=!s.arch, comp=hType(s)==="Compétitio
 function histGame(s,gi){ const g=hDraft(s.games[gi]); ui.histOpp=s.opponent||"";
   const h=`<div class="dtop"><button class="btn sm" data-act="hclose">← Historique</button><div class="gtabs">${s.games.map((x,k)=>`<button class="gtab ${k===gi?"on":""} ${x.result==="W"?"w":x.result==="L"?"l":""}" data-act="hview" data-s="${ui.hist.s}" data-g="${k}">G${k+1}${x.result==="W"?" ✓":x.result==="L"?" ✗":""}</button>`).join("")}</div><b>${esc(s.opponent)}</b><span class="muted">${esc(s.date)}${hType(s)?" · "+esc(hType(s)):""}</span></div>
     <section class="arena">${boardCol("B",g,true)}<div class="center">${finalHtml(g,"hist")}${s.arch&&!g.draft?`<p class="muted sm">Partie d'avant l'outil : l'ordre des picks et les bans ne sont pas connus.</p>`:""}${analysisHtml(s,gi)}${s.arch?"":reviewHtml(s,gi)}${statsHtml(g.stats)}</div>${boardCol("R",g,true)}</section>`; ui.histOpp=null; return h; }
-// L'outil voit-il juste ? Replié : utile pour régler l'outil, pas pour lire une série
-function toolCheckHtml(){ const S=realSeries(), key=JSON.stringify(S.map(s=>[s.date,s.opponent,s.games.map(g=>g.result+(g.stats?1:0))]))+JSON.stringify(cfg.tiers||{}).length;
-  if(!ui.toolChk) return `<button class="btn" data-act="htool">L'outil voit-il juste ?</button>`;
-  if(!_revCache||_revCache.key!==key){ let v=null; try{ v=reviewSummary(cfg,S,prepFor,reviewOf); }catch(e){} _revCache={key,v}; }
-  const v=_revCache.v; if(!v||!v.games) return ""; const wr=g=>g.n?`${g.w} gagnées sur ${g.n}`:"–";
-  const R=S.map(prepReview).filter(Boolean), sum=k=>R.reduce((t,x)=>[t[0]+x[k][0],t[1]+x[k][1]],[0,0]);
-  return `<section class="pbox htool"><div class="pbh"><h3>L'outil voit-il juste ?</h3><span class="muted">${v.games} games draftées avec l'outil : une tendance, pas une preuve</span><button class="btn sm" data-act="htool" style="margin-left:auto">Fermer</button></div><div class="hkpi">
-    <div><b>Drafts</b><span>Favorables (53 % ou plus) : ${wr(v.fav)}</span><span>Équilibrées : ${wr(v.neu)}</span><span>Défavorables (47 % ou moins) : ${wr(v.unf)}</span></div>
-    <div><b>Lanes</b><span>Prévues gagnantes : ${v.laneFav.ok} sur ${v.laneFav.n} devant en or</span><span>Prévues perdantes : ${v.laneUnf.ok} sur ${v.laneUnf.n} derrière en or</span></div>
-    <div><b>Conseils suivis</b><span>${v.top3} picks sur ${v.picks} dans les 3 premiers conseils</span><span>Games bien suivies : ${wr(v.followed)}</span><span>Autres games : ${wr(v.notFollowed)}</span></div>
-    <div><b>Préparation</b>${R.length?`<span>${sum("pk").join(" picks sur ")} annoncés</span><span>${sum("bn").join(" bans sur ")} dans leurs pools</span>`:"<span>Pas encore de série avec profils</span>"}</div></div></section>`; }

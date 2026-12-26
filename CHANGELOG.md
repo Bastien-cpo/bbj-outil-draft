@@ -2,6 +2,9 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.55 (26/12)
+- Historique : cadran « L'outil voit-il juste ? » retiré (à reprendre quand on aura plus de games).
+
 ## v4.54 (26/12)
 - Historique refait : winrate global, Blue / Red, or moyen à 15 min ; les 3 séries les plus récentes ouvertes (une game par ligne), les autres sur une ligne par mois ; après 15 minutes, rôles à 15 min, nos champions, leurs bans et ceux qui nous battent.
 - Bouton « Simulation » sur les équipes dont on a les 5 fiches.
