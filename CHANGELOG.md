@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.56 (26/12)
+- Import : une draft avec un pick manqué (8 ou 9 champions) ne bloque plus toute la série (script `bbj-export.ps1` à recopier sur le PC) ; les games à moins de 8 picks ne sont plus envoyées.
+- Historique : un nom ou un type de série corrigé à la main n'est plus annulé par la publication suivante (dans ce navigateur).
+
 ## v4.55 (26/12)
 - Historique : cadran « L'outil voit-il juste ? » retiré (à reprendre quand on aura plus de games).
 
