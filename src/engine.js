@@ -975,6 +975,8 @@ function banValue(cfg,series,draft,prep,lineup,n=24){
       x.ans=Math.min(1,Z.reduce((t,y)=>t+y[1],0)/(1+left)); if(x.gain<=0) return;
       x.gain*=(1-(r==="T"||r==="M"?0.9:0.5)*x.ans)*(lost.length?1+0.5*(1-x.ans):1); // ils ont banni notre réponse et il nous en reste peu : ils préparent ce pick (+50 % au plus, choix)
       if(lost.length&&x.ans<0.6) x.why.unshift(`Ils ont banni notre réponse : ${lost.join(", ")}`); else if(x.ans>=0.6) x.why.unshift(`Nos S-tiers le battent : ${Z.slice(0,3).map(y=>`${y[0]} ${f1(laneWR(I,y[0],x.name,r))} %`).join(", ")}`); }); }
+  // Jamais un ban conseillé sans raison : si aucun critère ne ressort, c'est l'écart avec ce qu'ils prendraient à la place
+  all1.forEach(x=>{ if(!x.why.length) x.why.push(!x.alt?"Un de leurs picks probables":x.threat>x.next?`Plus gênant que leur suivant : ${x.alt}`:`Le bannir les pousserait vers ${x.alt}`); });
   // Bans 4-5 (v4.33) : exactement leurs picks probables affichés à droite, rangés par ce qu'on gagne à les bannir ; leave = le bannir les pousserait vers mieux, ou c'est notre pick
   const per=E.length<=2?5:E.length===3?4:3, likely=new Set(); if(ours.length>=3) E.forEach(R=>{ inPool(R).map(x=>by[x.name]).filter(x=>x&&x.role===R.role).slice(0,per).forEach(x=>likely.add(x)); });
   const out1=all1.sort((a,b)=>b.gain-a.gain).map(x=>Object.assign(x,{score:Math.round(100*x.gain),head:likely.has(x),leave:x.gain<=0?(x.cost>0.3?"Notre pick":(m=>m?"Full "+(/A[PD]/.exec(m[1])||[""])[0]:"À laisser")(x.T.find(t=>/^Les enferme/.test(t[1])&&t[0]<=-1.5))):x.ans>=0.8&&(x.role==="T"||x.role==="M")?"On le bat":null})).filter(x=>ours.length<3||x.head);
@@ -1255,9 +1257,9 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const U=teamEval(cfg,ours,lineup,null), T=teamEval(cfg,theirs,null,P);
   // Poids réglés sur 12 781 games pro 2026, force des champions neutralisée (v3.17, docs/analyses/pro-2026-criteres.md) : lanes et duels entre rôles annoncent la victoire, les plans de jeu presque pas
   const factors=[];
-  const add=(label,pts,detail)=>factors.push({label,pts:Math.round(pts*10)/10,detail});
-  if(T.aff!=null) add("Expérience des joueurs",(U.aff-T.aff)*14, `Vous ${Math.round(U.aff*100)} · eux ${Math.round(T.aff*100)} (sur 100 : vos games vs leur solo Q préparée)`);
-  else add("Expérience des joueurs",0, "Pas de préparation adverse : facteur non comparé");
+  const add=(label,pts,detail,out)=>factors.push({label,pts:Math.round(pts*10)/10,detail,...(out?{out}:{})}); // out : gardé pour les conseils de flex, hors du pourcentage (Bastien, 26/12)
+  if(T.aff!=null) add("Expérience des joueurs",(U.aff-T.aff)*14, `Vous ${Math.round(U.aff*100)} · eux ${Math.round(T.aff*100)} (sur 100 : vos games vs leur solo Q préparée)`,true);
+  else add("Expérience des joueurs",0, "Pas de préparation adverse : facteur non comparé",true);
   add("Méta / force des picks",(U.meta-T.meta)*20, `Vous ${Math.round(U.meta*100)} · eux ${Math.round(T.meta*100)}`);
   add("Synergies",Math.max(-5,Math.min(5,(U.syn-T.syn)*0.45)), `Vous ${U.syn>0?"+":""}${Math.round(U.syn*10)/10} % · eux ${T.syn>0?"+":""}${Math.round(T.syn*10)/10} %`);
   const lanePts=A.lanes.reduce((s,l)=>s+(l.wr-50)*(l.role==="T"?0.9:0.6)*(l.est?0.4:1),0);
@@ -1283,10 +1285,10 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const dU=dmgIndex(ours), dT=dmgIndex(theirs);
   const threats=theirs.map(p=>({name:p.name,d:dmgOf(p.name,p.role)})).sort((a,b)=>b.d.w-a.d.w).slice(0,2).map(x=>`${x.name} ${x.d.m>=0.6?"AP":x.d.m+x.d.t<=0.35?"AD":"mixte"}`);
   if(ours.length>=5&&theirs.length>=5) add("Dégâts",0,`Vous ${dU.toFixed(1).replace(".",",")} · eux ${dT.toFixed(1).replace(".",",")} · menaces : ${threats.join(", ")}`);
-  const total=factors.reduce((s,f)=>s+f.pts,0);
+  const total=factors.reduce((s,f)=>s+(f.out?0:f.pts),0);
   // Calibrage pro 2026 : l'écart prédit était trop large (40 % annoncé → 46 % réel) → resserré, borné 35–65 %
   const win=Math.round(Math.max(35,Math.min(65,50+0.6*total)));
-  return {win, factors, us:U, them:T, lanes:A.lanes, plans, threats};
+  return {win, exp:T.aff==null?null:[U.aff,T.aff].map(x=>Math.round(x*100)), factors, us:U, them:T, lanes:A.lanes, plans, threats};
 }
 
 // ---- Analyse de la game (timeline exportée du client) : phases, lanes à 10/15 min, objectifs, lecture draft / gameplay ----

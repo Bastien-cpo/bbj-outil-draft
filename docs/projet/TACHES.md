@@ -9,17 +9,23 @@ C'est la seule liste qui répond à « qu'est-ce qu'on fait maintenant ? ». Rie
 
 | N° | Tâche | Fini quand | Statut |
 |---|---|---|---|
-| T56 | Audit à l'œil neuf (`AUDIT.md`), après la migration | un lot choisi par Bastien | à faire |
+| T56 | Lot choisi après l'audit : jour de match, puis pourcentage, côté à jouer, textes trompeurs. Aucune note ni aucun ban ne bouge | validé une fois par Bastien, en ligne | en cours (`claude/project-thread-6vjhgu`) |
+| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu). Fil à part, après T56 ; voir « T39 » plus bas | vu par Bastien puis son accord | à faire |
 | T53 | Bans de l'adversaire auto : pondérer les vrais bans contre nous ; bannir le champion d'un de ses joueurs seulement si le nôtre est nettement meilleur | règle validée, en ligne | à faire |
 | T57 | Ban d'Olaf top quand on joue Jinx : surtout en 2e phase, selon le moment où il peut encore être pris et nos réponses au top. Jarvan IV reste le ban de 1re phase | mesuré, notes montrées, en ligne | à faire |
 | T58 | Historique : remettre « Champions qu'on bat » à côté de « Ils nous battent », sans alourdir. Sympa, peu stratégique | en ligne | à faire |
 | T47 | Points bancals des bans et des notes (liste : `fiches/chantiers.md`) | chacun mesuré, corrigé ou accepté | à faire |
 | T49 | API Riot utile : op.gg jusqu'au 21/11 + parties API ensuite ; nos duels et duos solo Q en infobulle. PR #1 non fusionnée : historique coupé en juillet-août pour 5 joueurs sur 6 | fusion sans perte de games, notes montrées | à faire |
 | T59 | Karma : mesurer avec quels ADC elle marche mal, avant toute règle | chiffres montrés à Bastien | à faire |
-| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu) | notes montrées à Bastien | à faire |
 | T44 | Nettoyer les anciennes simulations dans le navigateur de Bastien, avec son accord | plus aucune simulation dans son historique | à faire |
 | T13 | Petits points : duels jungle souvent estimés, Brand et Udyr provisoires, Karma-Caitlyn hors liste | chaque point vérifié | à faire |
 | T54 | Page d'une game ouverte (Historique) encore à l'ancien style | pas demandé, à proposer | à faire |
+
+### T39 : ce que Bastien veut voir avant de décider (26/12)
+- 10 exemples de vraies drafts où le n° 1 change : ancien et nouveau n° 1, leurs notes, la raison en une phrase.
+- Combien de premiers conseils changent par poste, et de combien de points.
+- La balance équipe / pros / solo Q avant et après.
+- L'avis de Claude sur les cas où l'ancien conseil paraît meilleur.
 
 ## 2. Calendrier
 Ne pas le proposer comme travail du jour ; le rappeler quand la date approche ou que l'événement arrive.

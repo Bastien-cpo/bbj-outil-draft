@@ -32,7 +32,7 @@ Exception : un lien multi op.gg = match confirmé, parfois 30 minutes avant. Pub
 - **Chaque proposition sur le score** : rappeler les priorités de `PHILOSOPHIE.md`, situer la balance, le prévenir s'il dévie. Toujours donner l'origine et les chiffres.
 - **Ancienne règle** : d'abord sa rétrospective (utile, doublon ou erreur ?), puis garder, modifier ou supprimer. Avant de retirer un critère, prouver avec toutes les données que l'outil n'y perd rien ; dire où l'information est encore comptée.
 - **Seuils** : s'en méfier, préférer une pente. Compter aussi les stats neutres ou proches de 50 %.
-- Dire les limites d'une solution AVANT de la lancer. Un audit par ChatGPT est possible quand un œil extérieur aide : lui préparer le prompt.
+- Dire les limites d'une solution AVANT de la lancer.
 
 - **Priorité n'est pas calendrier** : à « qu'est-ce qu'on fait maintenant ? », proposer seulement ce qui peut se faire aujourd'hui (partie 1 de `TACHES.md`). Le calendrier se rappelle quand la date approche.
 - **Ses idées de règles** : mesurer d'abord, chiffres pour et contre, puis décider.

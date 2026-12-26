@@ -17,10 +17,12 @@ Le même modèle, avec nos documents, répétera nos raisons. Sans aucun context
    - *Jour de match* : qu'est-ce qui peut casser, manquer ou ralentir pendant une série ?
    Chacun : 5 forces, 8 constats au plus, avec une preuve et le moyen de le vérifier. « Hypothèse » s'il n'y a pas de preuve.
 3. **Confrontation** dans le projet principal, qui reçoit les 4 rapports et relit alors `DECISIONS.md` et les fiches. Chaque constat est vérifié, puis classé : nouveau · connu · déjà refusé (avec la raison, et si elle tient encore) · faux.
-4. **Regard d'un autre modèle** : la même mallette à ChatGPT, peut-être lundi 28/12 (Bastien). Un constat trouvé des deux côtés passe devant. Deux audits ont déjà été faits sur les v3.10 et v3.17 (`fiches/audit-chatgpt.md`) ; l'outil a été largement refait depuis.
-5. **Une seule liste** à Bastien : 10 propositions au plus, avec bénéfice, effort et preuve. Il en choisit un lot, qui va dans `TACHES.md`.
+4. **Une seule liste** à Bastien : 10 propositions au plus, avec bénéfice, effort et preuve. Il en choisit un lot, qui va dans `TACHES.md`.
 
 ## Limites
 - Un audit dit si l'outil est clair, cohérent et solide. Il ne prouve pas qu'il fait gagner : seules les vraies séries le diront.
 - Le vrai œil extérieur reste celui des coéquipiers (retour de fin de série).
 - Quatre fils consomment beaucoup : une seule fois avant la compétition.
+
+## État
+26/12/2026 : étapes 1 à 4 faites, sans autre modèle (Bastien). Lot choisi : voir T56 dans `TACHES.md` et les décisions du 26/12.

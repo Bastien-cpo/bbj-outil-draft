@@ -125,7 +125,7 @@ function gamePlan(ours,theirs,lanes){
   const wr=r=>{ const l=lanes.find(x=>x.role===r); return l?l.wr:50; }, W=x=>x.toFixed(1).replace(/\.0$/,"").replace(".",",")+" %", fam=(L,k)=>L.filter(c=>FAM2[c]&&(FAM2[c].plan[k]||0)>=2), et=L=>L.slice(0,2).join(" et "), v=(L,a,b)=>L.length>1?b:a, eng=(L,n)=>L.filter(c=>CHAMPS[c].engage>=n);
   const sp=splitOf(us), es=splitOf(th);
   // Le côté : le bot, sauf top nettement favorable (52 % ou plus) avec un bot sous 50 %. Mesuré sur 85 de nos games : botlane devant à 15 min = 72 % de victoires (41/57), derrière = 32 % (9/28) ; top devant = 68 %, derrière = 50 %
-  const side=wr("T")>=52&&wr("B")<50?"T":"B", sideWhy=side==="T"?`${ut} est favorable (${W(wr("T"))}), notre bot non (${W(wr("B"))})`:"Botlane devant à 15 min : on gagne 72 % du temps, 32 % sinon";
+  const side=wr("T")>=52&&wr("B")<50?"T":"B", sideWhy=side==="T"?`${ut} est favorable (${W(wr("T"))}), notre bot non (${W(wr("B"))})`:wr("B")>=50?`Notre bot tient sa lane (${W(wr("B"))})`:`Bot derrière (${W(wr("B"))}), mais ${ut} pas assez favorable (${W(wr("T"))}) pour changer de côté`;
   // Consignes : seulement ce qui est mesuré ou réglé par Bastien. Pas de phrase pour remplir : une phase vide disparaît
   const early=[side==="B"?`${uj} joue pour ${ua} et ${up}.`:`${uj} joue pour ${ut}.`], mid=[], late=[];
   if(sp) early.push(`Larves avant les drakes : ${sp} s'en sert pour prendre les tours.`); else if(es) early.push(`Ne pas donner les larves : ${es} s'en sert pour prendre les tours.`);

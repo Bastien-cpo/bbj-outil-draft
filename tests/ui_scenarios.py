@@ -59,6 +59,7 @@ async def run():
     errs+=await attente(b)
     errs+=await preparation(b)
     errs+=await drafter(b)
+    errs+=await jour(b)
     errs+=await barres(b)
     errs+=await historique(b)
     await b.close()
@@ -175,6 +176,44 @@ async def attente(b):
   await pg.press('#gq','Enter'); await pg.keyboard.press('Enter')
   if await pg.evaluate("(live.draft.actions[8]||{}).name!=='Garen'||!!document.querySelector('.gridbox.open')"): E.append('recherche : pick au clavier ou fermeture en panne')
   await pg.close(); return E
+# Jour de match (audit du 26/12) : une panne trouvée = une vérification ici
+async def jour(b):
+  U=f'http://localhost:{PORT}/index.html'; E=[]
+  MSG="void(envoi=(g,bp,x={})=>window.postMessage({type:'bbj-drafter',state:{v:3,ok:true,game:g,url:'https://drafter.lol/draft/jour',blue:'Équipe X',red:'Les Rouges',bb:['Ahri','Vi','Zed',null,null],rb:['Corki','Jax','Lux',null,null],bp:[...bp,...Array(5-bp.length).fill(null)],rp:Array(5).fill(null),...x}},'*'))"
+  async def ouvre(cx):
+    pg=await cx.new_page(); pg.on('pageerror',lambda e:E.append(f'jour de match : pageerror {e}')); await pg.goto(U); await pg.wait_for_timeout(1000); await pg.evaluate(MSG); return pg
+  async def ok(pg,label,js):
+    if not await pg.evaluate(js): E.append('jour de match : '+label)
+  # Nom inconnu : le clic sur le côté marche pendant que Drafter est relié
+  cx=await b.new_context(viewport={'width':1536,'height':864}); pg=await ouvre(cx)
+  await pg.evaluate("envoi(1,['Garen'])"); await pg.wait_for_timeout(200); await pg.click('.sidepick .sbR'); await pg.evaluate("envoi(1,['Garen'])"); await pg.wait_for_timeout(200)
+  await ok(pg,"clic Rouge refusé ou oublié avec Drafter relié","live.draft.side==='R'&&sideOk()&&!document.querySelector('.sidepick')")
+  await pg.click('.seg [data-v=B]'); await pg.evaluate("envoi(1,['Garen'])"); await pg.wait_for_timeout(200); await ok(pg,"changer d'avis sur le côté","live.draft.side==='B'")
+  # Drafter ne répond plus : « Passer en manuel », Drafter n'écrase plus rien, puis « Reprendre Drafter »
+  await pg.evaluate("drafterLast=Date.now()-9000;paintDrafter()"); await pg.click('#drlost [data-act=byhand]'); await pg.evaluate("addChamp('Ornn');envoi(1,['Garen'])"); await pg.wait_for_timeout(200)
+  await ok(pg,"passer en manuel : saisie refusée ou écrasée","live.draft.actions.some(a=>a&&a.name==='Ornn')&&!drafterLinked()"); await pg.evaluate("paintDrafter()"); await pg.click('#drlost [data-act=bydrafter]'); await pg.evaluate("envoi(1,['Garen'])"); await pg.wait_for_timeout(200)
+  await ok(pg,"Reprendre Drafter","drafterLinked()&&!live.draft.actions.some(a=>a&&a.name==='Ornn')")
+  await pg.evaluate("drafterOk=false;drafterOkAt=Date.now()-9000;paintDrafter()"); await ok(pg,"draft illisible : pas de bouton « Passer en manuel »","!!document.querySelector('#drlost [data-act=byhand]')&&/illisible/.test(document.querySelector('#drlost').innerText)")
+  # Fin de draft reliée : pas de « Partie suivante ». Fin de série : un seul clic (ou un double-clic) n'efface rien, le 2e confirme
+  await pg.evaluate("drafterOk=true;paintDrafter();window.__dl=0;URL.createObjectURL=()=>{__dl++;return 'about:blank#'};HTMLAnchorElement.prototype.click=()=>{};const S=%s,R=%s;live.draft.actions=S.map((n,i)=>R[i]?{name:n,role:R[i],flex:false}:{name:n});prep.players=[{name:'A#1',champs:[['Garen',20,50]]}];render()"%(json.dumps(SEQ),json.dumps(ROLE)))
+  await ok(pg,"« Partie suivante » visible alors que Drafter est relié","!document.querySelector('[data-act=nextgame]')&&!!document.querySelector('[data-act=endseries]')")
+  await pg.dblclick('[data-act=endseries]'); await ok(pg,"Fin de série : un double-clic a tout effacé","live.draft.actions.every(Boolean)&&prep.players.length===1&&!__dl&&/Reclique/.test(document.querySelector('[data-act=endseries]').innerText)")
+  await pg.click('[data-act=result][data-v=W]'); await ok(pg,"Fin de série : un autre clic n'annule pas","document.querySelector('[data-act=endseries]').innerText==='Fin de série'")
+  await pg.click('[data-act=endseries]'); await pg.wait_for_timeout(700); await pg.click('[data-act=endseries]'); await ok(pg,"Fin de série : le 2e clic ne confirme pas","__dl===1&&history.series[0].games.length===1&&history.series[0].games[0].result==='W'&&!live.draft.actions.some(Boolean)"); await cx.close()
+  # Deux fenêtres : l'ancienne prévient et n'enregistre plus ; celle qui reçoit Drafter garde la main
+  cx=await b.new_context(viewport={'width':1536,'height':864}); p1=await ouvre(cx); p2=await ouvre(cx); await p2.evaluate("live.sideManual=curGameNo();addChamp('Ornn');saveNow()"); await p1.evaluate("live.draft.actions=Array(20).fill(null);render();saveNow()")
+  await ok(p1,"ancienne fenêtre sans avertissement","/autre fenêtre/.test(document.body.innerText)"); await ok(p2,"ancienne fenêtre : elle a effacé la draft","JSON.parse(localStorage.getItem(LS)).live.draft.actions[0].name==='Ornn'")
+  await p1.click('text=Reprendre ici'); await p1.wait_for_timeout(900); await ok(p1,"« Reprendre ici » ne retrouve pas la draft","live.draft.actions[0].name==='Ornn'"); await ok(p2,"deux fenêtres actives après « Reprendre ici »","!!window.__bbjYield")
+  await p1.evaluate(MSG); await p1.evaluate("envoi(1,['Garen']);setInterval(()=>envoi(1,['Garen']),300)"); await p1.wait_for_timeout(300); p3=await ouvre(cx); await p3.wait_for_timeout(1200); await ok(p1,"fenêtre reliée à Drafter coupée par une autre","!window.__bbjYield"); await ok(p3,"fenêtre en trop non signalée","/reliée à Drafter/.test(document.body.innerText)"); await cx.close()
+  # Saisie manuelle : lignes non comprises signalées, profils gardés ; « Aucun ban »
+  cx=await b.new_context(viewport={'width':1536,'height':864}); pg=await ouvre(cx)
+  await pg.evaluate("prep.players=[{name:'A#1',role:'T',lp:900,champs:[['Garen',20,50],['Ahri',5,50]]},{name:'B#1',role:'M',champs:[['Ahri',30,52]]}];ui.tab='prep';ui.prepEdit=true;ui.manual={txt:'https://www.op.gg/multisearch/euw?summoners=a,b',err:''};render()")
+  if await pg.locator('#manual').count()==0: E.append("jour de match : saisie manuelle introuvable dans la Préparation")
+  else:
+    await pg.evaluate("document.querySelector('[data-act=applymanual]').click()"); await ok(pg,"lien collé : profils perdus ou rien de signalé","prep.players.length===2&&/Pas compris/.test(document.querySelector('.kwarn').innerText)&&document.querySelector('#manual').value.startsWith('https')")
+    await pg.evaluate("ui.manual={txt:'A#1 : Garen 20 50\\nB#1 : Syndra 40 55',err:''};render();document.querySelector('[data-act=applymanual]').click()"); await ok(pg,"ligne laissée telle quelle : profil abîmé","prep.players[0].lp===900&&prep.players[0].champs.length===2&&prep.players[1].champs[0][0]==='Syndra'&&prep.players[1].role==='M'")
+  await pg.evaluate("ui.tab='draft';live.draft={side:'B',actions:Array(20).fill(null)};live.sideManual=curGameNo();render()"); await pg.click('[data-act=noban]'); await ok(pg,"« Aucun ban » ne passe pas l'étape","live.draft.actions[0].miss===true&&curStep()===1")
+  await pg.evaluate("live.draft.actions=live.draft.actions.map((a,i)=>i<6?{name:CHAMP_NAMES[i]}:null);render()"); await ok(pg,"« Aucun ban » visible pendant un pick","!document.querySelector('[data-act=noban]')"); await cx.close(); return E
 # Vrai favori, vrai relay/overlay.js, fausse page Drafter : 2 bans et 1 pick doivent arriver dans l'outil.
 # (Le 15/12, relay/overlay.js a été déplacé : le favori est resté muet une semaine sans qu'aucun test ne le voie.)
 SITE="https://bastien-cpo.github.io/bbj-outil-draft/"
@@ -206,6 +245,7 @@ async def drafter(b):
     if await w2.evaluate("live.series.locked.join()+missingGames()")!="Ahri,Ornn0" or await w2.locator('.ser .av').count()!=2: return ["game 2 ouverte directement : saisie des champions joués en panne"]
   except Exception as x: return [f"game 2 ouverte directement : pas de bandeau ({str(x)[:80]})"]
   # Les bonus d'équipe doivent être les mêmes avant et après une visite de l'Historique (v3.10)
+  await w2.close() # reliée à Drafter, elle garderait la main
   o=await cx.new_page(); await o.goto(SITE); await o.wait_for_timeout(2500); fp="JSON.stringify([TEAM_FP,TEAM_VS])"
   a=await o.evaluate(fp); await o.evaluate("ui.tab='hist';render();ui.tab='draft';render()"); await o.wait_for_timeout(1500)
   if a!=await o.evaluate(fp) or not await o.evaluate("ARCH&&ARCH.length>0"): return ["bonus d'équipe différents après une visite de l'Historique"]

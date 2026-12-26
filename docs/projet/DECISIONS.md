@@ -19,6 +19,15 @@ Format : date · décision · Pourquoi · [Bastien] ou [proposé par Claude]. Un
 - 26/12 · Bastien va imposer l'usage de l'outil et demander à chacun, en fin de série, un retour en quelques mots : ce qui a paru faux, ce qui a manqué, ce qui était bien · Pourquoi : ne pas trop les embêter · [Bastien]
 - 26/12 · Audit à l'œil neuf dans Claude Code avant la compétition : idée de Bastien. Méthode dans `AUDIT.md` (dossier neutre, 4 regards, confrontation, ChatGPT peut-être lundi 28/12) · [proposé par Claude], validé par [Bastien]
 - 26/12 · Le travail se fait dans un projet Claude Code (bêta), pas dans des conversations séparées · Pourquoi : il y a accès et l'utilise déjà pour un autre projet · [Bastien]
+- 26/12 · Audit : on avance sans ChatGPT, retiré du plan (remplace l'idée du 22/12 et l'étape 4 de `AUDIT.md`) · [Bastien]
+- 26/12 · Audit, première version choisie : jour de match d'abord (côté, saisie manuelle, « Fin de série », deux fenêtres, profils tapés à la main, « Aucun ban »), puis pourcentage, côté à jouer et textes trompeurs, dans un seul fil. Aucune note ni aucun ban ne doit bouger, un test par panne, une seule validation puis publication · [Bastien]
+- 26/12 · Un nouveau Drafter reste une nouvelle série : la proposition de garder les champions grillés d'une room à l'autre est refusée · Pourquoi : un Drafter est toujours gardé pour toute la série, ça n'est jamais arrivé · [Bastien]
+- 26/12 · Côté sur Drafter : aucune règle sur le nom de l'équipe. BBJ reconnu = automatique ; sinon il clique Blue ou Red, toujours possible. L'outil retient quel nom est le nôtre et suit les changements de côté ; noms vides ou identiques = il redemande · Pourquoi : quand l'adversaire crée le Drafter, il écrit n'importe quoi · [Bastien]
+- 26/12 · « Fin de série » demande un 2e clic : il confirme, il ne bloque pas · Pourquoi : un clic à côté effaçait la série et les profils adverses · [Bastien]
+- 26/12 · L'expérience des joueurs sort du pourcentage de fin de draft et s'affiche à côté · Pourquoi : elle ajoutait près de 4 points en moyenne pour nous, sans rien dire de la draft · [proposé par Claude], validé par [Bastien]
+- 26/12 · « Côté à jouer » : la règle ne change pas, la raison affichée vient des lanes de cette draft et non d'une moyenne (72 % / 32 %) · [proposé par Claude], validé par [Bastien]
+- 26/12 · Textes : « − » quand un critère est contre nous, une seule part de parties par ban, une raison pour chaque ban, nombre de games en équipe écrit sous un pick peu joué · [proposé par Claude], validé par [Bastien]
+- 26/12 · Lissage des duels et synergies (T39) : après cette version, dans un fil à part, jamais en ligne sans son accord. Ce qu'il veut voir d'abord est dans `TACHES.md` · [Bastien]
 
 ## Avant le passage à Claude Code
 Recopié de l'ancien projet Claude.ai le 26/12/2026, dans l'ordre chronologique par partie. Quelques raisons personnelles ont été retirées (« détail privé »). « Q… » et « T… » : anciens numéros de questions et de tâches.

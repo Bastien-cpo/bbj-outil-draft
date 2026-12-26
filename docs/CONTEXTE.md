@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.51)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.56)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -18,7 +18,10 @@ Après import, `fixRoles` (`src/ui.js`) remplace les rôles de la draft par ceux
 
 ### Drafter
 - Le favori « BBJ ➜ Drafter » ouvre le site GitHub, qui suit la room.
-- **Drafter lié** (dernier signal il y a moins de 90 s) : l'outil est en **lecture seule**. Aucune action choose, confirm, sim, undo, clearslot, editslot, duo ni side ; Adversaire auto masqué. La saisie du résultat reste possible.
+- **Drafter lié** (dernier signal il y a moins de 90 s) : l'outil est en **lecture seule**. Aucune action choose, confirm, sim, undo, clearslot, editslot ni duo ; Adversaire auto et « Partie suivante » masqués. Le côté et le résultat restent cliquables.
+- **Côté** (`sideFromDrafter`) : un clic Blue / Red retient les deux noms affichés (`live.sideNames`) et suit leurs changements de côté ; sinon BBJ reconnu ; sinon l'outil demande. Noms vides, identiques ou génériques (« Blue », « Team 1 ») : redemandé à chaque game.
+- **« Passer en manuel »** (`live.byHand`), dans le bandeau quand Drafter ne répond plus ou que sa draft est illisible : Drafter n'écrit plus rien jusqu'à « Reprendre Drafter ».
+- **Deux fenêtres** : celle qui reçoit Drafter garde la main, sinon la plus récente. L'autre prévient et n'enregistre plus (`retireWindow`).
 - **Le numéro de game de Drafter fait foi** : en game N, la série contient exactement N−1 games. Les doublons (fenêtre rouverte) sont supprimés et on ne revient jamais à une game précédente.
 - 5 games au maximum : une game 6 est ignorée.
 - Le côté vient du nom d'équipe (BBJ ou « Blocked by Jungle »), sinon d'un choix manuel Blue/Red.
@@ -26,7 +29,7 @@ Après import, `fixRoles` (`src/ui.js`) remplace les rôles de la draft par ceux
 - Victoire/Défaite à saisir avant de passer à la partie suivante. Bastien la saisit à la main pendant la série.
 
 ### Fin de série et import
-1. Le bouton « Fin de série » enregistre `bbj-serie-<id>.json` dans Téléchargements.
+1. Le bouton « Fin de série », confirmé par un 2e clic, enregistre `bbj-serie-<id>.json` dans Téléchargements.
 2. Bastien lance « Importer les series.bat » à la main, client LoL ouvert ; rien ne tourne en arrière-plan.
 3. Le script relie chaque draft à la partie perso dont les **10 champions** sont identiques, sur les 7 derniers jours. Il charge le détail `/lol-match-history/v1/games/<id>`, car la liste ne contient que notre joueur.
 4. Il publie la série et ses stats (bloc `x`, timeline v2) dans `team.json` sur GitHub, plus les fichiers bruts dans `db/raw`. Le marqueur `"history":{"series":[` est cherché en tolérant les espaces.
@@ -148,7 +151,7 @@ Règles de classement de Bastien :
 
 **Plan de jeu de fin de draft** (`gamePlan`, `carriesOf`, `src/compos.js`, v4.47) : affichage seul. Lane favorable à 51,5 % ou plus, difficile à 48,5 % ou moins, mesurée ou estimée. **Carries** : les 2 plus gros `dmgOf().w` (0,9 ou plus), ni support ni tank (`TK`) ; compo « Protéger » : l'ADC d'abord. Sur 85 games (170 équipes), le 1er en dégâts est dans la liste 79 % du temps, 84 % à 30 min et plus (ancienne règle : 66 et 66 ; ADC + mid : 71 et 75). Moment = `lateGain` à ±2,5 points, sinon rien ; un bonus de poste pour l'ADC n'améliore rien. Le carry à protéger ou à viser est un champion à distance, sinon l'ADC (Zed ou Akali vont au contact). **Côté** : le bot, sauf top à 52 % ou plus avec un bot sous 50 %. Sur 85 games : botlane devant à 15 min = 41 victoires sur 57, derrière = 9 sur 28 ; top devant 28 sur 41, derrière 22 sur 44. Côté conseillé devant 59 fois sur 85 (top conseillé 7 fois, devant 6) ; « toujours bot » : 57. **Consignes** : mesure ou règle de Bastien seulement, une phase sans rien disparaît. **Proximité du jungler** (`tools/proximite.py`, 13 games avec positions, minutes 3 à 14, moins de 2 500 unités) : ADC 17 %, support seul 9 %, mid 23 %, top 8 % ; junglers adverses 11, 13, 21, 8. Trop peu pour une règle. Piège : `tl.g` suit l'ordre de `tl.p`, pas l'ordre des rôles, apparier par championId. **Durée** (`src/duree.js`, `lateGain`) : WR à 35 min et plus moins WR avant 25 min, lolalytics Diamant+ 30 jours. `lateRead` compare la moyenne des deux compos et se tait sous 2,5 points. **Split** (`splitOf`) : top ou mid dont le split est le plan principal ; il commande les consignes des 3 phases (larves prioritaires en early, Héraut en simple plus en mid ; aucune autre famille n'a d'objectif attitré ; à leur split-pusher répond un joueur avec TP, le top puis le mid ; règles de jeu de Bastien, pas des mesures : sur lolalytics, prendre le Héraut n'aide pas plus un split-pusher qu'un autre top). `CHAMPS.scaling` et `CHAMPS.early` restent à la main et servent encore au moteur.
 
-**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : expérience ×14, méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9 (vus des deux camps puis moyennés), cohérence (écart des faiblesses ×1,5, mêmes poids que `LACK_W` ; les forces ne comptent plus depuis la v4.22), plans ±2,4. Ces points passent ensuite par le × 0,6 : un counter entre rôles d'un point vaut 0,9 × 0,6 = 0,54 % de victoire. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
+**Analyse finale** (`analyzeFinal`) : chances = 50 + 0,6 × total, bornées entre 35 et 65 %. Facteurs : méta ×20, synergies ±5, lanes ±12, counters entre rôles ±9 (vus des deux camps puis moyennés), cohérence (écart des faiblesses ×1,5, mêmes poids que `LACK_W` ; les forces ne comptent plus depuis la v4.22), plans ±2,4. Ces points passent ensuite par le × 0,6 : un counter entre rôles d'un point vaut 0,9 × 0,6 = 0,54 % de victoire. Poids réglés en v3.17 sur 12 781 games pro (`docs/analyses/pro-2026-criteres.md`). Les dégâts sont affichés sans compter. L'expérience des joueurs (×14) est donnée à côté, hors du pourcentage ; seul `flexIdeas` la compte encore, pour ne pas changer ses conseils. Affichée comme un duel : pourcentage des deux équipes, puis chaque critère en points (`duelHtml`). Chez les pros, 58 % ou plus annoncé donne 60 % de victoires, 42 % ou moins donne 39 %. Sur nos 85 games, l'échantillon est trop petit pour le voir. Le niveau des joueurs et le gameplay n'y sont pas.
 
 ## 7. Fiches adverses et préparation
 
