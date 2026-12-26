@@ -9,12 +9,12 @@ const K = 1, FW = 800;
   const T = s => s.replace(/\s+/g, ' | ');
   const btn = [...document.querySelectorAll('button')].find(x => /reject all|tout refuser/i.test(x.innerText)); if (btn) btn.click();
   const rows = [...document.querySelectorAll('table tbody tr')];
-  const re = /^(\d+) \| ([^|]+?) \| (\d+)V \| (\d+)D \| (\d+)% \| ([\d.]+|Parfait):1/;
+  const re = /^(\d+) \| ([^|]+?) \| (\d+)V \| (\d+)D \| (\d+)% \| ([\d.,]+|Parfait):1/;
   const V = window.__vs = (location.href === window.__vsUrl ? window.__vs : {}) || {}; window.__vsUrl = location.href;
   let cur = null; const champs = [];
   for (const r of rows) {
     const t = T(r.innerText), m = t.match(re);
-    if (m) { cur = m[2]; if (champs.length < 25) champs.push(`${cur} ${+m[3] + +m[4]} ${m[5]} ${m[6] === 'Parfait' ? 9 : m[6]}`); continue; }
+    if (m) { cur = m[2]; if (champs.length < 25) champs.push(`${cur} ${+m[3] + +m[4]} ${m[5]} ${m[6] === 'Parfait' ? 9 : m[6].replace(',', '.')}`); continue; }
     if (!cur) continue;
     for (const x of t.matchAll(/vs \| ([^|]+?) \| (\d+)V \| (\d+)D \| (\d+)%/g)) { const L = V[cur] = V[cur] || []; const s = `${x[1]} ${+x[2] + +x[3]} ${x[4]}`; if (!L.includes(s) && L.length < 5) L.push(s); }
   }

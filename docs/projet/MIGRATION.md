@@ -15,9 +15,11 @@ Supprimer ce fichier quand tout est coché.
 - [x] Lire `CLAUDE.local.md` dans les fichiers du projet. Les 8 skills du dépôt sont bien proposées.
 - Réseau d'un fil en ligne : `drafter.lol` et `bastien-cpo.github.io` sont bloqués. Le favori est testé sur une fausse page Drafter, pas sur une vraie room ; le site publié ne se vérifie pas d'ici.
 ### Fil sur le PC de Bastien
-- [ ] Lire la fin de `log.txt` dans `C:\Users\basti\Desktop\Perso\BBJ` (jamais `github-token.txt`).
-- [ ] Ouvrir op.gg dans un navigateur. Sinon, dire comment faire la prépa.
-- [ ] `git --version`, `node --version`, `python --version` ; proposer d'installer ce qui manque.
+- [x] `log.txt` lu : séries des 01/12, 05/12 et 11/12 importées. Celle du 25/12 contre « Adversaire » était une simulation (Bastien, 26/12) : jamais publiée, fichier mis à la corbeille.
+- [x] op.gg s'ouvre dans le panneau navigateur : page multi (5 joueurs) et page champions. Le relevé `tools/opgg-extract.js` ne ramenait plus rien (op.gg écrit « 2,77 » et non « 2.77 ») : corrigé, 25 champions relevés sur une page.
+- [x] Git 2.56.1, Node 26.15, Python 3.12.10 ; `playwright` et `Pillow` installés. Copie de l'outil : `C:\Users\basti\Desktop\Perso\bbj-outil-draft`. Tests moteur et affichage OK. GitHub est connecté dans le panneau navigateur (bouton « Run workflow » visible).
+- [ ] Favori dans une vraie room Drafter : s'ouvre, mais après une bonne dizaine de secondes (Bastien, 26/12). Reste à vérifier qu'il suit les picks et à expliquer ce délai.
+- Pas testé : collecte Riot (elle écrit sur `main`), prépa complète, vrai import de série, lolalytics.
 
 ## 2. Fermer
 - [x] Réponses de Bastien aux dernières questions intégrées (26/12).
