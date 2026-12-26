@@ -24,6 +24,6 @@ Supprimer ce fichier quand tout est coché.
 ## 2. Fermer
 - [x] Réponses de Bastien aux dernières questions intégrées (26/12).
 - [ ] Examen de passage donné par Bastien, réussi.
-- [ ] Rappel du patch 27.1 (12/01, 19h07) : nouveau rappel créé dans ce projet le 26/12. Reste à supprimer l'ancien, « Rappel BBJ : mise à jour patch 27.1 », créé le 15/12, qui renvoie vers le projet Claude.ai.
+- [x] Rappel du patch 27.1 (12/01, 19h07) : nouveau rappel créé dans ce projet, ancien supprimé avec l'accord de Bastien (26/12).
 - [ ] Une prépa ou une petite version faite de bout en bout ici.
 - [ ] Ensuite seulement : l'audit, `AUDIT.md`.
