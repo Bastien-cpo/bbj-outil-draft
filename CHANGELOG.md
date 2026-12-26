@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.59 (26/12)
+Duels, synergies et counters entre postes passent en Émeraude+ (2,2 fois plus de parties). Méta et winrates restent en Diamant+. Les notes de picks, les bans et l'adversaire auto changent.
+- Relevé contrôlé ligne par ligne. Sur 12 781 games pro, il prédit un peu mieux que le Diamant+ ; gain petit.
+- Counters entre postes : les écarts sous 0,5 point comptent aussi, au lieu de zéro.
+- Le n° 1 change 148 fois sur 743 conseils de nos drafts, note du n° 1 : 1 point en moyenne, 10 au plus. Bans : premier conseil changé 84 fois sur 250 ; adversaire auto : 21 choix sur 70.
+- Mise à jour de patch : un relevé anormal est refusé, avec les duels à relire.
+- À revoir : dans la draft du 17/11, Malphite prend 6 points d'avance sur Ornn (1 avant).
+
 ## v4.58 (26/12)
 Duels et synergies peu joués : ils pèsent moins, selon le poste. Les notes de picks, les bans et l'adversaire auto changent.
 - Le n° 1 change 86 fois sur 743 conseils de nos drafts ; « Synergie avec » sur le n° 1 passe de 100 à 69, « Counter » de 159 à 142.

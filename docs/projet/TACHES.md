@@ -2,7 +2,7 @@
 
 Repris de l'ancien projet le 26/12/2026, sans les tâches finies. Statuts : à faire · en cours (branche) · attente (de quoi) · fait. « Fait » = le critère a été vérifié sur le résultat réel.
 
-État : v4.58 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
+État : v4.59 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
 
 ## 1. À faire maintenant, par priorité
 C'est la seule liste qui répond à « qu'est-ce qu'on fait maintenant ? ». Rien qui attende une date ou une série.
