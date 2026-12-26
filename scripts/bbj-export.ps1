@@ -85,14 +85,16 @@ public class BBJTrust : ICertificatePolicy { public bool CheckValidationResult(S
     $used = @{}; $games = @(); $manque = @(); $detail = @{}
     $k = 0
     foreach ($ids in @($serie.cids)) {
-      $want = (@($ids) | ForEach-Object { [int]$_ } | Sort-Object) -join ','
+      # Un pick manque dans la draft (temps ecoule, champion inconnu de l'outil) : les 8 ou 9 connus suffisent a reconnaitre la partie
+      $need = @(@($ids) | ForEach-Object { [int]$_ } | Where-Object { $_ })
       # La liste de l'historique ne contient que NOTRE joueur : on charge le detail de la partie (10 participants) pour comparer
       $hit = $null
       foreach ($c in @($cand | Sort-Object gameCreation)) {
         if ($used.ContainsKey([string]$c.gameId)) { continue }
         $mine = @($c.participants | ForEach-Object { [int]$_.championId })
-        if ($mine.Count -lt 10) { if (-not ($mine | Where-Object { @($ids) -contains $_ })) { continue }; if (-not $detail.ContainsKey([string]$c.gameId)) { $detail[[string]$c.gameId] = Get-Lcu "/lol-match-history/v1/games/$($c.gameId)" }; $full = $detail[[string]$c.gameId] } else { $full = $c }
-        if (((@($full.participants | ForEach-Object { [int]$_.championId }) | Sort-Object) -join ',') -eq $want) { $hit = $full; break }
+        if ($mine.Count -lt 10) { if ($need.Count -eq 10 -and -not ($mine | Where-Object { $need -contains $_ })) { continue }; if (-not $detail.ContainsKey([string]$c.gameId)) { $detail[[string]$c.gameId] = Get-Lcu "/lol-match-history/v1/games/$($c.gameId)" }; $full = $detail[[string]$c.gameId] } else { $full = $c }
+        $all = @($full.participants | ForEach-Object { [int]$_.championId })
+        if ($need.Count -ge 8 -and -not ($need | Where-Object { $all -notcontains $_ })) { $hit = $full; break }
       }
       $k++
       if ($hit) { $used[[string]$hit.gameId] = 1; $games += $hit } else { $manque += "game $k" }

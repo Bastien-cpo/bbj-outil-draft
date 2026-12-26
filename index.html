@@ -3714,7 +3714,7 @@ document.addEventListener("click",e=>{
     // les parties dont les 10 champions correspondent à chaque draft (les autres parties perso sont ignorées) et publie sur GitHub
     try{ const c={id:S0.id,...JSON.parse(JSON.stringify(S0))}; delete c.pendingExport; if(c.scouting) delete c.scouting.players;
       const KEY={}; Object.keys(RIOT_KEY).forEach(k=>KEY[RIOT_KEY[k]]=+k);
-      c.games=c.games.filter((g,i,A)=>g.actions.some(Boolean)&&!A.slice(0,i).some(h=>JSON.stringify(h.actions)===JSON.stringify(g.actions))); c.cids=c.games.map(g=>g.actions.filter((x,i)=>x&&x.name&&STEPS[i][0]==="pick").map(x=>KEY[x.name]||0));
+      c.games=c.games.filter((g,i,A)=>g.actions.filter((x,k)=>x&&x.name&&STEPS[k][0]==="pick").length>=8&& /* moins de 8 picks : introuvable dans le client, elle bloquerait toute la série */ !A.slice(0,i).some(h=>JSON.stringify(h.actions)===JSON.stringify(g.actions))); c.cids=c.games.map(g=>g.actions.filter((x,i)=>x&&x.name&&STEPS[i][0]==="pick").map(x=>KEY[x.name]||0));
       const bl=new Blob([JSON.stringify({v:1,serie:c})],{type:"application/json"}), a=document.createElement("a");
       a.href=URL.createObjectURL(bl); a.download="bbj-serie-"+c.id+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
       // v4.36 : lance l'import une seule fois sur le PC (lien bbj-import://, « Installer import Fin de serie.bat »). Sans lien installé, rien ne se passe : « Importer les series » marche toujours à la main
@@ -3735,7 +3735,7 @@ document.addEventListener("click",e=>{
   else if(act==="hmore"){ const k=+b.dataset.s; ui.hmore=ui.hmore===k?null:k; ui.delS=null; render(); }
   else if(act==="hsim"){ const k=b.dataset.v, dirty=live.series.games.length||live.draft.actions.some(Boolean); ui.tab="draft"; ui.hist=null; if(dirty&&ui.oppAsk!==k) ui.oppMenu=true; pickOpp(k); window.scrollTo(0,0); }
   else if(act==="harch"){ ui.archOpen=!ui.archOpen; ui.hist=null; render(); }
-  else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; saveLocal(); render(); }
+  else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; s.ed=1; saveLocal(); render(); }
   else if(act==="goprep"){ ui.tab="prep"; render(); }
   else if(act==="pplayer"){ ui.poolPlayer=b.dataset.p; ui.tierPop=null; render(); }
   else if(act==="tierpop"){ ui.tierPop=b.dataset.c; render(); }
@@ -3764,7 +3764,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   const b=e.target; const act=b.dataset&&b.dataset.act; if(!act) return;
   if(act==="lineup"){ prep.lineup[b.dataset.r]=b.value; saveLocal(); render(); }
-  else if(act==="hopp"){ history.series[+b.dataset.s].opponent=b.value.trim()||"Adversaire"; saveLocal(); render(); }
+  else if(act==="hopp"){ Object.assign(history.series[+b.dataset.s],{opponent:b.value.trim()||"Adversaire",ed:1}); saveLocal(); render(); }
   else if(act==="role"){ lockRole(live.draft.actions[+b.dataset.k],b.value,STEPS[+b.dataset.k][1]); saveLocal(); render(); }
   else if(act==="prole"){ const p=prep.players[+b.dataset.k]; if(p){ p.role=b.value; saveLocal(); render(); } }
   else if(act==="pteam2"){ prep.team=b.value.trim(); saveLocal(); }
@@ -3814,7 +3814,9 @@ function prepDone(sp,hist){ if(!sp||!(sp.players||[]).length) return true; const
   return ((hist&&hist.series)||[]).some(se=>(se.games||[]).some(g=>g.stats)&&((L&&se.scouting&&se.scouting.link===L)||(O&&se.opponent===O))); }
 // Historique publié + nos séries récentes pas encore importées (14 jours) : une publication ne les efface plus
 function mergeHistory(pub){ const H=Object.assign({series:[]},pub), sig=s=>JSON.stringify((s.games||[]).map(g=>(g.actions||[]).map(a=>a&&a.name))), known=new Set(H.series.map(sig)), ids=new Set(H.series.map(s=>s.id).filter(Boolean)), lim=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
-  const mine=(history.series||[]).filter(s=>!(s.games||[]).some(g=>g.stats)&&_dmy(s.date)>=lim&&!ids.has(s.id)&&!known.has(sig(s))); return {...H,series:mine.concat(H.series)}; }
+  const mine=(history.series||[]).filter(s=>!(s.games||[]).some(g=>g.stats)&&_dmy(s.date)>=lim&&!ids.has(s.id)&&!known.has(sig(s))); // Nom et type corrigés à la main dans ce navigateur : la publication ne les annule plus
+  const edits=(history.series||[]).filter(s=>s.ed), series=H.series.map(p=>{ const m=edits.find(s=>s.id&&p.id?s.id===p.id:s.date===p.date&&sig(s)===sig(p)); return m?{...p,opponent:m.opponent,type:m.type,ed:1}:p; });
+  return {...H,series:mine.concat(series)}; }
 async function initSnapshot(){
   try{ const r=await fetch("team.json",{cache:"no-store"}); if(!r.ok) return; const s=await r.json(); if(!s||!s.at) return; PUB=s.prep||null;
     let seen=0; try{ seen=+localStorage.getItem(LS+"-snap")||0; }catch(e){}
