@@ -27,6 +27,7 @@ Format : date · décision · Pourquoi · [Bastien] ou [proposé par Claude]. Un
 - 26/12 · L'expérience des joueurs sort du pourcentage de fin de draft et s'affiche à côté · Pourquoi : elle ajoutait près de 4 points en moyenne pour nous, sans rien dire de la draft · [proposé par Claude], validé par [Bastien]
 - 26/12 · « Côté à jouer » : la règle ne change pas, la raison affichée vient des lanes de cette draft et non d'une moyenne (72 % / 32 %) · [proposé par Claude], validé par [Bastien]
 - 26/12 · Textes : « − » quand un critère est contre nous, une seule part de parties par ban, une raison pour chaque ban, nombre de games en équipe écrit sous un pick peu joué · [proposé par Claude], validé par [Bastien]
+- 26/12 · Duels, synergies et counters entre postes relevés en Émeraude+ (méta et winrates en Diamant+), sur une branche, à valider avant publication · Pourquoi : 2,2 fois plus de parties, pour un écart de niveau d'environ 0,6 point sur un duel · [Bastien]
 - 26/12 · Lissage des duels et synergies (T39) : après cette version, dans un fil à part, jamais en ligne sans son accord. Ce qu'il veut voir d'abord est dans `TACHES.md` · [Bastien]
 - 26/12 · Première version de l'audit publiée (v4.57), après son essai dans une vraie room Drafter avec le favori d'essai · [Bastien]
 - 26/12 · Lissage des duels et synergies publié (v4.58), après les 10 exemples et la balance avant / après · Pourquoi : les chiffres affichés collent mieux aux games pro ; gain petit, part « équipe » à 37 % aux picks 2-3 signalée · [proposé par Claude], validé par [Bastien]
