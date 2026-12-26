@@ -1,8 +1,8 @@
 # BBJ Outil Draft — instructions pour Claude
 
-Outil de draft LoL (fearless) de l'équipe **BBJ (Blocked by Jungle)**, utilisé avec drafter.lol. Réponses **en français**, concises. Économie de crédits : ne lire que les fichiers utiles à la tâche (voir la carte du code), jamais un fichier `gen*.js` en entier (données sur une ligne de 170 Ko).
+Outil de draft LoL (fearless) de l'équipe **BBJ (Blocked by Jungle)**, utilisé avec drafter.lol. Réponses **en français**, brèves. Économie de crédits : ne lire que les fichiers utiles à la tâche (voir la carte du code), jamais un fichier `gen*.js` en entier (données sur une ligne de 170 Ko).
 
-Projet développé dans **Claude Code**, sur le PC Windows de Bastien ; l'ancien projet claude.ai est une archive.
+Développé dans un **projet Claude Code** (fils en ligne, ou sur le PC de Bastien) ; l'ancien projet claude.ai est une archive.
 
 ## Par où commencer
 | Besoin | Fichier |
@@ -13,7 +13,7 @@ Projet développé dans **Claude Code**, sur le PC Windows de Bastien ; l'ancien
 | Décisions et raisons (long : y chercher un mot), études chiffrées | `docs/projet/DECISIONS.md`, `docs/projet/fiches/README.md` |
 | Avant de toucher au score, puis structure et tests | `docs/projet/PHILOSOPHIE.md`, `docs/CONTEXTE.md`, `docs/METHODE.md` |
 
-Demande sans tâche précise : dire l'état en quelques lignes et proposer le prochain lot. **Chaque décision de Bastien s'écrit dans `DECISIONS.md` dans le même tour.** Ce dépôt est public : aucun secret, aucun jugement sur une personne ; ce qui est privé va dans `CLAUDE.local.md` (jamais envoyé sur GitHub).
+Sans tâche précise : dire l'état en quelques lignes et proposer le prochain lot. **Chaque décision de Bastien s'écrit dans `DECISIONS.md` dans le même tour.** Ce dépôt est public : aucun secret, aucun jugement sur une personne ; le privé va dans `CLAUDE.local.md` (fichiers du projet, jamais sur GitHub).
 
 ## Procédures (skills `.claude/skills/`)
 | Tâche | Skill |

@@ -12,16 +12,18 @@ Avant : trop de petites retouches, une mise en ligne par détail, des priorités
 
 Exception : un lien multi op.gg = match confirmé, parfois 30 minutes avant. Publier la prépa tout de suite sans demander, répondre « C'est en ligne ».
 
-## Plusieurs conversations en même temps
-- **Réserver avant de commencer** : dans `TACHES.md`, passer la tâche à « en cours » avec sa branche, puis pousser cette seule ligne sur `main`. Une tâche déjà réservée ne se prend pas.
-- Une tâche = une branche = un worktree. Ne pas lancer en parallèle deux tâches qui touchent la même zone : moteur (`src/engine.js`, `src/compos.js`), affichage (`src/ui.js`, `src/template.html`, `src/histo.js`), données (`src/gen*.js`, `src/data.js`), prépa (`team.json`).
-- Sur une branche, ne toucher ni au numéro de version, ni à `CHANGELOG.md`, ni à `tests/notes.json`, ni à `index.html` : seule la conversation qui publie le fait, après avoir réuni les branches.
-- Un bug trouvé hors de sa tâche : l'ajouter à `TACHES.md`, ne pas le corriger dans son coin.
-- Sous-agents : utiles pour chercher, relire ou tester en parallèle. Inutiles pour une petite tâche, ils consomment plus.
+## Le projet Claude Code : une conversation, plusieurs fils
+- **La conversation du projet** découpe le travail, garde les priorités et parle avec Bastien. Elle propose les fils et attend son accord ; **2 fils à la fois au plus**, sauf demande.
+- Petite question : y répondre sans ouvrir de fil. Suite d'un sujet : reprendre le fil qui le connaît.
+- **Un fil = une tâche de `TACHES.md` = une branche = une pull request.** Deux fils ne touchent jamais la même zone en même temps : moteur (`src/engine.js`, `src/compos.js`), affichage (`src/ui.js`, `src/template.html`, `src/histo.js`), données (`src/gen*.js`, `src/data.js`), prépa (`team.json`).
+- Un bug trouvé hors de sa tâche : le signaler à la conversation, ne pas le corriger dans son coin.
+- **Dans un fil** : `NOPUSH=1 tools/release.sh "…"` pour tester et enregistrer, puis envoyer sa branche. Ni numéro de version, ni `CHANGELOG.md`, ni `notes.json`.
+- **Publier** : un seul fil, après la validation de Bastien. Il réunit les branches du lot, reconstruit `index.html` (`build.py`, ne jamais régler un conflit à la main dedans), met la version et le changelog, relance tous les tests, puis passe sur `main`. Le site suit `main`.
+- **Fil en ligne** : code, tests, calculs, documents. **Fil sur le PC** : ce qui demande le dossier d'import ou le navigateur (op.gg, lolalytics, vraie room Drafter). Un fil sur le PC ne reçoit pas la mémoire du projet : tout ce qui compte est dans ce dossier.
 
 ## Mémoire
 - Une décision s'écrit dans `DECISIONS.md` dans le même tour : date · décision · Pourquoi · [Bastien] ou [proposé par Claude]. Une idée de Claude n'est une règle qu'une fois validée.
-- Le dépôt fait foi. La mémoire automatique de Claude Code est un confort : une règle qui compte va ici ou dans `CLAUDE.md`.
+- Le dépôt fait foi. La mémoire du projet Claude Code est un confort : une règle qui compte va ici ou dans `CLAUDE.md`.
 
 ## Comment il décide
 - **Un résultat le surprend** : ce n'est pas une demande de changement. Rejouer la draft au harnais, montrer le calcul, confronter les deux avis. Il décide ensuite.
