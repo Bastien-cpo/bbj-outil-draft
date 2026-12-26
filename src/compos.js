@@ -22,7 +22,7 @@ let _cb=null; function compoBase(lineup){ const H=(history.series||[]).concat(ar
     if(w) B.wins.push({id:s.date+"|"+us.map(p=>p.name).sort().join(),date:s.date,c:ROLES.map(r=>(us.find(p=>p.role===r)||{}).name||null)}); }));
   B.pool=Object.fromEntries(ROLES.map(r=>[r,CHAMP_NAMES.filter(c=>["S","A","B"].includes(tierFor(cfg,lineup[r],r,c)))]));
   B.ref=Math.max(0,...B.wins.map(x=>compoVal(B,x.c))); return B; }
-// Synergie d'un duo : solo Q Diamant+ (selon les rôles) + nos résultats ensemble + l'habitude de le jouer
+// Synergie d'un duo : solo Q Émeraude+ (selon les rôles) + nos résultats ensemble + l'habitude de le jouer
 function compoPair(B,a,ra,b,rb){ const k=[a+"|"+ra,b+"|"+rb].sort().join("+"); if(k in B.pair) return B.pair[k]; const s=synVal(cfg,a,ra,b,rb), o=B.duo[k];
   return B.pair[k]=Math.max(0.35,synRoleW(ra,rb))*(s?Math.max(-4,Math.min(4,s.v)):0)+(o?5*(o[1]-0.55*o[0])/(o[0]+2)+0.5*Math.min(4,o[0]):0); }
 const compoOne=(B,c,r)=>{ const o=B.one[c+"|"+r]||[0,0]; return 25*((o[1]+3.6)/(o[0]+6)-0.6)+Math.log2(1+o[0])-(o[0]?0:2); };

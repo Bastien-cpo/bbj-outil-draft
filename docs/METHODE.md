@@ -56,6 +56,7 @@ Trajet d'une série : « Fin de série » → fichier téléchargé → script d
 | `node tests/controle.js` | fichiers du site présents, docs et versions à jour | toujours (automatique) |
 | `node tests/cas.js` | les bugs déjà rencontrés ne reviennent pas | toujours (automatique) |
 | `python3 tests/ui_scenarios.py` | affichage sur ordinateur et mobile, liaison Drafter | automatique si `src/` ou `relay/` change |
+| `python3 tests/releve.py` | le contrôle d'un relevé attrape les pannes connues | après avoir modifié `tools/verif_releve.py` |
 
 `tests/harnais.js` charge le vrai code du site avec le profil de l'équipe. Tout nouveau test passe par lui.
 

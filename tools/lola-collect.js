@@ -1,10 +1,10 @@
-// Collecte lolalytics (Diamant+, solo Q) — à lancer dans la page https://lolalytics.com/...
+// Collecte lolalytics (solo Q : méta Diamant+, le reste Émeraude+) — à lancer dans la page https://lolalytics.com/...
 // Mettre à jour PATCH (et SLUG si nouveau champion), puis exécuter le fichier sans les commentaires (≈ 1 100 requêtes, 3-5 min) → résumé.
-// Sans échec, le fichier lola-<patch>-30j.txt est téléchargé (Bastien clique sur Enregistrer) → dossier Téléchargements → tools/maj_patch.py.
+// Sans échec, le fichier lola-emeraude-<patch>-30j.txt est téléchargé (Bastien clique sur Enregistrer) → dossier Téléchargements → tools/maj_patch.py.
 // Format de sortie (une ligne par bloc) :
 //   AVG|lane|patch|avgWr|analysed
 //   LIST|lane|patch|cid:wr:pr:br:games,...
-//   WIN|30   (fenêtre des CTR/TEAM)
+//   WIN|30   (fenêtre des CTR/TEAM), TIER|emerald_plus (leur niveau)
 //   CTR|lane|vslane|cid|cid2:d2:n,...      (d2 du point de vue de cid)
 //   X|lane|vslane|cid|cid2:d2:n,...        (duels entre rôles différents, ≥ 300 games → tools/croise.py)
 //   TEAM|lane|cid|lane2|cid2:d2:n,...      (Normalised Synergy Delta = d2)
@@ -17,7 +17,7 @@ const SLUG = {"266":"aatrox","103":"ahri","84":"akali","166":"akshan","12":"alis
 const XV = { jungle: ["top", "middle", "bottom", "support"], top: ["middle", "bottom", "support"], middle: ["bottom", "support"] };
 const LANES = ["top", "jungle", "middle", "bottom", "support"];
 const get = async (q, tries = 3) => { for (let i = 0; i < tries; i++) { try { const r = await fetch(B + (q.startsWith("&ep=list") ? "diamond_plus" : TIER) + q); if (r.ok) return await r.json(); } catch (e) {} await new Promise(s => setTimeout(s, 800)); } return null; };
-const out = [`WIN|${WIN}`], jobs = [], fails = [];
+const out = [`WIN|${WIN}`, `TIER|${TIER}`], jobs = [], fails = [];
 for (const p of [PATCH, OLD]) for (const lane of LANES) {
   const l = await get(`&ep=list&patch=${p}&lane=${lane}`);
   out.push(`AVG|${lane}|${p}|${l.avgWr}|${l.analysed}`);
@@ -39,5 +39,5 @@ for (const p of [PATCH, OLD]) for (const lane of LANES) {
 }
 let k = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (k < jobs.length) await jobs[k++](); }));
 window.LL_OUT = out.join("\n");
-if (!fails.length) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([window.LL_OUT], { type: "text/plain" })); a.download = `lola-${PATCH}-${WIN}j.txt`; document.body.appendChild(a); a.click(); }
+if (!fails.length) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([window.LL_OUT], { type: "text/plain" })); a.download = `lola-emeraude-${PATCH}-${WIN}j.txt`; document.body.appendChild(a); a.click(); }
 ({ requetes: jobs.length, echecs: fails.length, detail: fails.slice(0, 15), caracteres: window.LL_OUT.length, morceaux: Math.ceil(window.LL_OUT.length / 40000) });

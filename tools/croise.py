@@ -5,7 +5,7 @@ Lit les lignes « X|lane|lane adverse|numéro Riot|adversaire:écart:games,… �
 Ramené vers 0 selon le volume : n/(n+K). K = 2500/1,45, l'écart réel entre paires mesuré le 22/12/2026 (variance ≈ 1,45, le reste est du hasard).
 """
 import gzip, os, re, sys
-K, ABS = 1700, 0.5
+K, ABS = 1700, 0.05
 L = {"top": "T", "jungle": "J", "middle": "M", "bottom": "A", "support": "S"}
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "genbot.js")
 def croise(path, date):

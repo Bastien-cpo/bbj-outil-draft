@@ -12,9 +12,9 @@ const CHAMP_NAMES = Object.keys(CHAMPS).sort((a,b)=>a.localeCompare(b));
 const NAME_BY_NORM = {}; CHAMP_NAMES.forEach(n=>NAME_BY_NORM[normName(n)]=n);
 Object.assign(NAME_BY_NORM,{maitreyi:"Master Yi",monkeyking:"Wukong",renata:"Renata Glasc",nunuwillump:"Nunu",nunuetwillump:"Nunu",mundo:"Dr. Mundo",j4:"Jarvan IV",tf:"Twisted Fate",mf:"Miss Fortune",ksante:"K'Sante"});
 function findChamp(s){ const k=normName(s); return NAME_BY_NORM[k]||CHAMP_NAMES.find(n=>normName(n).startsWith(k)&&k.length>=3)||null; }
-// ---- Matchups lolalytics Diamant+ (30 derniers jours, relevé du 02/12/2026) : « Δ2 » = écart propre au matchup, force générale des deux champions retirée.
+// ---- Matchups lolalytics Émeraude+ (30 derniers jours, date du relevé dans src/gen4.js) : « Δ2 » = écart propre au matchup, force générale des deux champions retirée.
 //      Les deux sens fusionnés ; ramenés ici vers 50 % selon l'échantillon, n/(n+K) ----
-// K = 2500 / variance réelle, le hasard retiré, mesurée sur nos relevés (24 et 26/12/2026, maximum de vraisemblance) : les duels varient vraiment de 2,1 points au top, de 1,3 en jungle et support (AS = ADC contre support).
+// K = 2500 / variance réelle, le hasard retiré, mesurée sur nos relevés (24 et 26/12/2026, maximum de vraisemblance ; revérifiée en Émeraude+, tools/verif_releve.py) : les duels varient vraiment de 2,1 points au top, de 1,3 en jungle et support (AS = ADC contre support).
 // Synergies : seule la botlane varie nettement (1,2 point) ; entre top et mid, ADC ou support, presque tout est du hasard
 const K_DUEL={T:560,J:1430,M:770,A:1350,S:1450,AS:1100}, K_SYN={AS:1800,JM:5300,AJ:6500,AM:7500,JT:9000,MS:9500,JS:10000,ST:30000,MT:30000,AT:60000}, kSyn=(a,b)=>K_SYN[[a,b].sort().join("")];
 const LOLA_N=LOLA_NAMES.split("|").map(n=>findChamp(n)||n);
@@ -200,7 +200,7 @@ function affinity(cfg,pid,role,c){
 
 // ---- Synergies & matchups ----
 // Toutes les synergies : [A, rôleA|null, B, rôleB|null, écart %, source]
-// Synergies solo Q : une seule source, lolalytics Diamant+ (toutes paires de rôles)
+// Synergies solo Q : une seule source, lolalytics Émeraude+ (toutes paires de rôles)
 const SYN_DP=SYN_DP_RAW.split(";").filter(Boolean).map(t=>{ const [ia,ra,ib,rb,v,n]=t.split(":"); const g=+n*100; return [LOLA_N[+ia],ra,LOLA_N[+ib],rb,+v*(g+300)/(g+kSyn(ra,rb)) /* données déjà ramenées par n/(n+300) */,"Émeraude+ "+(+n*100)+" g.",+n*100]; });
 const SYN_DP_IDX={}; SYN_DP.forEach(z=>{ const n=z[6]; (SYN_DP_IDX[z[0]+"|"+z[2]]=SYN_DP_IDX[z[0]+"|"+z[2]]||[]).push({ra:z[1],rb:z[3],v:z[4],n}); (SYN_DP_IDX[z[2]+"|"+z[0]]=SYN_DP_IDX[z[2]+"|"+z[0]]||[]).push({ra:z[3],rb:z[1],v:z[4],n}); });
 function synPairs(cfg){
@@ -649,7 +649,7 @@ function provenDuo(cfg,a,ra,b,rb){
   const q=synVal(cfg,a,ra,b,rb); if(q&&q.v<0.2) return null;
   if(proDuoOK(pd)) return "pro";
   // solo Q : seulement si le duo gagne nettement plus ensemble (≥ +1,5 % de WR) sur un gros volume
-  // duo avéré solo Q : Diamant+, ≥ 600 games ensemble et ≥ +1,5 pt une fois le hasard retiré (38 duos ; 156 avant, surtout du hasard)
+  // duo avéré solo Q : Émeraude+, ≥ 600 games ensemble et ≥ +1,5 pt une fois le hasard retiré (38 duos ; 156 avant, surtout du hasard)
   // seulement entre rôles qui jouent vraiment ensemble tôt (bot, jungle avec une lane) : sinon c'est une synergie, pas un duo
   const lanePair=(x,y)=>["AS","SA","JS","SJ","JM","MJ","JT","TJ"].includes(x+y);
   const y=(SYN_DP_IDX[a+"|"+b]||[]).filter(z=>lanePair(z.ra,z.rb)).find(z=>(!ra||z.ra===ra)&&(!rb||z.rb===rb)&&z.n>=600&&z.v>=1.5);
@@ -1270,7 +1270,7 @@ function analyzeFinal(cfg,draft,prep,lineup){
   const lanePts=A.lanes.reduce((s,l)=>s+(l.wr-50)*(l.role==="T"?0.9:0.6)*(l.est?0.4:1),0);
   add("Matchups de lane",Math.max(-12,Math.min(12,1.6*lanePts)), A.lanes.length?A.lanes.map(l=>`${l.role==="B"?"Botlane":ROLE_NAMES[l.role]} ${l.est?"≈":""}${l.wr} %`).join(" · "):"Pas de donnée de matchup sur ces lanes");
   // Duels entre rôles différents (hors bot croisée, déjà dans les lanes) : jungle contre ADC, top contre mid…
-  const cxA=ours.filter(p=>p.role&&!p.flex).map(p=>({p,x:crossEdge(p.name,p.role,theirs.filter(t=>t.role&&!t.flex))})), cxH=cxA.flatMap(o=>o.x.hits.map(h=>({a:o.p.name,b:h.name,v:h.v}))).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
+  const cxA=ours.filter(p=>p.role&&!p.flex).map(p=>({p,x:crossEdge(p.name,p.role,theirs.filter(t=>t.role&&!t.flex))})), cxH=cxA.flatMap(o=>o.x.hits.map(h=>({a:o.p.name,b:h.name,v:h.v}))).filter(h=>Math.abs(h.v)>=0.5).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
   const cxT=theirs.filter(t=>t.role&&!t.flex).reduce((s,t)=>s+crossEdge(t.name,t.role,ours.filter(p=>p.role&&!p.flex)).v,0); // vu des deux camps puis moyenné : la borne par champion ne doit pas favoriser un côté
   add("Counters entre rôles",Math.max(-9,Math.min(9,(cxA.reduce((s,o)=>s+o.x.v,0)-cxT)/2*0.9)),cxH.length?cxH.map(h=>h.v>0?`${h.a} punit ${h.b} (+${h.v})`:`${h.b} punit ${h.a} (${h.v})`).join(" · "):"Aucun duel marquant");
   const wk=t=>t.weak.reduce((n,x)=>n+(x==="Peu d'engage"?1.5:x==="Peu de réception"?0:1),0); // mêmes poids que LACK_W ; les forces ne comptent plus (aucun effet mesuré)

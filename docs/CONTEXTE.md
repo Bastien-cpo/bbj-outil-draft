@@ -176,13 +176,13 @@ Règles de classement de Bastien :
 - Règle : un compte avec moins de 80 games environ sur la saison → aller chercher ses saisons précédentes et ses comptes secondaires.
 
 ## 8. Données
-Les volumes sont ceux du relevé du 15/12 ; la date et le patch sont en tête de chaque bloc dans `src/`.
+Volumes : relevé du 15/12 pour la méta, du 26/12 pour les duels, synergies et counters entre postes ; la date et le patch sont en tête de chaque bloc dans `src/`.
 
 | Donnée | Fichier | Source |
 |---|---|---|
 | Méta et évolution depuis les Worlds | `src/meta.js`, `src/data.js` | lolalytics Diamant+, patch seul |
 | Matchups (17 382 lignes, sans écart minimum depuis la v4.18) | `src/gen4.js` | lolalytics Émeraude+, 30 jours, écart propre au matchup |
-| Counters entre rôles (14 241 duels) | `src/genbot.js` | lolalytics Émeraude+, 30 jours, `tools/croise.py` |
+| Counters entre rôles (26 527 duels, sans écart minimum) | `src/genbot.js` | lolalytics Émeraude+, 30 jours, `tools/croise.py` |
 | Synergies (34 590, sans écart minimum depuis la v4.19) et duos bot (1 389) | `src/gen3.js`, `src/genbot.js` | lolalytics Émeraude+, 30 jours. `synVal` y ajoute les duos pro, chaque source pesant selon ses games ; combos connus (`TEAM_SYN`) seulement sous 1 000 games mesurées (v4.33) |
 | Profils de dégâts | `src/gen3.js` | lolalytics Diamant+, 03/12 |
 | Pro : présence, ordre de pick, duos | `src/gen2.js`, `src/gen4.js` | 2025-2026, arrêté aux Worlds |

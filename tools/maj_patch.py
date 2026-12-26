@@ -10,11 +10,16 @@ import re, sys, json, os
 from collections import defaultdict
 
 SRC, PATCH_AFF, DATE = sys.argv[1], sys.argv[2], sys.argv[3]
+# Contrôle du relevé avant toute écriture. FORCE=1 : passer outre, seulement une fois chaque anomalie expliquée et montrée à Bastien
+from verif_releve import ouvrir, verifier
+BAD, INFO = verifier(SRC)
+print("\n".join(INFO + ["ANOMALIE : " + b for b in BAD]))
+if BAD and os.environ.get("FORCE") != "1": raise SystemExit("Relevé à vérifier : rien n'a été écrit.")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 P = lambda f: os.path.join(ROOT, "src", f)
 LANE = {"top": "T", "jungle": "J", "middle": "M", "bottom": "A", "support": "S"}
 META_KEY = {"top": "top", "jungle": "jungle", "middle": "mid", "bottom": "adc", "support": "support"}
-K_CTR, K_SYN = 0, 300            # lissage vers 0 : écart × n/(n+K) (matchups : aucun ici, src/engine.js les ramène avec n/(n+250))
+K_CTR, K_SYN = 0, 300            # lissage vers 0 : écart × n/(n+K) ; synergies : le moteur défait ce 300 et applique K_SYN (matchups : aucun ici, src/engine.js les ramène avec K_DUEL)
 CTR_MIN = 100                    # matchups : games mini ; aucun écart mini, un duel à 50,5 % compte (v4.18)
 SYN_MIN = 300                    # synergies : games mini ; aucun écart mini, une synergie neutre compte (v4.19)
 BOT_MIN = 1000                   # duos bot
@@ -36,7 +41,7 @@ def idx(cid):
 
 # ---------- lecture ----------
 avg, lists, ctr, team, WIN = {}, defaultdict(dict), [], [], "patch"
-for line in open(SRC, encoding="utf-8"):
+for line in ouvrir(SRC):
     t = line.rstrip("\n").split("|")
     if t[0] == "WIN": WIN = f"{t[1]} derniers jours"
     elif t[0] == "AVG": avg[(t[1], t[2])] = (float(t[3]), int(t[4]))
