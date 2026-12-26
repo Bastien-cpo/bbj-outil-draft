@@ -2,6 +2,10 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.53 (26/12)
+- Mot « Duo » sous un champion : seulement si le partenaire est déjà pické, plus pour un duo possible au pick suivant (les paires à droite le disent). Notes inchangées.
+- Draft : un peu plus d'espace entre les lignes et les colonnes (écrans de 800 px de haut et plus).
+
 ## v4.52 (26/12)
 - « Contre : … » dans la barre de la Draft : s'entraîner contre une équipe déjà affrontée (5 fiches) ou contre le bot pro / solo Q. La vraie préparation est mise de côté puis rendue intacte ; l'entraînement reste hors historique.
 - Les prochaines séries gardent le rang, le pic, le bilan et le KDA des joueurs adverses.
