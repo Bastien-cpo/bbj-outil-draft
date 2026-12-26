@@ -18,7 +18,7 @@ Supprimer ce fichier quand tout est coché.
 - [x] `log.txt` lu : séries des 01/12, 05/12 et 11/12 importées. Celle du 25/12 contre « Adversaire » était une simulation (Bastien, 26/12) : jamais publiée, fichier mis à la corbeille.
 - [x] op.gg s'ouvre dans le panneau navigateur : page multi (5 joueurs) et page champions. Le relevé `tools/opgg-extract.js` ne ramenait plus rien (op.gg écrit « 2,77 » et non « 2.77 ») : corrigé, 25 champions relevés sur une page.
 - [x] Git 2.56.1, Node 26.15, Python 3.12.10 ; `playwright` et `Pillow` installés. Copie de l'outil : `C:\Users\basti\Desktop\Perso\bbj-outil-draft`. Tests moteur et affichage OK. GitHub est connecté dans le panneau navigateur (bouton « Run workflow » visible).
-- [ ] Favori dans une vraie room Drafter : s'ouvre, mais après une bonne dizaine de secondes (Bastien, 26/12). Reste à vérifier qu'il suit les picks et à expliquer ce délai.
+- [x] Favori dans une vraie room Drafter : les bans et picks arrivent dans l'outil en même temps (Bastien, 26/12). Première ouverture lente, une bonne dizaine de secondes : cause non trouvée, à revoir si cela se répète.
 - Pas testé : collecte Riot (elle écrit sur `main`), prépa complète, vrai import de série, lolalytics.
 
 ## 2. Fermer
