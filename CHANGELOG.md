@@ -2,6 +2,13 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.54 (26/12)
+- Historique refait : winrate global, Blue / Red, or moyen à 15 min ; les 3 séries les plus récentes ouvertes (une game par ligne), les autres sur une ligne par mois ; après 15 minutes, rôles à 15 min, nos champions, leurs bans et ceux qui nous battent.
+- Bouton « Simulation » sur les équipes dont on a les 5 fiches.
+- Retirés de l'Historique : filtres scrim / compétition et par champion, premiers objectifs, champions qu'on bat.
+- Champions grillés : deux petites rangées par poste au-delà de 10, ils ne passent plus sur « Nouvelle série » (écrans de plus de 1400 px).
+- Fiche du 03/12 complétée (relevé op.gg du 26/12) : 20 champions au lieu de 10 à 13 sur la plupart des postes.
+
 ## v4.53 (26/12)
 - Mot « Duo » sous un champion : seulement si le partenaire est déjà pické, plus pour un duo possible au pick suivant (les paires à droite le disent). Notes inchangées.
 - Draft : un peu plus d'espace entre les lignes et les colonnes (écrans de 800 px de haut et plus).

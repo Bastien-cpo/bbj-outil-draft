@@ -190,8 +190,9 @@ function archiveSeries(keepPrep,force){
 function clearPrep(){ prep.opponent=""; prep.link=""; prep.players=[]; prep.updatedAt=""; saveLocal(); }
 // ---------- Entraînement : jouer contre un adversaire déjà affronté ----------
 // La vraie préparation est mise de côté dans prep.real et revient telle quelle. Seules les équipes aux 5 fiches sont proposées
-function trainList(){ const seen=new Set([(prep.train?prep.real:prep).link].filter(Boolean)); return (history.series||[]).filter(s=>{ const sc=s.scouting||{}; if(!sc.prof) return false; const R=readProf(sc.prof), k=sc.link||s.opponent;
-  if(seen.has(k)||!ROLES.every(r=>R[r].length)) return false; seen.add(k); return true; }); }
+const trainable=s=>{ const p=s.scouting&&s.scouting.prof; if(!p) return false; const R=readProf(p); return ROLES.every(r=>R[r].length); };
+function trainList(){ const seen=new Set([(prep.train?prep.real:prep).link].filter(Boolean)); return (history.series||[]).filter(s=>{ if(!trainable(s)) return false; const k=s.scouting.link||s.opponent;
+  if(seen.has(k)) return false; seen.add(k); return true; }); }
 const trainKey=s=>s.date+"|"+s.opponent;
 // Fiches d'une ancienne série : complètes si on les a (série locale, ou préparation encore publiée), sinon reconstruites avec champions, games et winrates
 function trainPlayers(s){ const sc=s.scouting, full=(sc.players||[]).length?sc.players:PUB&&PUB.link===sc.link?PUB.players:null; if(full&&full.length) return full;
@@ -199,7 +200,7 @@ function trainPlayers(s){ const sc=s.scouting, full=(sc.players||[]).length?sc.p
   return ROLES.map(r=>{ const [rank,peak,w,l]=String((sc.rk||{})[r]||"").split("|"); return {role:r, name:names.find(n=>nameId(n)===(sc.ids||{})[r])||ROLE_NAMES[r], rank:rank||"", peak:peak||"", w:w?+w:undefined, l:l?+l:undefined, champs:R[r].map(x=>[x.c,x.g,x.wr,x.kda]), vs:{}}; }); }
 function leaveTrain(){ if(!prep.train) return; prep=Object.assign(prep.real,{lineup:prep.lineup}); }
 const oppName=()=>(prep.players||[]).length?prep.opponent||"Prochain match":"Bot pro / solo Q";
-function pickOpp(key){ const s=trainList().find(x=>trainKey(x)===key), real=prep.train?prep.real:prep; if(key!=="real"&&key!=="none"&&!s) return;
+function pickOpp(key){ const s=(history.series||[]).find(x=>trainKey(x)===key&&trainable(x)), real=prep.train?prep.real:prep; if(key!=="real"&&key!=="none"&&!s) return;
   const dirty=live.series.games.length||live.draft.actions.some(Boolean); if(dirty&&ui.oppAsk!==key){ ui.oppAsk=key; render(); return; }
   if(dirty) archiveSeries(true); leaveTrain(); const lineup=prep.lineup, empty={opponent:"",link:"",players:[],lineup,updatedAt:""};
   if(s) prep={...empty, opponent:s.opponent, link:s.scouting.link||"", players:trainPlayers(s), updatedAt:s.date, train:key, real};
@@ -341,7 +342,7 @@ function sidePrompt(){ return `<div class="sidepick"><h2>Game ${curGameNo()} : d
 // v4.40 : champions déjà joués dans la série (fearless), par poste
 function burnt(){ if(ui.viewGame!=null) return ""; const S={}, seen=new Set(), add=(n,r)=>{ if(!n||seen.has(n)||!CHAMPS[n]) return; seen.add(n); r=ROLES.includes(r)?r:CHAMPS[n].roles[0]; (S[r]=S[r]||[]).push(n); };
   live.series.games.forEach(g=>(g.actions||[]).forEach((a,k)=>{ if(a&&STEPS[k][0]==="pick") add(a.name,a.role); })); live.series.locked.forEach(n=>add(n)); if(!seen.size) return "";
-  return `<div class="ser${seen.size>20?" row":""}"><b>Grillés</b>${ROLES.filter(r=>S[r]).map(r=>`<span>${roleIcon(r,15)}${S[r].map(n=>`<i title="${esc(n)}">${av(n,"sm")}</i>`).join("")}</span>`).join("")}</div>`; }
+  return `<div class="ser${seen.size>10?" two":""}"><b>Grillés</b>${ROLES.filter(r=>S[r]).map(r=>`<span>${roleIcon(r,15)}${S[r].map(n=>`<i title="${esc(n)}">${av(n,"sm")}</i>`).join("")}</span>`).join("")}</div>`; }
 // Champion qui vient d'être validé : animation d'une demi-seconde. Rien au chargement ni quand plusieurs arrivent d'un coup
 let _lk={}, _lkN=null;
 function lockAnim(d){ if(d!==live.draft) return; const now={}, neu=[]; d.actions.forEach((a,k)=>{ if(a&&a.name){ now[k]=a.name; if(!_lkN||_lkN[k]!==a.name) neu.push(k); } }); if(_lkN&&neu.length===1) _lk={[neu[0]]:Date.now()}; _lkN=now; }
@@ -1043,8 +1044,10 @@ document.addEventListener("click",e=>{
   else if(act==="result"){ const g=ui.viewGame!=null?live.series.games[ui.viewGame]:live.draft; g.result=g.result===b.dataset.v?null:b.dataset.v; saveLocal(); render(); }
   else if(act==="hview"){ ui.hist={s:+b.dataset.s,g:+b.dataset.g}; render(); }
   else if(act==="hclose"){ ui.hist=null; ui.bld=null; render(); }
-  else if(act==="hfilter"){ const n=b.dataset.n, f=ui.hf||{}, u=!!b.dataset.u, r=b.dataset.r||""; ui.hf={type:f.type,...(n&&!(f.c===n&&!!f.us===u&&(f.r||"")===r)?{c:n,us:u,r}:{})}; render(); if(ui.hf.c){ const e=$("#view .hsh"); if(e) e.scrollIntoView({block:"start",behavior:"smooth"}); } }
-  else if(act==="htypef"){ ui.hf={...(ui.hf||{}),type:b.dataset.v}; render(); }
+  else if(act==="hopen"){ const k=+b.dataset.s, o=ui.hopen=ui.hopen||{}; o[k]=!o[k]; render(); }
+  else if(act==="hbil"){ const k=+b.dataset.s, o=ui.hbil=ui.hbil||{}; o[k]=!o[k]; render(); }
+  else if(act==="hmore"){ const k=+b.dataset.s; ui.hmore=ui.hmore===k?null:k; ui.delS=null; render(); }
+  else if(act==="hsim"){ const k=b.dataset.v, dirty=live.series.games.length||live.draft.actions.some(Boolean); ui.tab="draft"; ui.hist=null; if(dirty&&ui.oppAsk!==k) ui.oppMenu=true; pickOpp(k); window.scrollTo(0,0); }
   else if(act==="htool"){ ui.toolChk=!ui.toolChk; render(); }
   else if(act==="harch"){ ui.archOpen=!ui.archOpen; ui.hist=null; render(); }
   else if(act==="htype"){ const s=history.series[+b.dataset.s]; const T=["Scrim","Compétition"]; s.type=T[(T.indexOf(s.type||"Scrim")+1)%T.length]; saveLocal(); render(); }

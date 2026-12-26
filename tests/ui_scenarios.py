@@ -100,11 +100,13 @@ async def historique(b):
   for W in (1536,1280,390):
     pg=await b.new_page(viewport={'width':W,'height':864}); pg.on('pageerror',lambda e,w=W:E.append(f'historique {w} pageerror {e}'))
     await pg.goto(f'http://localhost:{PORT}/index.html'); await pg.wait_for_timeout(1200)
-    for nom,js in (('onglet',"ui.tab='hist';render()"),('filtre',"document.querySelector('.phist .pcc').click()"),('compétition',"ui.hf={};document.querySelector('[data-act=htypef][data-v=Compétition]').click()"),('outil',"ui.hf={};ui.toolChk=true;ui.archOpen=true;render()"),('game',"document.querySelector('.hgm').click()"),('archive',"ui.hist={s:histAll().length-1,g:0};render()")):
+    for nom,js in (('onglet',"ui.tab='hist';render()"),('ligne',"document.querySelector('.hmini').click()"),('tout',"ui.toolChk=true;ui.archOpen=true;ui.hbil={0:true,1:true,2:true,3:true};ui.hmore=0;render()"),('game',"document.querySelector('button.hrw').click()"),('archive',"ui.hist={s:histAll().length-1,g:0};render()")):
       await pg.evaluate(js); await pg.wait_for_timeout(200); txt=await pg.evaluate("document.querySelector('#view').innerText")
       if any(x in txt for x in ('undefined','NaN','[object')): E.append(f'historique {W} {nom} : texte cassé')
       if len(txt)<200: E.append(f'historique {W} {nom} : vide')
       if await pg.evaluate("document.documentElement.scrollWidth>innerWidth+2"): E.append(f'historique {W} {nom} : débordement')
+    await pg.evaluate("ui.hist=null;ui.tab='hist';live={series:{locked:[],games:[]},draft:{side:'B',actions:Array(20).fill(null)}};render()"); await pg.locator('[data-act=hsim]').first.click(); await pg.wait_for_timeout(300)
+    if not await pg.evaluate("ui.tab==='draft'&&!!prep.train&&prep.players.length===5"): E.append(f'historique {W} : simulation en panne')
     await pg.close()
   return E
 # Préparation : un écran sans défiler sur 1536x864, pas de débordement ailleurs, fiche et compo qui s'ouvrent, page sans adversaire
