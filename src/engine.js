@@ -514,6 +514,8 @@ function scorePick(cfg,c,role,ctx){
     else if(lab==="Duo"&&duoPart) key.push([im,"Duo avéré possible avec "+duoPart+" au pick suivant"]);
     else if(lab==="Timing"&&v<0.35) warn.push([im,"Rarement pické aussi tôt"]);
     else if(lab==="Affinité"&&v<0.35) warn.push([im,pid?`Peu joué par ${pid}`:"Peu joué"]); });
+  // « Comble : peu d'engage » et « Apporte : engage » disent la même chose : on garde « Comble » (Bastien, 26/12). Affichage seul
+  if(key.some(k=>/^Comble : .*peu d'engage/.test(k[1]))){ const i=key.findIndex(k=>k[1]==="Apporte : "+FAMS.E.s); if(i>=0) key.splice(i,1); }
   { const g=cx.hits.filter(h=>h.v>=1), b=cx.hits.filter(h=>h.v<=-1), f=h=>`${h.name} (${h.v>0?"+":"−"}${String(Math.abs(h.v)).replace(".",",")})`;
     if(g.length&&cx.v>0) key.push([0.03*cx.v,"Bon contre "+g.slice(0,2).map(f).join(", ")]); if(b.length&&cx.v<=-2) /* v4.26, Bastien : alerte seulement si le total est important (déjà compté dans la note) */ warn.push([0.03*cx.v,"Craint "+b.slice(0,2).map(f).join(", ")]); }
   if(dashN>=3) key.push([0.2,`Bloque leurs ${dashN} champions à dash`]);
@@ -746,9 +748,9 @@ function enemyCandidates(cfg,series,draft,prep,lineup){
         open.filter(r=>r!==role).forEach(r=>{ const q=P.find(x=>x.role===r); const L=q?q.list.filter(x=>x.g>=10&&CHAMPS[x.c]&&CHAMPS[x.c].roles.includes(r)&&!un.has(x.c)).slice(0,4):[]; if(!L.length){ ap[0]+=0.4; ap[1]+=0.4; return; } const e=[0,0]; L.forEach(x=>add(dmgOf(x.c,r),e)); ap[0]+=e[0]/L.length; ap[1]+=e[1]/L.length; });
         const sh=ap[0]/Math.max(0.01,ap[0]+ap[1]); if(sh<0.25||sh>0.75){ lockM=0.45; why.push(`Peu probable : leur compo serait presque toute ${sh<0.25?"physique":"magique"} (${Math.round(100*(sh<0.25?1-sh:sh))} %), facile à contrer en items`); } }
       const s=(0.6*poolV+0.4*reason+0.45*it.v+0.4*hab+ctrB*(p?1:pl?0.15:0.5))*lockM*(pl?(p?(p.g>=5?1:0.6):0.25):1); // joueur scouté : 0 game → quasi jamais, 1-4 → rare
-      // Très dangereux pour notre compo : gros counter de notre lane, ou mécanique qui nous punit fort
-      const danger=(cw!=null&&cw>=52)||td.v>=0.4||cx.v>=2.5;
-      return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, pg:p?p.g:0, scouted:!!pl, pname:pl?pl.name.split("#")[0]:"", intent:it.v, habit:hab, danger:danger||hab>=0.6};
+      // Cercle rouge : bat notre pick du même poste, déjà fait. Les gênes sur d'autres postes restent dans le calcul et au survol (Bastien, 26/12)
+      const danger=cw!=null&&cw>=52;
+      return {name:c, s, why, cw, lockM, mine:mine?mine.name:null, inPool:!!p, pg:p?p.g:0, scouted:!!pl, pname:pl?pl.name.split("#")[0]:"", intent:it.v, habit:hab, danger};
     }).sort((a,b)=>b.s-a.s);
     return {role, player:pl?pl.name.split("#")[0]:null, list};
   });

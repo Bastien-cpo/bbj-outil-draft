@@ -2,6 +2,12 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.51 (26/12)
+- Adversaire auto : il joue toujours. En fin de série, quand ses champions principaux étaient tous grillés, il ne pickait plus ; il prend maintenant le reste de son pool, puis un pick courant au poste.
+- Cercle rouge « Nous contre » : seulement contre notre pick du même poste, une fois qu'il est fait. Avant, une gêne sur un autre poste suffisait.
+- Survol d'un pick adverse : seulement son duel contre notre pick du même poste.
+- Survol d'un pick : « Comble : peu d'engage » et « Apporte : engage » disaient la même chose, seul « Comble » reste. Aucune note ne change.
+
 ## v4.50 (26/12)
 - « Duo inhabituel » supprimé, texte et malus (jusqu'à −8) : la règle regardait quels ADC et supports sont pick ensemble en pro, pas s'ils gagnent (Lulu était pénalisée sans Yunara). Sur 12 781 games pro, ces champions gagnent autant que prévu avec un autre partenaire, et la synergie mesurée compte déjà le duo.
 - Effet : Seraphine, Kalista, Ashe, Lucian, Milio et Lulu remontent, souvent d'un à trois points.

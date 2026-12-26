@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.50)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.51)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -54,7 +54,7 @@ Base : affinité, force et matchup à 25 chacun, synergie à 15.
 | Dégâts | 25 × 0,7 puis × 1,1 | dès le 4e pick | part magique de la compo projetée : rien entre 35 et 60 %, puis malus progressif, maximum à 22 et 73 % (v4.26). Neutre, il compte quand même dans le poids total |
 
 ### Counters entre rôles (v3.14)
-Alerte « Craint X » seulement à −2 points ou pire au total (v4.26) ; la note les compte toujours. Cercle rouge sur leurs picks probables dès un duel à 52 % (v4.26).
+Alerte « Craint X » seulement à −2 points ou pire au total (v4.26) ; la note les compte toujours. Cercle rouge sur leurs picks probables : duel à 52 % ou plus contre notre pick du même poste, déjà fait (v4.51).
 `crossEdge` additionne les écarts d'un champion face aux adversaires des **autres** rôles (`CROSS_RAW`, `src/genbot.js`), somme bornée à ±4 points de winrate. La note reçoit 2,5 × cette somme. Un adversaire flex compte pour la moyenne de ses rôles possibles (10 % ou plus). ADC contre support n'y est pas : `botCross` s'en charge déjà.
 Même donnée dans les picks probables (0,04 par point), les bans 4-5 (danger 0,08 par point) et la fin de draft.
 Pas de malus général « immobile » : Vi ou Camille ne punissent pas les immobiles, le duel mesuré le sait.
