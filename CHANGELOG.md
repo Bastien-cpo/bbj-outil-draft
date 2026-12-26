@@ -2,6 +2,14 @@
 
 Chaque version résume ce qui a été ajouté ou changé concrètement. Les points marqués « à revoir » sont des choix discutables à rediscuter en équipe.
 
+## v4.58 (26/12)
+Duels et synergies peu joués : ils pèsent moins, selon le poste. Les notes de picks, les bans et l'adversaire auto changent.
+- Le n° 1 change 86 fois sur 743 conseils de nos drafts ; « Synergie avec » sur le n° 1 passe de 100 à 69, « Counter » de 159 à 142.
+- Bans : le premier conseil change 35 fois sur 250 ; adversaire auto : 23 choix sur 70.
+- Sur les games pro, les points affichés collent mieux à la réalité ; gain sur la victoire petit.
+- Conseils triés par la note affichée.
+- À revoir : des tops notés à l'aveugle perdent trop (Zaahen) ; part « équipe » à 37 % aux picks 2-3 (repère : un tiers).
+
 ## v4.57 (26/12)
 Première version après l'audit. Aucune note de pick, aucun ban et aucun choix de l'adversaire auto ne change.
 - Drafter, côté : nom d'équipe inconnu, Blue et Red se cliquent même relié ; l'outil retient notre nom et suit les changements de côté.

@@ -1,4 +1,4 @@
-# Moteur et interface : comment l'outil calcule (vérifié pour la v4.57)
+# Moteur et interface : comment l'outil calcule (vérifié pour la v4.58)
 
 Chaque chiffre de cette page a été relu dans `src/` le 22/12/2026. `tools/release.sh` refuse une version qui change `src/engine.js` sans mettre cette page à jour.
 Méthode de travail et structure du dépôt : `docs/METHODE.md`. Équipe et philosophie : `docs/EQUIPE.md`. Analyses chiffrées : `docs/analyses/`. Ancienne version de cette page : `docs/archive/CONTEXTE-v2.2.md`.
@@ -162,7 +162,7 @@ Règles de classement de Bastien :
 - **Bans** : ils visent l'adversaire (`banPlan`). Une compo n'en change qu'un, contre un champion qui détruit son carry : Jarvan IV si on joue Jinx, à la place du 3e ban prévu (`compoSwap`). Aucun effet sur les notes.
 - **Plan de game** (onglet Préparation, `gamePlans`, v3.35) : part des 3 compos types et change un champion à la fois tant que la somme monte. Somme = `compoVal` + 2 × ce que valent nos 5 contre leurs pools sans les bans choisis (`champVs` : duel de lane + counters entre rôles) + profit de leurs manques (`teamWeak`) + ordre des picks selon le côté (`planOrder`) + 1,5 par titulaire gardé ; −8 si le plan de jeu change. Champions possibles : tiers S-A-B joués 3 fois en équipe, ou prévus par la compo. Poids choisis, pas mesurés.
 - **Surprises** (`surprisePicks`, v3.36) : dans nos tier lists (S à C) ou joué en équipe, moins de 20 games et de 5 % en solo Q, et bat un champion que l'adversaire direct joue et qu'on laisse ouvert.
-- **Fiabilité des duels** (`laneFit`, Préparation seulement) : les duels de l'outil sont déjà ramenés vers 50 % par n/(n+250) (v3.38) ; la Préparation trie et filtre avec n/(n+600), plus prudent.
+- **Fiabilité des duels** : un duel est ramené vers 50 % par n/(n+K), K selon le poste (`K_DUEL`, synergies `K_SYN`, v4.58, `fiches/lissage-2026-12-26.md`) ; la Préparation (`laneFit`) trie sur cette même valeur.
 - Limite : chez les pros, la synergie seule n'annonce pas la victoire (`docs/analyses/pro-2026-criteres.md`). Ces compos servent à avoir un plan clair et répété.
 
 - **Fiche (modal, clic sur un joueur adverse)** :

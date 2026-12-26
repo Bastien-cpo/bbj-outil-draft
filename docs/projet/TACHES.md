@@ -2,14 +2,13 @@
 
 Repris de l'ancien projet le 26/12/2026, sans les tâches finies. Statuts : à faire · en cours (branche) · attente (de quoi) · fait. « Fait » = le critère a été vérifié sur le résultat réel.
 
-État : v4.57 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
+État : v4.58 en ligne, patch 26.24. Draft, Préparation et Historique validés. Dernière série importée : 11/12.
 
 ## 1. À faire maintenant, par priorité
 C'est la seule liste qui répond à « qu'est-ce qu'on fait maintenant ? ». Rien qui attende une date ou une série.
 
 | N° | Tâche | Fini quand | Statut |
 |---|---|---|---|
-| T39 | Lissage des duels et synergies selon le poste (`fiches/labo-2026-12-24.md` ; code de l'essai perdu). Résultats : `fiches/lissage-2026-12-26.md` | vu par Bastien puis son accord | codé (`claude/project-thread-chykji`), attend son accord |
 | T53 | Bans de l'adversaire auto : pondérer les vrais bans contre nous ; bannir le champion d'un de ses joueurs seulement si le nôtre est nettement meilleur | règle validée, en ligne | à faire |
 | T57 | Ban d'Olaf top quand on joue Jinx : surtout en 2e phase, selon le moment où il peut encore être pris et nos réponses au top. Jarvan IV reste le ban de 1re phase | mesuré, notes montrées, en ligne | à faire |
 | T58 | Historique : remettre « Champions qu'on bat » à côté de « Ils nous battent », sans alourdir. Sympa, peu stratégique | en ligne | à faire |
@@ -19,12 +18,6 @@ C'est la seule liste qui répond à « qu'est-ce qu'on fait maintenant ? ». Rie
 | T44 | Nettoyer les anciennes simulations dans le navigateur de Bastien, avec son accord | plus aucune simulation dans son historique | à faire |
 | T13 | Petits points : duels jungle souvent estimés, Brand et Udyr provisoires, Karma-Caitlyn hors liste | chaque point vérifié | à faire |
 | T54 | Page d'une game ouverte (Historique) encore à l'ancien style | pas demandé, à proposer | à faire |
-
-### T39 : ce que Bastien veut voir avant de décider (26/12)
-- 10 exemples de vraies drafts où le n° 1 change : ancien et nouveau n° 1, leurs notes, la raison en une phrase.
-- Combien de premiers conseils changent par poste, et de combien de points.
-- La balance équipe / pros / solo Q avant et après.
-- L'avis de Claude sur les cas où l'ancien conseil paraît meilleur.
 
 ## 2. Calendrier
 Ne pas le proposer comme travail du jour ; le rappeler quand la date approche ou que l'événement arrive.
