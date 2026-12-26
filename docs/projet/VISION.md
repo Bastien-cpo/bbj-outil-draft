@@ -4,7 +4,7 @@ Dit par Bastien le 26/12/2026, sauf mention contraire. À lire avant de proposer
 
 ## Le but
 - Un outil de draft **pour BBJ seulement**, construit d'après nos joueurs et nos méthodes. Pas de projet de vente.
-- Aider l'équipe à faire beaucoup moins d'erreurs de draft dès le début de la prochaine compétition (premiers matchs officiels vers le 20/01/2027), pour que la draft ne soit plus un souci et qu'on se concentre sur le jeu.
+- Aider l'équipe à faire beaucoup moins d'erreurs de draft dès le début de la prochaine compétition (l'OUAT, à partir de la semaine du 18/01/2027 environ, un match par semaine), pour que la draft ne soit plus un souci et qu'on se concentre sur le jeu.
 - Rendre l'équipe autonome : s'entraîner tous à la draft avec l'outil, sans dépendre d'une personne extérieure.
 
 ## Réussite en juin 2027

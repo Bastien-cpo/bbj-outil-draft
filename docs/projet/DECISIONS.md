@@ -10,6 +10,13 @@ Format : date · décision · Pourquoi · [Bastien] ou [proposé par Claude]. Un
 - 26/12 · L'outil reste réservé à BBJ, pas de vente ; un partage à la communauté est une idée ouverte · [Bastien]
 - 26/12 · La réussite se juge à l'usage et à la confiance de toute l'équipe (`VISION.md`) · [Bastien]
 - 26/12 · Travailler par gros lots plutôt que détail par détail · Pourquoi : trop de consommation et de mises en ligne, priorités floues · [Bastien]. Forme : `TRAVAIL.md`, `TACHES.md` avec réservation des tâches · [proposé par Claude], à valider
+- 26/12 · Compétition : l'OUAT, semi-pro et amateur, ouverte à tous, sans vraie dotation, sur plusieurs semaines ; début sans doute la semaine du 18/01/2027, un match par semaine, plus des scrims chaque semaine · [Bastien]
+- 26/12 · Olaf contre Jinx : ban envisageable, surtout en 2e phase. Pas au même niveau que Jarvan IV · Pourquoi : après un first pick Jinx, Jarvan IV se prend sans risque face à un carry immobile et il est dur de jouer derrière. Olaf se blind beaucoup moins, touche moins Jinx en lane et pèse plutôt en fin de partie ; pris tôt, on peut lui trouver une réponse au top. Le ban dépend donc du moment où le champion peut être pris · [Bastien]
+- 26/12 · Karma : mesurer avant d'écrire une règle. Vaut pour toutes ses anciennes idées · Pourquoi : il en donnait beaucoup sans s'appuyer sur des statistiques ; chercher les chiffres pour et contre · [Bastien]
+- 26/12 · Historique : « Champions qu'on bat » peut revenir, quitte à réduire un peu la liste voisine · Pourquoi : statistique sympa, utilité stratégique faible · [Bastien]
+- 26/12 · Priorité et calendrier sont deux choses. « Qu'est-ce qu'on fait maintenant ? » = ce qui peut se faire aujourd'hui ; patch, première série et tests qui en dépendent restent en mémoire dans un calendrier · [Bastien]
+- 26/12 · Bastien va imposer l'usage de l'outil et demander à chacun, en fin de série, un retour en quelques mots : ce qui a paru faux, ce qui a manqué, ce qui était bien · Pourquoi : ne pas trop les embêter · [Bastien]
+- 26/12 · Audit à l'œil neuf dans Claude Code avant la compétition : idée de Bastien. Méthode dans `AUDIT.md` · [proposé par Claude], à valider
 
 ## Avant le passage à Claude Code
 Recopié de l'ancien projet Claude.ai le 26/12/2026, dans l'ordre chronologique par partie. Quelques raisons personnelles ont été retirées (« détail privé »). « Q… » et « T… » : anciens numéros de questions et de tâches.

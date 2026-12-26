@@ -15,7 +15,8 @@ Supprimer ce fichier quand tout est coché.
 
 ## 2. Fermer
 - [ ] Placer `CLAUDE.local.md`, donné par Bastien, à la racine. Vérifier que Git l'ignore.
-- [ ] Intégrer les réponses de Bastien aux dernières questions.
+- [x] Réponses de Bastien aux dernières questions intégrées (26/12).
 - [ ] Examen de passage donné par Bastien, réussi.
 - [ ] Rappel du patch 27.1 (12/01, 19h07) : il renvoie vers le projet Claude.ai, en créer un nouveau et supprimer l'ancien.
 - [ ] Une prépa ou une petite version faite de bout en bout ici.
+- [ ] Ensuite seulement : l'audit, `AUDIT.md`.
