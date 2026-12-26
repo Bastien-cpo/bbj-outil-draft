@@ -23,7 +23,7 @@ Supprimer ce fichier quand tout est coché.
 
 ## 2. Fermer
 - [x] Réponses de Bastien aux dernières questions intégrées (26/12).
-- [ ] Examen de passage donné par Bastien, réussi.
+- [x] Examen de passage donné par Bastien, réussi : 10 sur 10 (26/12).
 - [x] Rappel du patch 27.1 (12/01, 19h07) : nouveau rappel créé dans ce projet, ancien supprimé avec l'accord de Bastien (26/12).
 - [ ] Une prépa ou une petite version faite de bout en bout ici.
 - [ ] Ensuite seulement : l'audit, `AUDIT.md`.
